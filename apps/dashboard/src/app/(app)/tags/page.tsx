@@ -61,6 +61,9 @@ function pageParams(query: Record<string, string | undefined>, nextPage: number)
   return params;
 }
 
+const TAG_STATE_LABEL: Readonly<Record<string, string>> = { active: "Activo", inactive: "Inactivo", pending: "Pendiente", blocked: "Bloqueado", revoked: "Revocado", lost: "Perdido", retired: "Retirado" };
+const TOKEN_STATE_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
+
 export default async function TagsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale } = await getDashboardI18n();
   const session = await requireDashboardSession();
@@ -210,11 +213,11 @@ export default async function TagsPage({ searchParams }: { searchParams: Promise
                     <td className="px-3 py-2"><Link href={`/tags/${encodeURIComponent(row.uidHex)}?tenant=${encodeURIComponent(row.tenantSlug)}&range=${encodeURIComponent(range)}&source=${encodeURIComponent(source)}`} className="text-cyan-200 hover:text-cyan-100">{row.uidHex}</Link></td>
                     <td className="px-3 py-2">{row.bid}</td>
                     <td className="px-3 py-2">{row.product.name}<br /><span className="text-slate-400">{row.product.winery} / {row.product.region} / {row.product.vintage}</span></td>
-                    <td className="px-3 py-2"><StatusChip label={row.status.lifecycle || row.status.tag} tone={(row.status.lifecycle || row.status.tag) === "active" ? "good" : "warn"} /><br /><span className="text-slate-500">operativo: {row.status.operational || row.status.tag} · rev. {row.status.lifecycleRevision || 0}</span></td>
+                    <td className="px-3 py-2"><StatusChip label={TAG_STATE_LABEL[row.status.lifecycle || row.status.tag] ?? (row.status.lifecycle || row.status.tag)} tone={(row.status.lifecycle || row.status.tag) === "active" ? "good" : "warn"} /><br /><span className="text-slate-500">operativo: {TAG_STATE_LABEL[row.status.operational || row.status.tag] ?? (row.status.operational || row.status.tag)} · rev. {row.status.lifecycleRevision || 0}</span></td>
                     <td className="px-3 py-2">{row.scans.count}</td>
                     <td className="px-3 py-2">{formatDate(row.scans.firstSeenAt)}</td>
                     <td className="px-3 py-2">{row.lastVerifiedLocation.city}, {row.lastVerifiedLocation.country}<br /><span className="text-slate-400">{formatDate(row.scans.lastSeenAt)}</span></td>
-                    <td className="px-3 py-2"><StatusChip label={row.tokenization.status} tone={row.tokenization.status === "minted" ? "good" : "neutral"} /></td>
+                    <td className="px-3 py-2"><StatusChip label={TOKEN_STATE_LABEL[row.tokenization.status] ?? row.tokenization.status} tone={row.tokenization.status === "minted" ? "good" : "neutral"} /></td>
                   </tr>
                 ))}
               </tbody>

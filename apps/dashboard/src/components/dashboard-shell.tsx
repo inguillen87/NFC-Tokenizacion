@@ -475,7 +475,7 @@ export function DashboardShellInner({
         />
       )}
 
-      <aside ref={navigationRef} role={isMobileSidebarOpen ? "dialog" : undefined} aria-modal={isMobileSidebarOpen ? true : undefined} aria-label={taskCopy.navigation} id="dashboard-primary-navigation" className={`dashboard-sidebar border-r border-white/5 bg-slate-950/80 p-4 backdrop-blur-xl lg:w-80 lg:p-6 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.4)] flex flex-col h-screen overflow-y-auto transition-transform duration-300 fixed inset-y-0 left-0 w-72 lg:static lg:translate-x-0 ${isMobileSidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"}`}>
+      <aside ref={navigationRef} role={isMobileSidebarOpen ? "dialog" : undefined} aria-modal={isMobileSidebarOpen ? true : undefined} aria-label={taskCopy.navigation} id="dashboard-primary-navigation" className={`dashboard-sidebar border-r border-white/5 bg-slate-950/80 p-4 backdrop-blur-xl lg:w-80 lg:p-6 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.4)] flex flex-col h-screen overflow-y-auto transition-transform duration-300 fixed inset-y-0 left-0 w-72 lg:sticky lg:top-0 lg:translate-x-0 ${isMobileSidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"}`}>
         <div className="flex items-center justify-between mb-8 shrink-0">
           <Link prefetch={false} href="/" className="inline-flex items-center hover:opacity-80 transition-opacity">
             <BrandLockup size={40} variant="pulse" theme="dark" className="brand-surface-sidebar" />

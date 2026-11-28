@@ -3012,3 +3012,12 @@ html.theme-light main header:not(.dashboard-header):not(.nexid-crm-header),
 html[data-theme="light"] main header:not(.dashboard-header):not(.nexid-crm-header) {
   background: transparent !important;
 }
+
+/* Sidebar: thin, quiet scrollbar (the default grey bar read as a layout seam). */
+.dashboard-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+.dashboard-sidebar::-webkit-scrollbar { width: 6px; }
+.dashboard-sidebar::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(148, 163, 184, 0.28); }
+.dashboard-sidebar::-webkit-scrollbar-track { background: transparent; }

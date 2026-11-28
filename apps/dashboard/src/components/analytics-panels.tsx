@@ -58,6 +58,8 @@ type CommercialSignalsPayload = {
 };
 
 type AnalyticsPanelsProps = {
+  /** Single-tenant view: hide platform-wide KPIs (tenants, reseller revenue). */
+  tenantView?: boolean;
   kpis: {
     scans: string;
     validInvalid: string;
@@ -408,7 +410,13 @@ function GamificationGeoOfferStudio({
   );
 }
 
-export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail }: AnalyticsPanelsProps) {
+/** A "no comparison available" note adds noise on every card; show nothing instead. */
+function meaningfulDelta(delta?: string | null) {
+  if (!delta) return undefined;
+  return /^(?:comparativo|comparison)\s*n\/[ad]$/i.test(delta.trim()) ? undefined : delta;
+}
+
+export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail, tenantView = false }: AnalyticsPanelsProps) {
   const [selectedDay, setSelectedDay] = useState<string>("");
   const [riskCategoryFilter, setRiskCategoryFilter] = useState<string>("ALL");
   const [feedSeverityFilter, setFeedSeverityFilter] = useState<string>("all");
@@ -604,15 +612,15 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             <AnalyticsExportActions data={data} />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={kpis.scansDelta} tone="good" />
-          <StatCard label={kpis.validInvalid} value={validityDisplay} delta={kpis.validInvalidDelta} tone="good" />
-          <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={kpis.duplicatesDelta} tone="warn" />
-          <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={kpis.tamperDelta} tone="warn" />
-          <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={extra.activeBatchesDelta} tone="good" />
-          <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={extra.activeTenantsDelta} tone="good" />
-          <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />
-          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={extra.geoDistributionDelta} />
+        <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+          <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
+          <StatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
+          <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
+          <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
+          <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
+          {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
+          {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
+          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
         </div>
 
         <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle="KPIs del scope activo. Sin datos reales, no se inventa actividad.">
@@ -671,15 +679,15 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <AnalyticsExportActions data={data} />
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={kpis.scansDelta} tone="good" />
-        <StatCard label={kpis.validInvalid} value={validityDisplay} delta={kpis.validInvalidDelta} tone="good" />
-        <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={kpis.duplicatesDelta} tone="warn" />
-        <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={kpis.tamperDelta} tone="warn" />
-        <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={extra.activeBatchesDelta} tone="good" />
-        <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={extra.activeTenantsDelta} tone="good" />
-        <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />
-        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={extra.geoDistributionDelta} />
+      <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+        <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
+        <StatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
+        <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
+        <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
+        <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
+        {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
+        {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
+        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
       </div>
 
       <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>

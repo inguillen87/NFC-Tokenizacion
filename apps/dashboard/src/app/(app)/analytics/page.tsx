@@ -173,7 +173,7 @@ async function getAnalytics({
         : payloadSource === "all"
           ? "mixed"
           : "production";
-    return { data: payload, meta, availability: "ready", source: dataSource, detail: `Datos ${dataSource === "demo" ? "demo" : dataSource} confirmados por la fuente de analítica` };
+    return { data: payload, meta, availability: "ready", source: dataSource, detail: `Datos ${dataSource === "demo" ? "de demostración" : dataSource === "production" || dataSource === "real" ? "de producción" : dataSource} confirmados por la fuente de analítica` };
   } catch {
     return {
       data: null,
@@ -261,7 +261,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </form>
       </div>
       {analyticsData.availability === "ready" && analyticsData.data ? (
-        <AnalyticsPanels kpis={kpis} extra={copy.analytics} data={analyticsData.data} mapMode={mapMode} dataSource={analyticsData.source} sourceDetail={analyticsData.detail} />
+        <AnalyticsPanels tenantView={!adminContext.canSelectTenant} kpis={kpis} extra={copy.analytics} data={analyticsData.data} mapMode={mapMode} dataSource={analyticsData.source} sourceDetail={analyticsData.detail} />
       ) : (
         <EnterpriseOpsState
           variant="warning"
