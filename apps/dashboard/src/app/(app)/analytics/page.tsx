@@ -173,7 +173,7 @@ async function getAnalytics({
         : payloadSource === "all"
           ? "mixed"
           : "production";
-    return { data: payload, meta, availability: "ready", source: dataSource, detail: `Datos ${dataSource === "demo" ? "de demostración" : dataSource === "production" || dataSource === "real" ? "de producción" : dataSource} confirmados por la fuente de analítica` };
+    return { data: payload, meta, availability: "ready", source: dataSource, detail: `Datos ${dataSource === "demo" ? "de demostración" : dataSource === "production" ? "de producción" : dataSource === "imported" ? "importados" : dataSource === "mixed" ? "de fuente mixta" : dataSource} confirmados por la fuente de analítica` };
   } catch {
     return {
       data: null,
