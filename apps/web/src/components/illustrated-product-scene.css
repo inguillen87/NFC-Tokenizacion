@@ -413,3 +413,51 @@
     animation: none;
   }
 }
+
+/* Compact use inside the "three moments" journey cards (home / platform). */
+.simple-trust-flow-visual.trust-illustrated {
+  aspect-ratio: 4 / 3 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.trust-illustrated .demo-lab-scene__product { left: 12%; bottom: 14%; top: auto; width: 26%; height: 70%; }
+.trust-illustrated .demo-lab-scene__phone {
+  left: 56%;
+  top: 14%;
+  width: 24%;
+  min-width: 0;
+  max-width: none;
+  border-radius: 0.95rem;
+  padding: 0.24rem;
+}
+.trust-illustrated .demo-lab-scene__screen { border-radius: 0.75rem; }
+.trust-illustrated .demo-lab-scene__notch { top: 0.28rem; height: 0.32rem; }
+.trust-illustrated .demo-lab-scene[data-step="1"] .demo-lab-scene__phone { left: 36%; top: 14%; transform: rotateY(-8deg) rotateZ(-6deg) scale(0.95); }
+.trust-illustrated .demo-lab-scene[data-step="2"] .demo-lab-scene__phone,
+.trust-illustrated .demo-lab-scene[data-step="3"] .demo-lab-scene__phone { left: 52%; top: 9%; transform: rotateY(-4deg) scale(1.04); }
+.trust-illustrated .demo-lab-scene__beam { left: 30%; top: 42%; }
+.trust-illustrated .demo-lab-scene__floor { height: 40%; bottom: -4%; }
+.trust-illustrated .demo-lab-scene__view { gap: 0.2rem; padding: 0 0.3rem; }
+.trust-illustrated .demo-lab-scene__view b { font-size: 0.5rem; line-height: 1.15; }
+.trust-illustrated .demo-lab-scene__view small { display: none; }
+.trust-illustrated .demo-lab-scene__icon,
+.trust-illustrated .demo-lab-scene__seal { width: 1.6rem; height: 1.6rem; }
+.trust-illustrated .demo-lab-scene__icon svg,
+.trust-illustrated .demo-lab-scene__seal svg { width: 0.85rem; height: 0.85rem; }
+.trust-illustrated .demo-lab-scene__view--list { gap: 0.22rem; padding: 0 0.25rem; }
+.trust-illustrated .demo-lab-scene__row { gap: 0.2rem; padding: 0.18rem 0.22rem; border-radius: 0.4rem; font-size: 0.44rem; }
+.trust-illustrated .demo-lab-scene__row svg { width: 0.55rem; height: 0.55rem; }
+
+/* Dark theme: night stage with the same composition. */
+html:is(.theme-dark, [data-theme="dark"]) .demo-lab-scene {
+  background:
+    radial-gradient(60% 55% at 34% 46%, color-mix(in srgb, var(--scene-accent) 26%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 78% 18%, rgb(56 189 248 / 0.16), transparent 70%),
+    linear-gradient(160deg, #0f2733 0%, #0a1c26 55%, #071520 100%);
+}
+html:is(.theme-dark, [data-theme="dark"]) .demo-lab-scene__floor {
+  background-image:
+    linear-gradient(rgb(103 232 249 / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(103 232 249 / 0.14) 1px, transparent 1px);
+}

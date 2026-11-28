@@ -74,26 +74,14 @@ test("selector and shared three-step journey are localized", () => {
   assert.match(journey, /Consulte informação atual/);
 });
 
-test("each industry maps all three phases to deterministic local assets", () => {
-  const expectedAssets = [
-    "wine-journey-01.webp",
-    "wine-journey-02.webp",
-    "wine-journey-03.webp",
-    "packaging-journey-01.webp",
-    "packaging-journey-02.webp",
-    "packaging-journey-03.webp",
-    "agro-journey-01.webp",
-    "agro-journey-02.webp",
-    "agro-journey-03.webp",
-  ];
-
-  assert.match(visuals, /const PHOTO_BY_INDUSTRY: Record<SimpleTrustIndustry, Record<SimpleTrustVisualKind, string>>/);
-  assert.match(visuals, /bottles: PHOTO_BY_KIND/);
-  for (const asset of expectedAssets) {
-    assert.match(visuals, new RegExp(asset.replace(".", "\\.")));
+test("each industry maps all three phases to the shared illustrated scene", () => {
+  assert.match(visuals, /import \{ DemoLabScene \} from "\.\/illustrated-product-scene"/);
+  for (const profile of ['sceneProfile: "wine"', 'sceneProfile: "perfume"', 'sceneProfile: "agrochem"']) {
+    assert.ok(visuals.includes(profile), `${profile} must map an industry to an illustrated product`);
   }
-  assert.match(visuals, /const photoByKind = PHOTO_BY_INDUSTRY\[normalizedIndustry\] \?\? PHOTO_BY_KIND/);
-  assert.match(visuals, /src=\{photoByKind\[kind\]\}/);
+  assert.match(visuals, /const SCENE_STEP: Record<SimpleTrustVisualKind, number> = \{ discover: 0, signal: 1, aftercare: 2 \}/);
+  assert.match(visuals, /<DemoLabScene profile=\{visualMeta\.sceneProfile\} step=\{SCENE_STEP\[kind\]\}/);
+  assert.doesNotMatch(visuals, /\.webp|next\/image|PHOTO_BY_/, "the journey must not depend on product photography");
   assert.match(visuals, /data-trust-industry=\{normalizedIndustry\}/);
 });
 

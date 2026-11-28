@@ -2,16 +2,13 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
-const [home, content, signal, journey, visuals, css, ...packagingAssets] = await Promise.all([
+const [home, content, signal, journey, visuals, css] = await Promise.all([
   readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/landing-content.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/components/hero-immersive-signal.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/simple-trust-industry-journey.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/simple-trust-step-visual.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
-  stat(new URL("../public/landing/connected-journey/packaging-journey-01.webp", import.meta.url)),
-  stat(new URL("../public/landing/connected-journey/packaging-journey-02.webp", import.meta.url)),
-  stat(new URL("../public/landing/connected-journey/packaging-journey-03.webp", import.meta.url)),
 ]);
 
 test("the home hero restores the immersive scene while keeping semantic copy and a labelled illustration", async () => {
@@ -72,10 +69,6 @@ test("packaging is the visible industry and uses the sober Aurora identity asset
   assert.doesNotMatch(journey, /label: "(?:Perfumería|Perfumaria|Perfumery)"/);
   assert.match(journey, /Estuche Aurora/);
   assert.match(visuals, /productId: "estuche-aurora"/);
-  assert.match(visuals, /photoBase: "estuche-aurora-packaging"/);
-  assert.equal(packagingAssets.length, 3);
-  for (const asset of packagingAssets) {
-    assert.ok(asset.size > 20_000, "reviewed packaging artwork must not collapse into a placeholder");
-    assert.ok(asset.size < 100_000, "reviewed packaging artwork must remain web-sized");
-  }
+  assert.match(visuals, /productId: "estuche-aurora", sceneProfile: "perfume"/);
+  assert.doesNotMatch(visuals, /\.webp/, "packaging uses the shared illustrated case, not photography");
 });
