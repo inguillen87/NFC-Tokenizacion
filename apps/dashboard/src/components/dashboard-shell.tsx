@@ -91,6 +91,8 @@ export function ThemeToggle() {
   return <SharedThemeToggle />;
 }
 
+const LOCALE_LABELS: Readonly<Record<string, string>> = { "es-AR": "Español", "pt-BR": "Português", en: "English" };
+
 export function LocaleSwitcher({ value, options }: { value: string; options: readonly string[] }) {
   return (
     <select suppressHydrationWarning
@@ -100,7 +102,7 @@ export function LocaleSwitcher({ value, options }: { value: string; options: rea
       title="Cambiar idioma"
       className="locale-switcher min-h-11 rounded-lg border border-white/10 bg-transparent px-2 py-2 text-xs text-inherit outline-none"
     >
-      {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+      {options.map((opt) => <option key={opt} value={opt}>{LOCALE_LABELS[opt] ?? opt}</option>)}
     </select>
   );
 }
@@ -329,7 +331,12 @@ export function DashboardShellInner({
         ? { title: "Ownership Operations", subtitle: "Polygon and digital twins" }
         : pathname.startsWith("/logistics")
           ? { title: locale === "en" ? "Logistics" : locale === "pt-BR" ? "Logística" : "Logística", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
-          : { title, subtitle };
+          : currentRole !== "super-admin"
+            ? {
+                title: pathname === "/" ? (locale === "en" ? "Control center" : locale === "pt-BR" ? "Centro de controle" : "Centro de control") : (searchableLinks.find((entry) => isActiveRoute(entry.href)) ? taskDestinationLabel(searchableLinks.find((entry) => isActiveRoute(entry.href))!, locale) : title),
+                subtitle: sessionLabel.replace(/^\s*demo\s*[·:—-]?\s*/i, "") || subtitle,
+              }
+            : { title, subtitle };
 
   type SidebarDestinationItem = {
     destination: DashboardDestinationKey;
