@@ -91,6 +91,18 @@ export function ThemeToggle() {
   return <SharedThemeToggle />;
 }
 
+const ROUTE_TITLES_ES: ReadonlyArray<readonly [string, string]> = [
+  ["/billing", "Planes"],
+  ["/subscriptions", "Suscripciones"],
+  ["/supplier-orders", "Pedidos de etiquetas"],
+  ["/mfa", "Seguridad de la cuenta"],
+  ["/users", "Equipo y permisos"],
+  ["/api-keys", "Integraciones"],
+  ["/settings", "Configuración"],
+  ["/tags/", "Pasaporte del tag"],
+  ["/batches/", "Detalle del lote"],
+];
+
 const LOCALE_LABELS: Readonly<Record<string, string>> = { "es-AR": "Español", "pt-BR": "Português", en: "English" };
 
 export function LocaleSwitcher({ value, options }: { value: string; options: readonly string[] }) {
@@ -333,7 +345,7 @@ export function DashboardShellInner({
           ? { title: locale === "en" ? "Logistics" : locale === "pt-BR" ? "Logística" : "Logística", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
           : currentRole !== "super-admin"
             ? {
-                title: pathname === "/" ? (locale === "en" ? "Control center" : locale === "pt-BR" ? "Centro de controle" : "Centro de control") : (searchableLinks.find((entry) => isActiveRoute(entry.href)) ? taskDestinationLabel(searchableLinks.find((entry) => isActiveRoute(entry.href))!, locale) : title),
+                title: pathname === "/" ? (locale === "en" ? "Control center" : locale === "pt-BR" ? "Centro de controle" : "Centro de control") : (searchableLinks.find((entry) => isActiveRoute(entry.href)) ? taskDestinationLabel(searchableLinks.find((entry) => isActiveRoute(entry.href))!, locale) : (locale === "en" ? title : ROUTE_TITLES_ES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? title)),
                 subtitle: sessionLabel.replace(/^\s*demo\s*[·:—-]?\s*/i, "") || subtitle,
               }
             : { title, subtitle };
