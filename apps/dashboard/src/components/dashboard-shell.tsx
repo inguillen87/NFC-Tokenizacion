@@ -326,7 +326,7 @@ export function DashboardShellInner({
     : pathname.startsWith("/demo-lab")
     ? { title: "Demo Mission Control", subtitle: "Tenant demo operations" }
     : pathname.startsWith("/proof")
-      ? { title: "Trust Operations", subtitle: "Evidence and anchors" }
+      ? { title: "Evidencia y titularidad", subtitle: "Operaciones de confianza" }
       : pathname.startsWith("/tokenization")
         ? { title: "Ownership Operations", subtitle: "Polygon and digital twins" }
         : pathname.startsWith("/logistics")

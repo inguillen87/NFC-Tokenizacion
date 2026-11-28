@@ -194,7 +194,7 @@ export default async function LeadsTicketsPage({
         hot: "Hot pipeline",
         feed: "Commercial control room",
         scope: "Current scope",
-        global: "global / multi-tenant",
+        global: "todos los clientes",
         source: "Lead source",
         crmLite: "CRM-lite consolidated",
         opportunities: "Commercial opportunities",
@@ -209,25 +209,25 @@ export default async function LeadsTicketsPage({
           hot: "Pipeline quente",
           feed: "Sala de controle comercial",
           scope: "Escopo atual",
-          global: "global / multi-tenant",
+          global: "todos los clientes",
           source: "Fonte do lead",
           crmLite: "CRM-lite consolidado",
           opportunities: "Oportunidades comerciais",
-          why: "Por que esta vista importa",
+          why: "Por qué esta vista importa",
         }
       : {
           leads: "Prospectos",
           tickets: "Tickets",
           meetings: "Reuniones privadas",
-          orders: "Ordenes",
+          orders: "Órdenes",
           hot: "Pipeline caliente",
           feed: "Sala comercial",
-          scope: "Scope actual",
-          global: "global / multi-tenant",
+          scope: "Cliente",
+          global: "todos los clientes",
           source: "Fuente del lead",
           crmLite: "CRM-lite consolidado",
           opportunities: "Oportunidades comerciales",
-          why: "Por que esta vista importa",
+          why: "Por qué esta vista importa",
         };
   const labels = { ...baseLabels, ...copy.crmAi };
 
@@ -249,10 +249,10 @@ export default async function LeadsTicketsPage({
 
   return (
     <main className="space-y-8">
-      <SectionHeading eyebrow={copy.nav.leadsTickets} title={copy.pages.leadsTickets.title} description={copy.pages.leadsTickets.description} />
+      <SectionHeading eyebrow={locale === "en" ? copy.nav.leadsTickets : locale === "pt-BR" ? "Comercial" : "Comercial"} title={locale === "en" ? copy.pages.leadsTickets.title : locale === "pt-BR" ? "Oportunidades e suporte" : "Oportunidades y soporte"} description={locale === "en" ? copy.pages.leadsTickets.description : locale === "pt-BR" ? "Pedidos comerciais e suporte recebidos pelo assistente e formulários." : "Consultas comerciales y de soporte que llegan por el asistente y los formularios."} />
 
       <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
-        {labels.scope}: <b className="text-cyan-300 font-mono">{tenantScope ? `tenant:${tenantScope}` : labels.global}</b>.
+        {labels.scope}: <b className="text-cyan-300">{tenantScope || labels.global}</b>.
       </section>
 
       {!canManageLeads ? (
