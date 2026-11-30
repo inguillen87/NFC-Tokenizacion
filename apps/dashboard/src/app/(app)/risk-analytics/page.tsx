@@ -29,7 +29,7 @@ const KPI_CARDS: Array<{
   { key: "replay_events", label: "Posibles copias", detail: "Lecturas repetidas o duplicadas detectadas por resultado o regla.", tone: "risk" },
   { key: "invalid_auth_events", label: "Firmas inválidas", detail: "Fallas de firma NFC, etiqueta no registrada, inactiva o revocada.", tone: "risk" },
   { key: "never_scanned_units_lifetime", label: "Nunca escaneadas", detail: "Todo el inventario que coincide con los filtros; no depende del período." },
-  { key: "tamper_events", label: "Sellos abiertos", detail: "Estados electrónicos reportados; no certifican el producto físico.", tone: "risk" },
+  { key: "tamper_events", label: "Manipulación o rotura", detail: "Sellos rotos o abiertos antes de la etapa esperada. La apertura normal después de la compra no cuenta acá.", tone: "risk" },
   { key: "geo_anomalies", label: "Ubicaciones anómalas", detail: "Viajes imposibles o lecturas fuera de la geografía esperada.", tone: "risk" },
   { key: "content_adoption_events", label: "Contenido consultado", detail: "Fichas técnicas, seguridad, EPP, buenas prácticas y capacitación." },
   { key: "cropwise_cta_clicks", label: "CTA Cropwise", detail: "Clicks registrados; no implica integración nativa ni conversión." },
@@ -38,6 +38,8 @@ const KPI_CARDS: Array<{
   { key: "webhook_delivery_rate_pct", label: "Entregas de webhooks", detail: "Entregas exitosas sobre intentos de la empresa en el período." },
   { key: "risk_coverage_pct", label: "Cobertura de riesgo", detail: "Porcentaje de eventos clasificados con el perfil nexID Risk v1." },
 ];
+
+const OPTIONAL_VERTICAL_KPIS = new Set(["content_adoption_events", "cropwise_cta_clicks", "training_completions"]);
 
 const FILTER_KEYS = ["sku", "product", "batch", "lot", "region", "distributor", "riskLevel", "from", "to", "carrier", "limit"] as const;
 
@@ -107,7 +109,8 @@ const RESULT_LABEL: Readonly<Record<string, string>> = {
   INVALID: "No válida", NOT_REGISTERED: "No registrada", NOT_ACTIVE: "No activa", REVOKED: "Revocada", BROKEN: "Etiqueta dañada",
   TAMPER: "Sello abierto o manipulado", TAMPERED: "Sello abierto o manipulado", TAMPER_RISK: "Riesgo de manipulación", OPENED: "Sello abierto",
 };
-const EVENT_TYPE_LABEL: Readonly<Record<string, string>> = { TAP: "Toque NFC", SCAN: "Lectura", UNKNOWN_EVENT: "Evento sin tipo" };
+const EVENT_TYPE_LABEL: Readonly<Record<string, string>> = { TAP: "Toque NFC", TAP_VALID: "Toque NFC válido", TAP_INVALID: "Toque NFC inválido", SCAN: "Lectura", UNKNOWN_EVENT: "Evento sin tipo" };
+const CARRIER_LABEL: Readonly<Record<string, string>> = { ntag424_dna_tt: "NTAG 424 DNA TT (con precinto)", ntag424_dna: "NTAG 424 DNA", ntag215: "NTAG 215", qr: "Código QR" };
 
 export default async function RiskAnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await requireDashboardSession();
@@ -207,8 +210,8 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
       ) : (
         <>
           <section aria-label="KPIs enterprise de riesgo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {KPI_CARDS.map((card) => (
-              <article key={card.key} className={`rounded-2xl border p-4 ${card.tone === "risk" ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
+            {KPI_CARDS.filter((card) => !OPTIONAL_VERTICAL_KPIS.has(card.key) || Number(confirmedPayload.kpis[card.key] || 0) > 0).map((card) => (
+              <article key={card.key} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{card.label}</p>
                 <p className="mt-2 text-3xl font-black text-white">{displayKpi(card.key, confirmedPayload.kpis[card.key])}</p>
                 <p className="mt-2 text-xs leading-5 text-slate-400">{card.detail}</p>
@@ -253,7 +256,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                         <tr key={`${event.id}-${event.created_at}`} className="align-top text-slate-300">
                           <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" })}</td>
                           <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[10px] text-slate-500">{event.unit_reference}</span></td>
-                          <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br />{event.carrier_profile_code || "etiqueta no informada"}</td>
+                          <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br /><span className="text-slate-400">{event.carrier_profile_code ? (CARRIER_LABEL[event.carrier_profile_code] ?? event.carrier_profile_code) : "etiqueta no informada"}</span></td>
                           <td className="px-4 py-3">{event.risk_classified ? <><b className={RISK_TONE[String(event.risk_level || "").toLowerCase()] || "text-white"}>{RISK_LABEL[String(event.risk_level || "").toLowerCase()] ?? event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar</b>}</td>
                           <td className="max-w-md px-4 py-3">{event.triggered_rules?.length ? event.triggered_rules.map((rule) => RULE_LABEL[rule] ?? rule).join(" · ") : "Sin alertas"}<br /><span className="text-slate-400">{event.recommended_action ? (ACTION_LABEL[event.recommended_action] ?? event.recommended_action) : "Sin acción sugerida"}</span></td>
                         </tr>
