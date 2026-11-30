@@ -24,18 +24,18 @@ const KPI_CARDS: Array<{
   detail: string;
   tone?: "default" | "risk" | "good";
 }> = [
-  { key: "valid_taps", label: "Taps válidos", detail: "Mensajes NFC con resultado válido en la ventana.", tone: "good" },
-  { key: "unique_units", label: "Unidades únicas", detail: "Tags o UID hasheados observados; nunca expone UID crudo." },
-  { key: "replay_events", label: "Replay", detail: "Replays y duplicados detectados por resultado o regla.", tone: "risk" },
-  { key: "invalid_auth_events", label: "Auth inválida", detail: "Fallas SUN/CMAC, registro, actividad o revocación.", tone: "risk" },
-  { key: "never_scanned_units_lifetime", label: "Nunca escaneadas", detail: "Inventario lifetime del scope; no depende de la ventana temporal." },
-  { key: "tamper_events", label: "Señales tamper", detail: "Estados electrónicos reportados; no certifican el producto físico.", tone: "risk" },
-  { key: "geo_anomalies", label: "Anomalías geo", detail: "Regla explicable de viaje imposible o anomalía geográfica.", tone: "risk" },
-  { key: "content_adoption_events", label: "Adopción de contenido", detail: "Vistas técnicas, seguridad, PPE, stewardship y training." },
+  { key: "valid_taps", label: "Lecturas válidas", detail: "Toques NFC con firma válida en el período.", tone: "good" },
+  { key: "unique_units", label: "Unidades leídas", detail: "Etiquetas distintas que se leyeron; nunca muestra el UID completo." },
+  { key: "replay_events", label: "Posibles copias", detail: "Lecturas repetidas o duplicadas detectadas por resultado o regla.", tone: "risk" },
+  { key: "invalid_auth_events", label: "Firmas inválidas", detail: "Fallas de firma NFC, etiqueta no registrada, inactiva o revocada.", tone: "risk" },
+  { key: "never_scanned_units_lifetime", label: "Nunca escaneadas", detail: "Todo el inventario que coincide con los filtros; no depende del período." },
+  { key: "tamper_events", label: "Sellos abiertos", detail: "Estados electrónicos reportados; no certifican el producto físico.", tone: "risk" },
+  { key: "geo_anomalies", label: "Ubicaciones anómalas", detail: "Viajes imposibles o lecturas fuera de la geografía esperada.", tone: "risk" },
+  { key: "content_adoption_events", label: "Contenido consultado", detail: "Fichas técnicas, seguridad, EPP, buenas prácticas y capacitación." },
   { key: "cropwise_cta_clicks", label: "CTA Cropwise", detail: "Clicks registrados; no implica integración nativa ni conversión." },
-  { key: "registrations_and_leads", label: "Registros y leads", detail: "Sólo outcomes persistidos por workflows autorizados." },
-  { key: "training_completions", label: "Training completado", detail: "Finalizaciones autoritativas, no clicks de intención." },
-  { key: "webhook_delivery_rate_pct", label: "Salud webhooks", detail: "Entregas exitosas sobre intentos del tenant y ventana." },
+  { key: "registrations_and_leads", label: "Registros y contactos", detail: "Sólo resultados guardados por flujos autorizados." },
+  { key: "training_completions", label: "Capacitaciones completas", detail: "Finalizaciones registradas, no clicks de intención." },
+  { key: "webhook_delivery_rate_pct", label: "Entregas de webhooks", detail: "Entregas exitosas sobre intentos de la empresa en el período." },
   { key: "risk_coverage_pct", label: "Cobertura de riesgo", detail: "Porcentaje de eventos clasificados con el perfil nexID Risk v1." },
 ];
 
