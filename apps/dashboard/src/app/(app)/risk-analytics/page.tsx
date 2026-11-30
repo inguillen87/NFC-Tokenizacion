@@ -78,6 +78,37 @@ async function loadRiskAnalytics(context: Awaited<ReturnType<typeof createAdminP
   };
 }
 
+const RULE_LABEL: Readonly<Record<string, string>> = {
+  REPLAY_SUSPECT: "Posible copia (lectura repetida)",
+  INVALID_SUN_OR_CMAC: "Firma NFC inválida",
+  TAMPER_BEFORE_EXPECTED_SALE_STAGE: "Sello abierto antes de la venta",
+  IMPOSSIBLE_TRAVEL_OR_GEO_ANOMALY: "Ubicación imposible o anómala",
+  EXCESSIVE_SCAN_FREQUENCY: "Demasiadas lecturas seguidas",
+  UNEXPECTED_DEVICE_OR_NETWORK: "Dispositivo o red inesperados",
+  DISTRIBUTOR_OR_REGION_MISMATCH: "Fuera del distribuidor o región esperados",
+  REPEATED_OWNERSHIP_ATTEMPTS: "Intentos repetidos de titularidad",
+  UID_NOT_REGISTERED: "Etiqueta no registrada",
+  TAG_INACTIVE_OR_REVOKED: "Etiqueta inactiva o revocada",
+  BATCH_QUARANTINED: "Lote en cuarentena",
+};
+const ACTION_LABEL: Readonly<Record<string, string>> = {
+  ALLOW_WITH_STANDARD_MONITORING: "Permitir con monitoreo normal",
+  MONITOR_AND_REQUEST_OPERATOR_CONTEXT: "Monitorear y pedir contexto al operador",
+  REQUIRE_PHYSICAL_RESCAN_AND_SECURITY_REVIEW: "Volver a escanear y revisar seguridad",
+  BLOCK_SENSITIVE_ACTIONS_AND_OPEN_INCIDENT: "Bloquear acciones sensibles y abrir incidente",
+  BLOCK_AND_ESCALATE_TO_TENANT_SECURITY: "Bloquear y escalar a seguridad de la empresa",
+};
+const RISK_LABEL: Readonly<Record<string, string>> = { none: "Sin riesgo", low: "Bajo", medium: "Medio", high: "Alto", critical: "Crítico" };
+const RISK_TONE: Readonly<Record<string, string>> = { none: "text-emerald-300", low: "text-emerald-300", medium: "text-amber-300", high: "text-rose-300", critical: "text-rose-300" };
+const RESULT_LABEL: Readonly<Record<string, string>> = {
+  VALID: "Válida", VALID_AUTHENTIC: "Válida", VALID_CLOSED: "Válida · sello cerrado", VALID_OPENED: "Válida · sello abierto",
+  VALID_OPENED_PREVIOUSLY: "Válida · abierto antes", VALID_MANUAL_OPENED: "Válida · apertura declarada", VALID_UNKNOWN_TAMPER: "Válida · sello sin dato",
+  REPLAY_SUSPECT: "Posible copia (repetida)", REPLAY: "Lectura repetida", DUPLICATE: "Duplicada", BLOCKED_REPLAY: "Repetición bloqueada",
+  INVALID: "No válida", NOT_REGISTERED: "No registrada", NOT_ACTIVE: "No activa", REVOKED: "Revocada", BROKEN: "Etiqueta dañada",
+  TAMPER: "Sello abierto o manipulado", TAMPERED: "Sello abierto o manipulado", TAMPER_RISK: "Riesgo de manipulación", OPENED: "Sello abierto",
+};
+const EVENT_TYPE_LABEL: Readonly<Record<string, string>> = { TAP: "Toque NFC", SCAN: "Lectura", UNKNOWN_EVENT: "Evento sin tipo" };
+
 export default async function RiskAnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await requireDashboardSession();
   if (!dashboardCanReadSensitiveRiskAnalytics(
@@ -97,7 +128,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
       <SectionHeading
         eyebrow="Riesgo operativo"
         title="Riesgo explicable"
-        description="Señales multi-tenant con filtros reproducibles, reglas auditables y límites de evidencia visibles. Un tap válido prueba el mensaje NFC; no certifica por sí solo el producto físico."
+        description="Qué lecturas encendieron alertas, por qué regla y qué conviene hacer. Un tap válido prueba el mensaje NFC; no certifica por sí solo el producto físico."
       />
 
       <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
@@ -169,8 +200,8 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
         <EnterpriseOpsState
           variant="error"
           title="Riesgo no está disponible"
-          description={`El upstream no confirmó un dataset válido (${reason || (status ? `HTTP ${status}` : "sin conexión")}). No se muestran ceros falsos.`}
-          checklist={["Confirmar reports.export, events.read_sensitive y scope del tenant.", "Aplicar la migración enterprise 0096 en el entorno destino.", "Reintentar sin ampliar permisos desde el navegador."]}
+          description={`No pudimos calcular el riesgo en este momento, No se muestran ceros falsos. Código: ${reason || (status ? `HTTP ${status}` : "sin conexión")}.`}
+          checklist={["Reintentá en unos minutos.", "Si persiste, avisá a soporte de nexID con el código de arriba.", "Para soporte: confirmar permisos de lectura sensibles y Aplicar la migración enterprise 0096 en el entorno destino."]}
           action={<Link href="/risk-analytics" className="rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-white">Reintentar</Link>}
         />
       ) : (
@@ -186,7 +217,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs leading-5 text-slate-400">
-            <strong className="text-white">Scopes de cálculo:</strong> eventos = filtros y ventana UTC seleccionados; nunca escaneadas = inventario lifetime que coincide con tenant/SKU/producto/batch/región/carrier; webhooks = tenant y ventana temporal; riesgo = únicamente eventos clasificados con nexID Risk v1. Los clicks de CTA no se presentan como conversiones.
+            <strong className="text-white">Cómo se calcula:</strong> los eventos respetan los filtros y el período elegidos (hora UTC); "nunca escaneadas" cuenta todo el inventario que coincide con los filtros de producto, lote y región; las entregas de webhooks usan el período elegido; el riesgo sólo considera eventos clasificados con nexID Risk v1. Los clicks de CTA no se presentan como conversiones.
           </section>
 
           {confirmedPayload.kpis.risk_unscored_events > 0 ? (
@@ -209,22 +240,22 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                   variant="empty"
                   compact
                   title={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_TITLE : "Sin eventos confirmados"}
-                  description={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_DESCRIPTION : "El upstream confirmó cero eventos para este scope; ajustá filtros o realizá un tap autorizado."}
+                  description={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_DESCRIPTION : "No hubo lecturas con estos filtros en el período. Ampliá el período o tocá una etiqueta para registrar una."}
                 />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-xs">
                     <thead className="bg-slate-950/70 text-slate-400">
-                      <tr><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Tenant / BID</th><th className="px-4 py-3">Resultado</th><th className="px-4 py-3">Riesgo</th><th className="px-4 py-3">Reglas / acción</th></tr>
+                      <tr><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">{context.canSelectTenant ? "Empresa / lote" : "Lote"}</th><th className="px-4 py-3">Resultado</th><th className="px-4 py-3">Riesgo</th><th className="px-4 py-3">Reglas / acción</th></tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
                       {confirmedPayload.events.map((event) => (
                         <tr key={`${event.id}-${event.created_at}`} className="align-top text-slate-300">
                           <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR")}</td>
-                          <td className="px-4 py-3"><b className="text-white">{event.tenant_slug}</b><br />{event.bid}<br /><span className="font-mono text-[10px] text-slate-500">{event.unit_reference}</span></td>
-                          <td className="px-4 py-3"><b className="text-white">{event.result || "UNKNOWN"}</b><br />{event.event_type}<br />{event.carrier_profile_code || "carrier no informado"}</td>
-                          <td className="px-4 py-3">{event.risk_classified ? <><b className="text-white">{event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar v1</b>}</td>
-                          <td className="max-w-md px-4 py-3">{event.triggered_rules?.length ? event.triggered_rules.join(", ") : "Sin reglas"}<br /><span className="text-slate-500">{event.recommended_action || "Sin acción informada"}</span></td>
+                          <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[10px] text-slate-500">{event.unit_reference}</span></td>
+                          <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br />{event.carrier_profile_code || "etiqueta no informada"}</td>
+                          <td className="px-4 py-3">{event.risk_classified ? <><b className={RISK_TONE[String(event.risk_level || "").toLowerCase()] || "text-white"}>{RISK_LABEL[String(event.risk_level || "").toLowerCase()] ?? event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar</b>}</td>
+                          <td className="max-w-md px-4 py-3">{event.triggered_rules?.length ? event.triggered_rules.map((rule) => RULE_LABEL[rule] ?? rule).join(" · ") : "Sin alertas"}<br /><span className="text-slate-400">{event.recommended_action ? (ACTION_LABEL[event.recommended_action] ?? event.recommended_action) : "Sin acción sugerida"}</span></td>
                         </tr>
                       ))}
                     </tbody>
@@ -238,10 +269,10 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
               <div className="mt-3 grid gap-2">
                 {confirmedPayload.triggered_rules?.length ? confirmedPayload.triggered_rules.map((item) => (
                   <div key={item.rule} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                    <p className="break-words font-mono text-xs text-amber-100">{item.rule}</p>
+                    <p className="break-words text-xs font-bold text-amber-100">{RULE_LABEL[item.rule] ?? item.rule}</p>{RULE_LABEL[item.rule] ? <p className="break-words font-mono text-[10px] text-slate-500">{item.rule}</p> : null}
                     <p className="mt-1 text-xs text-slate-400">{item.events.toLocaleString("es-AR")} eventos</p>
                   </div>
-                )) : <p className="text-sm text-slate-400">El upstream no reportó reglas disparadas para el scope.</p>}
+                )) : <p className="text-sm text-slate-400">Ninguna regla de riesgo se activó con estos filtros.</p>}
               </div>
             </aside>
           </section>
