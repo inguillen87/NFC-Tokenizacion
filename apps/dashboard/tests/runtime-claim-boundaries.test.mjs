@@ -105,7 +105,7 @@ test("experience policy describes digital evidence instead of physical owner or 
 });
 
 test("Polygon and hash-only proof stay digital and do not assert physical custody", () => {
-  assert.match(settings, /Polygon registra derechos digitales declarados; no prueba propiedad ni custodia fisica/);
+  assert.match(settings, /Polygon registra derechos digitales declarados; no prueba propiedad ni custodia física/);
   assert.match(proof, /Titularidad digital y certificado/);
   assert.match(proof, /No prueba propiedad física/);
   assert.match(proof, /ninguna de las dos acredita por sí sola propiedad, ubicación o custodia física/);

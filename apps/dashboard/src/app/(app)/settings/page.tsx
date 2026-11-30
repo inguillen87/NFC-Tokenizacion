@@ -67,8 +67,8 @@ function tenantNameFromSlug(slug?: string | null) {
 
 function permissionSummary(permissions: string[]) {
   if (permissions.includes("*")) return "Acceso completo";
-  if (!permissions.length) return "Scope limitado";
-  return permissions.slice(0, 3).join(" / ");
+  if (!permissions.length) return "Alcance limitado";
+  return permissions.length === 1 ? "1 permiso asignado" : `${permissions.length} permisos asignados`;
 }
 
 export default async function SettingsPage() {
@@ -95,15 +95,15 @@ export default async function SettingsPage() {
       ? "Google/Clerk SSO verificado; TOTP nexID no disponible"
       : session.mfaVerified
         ? "MFA legacy reportado; migración requerida"
-        : "TOTP nexID no disponible";
+        : "Segundo factor por app todavía no disponible";
   const securityBadgeTone = isClerkSuperAdminSession ? "green" : "amber";
   const setupStatus = session.setupCompleted === false ? "Setup pendiente" : "Setup completo";
-  const workspaceMode = session.role === "super-admin" ? "Global workspace" : "Tenant workspace";
+  const workspaceMode = session.role === "super-admin" ? "Espacio global" : "Espacio de la empresa";
 
   const primaryAction = session.setupCompleted === false && session.role === "tenant-admin"
     ? { href: DASHBOARD_DESTINATIONS.onboarding.href, label: "Completar setup", meta: "Datos base, equipo e integraciones iniciales" }
     : tenantSlug || canOpenDestination("tenants")
-      ? { href: tenantHref, label: "Abrir workspace", meta: "Perfil, alcance y acciones autorizadas del tenant" }
+      ? { href: tenantHref, label: "Abrir perfil de la empresa", meta: "Perfil, alcance y acciones autorizadas de la empresa" }
       : { href: DASHBOARD_DESTINATIONS.overview.href, label: "Volver al dashboard", meta: "La sesión no tiene un tenant navegable asociado" };
 
   const allTiles: SettingsTile[] = [
@@ -111,20 +111,20 @@ export default async function SettingsPage() {
     {
       destination: "proof",
       href: DASHBOARD_DESTINATIONS.proof.href,
-      label: "Proof, IOTA y anchors",
-      eyebrow: "Trust layer",
-      body: "Verificador de hashes, Merkle roots, decoder para explorer y recibos públicos hash-only.",
-      proof: "Auditoria externa sin exponer UIDs, rutas ni datos privados.",
+      label: "Pruebas y anclajes (IOTA)",
+      eyebrow: "Capa de confianza",
+      body: "Verificador de huellas, raíces Merkle, lector para el explorador y recibos públicos que solo exponen la huella.",
+      proof: "Auditoría externa sin exponer UIDs, rutas ni datos privados.",
       tone: "green",
       icon: <FileSearch className="h-5 w-5" />,
     },
     {
       destination: "tokenization",
       href: DASHBOARD_DESTINATIONS.tokenization.href,
-      label: "Polygon ownership",
-      eyebrow: "Ownership",
-      body: "Certificados, claims y titularidad digital según policy, separados de la prueba IOTA.",
-      proof: "Polygon registra derechos digitales declarados; no prueba propiedad ni custodia fisica.",
+      label: "Titularidad en Polygon",
+      eyebrow: "Titularidad",
+      body: "Certificados, reclamos y titularidad digital según la política de la marca, separados de la prueba IOTA.",
+      proof: "Polygon registra derechos digitales declarados; no prueba propiedad ni custodia física.",
       tone: "violet",
       icon: <Network className="h-5 w-5" />,
     },
@@ -132,7 +132,7 @@ export default async function SettingsPage() {
       destination: "demoLab",
       href: DASHBOARD_DESTINATIONS.demoLab.href,
       label: "Demo Lab enterprise",
-      eyebrow: "Sales demo",
+      eyebrow: "Demo comercial",
       body: "Secure Delivery, pharma, agro, proof verifier y mobile flows para explicar valor con simulación y evidencia identificadas.",
       proof: "Ruta comercial para clientes, inversores y C-level.",
       tone: "cyan",
@@ -141,18 +141,18 @@ export default async function SettingsPage() {
     {
       destination: "sdkVision",
       href: DASHBOARD_DESTINATIONS.sdkVision.href,
-      label: "SDK/API integration",
-      eyebrow: "Developers",
+      label: "Integración por SDK y API",
+      eyebrow: "Desarrolladores",
       body: "Guía para conectar taps, ERP, CRM, POS, webhooks, mobile verifier y backend privado.",
-      proof: "Camino técnico desde demo a integracion real.",
+      proof: "Camino técnico desde la demo hasta la integración real.",
       tone: "amber",
       icon: <Terminal className="h-5 w-5" />,
     },
     {
       href: tenantHref,
-      label: tenantSlug ? `Perfil ${tenantName}` : "Directorio de tenants",
-      eyebrow: "Workspace",
-      body: "Perfil, vertical, región, quick actions y playbook ilustrativo de expansión.",
+      label: tenantSlug ? `Perfil ${tenantName}` : "Directorio de empresas",
+      eyebrow: "Espacio de trabajo",
+      body: "Perfil, rubro, región, accesos rápidos y guía ilustrativa de expansión.",
       proof: tenantSlug ? "La cuenta abre en su contexto; el directorio marca sus fixtures." : "El directorio actual es ilustrativo, no una cartera real.",
       tone: "cyan",
       icon: <Building2 className="h-5 w-5" />,
@@ -161,7 +161,7 @@ export default async function SettingsPage() {
       destination: "users",
       href: DASHBOARD_DESTINATIONS.users.href,
       label: "Usuarios y permisos",
-      eyebrow: "IAM",
+      eyebrow: "Accesos",
       body: "Alta, roles, permisos por recurso, reset de acceso y revocación de MFA legacy.",
       proof: "TOTP nuevo permanece bloqueado hasta completar el flujo seguro.",
       tone: "green",
@@ -171,8 +171,8 @@ export default async function SettingsPage() {
       destination: "mfa",
       href: DASHBOARD_DESTINATIONS.mfa.href,
       label: "Seguridad de cuenta",
-      eyebrow: "Security",
-      body: "Estado de sesión, SSO y límites actuales. TOTP nexID está fail-closed y no puede habilitarse desde la UI.",
+      eyebrow: "Seguridad",
+      body: "Estado de la sesión, inicio de sesión único y límites actuales. El segundo factor por app (TOTP) de nexID todavía no se puede activar desde el panel.",
       proof: sessionSecurityLabel,
       tone: securityBadgeTone,
       icon: <ShieldCheck className="h-5 w-5" />,
@@ -242,7 +242,7 @@ export default async function SettingsPage() {
                 <p className="mt-2 text-sm font-bold text-white">{workspaceMode}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Tenant</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Empresa</p>
                 <p className="mt-2 text-sm font-bold text-white">{tenantSlug || "global"}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
