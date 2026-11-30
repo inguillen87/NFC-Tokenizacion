@@ -539,6 +539,8 @@ export function ExecutiveRealtimeCrm({
   const baseMapFollowsTheme = useRef(true);
   const [mapZoom, setMapZoom] = useState(1);
   const [mapArrival, setMapArrival] = useState<RealtimeTapArrival | null>(null);
+  // Escaneos recién llegados: se resaltan unos segundos en la lista y en un aviso.
+  const [freshArrivalIds, setFreshArrivalIds] = useState<string[]>([]);
   const [isMapFullscreen, setIsMapFullscreen] = useState(false);
   const [timeRange, setTimeRange] = useState<TimeRange>("24h");
   const [clock, setClock] = useState("");
@@ -862,6 +864,7 @@ export function ExecutiveRealtimeCrm({
         eventIds: arrivalIds.slice(-8),
         expiresAt: Date.now() + 1_500,
       });
+      setFreshArrivalIds(arrivalIds.slice(-8).map(String));
     }
     if (incidentChanged) void refreshIncidents();
     if (fellBehind) {
@@ -1027,6 +1030,11 @@ export function ExecutiveRealtimeCrm({
 
   const mapLocations=useMemo(()=>filterMapLocations(visibleEvents,locationFilter),[visibleEvents,locationFilter]);
   const mapLocationCounts=useMemo(()=>summarizeMapLocations(visibleEvents),[visibleEvents]);
+  useEffect(() => {
+    if (!freshArrivalIds.length) return;
+    const timer = window.setTimeout(() => setFreshArrivalIds([]), 6_000);
+    return () => window.clearTimeout(timer);
+  }, [freshArrivalIds]);
   const hotspots = useMemo(() => buildHotspots(mapLocations), [mapLocations]);
   const latestEvent = visibleEvents[0] || null;
   const todayLabel = useMemo(() => formatDateInZone(Date.now(), consoleTimezone), [consoleTimezone]);
@@ -1045,6 +1053,14 @@ export function ExecutiveRealtimeCrm({
           ? { label: "Desactualizado", detail: "No se recibió heartbeat ni snapshot en los últimos 20 segundos.", dot: "bg-rose-300", badge: "border-rose-300/30 bg-rose-400/10 text-rose-100" }
           : { label: activeDataSource === "demo" ? "En vivo · demo" : activeDataSource === "mixed" ? "En vivo · fuente mixta" : "En vivo · producción", detail: `Stream event-driven confirmado, sin polling. ${sourcePresentation.detail}`, dot: "bg-emerald-400", badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" };
   const streamDataUnconfirmed = Boolean(dataAvailability !== "ready" || !streamConfirmed || streamIsStale);
+  const liveAgeSeconds = lastUpdateMs ? Math.max(0, Math.round((freshnessNow - lastUpdateMs) / 1000)) : null;
+  const streamLiveLabel = streamHealth.label.startsWith("En vivo") && liveAgeSeconds !== null
+    ? `${streamHealth.label} · ${liveAgeSeconds < 5 ? "ahora" : `hace ${liveAgeSeconds} s`}`
+    : streamHealth.label;
+  const freshArrivalSet = new Set(freshArrivalIds);
+  const latestArrivalEvent = freshArrivalIds.length
+    ? visibleEvents.find((event) => String(event.eventId) === freshArrivalIds[freshArrivalIds.length - 1]) || null
+    : null;
   const mapEvidence = mapEvidencePresentation(activeDataSource, requestTransitionPending || streamDataUnconfirmed);
   const handleExport = () => {
     if (commercialActivityEvents.length === 0) return;
@@ -1320,7 +1336,7 @@ export function ExecutiveRealtimeCrm({
             <div className="nexid-crm-scope-toolbar mb-3 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-3">
                 <h2 className="whitespace-nowrap text-xl font-extrabold tracking-[-0.025em] text-white">Mapa de eventos por capas</h2>
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${streamHealth.badge}`} title={streamHealth.detail}>{streamHealth.label}</span>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold tabular-nums ${streamHealth.badge}`} title={streamHealth.detail}>{streamLiveLabel}</span>
               </div>
               <div className="nexid-crm-filters grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 <select size={1} aria-label="Filtrar lecturas por tenant" title={tenantSession ? "Alcance fijado por la sesión tenant" : "Consultar lecturas del tenant seleccionado"} value={effectiveSelectedTenant} disabled={tenantSession} onChange={(event) => selectTenant(event.target.value)} className="col-span-2 h-12 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20 disabled:cursor-not-allowed disabled:text-slate-400 sm:col-span-1 sm:w-auto sm:min-w-[160px]">
@@ -1443,7 +1459,7 @@ export function ExecutiveRealtimeCrm({
                     const risk = isRealtimeRisk(event.verdict, event.reason);
                     const linkedIncident = incidentsByEventId[String(event.eventId)] || null;
                     return (
-                      <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className="min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" data-testid="open-event-incident-drawer">
+                      <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className={`nexid-crm-event-card ${freshArrivalSet.has(String(event.eventId)) ? "nexid-crm-event-card--new" : ""} border-l-4 ${risk ? "border-l-rose-400" : /OPEN/i.test(String(event.verdict || "")) ? "border-l-amber-300" : authenticated ? "border-l-emerald-400" : "border-l-slate-500"} min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`} data-testid="open-event-incident-drawer">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <p className="min-w-0 text-[11px] leading-4 text-slate-500">{formatReadingDateTime(event, operationalTimeZone)}</p>
                           <span className={`rounded-full border border-white/10 px-2 py-1 text-[10px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${incidentStatusLabel(linkedIncident.status)}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
@@ -1465,6 +1481,22 @@ export function ExecutiveRealtimeCrm({
                 </div>
               </div>
             </div>
+          </div>
+
+          <div aria-live="polite" className="pointer-events-none fixed bottom-6 right-6 z-[60] max-w-sm">
+            {latestArrivalEvent ? (
+              <div key={String(latestArrivalEvent.eventId)} data-testid="crm-new-tap-toast" className="nexid-crm-arrival-toast pointer-events-auto flex items-start gap-3 rounded-2xl border border-emerald-300/30 bg-slate-950/95 p-3.5 shadow-2xl backdrop-blur">
+                <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-black uppercase tracking-[0.14em] text-emerald-200">Nuevo escaneo{freshArrivalIds.length > 1 ? ` · ${freshArrivalIds.length}` : ""}</span>
+                  <span className="mt-0.5 block truncate text-sm font-bold text-white">{latestArrivalEvent.productName?.trim() || "Lectura NFC"}</span>
+                  <span className="block truncate text-xs text-slate-400">{[latestArrivalEvent.city, latestArrivalEvent.country].filter(Boolean).join(", ") || "Ubicación no informada"} · {formatReadingDateTime(latestArrivalEvent, operationalTimeZone)}</span>
+                </span>
+              </div>
+            ) : null}
           </div>
 
           <CrmWindowActivityPanel
