@@ -34,6 +34,18 @@ const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
 };
 
 /** Known API reason phrases, shown in Spanish; anything else stays as sent. */
+const EVENT_SOURCE_LABEL: Readonly<Record<string, string>> = { real: "Escaneo real", production: "Escaneo real", demo: "Demo", seed: "Ejemplo", simulated: "Simulación" };
+
+/** Motivos con sufijo técnico (por ejemplo "tagtamper_opened:4F4F") se leen por su prefijo. */
+function eventReasonLabel(reason: string) {
+  if (EVENT_REASON_LABEL[reason]) return EVENT_REASON_LABEL[reason];
+  const code = reason.split(":")[0].toLowerCase();
+  if (code === "tagtamper_opened" || code === "tagtamper_opened_previously") return "Precinto abierto";
+  if (code === "tagtamper_unconfigured") return "Precinto sin configurar";
+  if (code.startsWith("supplier_payload_manifest_match")) return "Coincide con el manifiesto del proveedor";
+  return reason;
+}
+
 const EVENT_REASON_LABEL: Readonly<Record<string, string>> = {
   "copied URL / replay suspected": "URL copiada / posible repetición",
   sun_ok: "Mensaje SUN verificado",
@@ -99,7 +111,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           title="Acceso restringido al feed sensible"
           description="Esta sesión no tiene la capacidad events.read_sensitive. El servidor no consultó eventos, ubicaciones, dispositivos ni metadata NFC."
           checklist={[
-            "Solicitá la capacidad al administrador del tenant.",
+            "Pedile el permiso al administrador de tu empresa.",
             "Las denegaciones explícitas prevalecen sobre cualquier permiso concedido.",
           ]}
           testId="events-access-denied"
@@ -149,6 +161,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const rows = visibleRows.map(({ raw: row, event }) => ({
     tenant: row.tenantSlug || "-",
     uid: row.uidHex,
+    product: event.productName?.trim() || "—",
     bid: row.bid,
     result: EVENT_RESULT_LABEL[String(row.result || "").toUpperCase()] ?? row.result,
     status: isRealtimeRisk(event.verdict, event.reason)
@@ -161,8 +174,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     authentication: event.authenticationVerified ? "Verificada" : "No confirmada",
     geo: [row.location?.city, row.location?.country].filter((part) => part && !/^(no informad|sin zona)/i.test(String(part))).join(", ") || "—",
     device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^(no informad|unknown$)/i.test(String(part))).join(" · ") || "—",
-    source: row.source,
-    reason: row.reason ? EVENT_REASON_LABEL[row.reason] ?? row.reason : "—",
+    source: EVENT_SOURCE_LABEL[String(row.source || "").toLowerCase()] ?? row.source,
+    reason: row.reason ? eventReasonLabel(row.reason) : "—",
     time: Number.isFinite(Date.parse(row.createdAt)) ? new Date(row.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }) : "No informada",
   }));
 
@@ -232,7 +245,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         title="Eventos de la muestra · hora de Argentina (UTC−03:00)"
         columns={[
           ...(!isTenantAdmin ? [{ key: "tenant", label: copy.tables.events.tenant }] : []),
-          { key: "uid", label: "UID producto" },
+          { key: "product", label: "Producto" },
+          { key: "uid", label: "UID del tag" },
           { key: "bid", label: "Lote" },
           { key: "result", label: copy.tables.events.result },
           { key: "status", label: copy.tables.events.status },
