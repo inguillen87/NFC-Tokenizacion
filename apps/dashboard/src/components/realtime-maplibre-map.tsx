@@ -589,6 +589,11 @@ export function RealtimeMapLibreMap({
         zoom: 3.7,
         attributionControl: false,
         cooperativeGestures: true,
+        locale: {
+          "CooperativeGesturesHandler.WindowsHelpText": "Usá Ctrl + rueda del mouse para hacer zoom en el mapa",
+          "CooperativeGesturesHandler.MacHelpText": "Usá ⌘ + rueda del mouse para hacer zoom en el mapa",
+          "CooperativeGesturesHandler.MobileHelpText": "Usá dos dedos para mover el mapa",
+        },
         fadeDuration: 0,
       });
 

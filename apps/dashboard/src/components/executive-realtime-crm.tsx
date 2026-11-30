@@ -238,21 +238,21 @@ function realtimeSourcePresentation(
   if (source === "demo") {
     return {
       label: "Demo declarada",
-      detail: "Stream de demostracion aislado de produccion.",
+      detail: "Stream de demostración aislado de producción.",
       badge: "border-violet-300/30 bg-violet-400/10 text-violet-100",
     };
   }
   if (source === "mixed") {
     return {
       label: "Fuente mixta",
-      detail: "Vista solicitada con origenes de produccion y demo; no equivale a produccion pura.",
+      detail: "Vista solicitada con orígenes de producción y demo; no equivale a producción pura.",
       badge: "border-amber-300/30 bg-amber-400/10 text-amber-100",
     };
   }
   if (source === "production") {
     return {
-      label: "Produccion",
-      detail: "Solo eventos canonicos real/imported.",
+      label: "Producción",
+      detail: "Solo eventos canónicos reales o importados.",
       badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200",
     };
   }
@@ -300,7 +300,14 @@ function locationSourceLabel(row: TenantTapRealtimeEvent) {
 }
 
 function deviceSummary(row: TenantTapRealtimeEvent) {
-  return [row.deviceLabel, row.deviceOs, row.deviceType].map((item) => String(item || "").trim()).filter(Boolean).join(" · ") || "Dispositivo sin clasificar";
+  const parts: string[] = [];
+  for (const item of [row.deviceLabel, row.deviceOs, row.deviceType]) {
+    const value = String(item || "").trim();
+    const key = value.toLowerCase();
+    if (!value || parts.some((part) => { const known = part.toLowerCase(); return known === key || known.includes(key); })) continue;
+    parts.push(key === "mobile" ? "Móvil" : key === "desktop" ? "Escritorio" : key === "tablet" ? "Tablet" : value);
+  }
+  return parts.join(" · ") || "Dispositivo sin clasificar";
 }
 
 const CRM_ACTIONABLE_INTERACTION_TYPES = new Set(["TAP_VALID", "PROVENANCE_VIEWED"]);
