@@ -489,7 +489,7 @@ export default function RewardsClient({
                 {/* Type Tag */}
                 <div className="absolute bottom-3 left-3">
                   <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[9px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
-                    {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
+                    {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto", VIP_ACCESS: "Acceso VIP", MEMBERSHIP: "Membresía", EVENT: "Evento", GIFT: "Regalo", SHIPPING: "Envío" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
                   </span>
                 </div>
               </div>
