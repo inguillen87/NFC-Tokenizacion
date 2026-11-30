@@ -417,6 +417,27 @@ function meaningfulDelta(delta?: string | null) {
   return /^(?:comparativo|comparison)\s*n\/[ad]$/i.test(delta.trim()) ? undefined : delta;
 }
 
+const COUNTRY_NAME_ES: Record<string, string> = { AR: "Argentina", BR: "Brasil", CL: "Chile", UY: "Uruguay", PY: "Paraguay", BO: "Bolivia", PE: "Perú", CO: "Colombia", MX: "México", US: "Estados Unidos", ES: "España", IT: "Italia", FR: "Francia", DE: "Alemania", GB: "Reino Unido", CN: "China" };
+function GeoBars({ title, rows }: { title: string; rows: Array<{ key: string; label: string; value: number; note: string }> }) {
+  const max = Math.max(1, ...rows.map((row) => row.value));
+  return (
+    <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">{title}</p>
+      {rows.length ? (
+        <ul className="space-y-2.5">
+          {rows.map((row) => (
+            <li key={row.key}>
+              <div className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-slate-200">{row.label}</span><b className="tabular-nums text-slate-100">{row.value.toLocaleString("es-AR")}</b></div>
+              <div className="mt-1 h-1.5 rounded-full bg-slate-700/60"><div className="h-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width] duration-700" style={{ width: `${Math.max(4, Math.round((row.value / max) * 100))}%` }} /></div>
+              {row.note ? <p className="mt-0.5 text-[10px] text-slate-500">{row.note}</p> : null}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-slate-500">Sin lecturas con ubicación en este período.</p>}
+    </div>
+  );
+}
+
 const FEED_RESULT_LABEL: Record<string, string> = {
   VALID: "Válida", VALID_CLOSED: "Válida · sello cerrado", VALID_OPENED: "Válida · precinto abierto", OPENED: "Precinto abierto",
   REPLAY_SUSPECT: "Posible copia (repetida)", DUPLICATE: "Duplicada", INVALID: "Inválida", TAMPER: "Manipulación", TAMPER_RISK: "Riesgo de manipulación",
@@ -787,12 +808,14 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       <div className="grid gap-6 xl:grid-cols-2">
         <OpsPanel title="Distribución geográfica declarada" subtitle="Agregados por red/IP o teléfono: no prueban presencia física en cada ciudad.">
           <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
-              {(countries.length ? countries : [{ country: "--", scans: 0, risk: 0 }]).slice(0, 6).map((c) => <p key={c.country}>{c.country}: <b>{c.scans}</b> · riesgo <b>{c.risk}</b></p>)}
-            </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
-              {(cities.length ? cities : [{ city: "Unknown", country: "--", scans: 0, risk: 0, lastSeen: null }]).slice(0, 6).map((c) => <p key={`${c.city}-${c.country}`}>{c.city}, {c.country}: <b>{c.scans}</b> · {fmtDate(c.lastSeen)}</p>)}
-            </div>
+            <GeoBars
+              title="Países"
+              rows={countries.slice(0, 6).map((c) => ({ key: c.country, label: COUNTRY_NAME_ES[String(c.country).toUpperCase()] ?? c.country, value: Number(c.scans) || 0, note: Number(c.risk) > 0 ? `${c.risk} con riesgo` : "sin riesgo" }))}
+            />
+            <GeoBars
+              title="Ciudades"
+              rows={cities.slice(0, 6).map((c) => ({ key: `${c.city}-${c.country}`, label: `${unknownEs(c.city)}, ${c.country}`, value: Number(c.scans) || 0, note: c.lastSeen ? `última: ${fmtDate(c.lastSeen)}` : "" }))}
+            />
           </div>
         </OpsPanel>
 
