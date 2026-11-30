@@ -6,7 +6,7 @@ export default function DashboardWorkspaceLoading() {
       <EnterpriseOpsState
         variant="loading"
         title="Cargando tu panel"
-        description="Traemos tus datos reales. Mientras esperás, no mostramos valores inventados."
+        description="Traemos tus datos reales. Los datos no se reemplazan por valores simulados durante la espera."
         checklist={["Verificando permisos", "Consultando tus datos", "Preparando gráficos"]}
         testId="dashboard-workspace-loading"
       />
