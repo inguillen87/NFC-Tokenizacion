@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ownerPilotPriorHash} from './owner-pilot-reviewed-sources.mjs';
 
 // Reviewed confirmation-focus successor of c372. Historical overlays/fixtures remain unchanged.
 export const CATALOG_CONFIRMATION_BASE='c372b3bed96a405834dac075060790b8b0a31329';
@@ -14,6 +15,7 @@ export const CATALOG_CONFIRMATION_CHANGED=Object.freeze({
 });
 
 export function catalogConfirmationPriorHash(name,actual){
+ actual=ownerPilotPriorHash(name,actual);
  if(!Object.hasOwn(CATALOG_CONFIRMATION_CHANGED,name))return actual;
  const pin=CATALOG_CONFIRMATION_CHANGED[name];
  assert.equal(actual,pin.after,name+' exact reviewed catalog confirmation increment');

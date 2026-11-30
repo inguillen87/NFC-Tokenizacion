@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {ownerPilotPriorHash} from './owner-pilot-reviewed-sources.mjs';
 
 // Public login and release UI increment on Dashboard production 3eb3e8dc.
 const reviewedSources = new Map([
@@ -29,6 +30,7 @@ const reviewedSources = new Map([
 ]);
 
 export function dashboardEntryPriorHash(path, actual) {
+  actual = ownerPilotPriorHash(path, actual);
   const pin = reviewedSources.get(path);
   if (!pin) return actual;
   const [before, after] = pin;

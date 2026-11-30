@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ownerPilotPriorInventory} from './owner-pilot-reviewed-sources.mjs';
 // Independently reviewed UX increment on the published 60d source. Historical fixtures remain unchanged.
 export const CUSTOMER_FEEDBACK_BASE='60d6827b890a332fb0269146a9eca09997c9dfd0';
 export const CUSTOMER_FEEDBACK_CHANGED=Object.freeze({
@@ -73,6 +74,7 @@ export function customerFeedbackPriorHash(name,actual){
  return pin.before;
 }
 export function customerFeedbackPriorInventory(actual){
+ actual=ownerPilotPriorInventory(actual);
  assert.equal(new Set(actual).size,actual.length,'no duplicate source paths');
  for(const name of Object.keys(CUSTOMER_FEEDBACK_ADDED))assert.equal(actual.filter(value=>value===name).length,1,name+' exactly one reviewed addition');
  return actual.filter(name=>!Object.hasOwn(CUSTOMER_FEEDBACK_ADDED,name));
