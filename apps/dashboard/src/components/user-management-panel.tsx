@@ -54,6 +54,10 @@ export function UserManagementPanel() {
   const [status, setStatus] = useState("");
   const [form, setForm] = useState({ email: "", fullName: "", password: "", role: "", tenantSlug: "" });
   const [editors, setEditors] = useState<UserEditorState>({});
+  const [onlyTenantSlug, setOnlyTenantSlug] = useState("");
+  useEffect(() => {
+    if (onlyTenantSlug && !form.tenantSlug) setForm((current) => ({ ...current, tenantSlug: onlyTenantSlug }));
+  }, [onlyTenantSlug, form.tenantSlug]);
 
   async function load() {
     try {
@@ -64,6 +68,8 @@ export function UserManagementPanel() {
       }
       const nextUsers = data.users as UserRow[];
       setUsers(nextUsers);
+      const tenantSlugs = Array.from(new Set(nextUsers.map((user) => user.tenant_slug).filter((slug): slug is string => typeof slug === "string" && slug.length > 0)));
+      setOnlyTenantSlug(tenantSlugs.length === 1 ? tenantSlugs[0] : "");
       setEditors(Object.fromEntries(nextUsers.map((user) => [user.id, {
         role: normalizeEnterpriseRoleCode(user.role),
         tenantSlug: user.tenant_slug || "",
@@ -246,7 +252,7 @@ export function UserManagementPanel() {
                   </details>
                   {(Array.isArray(user.permissions) && user.permissions.length > 0)
                     || (Array.isArray(user.denied_permissions) && user.denied_permissions.length > 0)
-                    ? <p className="mt-3 text-xs text-slate-500">Este usuario conserva {user.permissions.length} permiso(s) directo(s) y {user.denied_permissions?.length || 0} denegación(es). Guardar el rol no elimina esas excepciones. {selectedRole?.code === "supplier_operator" ? "El perfil de operador limita siempre el acceso a lectura y aclaraciones asignadas, aunque existan permisos anteriores más amplios." : ""}</p>
+                    ? <p className="mt-3 text-xs text-slate-500">Este usuario conserva {user.permissions.length === 1 ? "1 permiso directo" : `${user.permissions.length} permisos directos`} y {(user.denied_permissions?.length || 0) === 1 ? "1 denegación" : `${user.denied_permissions?.length || 0} denegaciones`}. Guardar el rol no elimina esas excepciones. {selectedRole?.code === "supplier_operator" ? "El perfil de operador limita siempre el acceso a lectura y aclaraciones asignadas, aunque existan permisos anteriores más amplios." : ""}</p>
                     : null}
                 </li>
               );
