@@ -36,7 +36,7 @@ function formatDate(value: string | null) {
   if (!value) return "Sin registro";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Sin registro";
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }).format(date);
 }
 
 function shortDigest(value: string | null) {

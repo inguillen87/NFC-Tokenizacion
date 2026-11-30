@@ -251,7 +251,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                     <tbody className="divide-y divide-white/5">
                       {confirmedPayload.events.map((event) => (
                         <tr key={`${event.id}-${event.created_at}`} className="align-top text-slate-300">
-                          <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR")}</td>
+                          <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" })}</td>
                           <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[10px] text-slate-500">{event.unit_reference}</span></td>
                           <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br />{event.carrier_profile_code || "etiqueta no informada"}</td>
                           <td className="px-4 py-3">{event.risk_classified ? <><b className={RISK_TONE[String(event.risk_level || "").toLowerCase()] || "text-white"}>{RISK_LABEL[String(event.risk_level || "").toLowerCase()] ?? event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar</b>}</td>
