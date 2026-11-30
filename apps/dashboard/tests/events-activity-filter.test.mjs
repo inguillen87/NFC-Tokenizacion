@@ -99,7 +99,8 @@ test("risk URL renders only the bounded risk sample and keeps authentication ind
   assert.equal(apiQuery.get("bid"), "LOT-01");
   assert.equal(apiQuery.has("filter"), false, "risk is an explicit refinement of the received sample, not a made-up API parameter");
   assert.deepEqual(result.renderedRows.map((item) => item.uid), ["TEST-2", "TEST-5"]);
-  assert.equal(result.renderedRows[0].status, "Riesgo explícito");
+  // La fila lleva el código (para el color) y la tabla lo muestra como "Riesgo explícito".
+  assert.equal(result.renderedRows[0].status, "RISK");
   assert.equal(result.renderedRows[0].authentication, "Verificada");
   assert.equal(result.renderedRows[0].time, new Date("2026-09-06T01:22:18Z").toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }));
   assert.match(result.html, /hora de Argentina \(UTC−03:00\)/);

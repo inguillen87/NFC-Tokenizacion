@@ -34,6 +34,13 @@ const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
 };
 
 /** Known API reason phrases, shown in Spanish; anything else stays as sent. */
+const EVENT_STATUS_LABEL: Readonly<Record<string, string>> = {
+  RISK: "Riesgo explícito",
+  VALID: "Autenticación verificada",
+  PRODUCT_RECOGNIZED: "Producto reconocido",
+  ACTIVITY: "Actividad",
+};
+
 const EVENT_SOURCE_LABEL: Readonly<Record<string, string>> = { real: "Escaneo real", production: "Escaneo real", demo: "Demo", seed: "Ejemplo", simulated: "Simulación" };
 
 /** Motivos con sufijo técnico (por ejemplo "tagtamper_opened:4F4F") se leen por su prefijo. */
@@ -164,13 +171,14 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     product: event.productName?.trim() || "—",
     bid: row.bid,
     result: EVENT_RESULT_LABEL[String(row.result || "").toUpperCase()] ?? row.result,
+    // Códigos que la tabla sabe colorear (RISK rojo, VALID verde); EVENT_STATUS_LABEL los muestra en castellano.
     status: isRealtimeRisk(event.verdict, event.reason)
-      ? "Riesgo explícito"
+      ? "RISK"
       : event.authenticationVerified
-        ? "Autenticación verificada"
+        ? "VALID"
         : event.productIdentityRecognized
-          ? "Producto reconocido"
-          : "Actividad",
+          ? "PRODUCT_RECOGNIZED"
+          : "ACTIVITY",
     authentication: event.authenticationVerified ? "Verificada" : "No confirmada",
     geo: [row.location?.city, row.location?.country].filter((part) => part && !/^(no informad|sin zona)/i.test(String(part))).join(", ") || "—",
     device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^(no informad|unknown$)/i.test(String(part))).join(" · ") || "—",
@@ -264,7 +272,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         searchPlaceholder={copy.shell.search}
         allFilterLabel={copy.shell.all}
         refreshLabel={copy.shell.refresh}
-        statusMap={copy.statuses}
+        statusMap={{ ...copy.statuses, ...EVENT_STATUS_LABEL }}
       />
       </> : null}
     </main>
