@@ -544,8 +544,8 @@ export function buildUtcHourlyHeatmap(taps: ConsumerNetworkTap[]) {
 }
 
 export function describeProductActivity(product: ConsumerNetworkProduct) {
-  if (product.claimedCount > 0) return "Claims registrados";
-  if (product.savedCount > 0) return "Guardado sin claim";
+  if (product.claimedCount > 0) return "Reclamos registrados";
+  if (product.savedCount > 0) return "Guardado sin reclamar";
   return "Sin actividad registrada";
 }
 

@@ -53,8 +53,8 @@
 }
 
 .header .controls :global(.locale-switcher) {
-  width: 4.75rem;
-  min-width: 4.75rem;
+  width: 6.5rem;
+  min-width: 6.5rem;
   min-height: 2.75rem;
   flex: 0 0 auto;
 }

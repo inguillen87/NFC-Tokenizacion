@@ -26,7 +26,7 @@ test("private ownership metrics require meta.evidence_verified", () => {
   assert.match(ownershipFilter, /readText\(row\.tx_hash\)/);
   assert.match(ownershipFilter, /network\.includes\("polygon"\)\s*\|\|\s*network\.includes\("amoy"\)/);
 
-  const metricStart = proofSource.indexOf('label: "Ownership tx"');
+  const metricStart = proofSource.indexOf('label: "Transacciones de titularidad"');
   const metricEnd = proofSource.indexOf("\n    },", metricStart);
   assert.ok(metricStart >= 0 && metricEnd > metricStart, "private ownership metric must exist");
   const metric = proofSource.slice(metricStart, metricEnd);

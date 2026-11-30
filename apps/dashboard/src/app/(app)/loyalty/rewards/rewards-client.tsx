@@ -405,7 +405,7 @@ export default function RewardsClient({
 
       <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
         <div>
-          Scope operativo: <b className="text-cyan-300 font-mono">{tenantScope ? `tenant:${tenantScope}` : "global / multi-tenant"}</b>
+          Catálogo de: <b className="text-cyan-300">{tenantScope ? (tenantScope === "demobodega" ? "Bodega Balmec" : tenantScope) : "todos los clientes"}</b>
         </div>
         <div className="flex items-center gap-2 text-slate-400">
           <Sparkles className="h-3.5 w-3.5 text-amber-400" />
@@ -482,14 +482,14 @@ export default function RewardsClient({
                         : "bg-cyan-500/20 border-cyan-500/30 text-cyan-400"
                     }`}
                   >
-                    {item.status || "active"}
+                    {({ active: "Activo", paused: "Pausado", draft: "Borrador", archived: "Archivado" } as Record<string, string>)[item.status || "active"] ?? item.status}
                   </span>
                 </div>
                 
                 {/* Type Tag */}
                 <div className="absolute bottom-3 left-3">
                   <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[9px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
-                    {item.type || "EXPERIENCE"}
+                    {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
                   </span>
                 </div>
               </div>

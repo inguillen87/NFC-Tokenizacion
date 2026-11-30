@@ -421,13 +421,13 @@ export default async function ProofPage() {
 
   const metrics: Metric[] = [
     {
-      label: "Anchors registrados",
+      label: "Anclajes registrados",
       value: anchorsResult.ok ? anchors.length : null,
       detail: anchorsResult.ok ? "Total devuelto por el BFF" : "No disponible",
       icon: Database,
     },
     {
-      label: "Anchors confirmados",
+      label: "Anclajes confirmados",
       value: anchorsResult.ok ? confirmedAnchors : null,
       detail: anchorsResult.ok ? "Estado confirmado" : "No disponible",
       icon: BadgeCheck,
@@ -445,7 +445,7 @@ export default async function ProofPage() {
       icon: Hash,
     },
     {
-      label: "Ownership tx",
+      label: "Transacciones de titularidad",
       value: tokenizationResult.ok ? ownershipTxCount : null,
       detail: tokenizationResult.ok ? "Filtradas por meta.evidence_verified, tx_hash y red Polygon/Amoy" : "No disponible",
       icon: Fingerprint,
@@ -479,14 +479,14 @@ export default async function ProofPage() {
     <main className={styles.page} data-testid="proof-trust-operations">
       <header className={styles.pageHeader}>
         <div className={styles.headerCopy}>
-          <span className={styles.eyebrow}><ShieldCheck aria-hidden="true" /> Trust Operations</span>
-          <h1>Consola de evidencia y ownership</h1>
+          <span className={styles.eyebrow}><ShieldCheck aria-hidden="true" /> Operaciones de confianza</span>
+          <h1>Evidencia y titularidad</h1>
           <p>
             Evidencia operativa del tenant, referencias publicas de testnet y responsabilidad de cada red,
             sin combinar fuentes ni asumir disponibilidad.
           </p>
         </div>
-        <nav className={styles.actions} aria-label="Acciones de Trust Operations">
+        <nav className={styles.actions} aria-label="Acciones de evidencia">
           {canWriteProof ? (
             <Link className={`${styles.action} ${styles.primaryAction}`} href={composerHref}>
               <PlusCircle aria-hidden="true" /> Registrar evidencia
@@ -496,10 +496,10 @@ export default async function ProofPage() {
             <FileCheck2 aria-hidden="true" /> Verificador publico <ArrowUpRight aria-hidden="true" />
           </a>
           <a className={styles.action} href={PUBLIC_OWNERSHIP_URL} target="_blank" rel="noreferrer">
-            <Fingerprint aria-hidden="true" /> Ownership <ArrowUpRight aria-hidden="true" />
+            <Fingerprint aria-hidden="true" /> Titularidad <ArrowUpRight aria-hidden="true" />
           </a>
           <Link className={styles.action} href="/tokenization">
-            <Boxes aria-hidden="true" /> Tokenization
+            <Boxes aria-hidden="true" /> Registro digital
           </Link>
           <a className={styles.action} href={PUBLIC_DEMO_LAB_URL} target="_blank" rel="noreferrer">
             <ExternalLink aria-hidden="true" /> Demo Lab

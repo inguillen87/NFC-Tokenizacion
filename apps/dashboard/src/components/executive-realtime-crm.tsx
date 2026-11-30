@@ -414,14 +414,18 @@ function MetricCard({
         </div>
         <span data-testid="crm-metric-delta" className={`max-w-full break-words rounded-full px-2 py-0.5 text-[10px] font-bold ${tone === "red" ? "bg-red-400/10 text-red-300" : "bg-emerald-400/10 text-emerald-300"}`}>{delta}</span>
       </div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <p className="text-[26px] font-black leading-none tracking-[-0.035em] text-white">{value}</p>
-        <p className="pb-0.5 text-[10px] font-medium text-slate-500">ventana activa</p>
+      <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" title="Valor de la ventana activa">
+        <p className="nexid-crm-metric-value text-[30px] font-black leading-none tracking-[-0.04em] text-white tabular-nums">{value}</p>
+        <div className="min-w-0 opacity-90">
+          <MiniSparkline data={data} color={color} dataKey={dataKey} />
+        </div>
       </div>
-      <p className="mt-1.5 min-h-[32px] text-[10.5px] leading-4 text-slate-400">{help}</p>
-      <div className="mt-1">
-        <MiniSparkline data={data} color={color} dataKey={dataKey} />
-      </div>
+      <details className="nexid-crm-metric-help mt-2 text-[10.5px] leading-4 text-slate-400">
+        <summary className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 rounded-md px-1 font-bold text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-full border border-current text-[9px]">i</span>¿Qué mide?
+        </summary>
+        <p className="mt-1">{help}</p>
+      </details>
     </div>
   );
 }
@@ -1029,7 +1033,7 @@ export function ExecutiveRealtimeCrm({
         ? { label: "Sincronizando", detail: "Conexión abierta; esperando la primera confirmación de datos.", dot: "bg-cyan-300", badge: "border-cyan-300/30 bg-cyan-400/10 text-cyan-100" }
         : streamIsStale
           ? { label: "Desactualizado", detail: "No se recibió heartbeat ni snapshot en los últimos 20 segundos.", dot: "bg-rose-300", badge: "border-rose-300/30 bg-rose-400/10 text-rose-100" }
-          : { label: activeDataSource === "demo" ? "En vivo - demo" : activeDataSource === "mixed" ? "En vivo - fuente mixta" : "En vivo - produccion", detail: `Stream event-driven confirmado, sin polling. ${sourcePresentation.detail}`, dot: "bg-emerald-400", badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" };
+          : { label: activeDataSource === "demo" ? "En vivo · demo" : activeDataSource === "mixed" ? "En vivo · fuente mixta" : "En vivo · producción", detail: `Stream event-driven confirmado, sin polling. ${sourcePresentation.detail}`, dot: "bg-emerald-400", badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" };
   const streamDataUnconfirmed = Boolean(dataAvailability !== "ready" || !streamConfirmed || streamIsStale);
   const mapEvidence = mapEvidencePresentation(activeDataSource, requestTransitionPending || streamDataUnconfirmed);
   const handleExport = () => {
@@ -1235,12 +1239,12 @@ export function ExecutiveRealtimeCrm({
           <p>{queryTenantDisplayName} · {TIME_RANGE_OPTIONS.find(option=>option.value===timeRange)?.label} · muestra de hasta 50 eventos · {sourcePresentation.label}. Ubicaciones de lecturas, no seguimiento continuo de activos.</p>
         </section> : (
         <section aria-label="Indicadores operativos de la ventana" className="nexid-crm-kpi-column order-2 min-h-0 space-y-2 overflow-hidden lg:order-1 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 xl:w-96">
-          <div className="flex items-start justify-between gap-3">
-            <span>
-              <h2 className="text-xl font-extrabold tracking-[-0.025em] text-white">Lectura operativa</h2>
-              <p className="mt-0.5 text-xs font-medium leading-5 text-slate-500">Qué pasó, qué es confiable y qué se puede activar ahora.</p>
-            </span>
-            <span className="flex items-center gap-2 text-xs text-slate-400" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> {streamHealth.label}</span>
+          <div>
+            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-[-0.025em] text-white">Lectura operativa</h2>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-medium leading-5 text-slate-500">
+              <span>Qué pasó, qué es confiable y qué se puede activar.</span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-400" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> {streamHealth.label}</span>
+            </p>
           </div>
 
           <div className="nexid-crm-metric-grid grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1307,10 +1311,10 @@ export function ExecutiveRealtimeCrm({
 
         <section className="nexid-crm-workspace order-1 flex min-h-0 flex-col gap-4 lg:order-2 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <div className="nexid-crm-map-stack flex min-h-0 shrink-0 flex-col">
-            <div className="nexid-crm-scope-toolbar mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="nexid-crm-scope-toolbar mb-3 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-extrabold tracking-[-0.025em] text-white">Mapa de eventos por capas</h2>
-                <span className={`rounded-full border px-3 py-1.5 text-xs font-bold ${streamHealth.badge}`} title={streamHealth.detail}>{streamHealth.label}</span>
+                <h2 className="whitespace-nowrap text-xl font-extrabold tracking-[-0.025em] text-white">Mapa de eventos por capas</h2>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${streamHealth.badge}`} title={streamHealth.detail}>{streamHealth.label}</span>
               </div>
               <div className="nexid-crm-filters grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 <select size={1} aria-label="Filtrar lecturas por tenant" title={tenantSession ? "Alcance fijado por la sesión tenant" : "Consultar lecturas del tenant seleccionado"} value={effectiveSelectedTenant} disabled={tenantSession} onChange={(event) => selectTenant(event.target.value)} className="col-span-2 h-12 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20 disabled:cursor-not-allowed disabled:text-slate-400 sm:col-span-1 sm:w-auto sm:min-w-[160px]">
@@ -1348,7 +1352,12 @@ export function ExecutiveRealtimeCrm({
                     ? ["Esperar la respuesta del scope seleccionado", "No usar los indicadores hasta completar la sincronización"]
                     : streamDataUnconfirmed
                       ? ["Esperar reconexión o revisar la fuente antes de decidir", `Última actualización: ${timeAgo(lastUpdateAt)}`]
-                      : ["Ampliar el rango temporal", "Cambiar tenant o realizar un tap NFC de control"]}
+                      : [timeRange === "24h" ? "Revisar el historial completo de lecturas" : "Ampliar el rango temporal", "Cambiar tenant o realizar un tap NFC de control"]}
+                  action={!requestTransitionPending && !streamDataUnconfirmed ? (
+                    <button type="button" data-testid="crm-empty-history-action" title="Abrir el historial completo de eventos del tenant" onClick={() => { if (timeRange !== "24h") { selectTimeRange("24h"); return; } router.push(DASHBOARD_DESTINATIONS.events.href); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                      {timeRange === "24h" ? "Ver historial de lecturas" : "Ver últimas 24h"}
+                    </button>
+                  ) : undefined}
                   testId="crm-realtime-data-state"
                 />}
               </div>

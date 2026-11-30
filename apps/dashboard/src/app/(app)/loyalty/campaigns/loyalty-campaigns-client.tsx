@@ -1157,8 +1157,8 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
     >
       {!allowDemoData&&<Link prefetch={false} href={"/campaigns/review?"+new URLSearchParams(tenantScope?{tenant:tenantScope}:{})} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/40 bg-cyan-950 px-5 py-3 text-sm font-bold text-cyan-100">Revisión, audiencia y presupuesto →</Link>}
       <SectionHeading 
-        eyebrow="IA Comercial" 
-        title="Clientes & campañas" 
+        eyebrow="Clientes y campañas" 
+        title="Campañas por señal" 
         description="Fidelizá a tus consumidores con campañas asistidas, reglas comerciales y un optimizador cuya procedencia se informa en cada resultado."
       />
       <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 shadow-[0_0_30px_rgba(6,182,212,0.06)]">
@@ -1797,7 +1797,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           Editor asistido
           <span
             title={aiProvenance.detail}
-            className={`absolute -top-1.5 -right-2 rounded px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
+            className={`ml-1 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
           >
             {aiProvenance.tabBadge}
           </span>
@@ -1862,7 +1862,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       <div className="flex items-center gap-2 mb-2">
                         {camp.status === "RUNNING" && (
                           <span className="inline-flex px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-wider">
-                            {camp.measurement === "demo_model" ? "ACTIVE DEMO" : "ACTIVE"}
+                            {camp.measurement === "demo_model" ? "ACTIVA · DEMO" : "ACTIVA"}
                           </span>
                         )}
                         {camp.status === "DRAFT" && (

@@ -20,7 +20,7 @@ const LOGOUT_REDIRECT = "/login?logged_out=1";
 
 function LocalDashboardLogoutButton({
   className = DEFAULT_CLASS_NAME,
-  label = "Cerrar sesion segura",
+  label = "Cerrar sesión segura",
   testId = "dashboard-secure-logout",
 }: SecureDashboardLogoutButtonProps) {
   return (
@@ -35,7 +35,7 @@ function LocalDashboardLogoutButton({
 
 function ClerkDashboardLogoutButton({
   className = DEFAULT_CLASS_NAME,
-  label = "Cerrar sesion segura",
+  label = "Cerrar sesión segura",
   onStart,
   pendingLabel = "Cerrando sesion...",
   testId = "dashboard-secure-logout",
