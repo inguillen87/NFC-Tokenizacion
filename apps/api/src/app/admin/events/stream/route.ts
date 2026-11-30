@@ -115,7 +115,7 @@ async function fetchRows(
           e.batch_id,
           e.tag_id,
           COALESCE(
-            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
+            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id::text = e.tag_id::text OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id::text = e.tag_id::text) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
             NULLIF(b.sdm_config->>'product_name', ''),
             NULLIF(b.sdm_config #>> '{sun,product,name}', ''),
             NULLIF(b.sdm_config->>'sku', ''),
@@ -243,7 +243,7 @@ async function fetchRows(
           e.batch_id,
           e.tag_id,
           COALESCE(
-            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
+            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id::text = e.tag_id::text OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id::text = e.tag_id::text) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
             NULLIF(b.sdm_config->>'product_name', ''),
             NULLIF(b.sdm_config #>> '{sun,product,name}', ''),
             NULLIF(b.sdm_config->>'sku', ''),
