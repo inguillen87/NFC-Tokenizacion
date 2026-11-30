@@ -62,6 +62,27 @@ function availabilityCopy(
   return { label: count ? `Producción · ${count}` : "Vacío confirmado", tone: "emerald" };
 }
 
+const SIGNAL_STATUS_LABEL: Record<string, string> = {
+  new: "Nuevo", open: "Abierto", requested: "Solicitado", pending: "Pendiente", contacted: "Contactado", qualified: "Calificado",
+  won: "Ganado", lost: "Perdido", closed: "Cerrado", resolved: "Resuelto", in_progress: "En curso", cancelled: "Cancelado", canceled: "Cancelado", paid: "Pagado", confirmed: "Confirmado",
+};
+const SIGNAL_CHANNEL_LABEL: Record<string, string> = {
+  twilio_whatsapp_campaign: "Campaña de WhatsApp", whatsapp: "WhatsApp", whatsapp_campaign: "Campaña de WhatsApp", web: "Sitio web", web_form: "Formulario web",
+  assistant: "Asistente", chatbot: "Asistente", sun_passport: "Pasaporte del producto", passport: "Pasaporte del producto", email: "Correo", marketplace: "Marketplace",
+};
+const SIGNAL_INTEREST_LABEL: Record<string, string> = {
+  voucher_claim: "Canje de beneficio", reward_claim: "Canje de beneficio", warranty: "Garantía", warranty_claim: "Reclamo de garantía", tasting: "Cata",
+  tour: "Visita", club: "Club", membership: "Membresía", purchase: "Compra", reorder: "Recompra", distributor: "Distribución", partnership: "Alianza comercial", demo: "Demostración",
+};
+function humanSignalCode(value: string | null | undefined, labels: Record<string, string>) {
+  const raw = String(value ?? "").trim();
+  return labels[raw.toLowerCase()] ?? raw;
+}
+function humanSignalTitle(title: string) {
+  const match = /^Interés registrado: (.+)$/.exec(title);
+  return match ? `Interés registrado: ${humanSignalCode(match[1], SIGNAL_INTEREST_LABEL)}` : title;
+}
+
 export function CustomerSignalTimeline({ signals, collections, query = "", ticketEntry }: CustomerSignalTimelineProps) {
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
@@ -184,9 +205,9 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                       <span className={signal.source === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-violet-200" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-emerald-200"}>
                         {signal.source === "demo" ? "Demo" : "Producción"}
                       </span>
-                      {signal.status ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">{signal.status}</span> : null}
+                      {signal.status ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">{humanSignalCode(signal.status, SIGNAL_STATUS_LABEL)}</span> : null}
                     </div>
-                    <h3 className="mt-3 text-lg font-black text-white">{signal.title}</h3>
+                    <h3 className="mt-3 text-lg font-black text-white">{humanSignalTitle(signal.title)}</h3>
                     <p className="mt-1 flex items-center gap-2 text-sm font-bold text-slate-300">
                       <UserRound className="h-4 w-4 text-slate-500" />
                       {signal.subject}
@@ -200,7 +221,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
                       <time dateTime={signal.occurredAt || undefined}>{formatMoment(signal.occurredAt)}</time>
                       {signal.company && signal.company !== signal.subject ? <span>Empresa: {signal.company}</span> : null}
-                      {signal.channel ? <span>Canal informado: {signal.channel}</span> : null}
+                      {signal.channel ? <span>Canal informado: {humanSignalCode(signal.channel, SIGNAL_CHANNEL_LABEL)}</span> : null}
                     </div>
                   </article>
 
@@ -211,7 +232,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                         <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">Responsable informado</dt><dd className="mt-1 text-sm font-bold text-white">{signal.owner}</dd></div>
                       ) : null}
                       {signal.objective ? (
-                        <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{signal.objectiveLabel}</dt><dd className="mt-1 text-sm font-bold text-white">{signal.objective}</dd></div>
+                        <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{signal.objectiveLabel}</dt><dd className="mt-1 text-sm font-bold text-white">{humanSignalCode(signal.objective, SIGNAL_INTEREST_LABEL)}</dd></div>
                       ) : null}
                       {signal.nextAction ? (
                         <div className="rounded-xl border border-cyan-300/20 bg-cyan-400/10 p-3"><dt className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-200"><ArrowRight className="h-3.5 w-3.5" />Próxima acción informada</dt><dd className="mt-1 text-sm font-black text-white">{signal.nextAction}</dd></div>
