@@ -273,7 +273,7 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-black text-white">{selectedMember ? memberLabel(selectedMember) : "Miembro seleccionado"}</p>
-                <p className="mt-1 text-xs text-slate-500">{visibleTimeline.items.length} eventos durables cargados · paginación manual, no tiempo real</p>
+                <p className="mt-1 text-xs text-slate-500">{visibleTimeline.items.length} {visibleTimeline.items.length === 1 ? "evento" : "eventos"} durables cargados · paginación manual, no tiempo real</p>
               </div>
               {visibleTimeline.hasMore ? <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-200">Hay actividad anterior</span> : <span className={visibleTimeline.partial ? "rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-100" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-200"}>{visibleTimeline.partial ? "Cobertura parcial" : "Historial cargado"}</span>}
             </div>

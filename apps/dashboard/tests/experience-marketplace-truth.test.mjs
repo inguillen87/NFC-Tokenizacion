@@ -39,7 +39,7 @@ test("shared experiences panel never promotes empty or failed sources to real re
 });
 
 test("admin experiences treats reviews and taps as governed digital evidence", () => {
-  assert.match(adminExperiencesPage, /habilitadas por policy después de una lectura asociada a evidencia digital/);
+  assert.match(adminExperiencesPage, /que la política de la marca habilita después de una lectura con evidencia digital/);
   assert.match(adminExperiencesPage, /no prueba por sí sola autenticidad, procedencia, uso ni estado físico/);
   assert.match(adminExperiencesPage, /Check-ins registrados/);
   assert.doesNotMatch(adminExperiencesPage, /escaneo de productos auténticos|Check-ins verificados/);

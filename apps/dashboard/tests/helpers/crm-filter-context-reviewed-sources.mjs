@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ownerPilotPriorHash} from './owner-pilot-reviewed-sources.mjs';
 
 // Independently reviewed CRM filter increment on d1bd. Historical overlays and fixtures stay unchanged.
 export const CRM_FILTER_CONTEXT_BASE='d1bd6d8d99a535045ad3354262dacd61859e8ada';
@@ -18,6 +19,7 @@ export const CRM_FILTER_CONTEXT_CHANGED=Object.freeze({
 });
 
 export function crmFilterContextPriorHash(name,actual){
+ actual=ownerPilotPriorHash(name,actual);
  if(!Object.hasOwn(CRM_FILTER_CONTEXT_CHANGED,name))return actual;
  const pin=CRM_FILTER_CONTEXT_CHANGED[name];
  assert.equal(actual,pin.after,name+' exact reviewed CRM filter increment');

@@ -135,7 +135,7 @@ function EventEvidenceCard({ row }: { row: PhysicalTapRow }) {
           <div className="rounded-2xl border border-[var(--taps-border)] bg-[var(--taps-surface)] p-3">
             <p className="text-xs font-black uppercase tracking-[0.13em] text-[var(--taps-muted)]">Momento reportado</p>
             <p className="mt-1 font-semibold text-[var(--taps-text)]">{absoluteDate(row.occurredAt.utc)}</p>
-            <p className="mt-1 text-[var(--taps-muted)]">{row.occurredAt.timezone || "Timezone no informada"}</p>
+            <p className="mt-1 text-[var(--taps-muted)]">{timeZoneLabel(row.occurredAt.timezone)}</p>
           </div>
         </div>
 
@@ -275,6 +275,14 @@ function isPhysicalTapStreamEvent(value: unknown, tenantSlug: string) {
     && streamSource === "production"
     && eventSource === "real"
     && (event.dataProvenance ?? event.data_provenance) === "operational_tap";
+}
+
+function timeZoneLabel(zone: string | null | undefined) {
+  const value = String(zone || "").trim();
+  if (!value) return "Zona horaria no informada";
+  if (/^utc$/i.test(value)) return "Hora UTC";
+  const city = value.split("/").pop()?.replace(/_/g, " ") || value;
+  return `Hora de ${city}`;
 }
 
 export function PhysicalTapsCommandCenter({

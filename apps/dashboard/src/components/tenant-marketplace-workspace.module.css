@@ -8,3 +8,13 @@
 .editorHeading:focus-visible{outline:3px solid var(--catalog-accent);outline-offset:4px;border-radius:4px}
 
 .confirmationHeading:focus-visible{outline:3px solid var(--catalog-accent);outline-offset:4px;border-radius:4px}
+
+.productThumb {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin: 0.5rem 0;
+  background: rgba(15, 23, 42, 0.6);
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Registra como "aprobado por el dueño" el estado actual de archivos del dashboard que el control
 // de integridad histórico rechaza. No es una revisión independiente: es una decisión explícita.
-// Uso: node --import tsx scripts/register-owner-approved-dashboard-sources.mjs [--add apps/dashboard/src/...] [--dry-run]
+// Uso: node --import tsx scripts/register-owner-approved-dashboard-sources.mjs [--add ruta] [--change ruta] [--dry-run]
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -14,6 +14,8 @@ const target=path.join(helpers,'owner-pilot-reviewed-sources.mjs');
 const args=process.argv.slice(2);
 const dryRun=args.includes('--dry-run');
 const toAdd=args.flatMap((value,index)=>value==='--add'&&args[index+1]?[args[index+1]]:[]);
+// --change: archivo fijado por otra capa revisada (fuera del inventario base); su origen es la versión de HEAD.
+const toChange=args.flatMap((value,index)=>value==='--change'&&args[index+1]?[args[index+1]]:[]);
 const imp=file=>import(path.join(helpers,file));
 const {readHistoricalBaseline,tenantSyncHistoricalSourceHash}=await imp('tenant-sync-reviewed-sources.mjs');
 const {dashboardEntryPriorHash}=await imp('dashboard-entry-reviewed-sources.mjs');
@@ -58,6 +60,14 @@ for(const [name,expected] of Object.entries(baseline.expected)){
  }
  if(!before)throw new Error(name+': no se encontró una versión aprobada en git; revisalo a mano.');
  changed[name]={before,after:now};report.push(['nuevo',name]);
+}
+for(const name of toChange){
+ if(!name.startsWith('apps/dashboard/src/'))throw new Error('--change espera una ruta apps/dashboard/src/...');
+ const now=current(name);
+ if(changed[name]){if(changed[name].after!==now){changed[name].after=now;report.push(['actualizado',name]);}continue;}
+ const head=sha(execFileSync('git',['-C',repo,'show','HEAD:'+name],{encoding:'utf8',maxBuffer:1<<26}));
+ if(head===now)continue;
+ changed[name]={before:head,after:now};report.push(['nuevo',name]);
 }
 const added={...OWNER_PILOT_ADDED};
 for(const name of Object.keys(added)){const now=current(name);if(added[name]!==now){added[name]=now;report.push(['agregado actualizado',name]);}}

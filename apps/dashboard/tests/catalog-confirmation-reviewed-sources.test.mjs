@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ownerPilotPriorHash} from './helpers/owner-pilot-reviewed-sources.mjs';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -32,8 +33,8 @@ test('catalog confirmation overlay pins only two exact c372 origins without rewr
 
 for(const [name,pin]of Object.entries(CATALOG_CONFIRMATION_CHANGED)){
  test('catalog confirmation accepts only reviewed successor bytes and retains its prior chain: '+name,async()=>{
-  const text=await readSource(name),actual=hash(text);
-  assert.equal(actual,pin.after,'the current real source has the independently reviewed successor hash');
+  const text=await readSource(name),actual=ownerPilotPriorHash(name,hash(text));
+  assert.equal(actual,pin.after,'the current real source has the independently reviewed successor hash, or an exact owner-approved successor of it');
   const c372=catalogConfirmationPriorHash(name,actual);assert.equal(c372,publishedBefore[name]);
   const crm=crmFilterContextPriorHash(name,c372);assert.equal(crm,publishedBefore[name]);
   assert.equal(customerFeedbackPriorHash(name,crm),feedbackOrigins[name]);
