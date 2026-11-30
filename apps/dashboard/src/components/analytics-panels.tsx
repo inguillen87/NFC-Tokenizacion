@@ -427,7 +427,7 @@ function GeoBars({ title, rows }: { title: string; rows: Array<{ key: string; la
         <ul className="space-y-2.5">
           {rows.map((row) => (
             <li key={row.key}>
-              <div className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-slate-200">{row.label}</span><b className="tabular-nums text-slate-100">{row.value.toLocaleString("es-AR")}</b></div>
+              <div className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-slate-200">{row.label}</span><b className="tabular-nums text-white">{row.value.toLocaleString("es-AR")}</b></div>
               <div className="mt-1 h-1.5 rounded-full bg-slate-700/60"><div className="h-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width] duration-700" style={{ width: `${Math.max(4, Math.round((row.value / max) * 100))}%` }} /></div>
               {row.note ? <p className="mt-0.5 text-[10px] text-slate-500">{row.note}</p> : null}
             </li>
