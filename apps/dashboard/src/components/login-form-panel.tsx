@@ -242,7 +242,7 @@ export function LoginFormPanel({
                 Abrir demo interactiva <ArrowRight aria-hidden="true" size={18} />
               </button>
             </form>
-          ) : <p className={styles.unavailable}>La demo no está habilitada en este entorno. El acceso a tu empresa es independiente.</p>}
+          ) : <a href="https://nexid.lat/sun?demo=1&lang=es-AR" target="_blank" rel="noopener noreferrer" data-testid="login-public-passport-demo" className={styles.demoButton}>Ver un pasaporte de muestra <ArrowRight aria-hidden="true" size={18} /></a>}
         </div>
 
         <details className="dashboard-auth-disclosure rounded-2xl border border-white/10" open={Boolean(authNotice)}>
