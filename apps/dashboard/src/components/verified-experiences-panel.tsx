@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge, Card } from "@product/ui";
+import { ExperienceModerationActions } from "./experience-moderation-actions";
 
 type PanelMode = "overview" | "loyalty" | "marketplace";
 export type ExperienceAvailability = "ready" | "upstream_error" | "unreachable" | "invalid_payload" | "fixture";
@@ -114,6 +115,8 @@ function normalizeExperience(item: VerifiedExperienceItem) {
   const rating = optionalScore(item.rating, 0, 5);
   const trust = optionalScore(item.trust_score, 0, 100);
   return {
+    id: typeof item.id === "string" && /^[0-9a-f-]{36}$/i.test(item.id) ? item.id : null,
+    rawStatus: String(item.moderation_status || ""),
     product: String(item.product_name || item.product || "Producto sin nombre reportado"),
     tenant: String(item.tenant_slug || item.tenant || "Tenant no informado"),
     stars: rating === null ? "Sin rating" : rating.toFixed(1),
@@ -125,7 +128,7 @@ function normalizeExperience(item: VerifiedExperienceItem) {
         : "Sin badge de verificación",
     quote: String(item.body || item.quote || item.title || "Sin comentario publicado."),
     trust,
-    status: String(item.moderation_status || "Estado no informado"),
+    status: ({ pending: "Pendiente de moderación", approved: "Aprobada", rejected: "Rechazada", private: "Privada", needs_brand_response: "Espera respuesta de la marca" } as Record<string, string>)[String(item.moderation_status || "")] ?? String(item.moderation_status || "Estado no informado"),
   };
 }
 
@@ -182,7 +185,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
   const experiences = availability === "ready"
     ? items.slice(0, 3).map(normalizeExperience)
     : availability === "fixture"
-      ? exampleExperiences
+      ? exampleExperiences.map((example) => ({ ...example, id: null as string | null, rawStatus: "" }))
       : [];
   const sourceLabel = availability === "fixture"
     ? "VISTA EJEMPLO"
@@ -255,8 +258,8 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
           </div>
 
           <div className="grid gap-3 lg:grid-cols-3">
-            {experiences.map((experience) => (
-              <article key={`${experience.tenant}-${experience.product}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+            {experiences.map((experience, index) => (
+              <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">{experience.tenant}</p>
@@ -269,10 +272,11 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="rounded-full border border-emerald-300/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-100">{experience.badge}</span>
                   <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[10px] font-bold text-cyan-100">
-                    {experience.trust === null ? "Trust no informado" : `Trust ${experience.trust}/100`}
+                    {experience.trust === null ? "Confianza no informada" : `Confianza ${experience.trust}/100`}
                   </span>
                   <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-slate-300">{experience.status}</span>
                 </div>
+                {availability === "ready" && experience.id ? <ExperienceModerationActions id={experience.id} status={experience.rawStatus} /> : null}
               </article>
             ))}
             {experiences.length === 0 ? (

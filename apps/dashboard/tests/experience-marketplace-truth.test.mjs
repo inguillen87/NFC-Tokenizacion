@@ -30,7 +30,7 @@ test("shared experiences panel never promotes empty or failed sources to real re
   assert.match(experiencesPanel, /availability === "ready"[\s\S]*items\.slice/);
   assert.match(experiencesPanel, /No se muestran reviews de ejemplo/);
   assert.match(experiencesPanel, /Ejemplo de cola de moderación/);
-  assert.match(experiencesPanel, /experience\.trust === null \? "Trust no informado"/);
+  assert.match(experiencesPanel, /experience\.trust === null \? "Confianza no informada"/);
   assert.match(experiencesPanel, /Producto sin nombre reportado/);
   assert.match(experiencesPanel, /Ubicación no reportada/);
   assert.match(experiencesPanel, /Sin badge de verificación/);
