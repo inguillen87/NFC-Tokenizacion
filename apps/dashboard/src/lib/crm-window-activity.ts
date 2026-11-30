@@ -204,3 +204,8 @@ export function buildCrmWindowActivity(
     queue: queue.sort((left, right) => SIGNAL_ORDER[left.signal] - SIGNAL_ORDER[right.signal]),
   };
 }
+
+
+export function crmEventOpened(event: { result?: unknown; verdict?: unknown; eventType?: unknown }) {
+  return [event.result, event.verdict, event.eventType].some((value) => OPENED_RESULTS.has(String(value || "").trim().toUpperCase()));
+}

@@ -36,6 +36,7 @@ import { TenantAccountMenu } from "./tenant-account-menu";
 import { EnterpriseOpsState } from "./enterprise-ops-state";
 import { IncidentEventDrawer } from "./incident-event-drawer";
 import { CrmWindowActivityPanel } from "./crm-window-activity-panel";
+import { crmEventOpened } from "../lib/crm-window-activity";
 import { incidentEventNavigationKey, moveIncidentEventSelection, snapshotIncidentEventSelection, type IncidentEventSelection } from "../lib/incident-event-navigation";
 import { formatReadingDateTime, parseOperationalTimestamp, resolveOperationalTimeZone } from "../lib/operational-reading-time";
 import { PhysicalTapsCommandCenter } from "./physical-taps-command-center";
@@ -1464,14 +1465,16 @@ export function ExecutiveRealtimeCrm({
                     const authenticated = event.authenticationVerified === true;
                     const recognized = event.productIdentityRecognized === true;
                     const risk = isRealtimeRisk(event.verdict, event.reason);
+                    const sealOpened = crmEventOpened(event);
                     const linkedIncident = incidentsByEventId[String(event.eventId)] || null;
                     return (
-                      <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className={`nexid-crm-event-card ${freshArrivalSet.has(String(event.eventId)) ? "nexid-crm-event-card--new" : ""} border-l-4 ${risk ? "border-l-rose-400" : /OPEN/i.test(String(event.verdict || "")) ? "border-l-amber-300" : authenticated ? "border-l-emerald-400" : "border-l-slate-500"} min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`} data-testid="open-event-incident-drawer">
+                      <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className={`nexid-crm-event-card ${freshArrivalSet.has(String(event.eventId)) ? "nexid-crm-event-card--new" : ""} border-l-4 ${risk ? "border-l-rose-400" : sealOpened ? "border-l-amber-300" : authenticated ? "border-l-emerald-400" : "border-l-slate-500"} min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`} data-testid="open-event-incident-drawer">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <p className="min-w-0 text-[11px] leading-4 text-slate-500">{formatReadingDateTime(event, operationalTimeZone)}</p>
                           <span className={`rounded-full border border-white/10 px-2 py-1 text-[10px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${incidentStatusLabel(linkedIncident.status)}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
                         </div>
                         <p className="mt-1.5 text-[15px] font-black tracking-[-0.015em] text-white">{event.productName?.trim() || "Lectura NFC"}</p>
+                        {sealOpened ? <p data-testid="crm-event-seal-opened" className="mt-1 inline-flex rounded-full border border-amber-300/35 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">Precinto abierto reportado</p> : null}
                         {event.city && event.locationSource ? <p className="mt-0.5 text-xs text-slate-300">{event.city}{event.country ? `, ${event.country}` : ""} · {mapLocationDescription(event)}</p> : null}
                         <p className="mt-0.5 font-mono text-[11px] text-slate-400">UID: {event.uidMasked || "no disponible"}</p>
                         <p className="text-xs text-slate-400">{deviceSummary(event)}</p>
