@@ -66,9 +66,9 @@ export function SecureDeliveryOpsConsole({tenantSlug,role,canWrite=false,shipmen
           <label className={styles.field}>Producto o activo<input name="product_name" required maxLength={180} placeholder="Descripción del contenido declarado"/></label>
           <label className={styles.field}>Cantidad<input name="quantity" type="number" required min={1} max={1000000} step={1} defaultValue={1}/></label>
           <label className={styles.field}>Referencia del envío<input name="shipment_code" maxLength={120} placeholder="Se genera si está vacío"/></label>
-          <label className={styles.field}>Pedido / tracking<input name="tracking_number" maxLength={180}/></label>
-          <label className={styles.field}>Origen declarado<input name="origin_address" maxLength={500}/></label>
-          <label className={styles.field}>Destino declarado<input name="destination_address" maxLength={500}/></label>
+          <label className={styles.field}>Pedido / tracking<input name="tracking_number" maxLength={180} placeholder="Ej.: número de guía del correo"/></label>
+          <label className={styles.field}>Origen declarado<input name="origin_address" maxLength={500} placeholder="Ej.: depósito de la bodega, ciudad"/></label>
+          <label className={styles.field}>Destino declarado<input name="destination_address" maxLength={500} placeholder="Ej.: distribuidor o cliente, ciudad"/></label>
           <label className={styles.field}>Código del transportista configurado<input name="carrier_code" maxLength={100} placeholder="Opcional"/></label>
         </>:<>
           <label className={styles.field}>Envío<select value={selected} onChange={event=>setSelected(event.target.value)} required><option value="">Seleccionar envío</option>{created&&!shipments.some(row=>row.id===created.id)&&<option value={created.id}>{created.code||created.id}</option>}{shipments.map(row=><option key={row.id} value={row.id}>{row.code} · {logisticsStatus(row.status)}</option>)}</select></label>
