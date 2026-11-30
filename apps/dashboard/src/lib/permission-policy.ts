@@ -359,9 +359,12 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
     normalizedPath === "tokenization"
     || normalizedPath.startsWith("tokenization/")
     || normalizedPath === "polygon/wallet"
-    || normalizedPath === "product-assets"
   ) {
     return normalizedMethod === "GET" ? "tokenization:read" : "tokenization:write";
+  }
+  // Las imágenes del producto se editan con "Editar producto", no con permisos de emisión.
+  if (normalizedPath === "product-assets") {
+    return normalizedMethod === "GET" ? "tokenization:read" : "batch.product.configure";
   }
   return null;
 }

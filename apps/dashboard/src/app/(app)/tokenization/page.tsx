@@ -2,12 +2,17 @@ import { Boxes, DatabaseZap, Fingerprint, ShieldCheck } from "lucide-react";
 import { SectionHeading } from "@product/ui";
 import { ProductAssetBankPanel } from "../../../components/product-asset-bank-panel";
 import { TokenizationQueuePanel } from "../../../components/tokenization-queue-panel";
-import { dashboardPermissionMatches } from "../../../lib/permission-policy";
+import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches, isDashboardHighImpactCapability } from "../../../lib/permission-policy";
 import { requireDashboardSession } from "../../../lib/session";
 
 export default async function TokenizationPage() {
   const session = await requireDashboardSession("tokenization:read");
   const canWrite = session.role === "super-admin" || dashboardPermissionMatches(session.permissions, "tokenization:write");
+  // Fotos y ficha del producto: "Editar producto" (batch.product.configure) o, como antes, tokenization:write.
+  const canEditProduct = isDashboardHighImpactCapability("batch.product.configure")
+    ? dashboardHighImpactPermissionMatches(session.role, session.permissions, "batch.product.configure", session.deniedPermissions)
+    : dashboardPermissionMatches(session.permissions, "batch.product.configure", session.deniedPermissions);
+  const canWriteAssets = canWrite || session.role === "super-admin" || canEditProduct;
 
   return (
     <main className="space-y-6">
@@ -54,7 +59,7 @@ export default async function TokenizationPage() {
             <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">La imagen, la etiqueta, el modelo 3D y la galería son de tu empresa y de cada tag. No son la prueba criptográfica, pero hacen legible el certificado, la billetera y el marketplace.</p>
           </div>
         </div>
-        <ProductAssetBankPanel canWrite={canWrite} tenantSlug={session.tenantSlug || ""} />
+        <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} />
       </section>
     </main>
   );

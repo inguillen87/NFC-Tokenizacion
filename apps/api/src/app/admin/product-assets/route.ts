@@ -162,7 +162,10 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const auth = await checkAdmin(req);
   if (auth) return auth;
-  const permission = checkAdminPermission(req, "tokenization:write");
+  // Fotos, etiqueta y modelo son contenido del producto: alcanza con "Editar producto"
+  // (batch.product.configure). tokenization:write se mantiene por compatibilidad;
+  // la emisión de certificados sigue protegida por su propio permiso.
+  const permission = checkAdminPermission(req, "batch.product.configure") && checkAdminPermission(req, "tokenization:write");
   if (permission) return permission;
   await Promise.all([ensureSunTenantProfilesSchema(), ensureCarrierProfileSchema()]);
 
