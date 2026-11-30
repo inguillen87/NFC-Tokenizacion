@@ -149,7 +149,7 @@ export function CustomerGrowthCommandCenter({ events, tenantScope, activityTotal
       icon: Sprout,
       title: "Campañas de soporte técnico",
       body: "Abrí el módulo de campañas para revisar su configuración. Este acceso no activa una campaña ni acredita soporte prestado.",
-      metric: `${formatNumber(insights.authenticated)} autenticaciones verificadas`,
+      metric: `${formatNumber(insights.authenticated)} ${insights.authenticated === 1 ? "autenticación verificada" : "autenticaciones verificadas"}`,
       href: "/loyalty/campaigns",
       action: "Abrir campañas",
     },
@@ -157,7 +157,7 @@ export function CustomerGrowthCommandCenter({ events, tenantScope, activityTotal
       icon: Route,
       title: "Revisión de eventos",
       body: "Consultá el listado de eventos y su evidencia disponible. El contexto geográfico por sí solo no prueba desvíos de distribución.",
-      metric: `${formatNumber(insights.risk)} alertas`,
+      metric: `${formatNumber(insights.risk)} ${insights.risk === 1 ? "alerta" : "alertas"}`,
       href: "/events",
       action: "Revisar eventos",
     },
@@ -165,7 +165,7 @@ export function CustomerGrowthCommandCenter({ events, tenantScope, activityTotal
       icon: ClipboardCheck,
       title: "Campañas y consentimiento",
       body: "El seguimiento personal exige actor conocido, membresía activa y consentimiento vigente para el canal. Abrir el módulo no habilita destinatarios ni envíos.",
-      metric: `${formatNumber(insights.productRecognized)} interacciones con producto`,
+      metric: `${formatNumber(insights.productRecognized)} ${insights.productRecognized === 1 ? "interacción con producto" : "interacciones con producto"}`,
       href: "/loyalty/campaigns",
       action: "Abrir campañas",
     },
@@ -324,7 +324,7 @@ export function CustomerGrowthCommandCenter({ events, tenantScope, activityTotal
           {riskInteractions ? (
             <div className={`${styles.warning} p-4 text-xs leading-5`}>
               <p className="flex items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4" /> Eventos para revisar</p>
-              <p className="mt-2">Hay {formatNumber(riskInteractions)} eventos con señal explícita de riesgo. Los eventos neutrales o de ciclo de vida no se cuentan como fallos.</p>
+              <p className="mt-2">{riskInteractions === 1 ? "Hay 1 evento con señal explícita de riesgo." : `Hay ${formatNumber(riskInteractions)} eventos con señal explícita de riesgo.`} Los eventos neutrales o de ciclo de vida no se cuentan como fallos.</p>
             </div>
           ) : null}
         </aside>

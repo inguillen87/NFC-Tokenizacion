@@ -63,7 +63,7 @@ export function buildSetupSteps(input: {
     {
       id: "photos",
       title: "Cargar fotos del producto",
-      detail: completeAssets === null || !input.assets ? "No pudimos consultar las imágenes." : input.assets.length === 0 ? "Todavía no hay tags con ficha de producto." : `${completeAssets} de ${input.assets.length} tags con foto, etiqueta y tag aplicado. Es lo que ve el consumidor al escanear.`,
+      detail: completeAssets === null || !input.assets ? "No pudimos consultar las imágenes." : input.assets.length === 0 ? "Todavía no hay tags con ficha de producto." : `${completeAssets} de ${input.assets.length} {input.assets.length === 1 ? "tag" : "tags"} con foto, etiqueta y tag aplicado. Es lo que ve el consumidor al escanear.`,
       state: completeAssets === null || !input.assets ? "unknown" : input.assets.length > 0 && completeAssets === input.assets.length ? "done" : "pending",
       href: "/tokenization#fotos",
       cta: "Cargar fotos",

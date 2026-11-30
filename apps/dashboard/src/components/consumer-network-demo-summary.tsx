@@ -59,7 +59,7 @@ export function ConsumerNetworkDemoSummary({ taps, members, products, tenantSlug
         ))}
       </div>
       <div className="mt-4 rounded-xl border border-teal-600/20 bg-white/70 p-4 dark:bg-slate-900/70">
-        <p role="status" className="text-sm font-bold">{selectedHour === null ? "Todas las horas" : `${String(selectedHour).padStart(2, "0")}:00–${String(selectedHour).padStart(2, "0")}:59 UTC`} · {selected.length} lecturas ilustrativas</p>
+        <p role="status" className="text-sm font-bold">{selectedHour === null ? "Todas las horas" : `${String(selectedHour).padStart(2, "0")}:00–${String(selectedHour).padStart(2, "0")}:59 UTC`} · {selected.length} {selected.length === 1 ? "lectura" : "lecturas"} ilustrativas</p>
         {selected.length ? <ul className="mt-2 grid gap-2 text-xs text-slate-600 dark:text-slate-300 sm:grid-cols-2">{selected.map((tap) => <li key={tap.eventId}>{formatUtcTimestamp(tap.createdAt)} · Ejemplo simulado</li>)}</ul> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">No hay ejemplos en esta hora. Elegí otra o volvé a ver todas.</p>}
       </div>
     </section>

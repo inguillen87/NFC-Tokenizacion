@@ -26,7 +26,8 @@ function PilotWorkspace({ model }: { model: PilotLaunchpadModel }) {
  const selected = model.state === 'ready' ? model.batches.find(row => row.bid === bid) : undefined;
  useEffect(() => { if (bid) { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }, [bid]);
  const scoped = model.tenant ? `/onboarding?${new URLSearchParams({ tenant: model.tenant })}` : '/onboarding';
- const stamp = model.checkedAt ? `${model.checkedAt.slice(0, 10)} · ${model.checkedAt.slice(11, 19)} UTC` : null;
+ const checkedDate = model.checkedAt ? new Date(model.checkedAt) : null;
+ const stamp = checkedDate && Number.isFinite(checkedDate.getTime()) ? new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' }).format(checkedDate) + ' (hora de Argentina)' : null;
  return <section className={styles.launchpad} data-testid="pilot-launchpad" aria-labelledby="pilot-title">
   <header className={styles.hero}>
    <div><p className={styles.eyebrow}><FileCheck2 aria-hidden="true" /> Puesta en marcha · NexID</p><h1 id="pilot-title">Del lote al pasaporte digital</h1><p>Elegí el lote y abrí la tarea que necesitás. Su expediente conserva el contenido, las unidades y la evidencia de cada etapa.</p></div>
@@ -39,7 +40,7 @@ function PilotWorkspace({ model }: { model: PilotLaunchpadModel }) {
    {model.links.tenants ? <Link prefetch={false} className={styles.button} href={model.links.tenants}>Directorio de empresas</Link> : null}
   </form> : null}
   {model.state !== 'ready' ? <div className={styles.notice} data-testid="pilot-source-notice" role="status"><h2>{copy[model.state][0]}</h2><p>{copy[model.state][1]}</p>{model.tenant ? <Link prefetch={false} className={styles.button} href={scoped}>Volver a consultar lotes</Link> : null}</div> : <>
-   <div className={styles.sectionHeading}><div><h2>Elegí un lote</h2><p data-testid="pilot-count">{number(model.batches.length)} lotes cargados en esta respuesta; no es un total histórico.</p>{stamp ? <p className={styles.muted}>Consulta: <time dateTime={model.checkedAt!}>{stamp}</time>. No es una lectura en vivo.</p> : null}</div><Link prefetch={false} className={styles.button} href={scoped}>Actualizar lotes</Link></div>
+   <div className={styles.sectionHeading}><div><h2>Elegí un lote</h2><p data-testid="pilot-count">{number(model.batches.length)} {model.batches.length === 1 ? "lote cargado" : "lotes cargados"} en esta respuesta; no es un total histórico.</p>{stamp ? <p className={styles.muted}>Consulta: <time dateTime={model.checkedAt!}>{stamp}</time>. No es una lectura en vivo.</p> : null}</div><Link prefetch={false} className={styles.button} href={scoped}>Actualizar lotes</Link></div>
    {!model.batches.length ? <div className={styles.notice} data-testid="pilot-empty">
     <h3>La consulta no devolvió lotes</h3><p>No hay un lote seleccionable en esta respuesta. Revisá el registro de la empresa o su circuito de recepción; abrirlos no crea ni activa unidades.</p>
     {model.links.batches ? <Link prefetch={false} className={styles.button} href={model.links.batches}>Abrir registro de lotes</Link> : null}
@@ -48,7 +49,7 @@ function PilotWorkspace({ model }: { model: PilotLaunchpadModel }) {
     <section className={styles.picker} aria-labelledby="pilot-picker-title">
      <h3 id="pilot-picker-title"><Layers3 aria-hidden="true" /> Lotes de la empresa</h3>
      <label htmlFor="pilot-search"><span className={styles.searchLabel}><Search aria-hidden="true" /> Buscar en esta respuesta</span><input id="pilot-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Producto, lote, SKU o soporte" /></label>
-     <p className={styles.muted} role="status">{visible.length} de {model.batches.length} lotes cargados coinciden.</p>
+     <p className={styles.muted} role="status">{visible.length} de {model.batches.length} {model.batches.length === 1 ? "lote" : "lotes"} cargados coinciden.</p>
      {!visible.length ? <div className={styles.noMatches} data-testid="pilot-no-matches"><p>No hay coincidencias en los lotes cargados.</p><button type="button" className={styles.button} onClick={() => setQuery('')}>Limpiar búsqueda</button></div> : null}
      <ul className={styles.batchList}>{visible.map(row => <li key={row.bid}>
       <button type="button" className={styles.batchChoice} aria-pressed={selected?.bid === row.bid} data-testid="pilot-batch-choice" onClick={() => setBid(row.bid)}>

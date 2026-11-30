@@ -66,7 +66,7 @@ export function CrmWindowActivityPanel({
       ) : (
         <>
           <div className="nexid-crm-activity-summary">
-            <p><strong>{model.total} eventos</strong><span className="nexid-crm-activity-muted"> · Actividad elegible, no audiencia: {model.eligibleActivity}</span></p>
+            <p><strong>{model.total} {model.total === 1 ? "evento" : "eventos"}</strong><span className="nexid-crm-activity-muted"> · Actividad elegible, no audiencia: {model.eligibleActivity}</span></p>
             <button type="button" className="nexid-crm-activity-primary" title="Abrir la lectura más reciente; el detalle navega eventos del mismo tenant" disabled={model.total === 0} onClick={() => model.events[0] && onSelectEvent(model.events[0], model.events)}>
               Ver lecturas <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
