@@ -18,18 +18,18 @@ type EnterpriseRoleProfileRow = {
 };
 
 const ROLE_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
-  tenant_owner: "Responsable máximo del workspace: gobierno del tenant, operación, integraciones y auditoría.",
-  tenant_admin: "Administra la operación diaria del tenant, usuarios delegables y controles de producción autorizados.",
+  tenant_owner: "Responsable máximo de la empresa: gobierno, operación, integraciones y auditoría.",
+  tenant_admin: "Administra la operación diaria de la empresa, su equipo y los controles de producción autorizados.",
   security_analyst: "Investiga eventos, incidentes y evidencia de auditoría sin permisos de mutación operativa.",
-  operations_manager: "Coordina pedidos, manifiestos, Packaging Lab, QA y activación dentro del tenant.",
+  operations_manager: "Coordina pedidos, manifiestos, Packaging Lab, control de calidad y activación de lotes.",
   packaging_operator: "Opera Packaging Lab, manifiestos y reportes sin acceso a custodia de claves ni administración global.",
   marketing_manager: "Consulta reportes y señales comerciales sin modificar seguridad, custodia ni producción.",
   viewer: "Acceso de consulta mínimo, sin capacidades de mutación por defecto.",
-  reseller_admin: "Gestiona pedidos y manifiestos autorizados del canal reseller dentro de su tenant.",
+  reseller_admin: "Gestiona pedidos y manifiestos autorizados de su canal de venta.",
   api_integration: "Identidad no humana reservada para API keys; no puede recibir una sesión de usuario.",
-  super_admin: "Control global de nexID. Debe permanecer fuera de tenants y exige los controles reforzados de la plataforma.",
+  super_admin: "Control global de nexID. Queda fuera de las empresas y exige los controles reforzados de la plataforma.",
   supplier_operator: "Operador interno de NexID: consulta y pide aclaraciones sólo en solicitudes asignadas. Sin claves, conversión ni administración de empresas.",
-  security_operator: "Opera reglas de riesgo, webhooks, proofs y auditoría cuando el delegante posee esas capacidades.",
+  security_operator: "Opera reglas de riesgo, webhooks, evidencia y auditoría cuando quien delega tiene esas capacidades.",
 });
 const ENTERPRISE_CAPABILITY_RE = /^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9][a-z0-9_-]*)+$/;
 

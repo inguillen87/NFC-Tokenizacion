@@ -62,7 +62,7 @@ function pageParams(query: Record<string, string | undefined>, nextPage: number)
 }
 
 const TAG_STATE_LABEL: Readonly<Record<string, string>> = { active: "Activo", inactive: "Inactivo", pending: "Pendiente", blocked: "Bloqueado", revoked: "Revocado", lost: "Perdido", retired: "Retirado" };
-const TOKEN_STATE_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", recording: "Registrando", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
+const TOKEN_STATE_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", recording: "Registrando", reconciling: "Conciliando", submitted: "Enviado", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
 
 export default async function TagsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale } = await getDashboardI18n();

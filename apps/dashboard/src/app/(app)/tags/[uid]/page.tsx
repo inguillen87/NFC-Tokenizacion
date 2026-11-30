@@ -56,7 +56,7 @@ const RESULT_LABEL: Readonly<Record<string, string>> = {
   UNKNOWN: "Sin resultado",
 };
 const STATE_LABEL: Readonly<Record<string, string>> = { active: "Activo", inactive: "Inactivo", pending: "Pendiente", suspended: "Suspendido", blocked: "Bloqueado", revoked: "Revocado", lost: "Perdido", retired: "Retirado" };
-const TOKEN_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", recording: "Registrando", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
+const TOKEN_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", recording: "Registrando", reconciling: "Conciliando", submitted: "Enviado", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
 const SOURCE_LABEL: Readonly<Record<string, string>> = { real: "real", demo: "demo", imported: "importada", sim: "simulada", simulated: "simulada" };
 const REASON_LABEL: Readonly<Record<string, string>> = {
   "copied URL / replay suspected": "URL copiada / posible repetición",
