@@ -232,7 +232,7 @@ const proofFlow = [
   {
     label: "3. Anchor",
     title: "Se agrupa en un Merkle root",
-    body: "Varios hashes se consolidan en un root auditable local o externo, segun politica del tenant.",
+    body: "Varios hashes se consolidan en un root auditable local o externo, segun politica de la marca.",
   },
   {
     label: "4. Recibo publico",
@@ -342,7 +342,7 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
       },
     ],
     proof_layers: [
-      { layer: "nexID", purpose: "Eventos, policies y datos privados permanecen en el tenant.", status: "activo" },
+      { layer: "nexID", purpose: "Eventos, policies y datos privados permanecen en la marca.", status: "activo" },
       { layer: "IOTA", purpose: "Public proof hash-only para auditoria externa.", status: "testnet-ready" },
       { layer: "Polygon", purpose: "Certificado o ownership opcional si el activo lo requiere.", status: "opcional" },
     ],
@@ -675,7 +675,7 @@ function explainProofMemoField(key: string, value: string): DecodedProofField {
     key,
     label: slugToLabel(key),
     value,
-    meaning: "Campo publico del recibo. Su interpretacion depende de la politica del tenant.",
+    meaning: "Campo publico del recibo. Su interpretacion depende de la politica de la marca.",
   };
 }
 

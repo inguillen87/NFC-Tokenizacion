@@ -98,7 +98,7 @@ const pillars = [
   {
     icon: ShieldCheck,
     title: "Claim seguro, no scan oportunista",
-    body: "Leer una etiqueta en góndola no te hace dueño. El ownership exige identidad, evidencia de compra, una lectura reciente aceptada y la política del tenant; el mensaje NFC no prueba propiedad física.",
+    body: "Leer una etiqueta en góndola no te hace dueño. El ownership exige identidad, evidencia de compra, una lectura reciente aceptada y la política de la marca; el mensaje NFC no prueba propiedad física.",
   },
   {
     icon: Webhook,

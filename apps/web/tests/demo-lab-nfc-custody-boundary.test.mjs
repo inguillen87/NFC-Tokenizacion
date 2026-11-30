@@ -9,7 +9,7 @@ test("Demo Lab describes NFC custody as nexID-managed without inventing tenant K
   assert.match(client, /NFC secret material and replay controls managed by nexID/);
   assert.match(client, /segredos NFC e controles de replay gerenciados pela nexID/);
   assert.match(client, /secretos NFC y controles de replay gestionados por nexID/);
-  assert.match(client, /material de custodia NFC y la política del tenant/);
+  assert.match(client, /material de custodia NFC y la política de la marca/);
   assert.doesNotMatch(client, /tenant KMS|KMS del tenant|material KMS|chaves KMS cruas|claves KMS crudas/);
 });
 

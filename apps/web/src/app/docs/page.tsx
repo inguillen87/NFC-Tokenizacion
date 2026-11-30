@@ -787,7 +787,7 @@ export default async function DocsPage() {
               ],
               [
                 "El cliente necesita wallet?",
-                "No. La UX sigue mobile-first. Wallet o custodia son opcionales y dependen de la politica del tenant.",
+                "No. La UX sigue mobile-first. Wallet o custodia son opcionales y dependen de la politica de la marca.",
               ],
               [
                 "NTAG 424 DNA funciona offline?",
@@ -795,7 +795,7 @@ export default async function DocsPage() {
               ],
               [
                 "Podemos crear app o lector offline?",
-                "Si, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys del tenant en una app consumer. El resultado local del mensaje es provisional hasta replay y politica en backend; ownership y garantia requieren evidencia separada.",
+                "Si, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys de la marca en una app consumer. El resultado local del mensaje es provisional hasta replay y politica en backend; ownership y garantia requieren evidencia separada.",
               ],
               [
                 "Datos privados quedan on-chain?",

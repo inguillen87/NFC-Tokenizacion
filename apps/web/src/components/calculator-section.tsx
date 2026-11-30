@@ -320,7 +320,7 @@ const carrierProfiles: Record<AppLocale, CarrierProfile[]> = {
       unit: "USD 0.45-0.75 aprox.",
       fit: "Productos premium, cosmetica, documentos, agro selecto y operaciones con riesgo real de copia.",
       unlocks: "SUN dinamico, CMAC, replay detection, passport y evidencias tecnicas auditables.",
-      policy: "Claim y tokenizacion requieren tap fresco, sesion de consumidor y politica comercial del tenant.",
+      policy: "Claim y tokenizacion requieren tap fresco, sesion de consumidor y politica comercial de la marca.",
       suggestedFor: ["secure"],
     },
     {

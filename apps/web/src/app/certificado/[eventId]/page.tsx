@@ -78,9 +78,9 @@ function blockchainExplainer(token?: NonNullable<CertificatePayload["certificate
     return "En cola: la solicitud esta guardada y se muestra la transaccion cuando Polygon confirme.";
   }
   if (status === "blocked") {
-    return "Protegido: falta un tap fisico fresco o una politica del tenant antes de mintear.";
+    return "Protegido: falta un tap fisico fresco o una politica de la marca antes de mintear.";
   }
-  return "Disponible: el tenant puede habilitar mint despues del claim de ownership.";
+  return "Disponible: la marca puede habilitar mint despues del claim de ownership.";
 }
 
 function firstParam(value: string | string[] | undefined) {
@@ -268,7 +268,7 @@ export default async function PublicCertificatePage({
                       <div>
                         <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Asset demo controlado</p>
                         <p className="mt-2 text-xl font-black text-white">{assetProfile.visualKind}</p>
-                        <p className="mt-2 text-xs leading-5 text-slate-400">Cuando el tenant sube foto real, este certificado, el tap y el marketplace muestran el producto exacto.</p>
+                        <p className="mt-2 text-xs leading-5 text-slate-400">Cuando la marca sube foto real, este certificado, el tap y el marketplace muestran el producto exacto.</p>
                       </div>
                     </div>
                   )}
@@ -370,7 +370,7 @@ export default async function PublicCertificatePage({
                   ["Origen", cert.origin?.label || "Origen registrado", "La marca cargo lote, producto y reglas antes del canal."],
                   ["Tap", `${tap.city || "Ciudad"}${tap.country ? `, ${tap.country}` : ""}`, fmtDate(tap.at)],
                   ["Claim", ownership.ownerLabel || "Estado de ownership disponible", ownership.claimedAt ? `${fmtDate(ownership.claimedAt)} - registro off-chain; no prueba ownerOf.` : "Validacion por email/celular + tap fresco."],
-                  ["Blockchain", token.tokenId ? `Token ${token.tokenId}` : chainLabel(token.status), token.processedAt ? fmtDate(token.processedAt) : "Se muestra tx/hash cuando el tenant ancla en Polygon."],
+                  ["Blockchain", token.tokenId ? `Token ${token.tokenId}` : chainLabel(token.status), token.processedAt ? fmtDate(token.processedAt) : "Se muestra tx/hash cuando la marca ancla en Polygon."],
                 ].map(([label, title, body]) => (
                   <li key={label} className="grid grid-cols-[auto_1fr] gap-3">
                     <span className="mt-1 h-3 w-3 rounded-full bg-emerald-300 shadow-[0_0_18px_rgba(110,231,183,.8)]" />

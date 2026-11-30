@@ -331,7 +331,7 @@ const PANEL_CONTENT: Record<
     context:
       "Este recorrido ilustra como QR/GS1 resuelve identidad declarada, NFC aporta evidencia del mensaje del tag, Polygon puede representar ownership aprobado e IOTA puede anclar hashes seleccionados. No escribe cada tap on-chain y ninguna capa prueba por si sola el objeto fisico.",
     value:
-      "Permite explicar una arquitectura DPP enterprise manteniendo PII, documentos y reglas del tenant fuera de la cadena. Las pruebas de red se confirman solo en sus verificadores runtime.",
+      "Permite explicar una arquitectura DPP enterprise manteniendo PII, documentos y reglas de la marca fuera de la cadena. Las pruebas de red se confirman solo en sus verificadores runtime.",
     doc: { label: "Ver modelo DPP", href: "/docs#trust-layers" },
   },
   "sensor-evidence": {
@@ -389,7 +389,7 @@ const PANEL_CONTENT: Record<
     title: "NFC 424 DNA — Toque criptográfico",
     subtitle: "SUN dinámico + UID + control anti-replay",
     context:
-      "El usuario acerca el celular a un NTAG 424 DNA. nexID evalúa SUN/CMAC, UID, contador y política del tenant antes de habilitar garantía, rewards, soporte o reclamo.",
+      "El usuario acerca el celular a un NTAG 424 DNA. nexID evalúa SUN/CMAC, UID, contador y política de la marca antes de habilitar garantía, rewards, soporte o reclamo.",
     value:
       "La capa NFC vincula una interacción digital con el identificador del tag y permite detectar mensajes repetidos, copiados o reproducidos según contador y política, sin exponer secretos del tag ni claves del KMS al navegador.",
     doc: { label: "Ver capa NFC", href: "/docs#trust-layers" },
@@ -509,7 +509,7 @@ const PANEL_CONTENT: Record<
     title: "Zapatillas y Calzado",
     subtitle: "Drop conectado + registro de propiedad + controles anti-fraude",
     context:
-      "El comprador valida el mensaje dinámico del tag al comprar. Si la política del tenant lo permite, puede solicitar un registro digital de propiedad y acceso al club. Esa evidencia no autentica por sí sola el calzado físico.",
+      "El comprador valida el mensaje dinámico del tag al comprar. Si la política de la marca lo permite, puede solicitar un registro digital de propiedad y acceso al club. Esa evidencia no autentica por sí sola el calzado físico.",
     value:
       "Controlá la reventa con evidencia del tag y datos de canal declarados. Cada interacción del drop conectado aporta señales para revisar el canal y entender el comportamiento del comprador.",
     doc: { label: "Ver vertical Calzado", href: "/docs" },
@@ -738,7 +738,7 @@ const HUB_STEPS = [
   {
     icon: ShieldCheck,
     label: "2. Validó tag",
-    body: "nexID valida el mensaje y muestra el estado TT reportado y la política del tenant.",
+    body: "nexID valida el mensaje y muestra el estado TT reportado y la política de la marca.",
   },
   {
     icon: Network,

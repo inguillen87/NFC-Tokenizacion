@@ -390,7 +390,7 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
         { title: "NFC 424 DNA", body: "Mensaje SUN/SDM dinámico por tap, diseñado para resistir copia del mensaje y replay cuando claves, contadores y validación server-side están bien configurados; no es prueba del producto físico.", meta: "Evidencia del tag", icon: Fingerprint },
         { title: "Verificador Offline", body: "El celular o lector evalúa localmente el mensaje y la política disponible. Al conectarse, el servidor confirma el resultado digital.", meta: "Campo", icon: Cpu },
         { title: "Sello Tamper", body: "Reporta un cambio de estado TT para revisión; por sí solo no prueba envase, contenido ni apertura física.", meta: "TT reportado", icon: ShieldCheck },
-        { title: "Polygon", body: "Después de evidencia separada y aprobación del tenant, el comprador puede recibir un registro de propiedad digital. La transacción valida el claim digital, no el objeto físico.", meta: "Propiedad digital", icon: BadgeCheck },
+        { title: "Polygon", body: "Después de evidencia separada y aprobación de la marca, el comprador puede recibir un registro de propiedad digital. La transacción valida el claim digital, no el objeto físico.", meta: "Propiedad digital", icon: BadgeCheck },
         { title: "IOTA", body: "Ancla evidencia seleccionada de cadena como hashes o Merkle roots cuando la política de auditoría lo exige. Los datos privados quedan fuera de blockchain.", meta: "Cadena de Suministro", icon: Network },
         { title: "UHF / IoT", body: "Pallets, cajas y sensores industriales: trazabilidad operacional sin complicar al consumidor.", meta: "Industrial", icon: RadioTower },
       ],
@@ -804,7 +804,7 @@ export function PlainLanguageValueSection({ locale }: { locale: string }) {
         "El registro digital nace con lote, origen y banco visual declarados.",
         "El cliente toca NFC o QR y ve un resultado claro del mensaje y la política: válido, observado o bloqueado.",
         "Después de la compra, evidencia revisada por separado y aprobación explícita pueden habilitar propiedad digital, garantía y beneficios.",
-        "Si el caso lo necesita, el certificado puede registrarse en Polygon y conectarse a wallet o marketplace bajo política del tenant.",
+        "Si el caso lo necesita, el certificado puede registrarse en Polygon y conectarse a wallet o marketplace bajo política de la marca.",
       ],
       note: "El usuario no necesita entender blockchain. La pantalla tiene que explicar que paso, por que importa y cual es el proximo paso.",
     };
@@ -1395,10 +1395,10 @@ export function PremiumIdentitySection({ content, locale }: { content: Content; 
         ["Origen declarado", "Valle de Uco, Mendoza"],
         ["TT reportado", "NTAG 424 DNA TT abierto"],
         ["Token", "Polygon opcional - sujeto a politica y confirmacion RPC"],
-        ["Destinatario digital", "Billetera del comprador o custodia digital del tenant"],
+        ["Destinatario digital", "Billetera del comprador o custodia digital de la marca"],
       ],
       cards: [
-        { title: "Pasaporte de propiedad", body: "Después de evidencia de compra separada y aprobación del tenant, el comprador puede recibir un registro digital vinculado a la referencia declarada y al lote." },
+        { title: "Pasaporte de propiedad", body: "Después de evidencia de compra separada y aprobación de la marca, el comprador puede recibir un registro digital vinculado a la referencia declarada y al lote." },
         { title: "Ciclo de garantía", body: "Garantía, soporte, devolución y servicio se vuelven eventos auditables, no formularios sueltos." },
         { title: "Registros de procedencia", body: "Origen declarado, lote, canal y eventos reportados se muestran como una cronología auditable; no prueban por sí solos la ruta física." },
         { title: "Tienda habilitada", body: "Vouchers, club, reglas de reventa y tokenización premium se activan después del toque cuando la política lo permite." },
@@ -1609,7 +1609,7 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       level: "Ownership",
       promise: isEn ? "Certificates, claims, warranty transfer and premium ownership." : isBr ? "Certificados, claims, transferencia de garantia e ownership premium." : "Certificados, claims, transferencia de garantia y ownership premium.",
       best: isEn ? "Luxury, collectibles, warranty and resale." : isBr ? "Luxo, colecionaveis, garantia e revenda." : "Lujo, coleccionables, garantia y reventa.",
-      risk: isEn ? "Only after fresh tap, validated buyer and tenant approval." : isBr ? "Somente com toque fresco, comprador validado e aprovacao do tenant." : "Solo con tap fresco, comprador validado y aprobacion del tenant.",
+      risk: isEn ? "Only after fresh tap, validated buyer and tenant approval." : isBr ? "Somente com toque fresco, comprador validado e aprovacao do tenant." : "Solo con tap fresco, comprador validado y aprobacion de la marca.",
     },
     {
       name: "IOTA proof layer",
@@ -1689,7 +1689,7 @@ export function MarketplaceNetworkSection({ locale }: { locale: string }) {
   const nodes = [
     { k: "01", title: isEn ? "Simulated tag read" : isBr ? "Leitura simulada" : "Lectura simulada", body: isEn ? "SUN/UID message and reported seal state; no physical-product verdict." : isBr ? "Mensagem SUN/UID e estado informado do lacre; sem veredito sobre o produto físico." : "Mensaje SUN/UID y estado reportado del sello; sin veredicto sobre el producto físico." },
     { k: "02", title: isEn ? "Passport" : isBr ? "Passaporte" : "Pasaporte", body: isEn ? "Declared product record; warranty and ownership require their own evidence." : isBr ? "Registro declarado; garantia e propriedade exigem evidência própria." : "Registro declarado; garantía y propiedad requieren evidencia propia." },
-    { k: "03", title: isEn ? "Club & points" : isBr ? "Clube e pontos" : "Club y puntos", body: isEn ? "Example rewards and vouchers, subject to tenant rules." : isBr ? "Recompensas e vouchers de exemplo, sujeitos às regras do tenant." : "Puntos y vouchers de ejemplo, sujetos a reglas del tenant." },
+    { k: "03", title: isEn ? "Club & points" : isBr ? "Clube e pontos" : "Club y puntos", body: isEn ? "Example rewards and vouchers, subject to tenant rules." : isBr ? "Recompensas e vouchers de exemplo, sujeitos às regras do tenant." : "Puntos y vouchers de ejemplo, sujetos a reglas de la marca." },
     { k: "04", title: isEn ? "Marketplace" : isBr ? "Marketplace" : "Tienda", body: isEn ? "Demo reorder, resale and partner offers; transactions need policy and claim checks." : isBr ? "Recompra, revenda e ofertas demo; transações exigem política e validação do claim." : "Recompra, reventa y ofertas demo; las transacciones requieren política y validación del claim." },
     { k: "05", title: "CRM", body: isEn ? "Simulated leads, tickets and buyer intent; no live customer feed." : isBr ? "Leads, tickets e intenção simulados; sem feed de clientes ao vivo." : "Contactos, casos e intención simulados; sin feed de clientes en vivo." },
   ];

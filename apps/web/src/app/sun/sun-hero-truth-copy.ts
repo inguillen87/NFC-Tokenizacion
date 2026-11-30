@@ -34,7 +34,7 @@ function getSunHeroTraceCopyEs(isDemoPreview: boolean, state: SunHeroTraceState)
   return {
     originSublabel: "Origen declarado",
     originStageLabel: "Origen declarado",
-    originEvidence: "Lote, productor y pasaporte registrados por el tenant",
+    originEvidence: "Lote, productor y pasaporte registrados por la marca",
     originPinLabel: "Origen declarado",
     tapSublabel: "Lectura NFC registrada",
     tapStageLabel: "Lectura NFC",

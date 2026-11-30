@@ -167,10 +167,10 @@ function slotSet(kind: AssetVisualKind, input: ProductAssetInput): ProductAssetS
       id: "product-photo",
       label: productLabel,
       detail: hasImage
-        ? "Imagen cargada por el tenant para tap, Passport, certificado y marketplace; nexID no valida por sí sola el objeto fotografiado."
+        ? "Imagen cargada por la marca para tap, Passport, certificado y marketplace; nexID no valida por sí sola el objeto fotografiado."
         : stockAsset
-          ? `Imagen de banco visual para demo (${stockAsset.sourceLabel}); no representa el producto del tenant.`
-          : "Render de demo hasta que el tenant cargue una imagen declarada.",
+          ? `Imagen de banco visual para demo (${stockAsset.sourceLabel}); no representa el producto de la marca.`
+          : "Render de demo hasta que la marca cargue una imagen declarada.",
       status: hasImage ? "ready" : "demo",
       tone: "photo",
       imageUrl: input.imageUrl || stockAsset?.productImageUrl || null,
@@ -178,7 +178,7 @@ function slotSet(kind: AssetVisualKind, input: ProductAssetInput): ProductAssetS
     {
       id: "front-label",
       label: "Etiqueta frontal",
-      detail: hasLabel ? "Imagen de etiqueta cargada por el tenant para identificar su referencia declarada." : "Pendiente de imagen de etiqueta o packshot declarados.",
+      detail: hasLabel ? "Imagen de etiqueta cargada por la marca para identificar su referencia declarada." : "Pendiente de imagen de etiqueta o packshot declarados.",
       status: hasLabel ? "ready" : "demo",
       tone: "label",
       imageUrl: input.labelImageUrl || null,

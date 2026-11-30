@@ -192,6 +192,6 @@ export function resolveAgroTrustCopy(input: {
     code: text(input.statusCode, 80) || "VERIFICATION_PENDING",
     authenticationLevel: "NFC_SUN_BACKEND_VERDICT",
     title: text(input.label, 160) || "Resultado de autenticidad",
-    summary: text(input.summary, 600) || "El resultado corresponde a esta lectura y a la política activa del tenant.",
+    summary: text(input.summary, 600) || "El resultado corresponde a esta lectura y a la política activa de la marca.",
   };
 }

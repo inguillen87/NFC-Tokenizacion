@@ -12,7 +12,7 @@ export const SUN_DEMO_COPY = {
   journeyDetail: "Preview simulado",
   passportEventLabel: "Se simuló",
   passportEventTitle: "Producto físico de muestra",
-  passportEventBody: "La fixture ilustra cómo se presentarían el chip y la política del tenant después de una lectura real.",
+  passportEventBody: "La fixture ilustra cómo se presentarían el chip y la política de la marca después de una lectura real.",
   passportNowTitle: "Explorar preview",
   passportNowBody: "Podés recorrer la ficha de muestra. Garantía, beneficios y certificado requieren un tap físico y evidencia real.",
   claimIntro: "Esta muestra explica cómo un tap físico y una validación separada del comprador protegerían garantía, beneficios o propiedad.",

@@ -1012,7 +1012,7 @@ export const INDUSTRY_SIM_DETAILS: Record<string, {
     iot: ["Temp: DEMO / sin fuente", "GS1: ejemplo no verificado", "Retorno: sin evento real"],
     steps: [
       { title: "1. Produccion y serializacion", desc: "Flujo demo; requiere manifiesto aprobado" },
-      { title: "2. Distribucion y venta", desc: "Canal demo; requiere eventos del tenant" },
+      { title: "2. Distribucion y venta", desc: "Canal demo; requiere eventos de la marca" },
       { title: "3. Retorno o refill", desc: "Sin operación real ni incentivo habilitado" }
     ],
     detailsTitle: "Ficha de envase",
@@ -2158,7 +2158,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r1",
       query: "Donde puedo devolver este envase y recuperar el deposito?",
-      answer: "El portal muestra puntos de retorno solo si el tenant los cargo como operadores autorizados. nexID valida identidad del envase, estado del ciclo y politica de incentivo antes de liberar el beneficio.",
+      answer: "El portal muestra puntos de retorno solo si la marca los cargo como operadores autorizados. nexID valida identidad del envase, estado del ciclo y politica de incentivo antes de liberar el beneficio.",
       timestamp: "19:41:18",
       tag: "Retorno",
       status: "respondido"
@@ -2192,7 +2192,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-c2",
       query: "¿Tienen convenios de distribución o alianzas exclusivas con cadenas como Sephora o Juleriaque en Latam?",
-      answer: "Sin contrato cargado, nexID no presenta a ninguna cadena como distribuidor oficial. El tenant puede cargar retailers autorizados y beneficios por sucursal; el CRM valida stock, puntos y permisos antes de mostrarlos al consumidor.",
+      answer: "Sin contrato cargado, nexID no presenta a ninguna cadena como distribuidor oficial. La marca puede cargar retailers autorizados y beneficios por sucursal; el CRM valida stock, puntos y permisos antes de mostrarlos al consumidor.",
       timestamp: "18:22:12",
       tag: "Distribución",
       status: "respondido"
@@ -2200,7 +2200,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-c3",
       query: "¿Los componentes y esencias que usan para el fijador cumplen con normativas veganas y libres de crueldad?",
-      answer: "La ficha puede mostrar certificaciones cruelty-free, veganas, REACH u otras solo si el tenant cargó documentos aprobados. nexID no inventa certificaciones ni claims dermatológicos.",
+      answer: "La ficha puede mostrar certificaciones cruelty-free, veganas, REACH u otras solo si la marca cargó documentos aprobados. nexID no inventa certificaciones ni claims dermatológicos.",
       timestamp: "17:40:05",
       tag: "Sostenibilidad",
       status: "respondido"
@@ -2218,7 +2218,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-a2",
       query: "¿Tienen convenios con cooperativas locales en Pergamino o Santa Fe para compras a granel de este lote?",
-      answer: "Las compras a granel y convenios cooperativos se publican solo si el tenant los carga como canales autorizados. nexID valida lote, zona, stock y condiciones antes de mostrar la oferta al productor.",
+      answer: "Las compras a granel y convenios cooperativos se publican solo si la marca los carga como canales autorizados. nexID valida lote, zona, stock y condiciones antes de mostrar la oferta al productor.",
       timestamp: "19:10:15",
       tag: "B2B Lead",
       status: "respondido"
@@ -2244,7 +2244,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-p2",
       query: "¿Tienen alianza o convenio con laboratorios internacionales para asegurar la entrega si hay falta de stock local?",
-      answer: "La red de suministro se muestra solo si el tenant cargó laboratorios, distribuidores y stock autorizado. nexID puede reservar prioridad operativa cuando la política del tenant y la validación del lote lo permitan.",
+      answer: "La red de suministro se muestra solo si la marca cargó laboratorios, distribuidores y stock autorizado. nexID puede reservar prioridad operativa cuando la política de la marca y la validación del lote lo permitan.",
       timestamp: "19:05:32",
       tag: "Cadena de Suministro",
       status: "respondido"
@@ -2252,7 +2252,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-p3",
       query: "¿Este lote ON-88392-A cuenta con cobertura y convenios directos de prepagas como OSDE o Swiss Medical?",
-      answer: "La cobertura se muestra solo si el tenant o pagador cargó convenios vigentes, reglas aprobadas y documentación del lote. nexID puede validar estado y trazabilidad antes de mostrar beneficios.",
+      answer: "La cobertura se muestra solo si la marca o pagador cargó convenios vigentes, reglas aprobadas y documentación del lote. nexID puede validar estado y trazabilidad antes de mostrar beneficios.",
       timestamp: "17:55:40",
       tag: "Descuento VIP",
       status: "respondido"
@@ -2902,20 +2902,20 @@ export function InvestorSnapshotClient() {
           if (q.includes("nota") || q.includes("aroma") || q.includes("olfativa") || q.includes("olor")) {
             reply = "Dato demo no verificado. Cargá la ficha de fragancia aprobada por la marca para informar notas olfativas o concentración.";
           } else if (q.includes("cuidado") || q.includes("piel") || q.includes("crema") || q.includes("sensible")) {
-            reply = "Puedo mostrar ingredientes, advertencias y documentos cargados por el tenant. Las afirmaciones dermatologicas deben venir de la ficha aprobada de la marca.";
+            reply = "Puedo mostrar ingredientes, advertencias y documentos cargados por la marca. Las afirmaciones dermatologicas deben venir de la ficha aprobada de la marca.";
           } else if (q.includes("origen") || q.includes("grasse") || q.includes("donde")) {
             reply = "El origen no está verificado en este demo. Cargá la ficha de trazabilidad y la fuente aprobada por la marca antes de mostrar procedencia o laboratorios.";
           } else if (q.includes("parecido") || q.includes("crema") || q.includes("otro") || q.includes("rutina") || q.includes("combinar")) {
             reply = "Este fallback no recomienda productos ni cuidado dermatológico. Cargá catálogo, ficha aprobada y retailers autorizados; para piel sensible corresponde consulta profesional.";
           } else if (q.includes("convenio") || q.includes("distrib") || q.includes("sephora") || q.includes("juleriaque") || q.includes("tienda")) {
-            reply = "Los convenios se muestran solo si están cargados y aprobados por contrato. El tenant puede habilitar retailers autorizados, puntos y beneficios por sucursal desde el CRM.";
+            reply = "Los convenios se muestran solo si están cargados y aprobados por contrato. La marca puede habilitar retailers autorizados, puntos y beneficios por sucursal desde el CRM.";
           }
         } else if (selectedIndustry === "agro") {
           reply = "Respuesta demo · no hay lote, composición, origen ni canal verificados. Cargá etiqueta, ficha técnica y documentos aprobados antes de responder.";
           if (q.includes("dosis") || q.includes("aplicar") || q.includes("uso") || q.includes("hectarea")) {
-            reply = "La dosis debe leerse desde la ficha tecnica aprobada del tenant y ajustarse por cultivo, zona y operador autorizado.";
+            reply = "La dosis debe leerse desde la ficha tecnica aprobada de la marca y ajustarse por cultivo, zona y operador autorizado.";
           } else if (q.includes("origen") || q.includes("lote") || q.includes("rosario")) {
-            reply = "La ficha puede mostrar laboratorio, despacho, SENASA u otros documentos solo si fueron cargados y aprobados por el tenant.";
+            reply = "La ficha puede mostrar laboratorio, despacho, SENASA u otros documentos solo si fueron cargados y aprobados por la marca.";
           } else if (q.includes("plaga") || q.includes("hongo") || q.includes("enfermedad")) {
             reply = "Las plagas objetivo, degradacion y restricciones se muestran segun documentacion tecnica aprobada; nexID no inventa claims agronomicos.";
           } else if (q.includes("lluvia") || q.includes("viento") || q.includes("clima") || q.includes("lavado")) {
@@ -2934,7 +2934,7 @@ export function InvestorSnapshotClient() {
           } else if (q.includes("resfrio") || q.includes("gripe") || q.includes("tos") || q.includes("tomar") || q.includes("dosis") || q.includes("medico") || q.includes("paracetamol")) {
             reply = "ALERTA: este producto y su composición son datos demo no verificados. No doy indicaciones médicas; consultá el prospecto oficial y a un profesional de salud.";
           } else if (q.includes("convenio") || q.includes("prepaga") || q.includes("cobertura") || q.includes("osde")) {
-            reply = "La cobertura solo se muestra si el tenant o pagador cargo convenios vigentes y reglas aprobadas. nexID puede validar documentacion y estado del lote.";
+            reply = "La cobertura solo se muestra si la marca o pagador cargo convenios vigentes y reglas aprobadas. nexID puede validar documentacion y estado del lote.";
           }
         } else if (selectedIndustry === "eventos") {
           reply = "Respuesta demo · no hay ticket, agenda, accesos ni servicios verificados. Cargá la fuente aprobada por el organizador antes de responder.";
@@ -4063,7 +4063,7 @@ export function InvestorSnapshotClient() {
                 <strong>¿Para qué sirve esta tarjeta Gold digital?</strong> Si hoy vendés únicamente a través de Instagram, dependés de responder mensajes directos y de interacciones manuales. Al incorporar el chip NFC de nexID, cada botella se convierte en un punto de contacto automatizado.
               </p>
               <p>
-                Al escanear el chip con su celular, el consumidor consulta evidencia del producto y activa su <strong>Pasaporte de Fidelidad</strong>. Suma puntos segun politica del tenant y sube de rango en la cava digital. Esto desbloquea beneficios exclusivos, catas privadas o prioridad en preventas de cosechas limitadas, creando un <strong>canal de recompra directa B2C medible</strong> sin depender de comisiones de distribuidores.
+                Al escanear el chip con su celular, el consumidor consulta evidencia del producto y activa su <strong>Pasaporte de Fidelidad</strong>. Suma puntos segun politica de la marca y sube de rango en la cava digital. Esto desbloquea beneficios exclusivos, catas privadas o prioridad en preventas de cosechas limitadas, creando un <strong>canal de recompra directa B2C medible</strong> sin depender de comisiones de distribuidores.
               </p>
               <p className="border-l-2 border-cyan-500/40 pl-3 italic text-slate-400 text-xs lg:text-sm">
                 No vendés solo un producto físico; vendés una membresía y estatus dentro de tu comunidad.

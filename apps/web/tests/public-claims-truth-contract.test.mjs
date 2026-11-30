@@ -67,8 +67,8 @@ test("public metadata and global SEO describe digital evidence instead of physic
 
 test("asset defaults distinguish tenant declarations from demo imagery", () => {
   assert.match(assets, /Entrada con identidad digital/);
-  assert.match(assets, /Imagen cargada por el tenant/);
-  assert.match(assets, /no representa el producto del tenant/);
+  assert.match(assets, /Imagen cargada por la marca/);
+  assert.match(assets, /no representa el producto de la marca/);
   assert.match(assets, /cargados \/ \$\{demo\} demo/);
   assert.doesNotMatch(assets, /Entrada verificada|Foto (?:botella|acceso|empaque|calzado|prenda|producto) real|Foto real del tenant|Foto real de banco visual/);
 });

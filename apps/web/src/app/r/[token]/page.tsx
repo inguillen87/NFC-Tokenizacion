@@ -272,7 +272,7 @@ export default async function PublicRewardPage({ params }: { params: Promise<{ t
               </div>
               <div>
                 <p className="text-sm font-black text-white">Reward Pass: {status.label}</p>
-                <p className="text-[11px] text-slate-400">Estado y visual segun datos reportados por el tenant.</p>
+                <p className="text-[11px] text-slate-400">Estado y visual segun datos reportados por la marca.</p>
               </div>
             </div>
             <Sparkles className="h-5 w-5 text-cyan-200" aria-hidden="true" />

@@ -261,7 +261,7 @@ export default async function StaffRewardValidationPage({ params }: { params: Pr
           <div className="mt-3 rounded-2xl border border-cyan-300/15 bg-cyan-400/5 p-4 text-xs font-bold leading-relaxed text-cyan-100">
             <div className="flex items-start gap-2">
               <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Canje final protegido: esta página informa; la acción operativa debe quedar registrada en el CRM del tenant.</span>
+              <span>Canje final protegido: esta página informa; la acción operativa debe quedar registrada en el CRM de la marca.</span>
             </div>
           </div>
         </aside>

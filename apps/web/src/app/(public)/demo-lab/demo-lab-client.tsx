@@ -275,7 +275,7 @@ function getTrustScenarioContext(
       title: isEn ? "QR / GS1 starts the product passport without forcing an app." : "QR / GS1 abre el pasaporte de producto sin obligar a instalar una app.",
       body: isEn ? "Useful for fast rollout: product data, batch, links, recall and consumer entry point. It is not crypto-auth by itself, so nexID can add NFC or proof layers when risk grows." : "Sirve para rollout rapido: datos de producto, lote, links, recall y entrada del consumidor. No es cripto-autenticacion por si solo; nexID suma NFC o proof cuando el riesgo sube.",
       publicProof: isEn ? "Visible: GS1 link, product data, lot and resolver policy." : "Publico: link GS1, datos de producto, lote y politica de resolucion.",
-      privateData: isEn ? "Private: CRM identity, commercial terms and tenant rules." : "Privado: identidad CRM, terminos comerciales y reglas del tenant.",
+      privateData: isEn ? "Private: CRM identity, commercial terms and tenant rules." : "Privado: identidad CRM, terminos comerciales y reglas de la marca.",
       decisionPath: isEn
         ? [
           { label: "Identity", body: "Open the passport, lot and resolver." },
@@ -297,13 +297,13 @@ function getTrustScenarioContext(
       tone: key,
       eyebrow: isEn ? "Cryptographic touch" : "Toque criptografico",
       title: isEn ? "NFC 424 validates a cryptographic chip message before any claim." : "NFC 424 valida un mensaje criptografico del chip antes de cualquier reclamo.",
-      body: isEn ? "The demo explains why SUN, UID and tenant policy come before ownership, rewards or warranty. The buyer sees a verdict, not raw cryptography." : "La demo explica por que SUN, UID y politica del tenant vienen antes de ownership, rewards o garantia. El comprador ve un veredicto, no criptografia cruda.",
+      body: isEn ? "The demo explains why SUN, UID and tenant policy come before ownership, rewards or warranty. The buyer sees a verdict, not raw cryptography." : "La demo explica por que SUN, UID y politica de la marca vienen antes de ownership, rewards o garantia. El comprador ve un veredicto, no criptografia cruda.",
       publicProof: isEn ? "Visible: tag-message verdict, reported TT state and masked UID; no physical-product verdict." : "Publico: veredicto del mensaje, TT reportado y UID enmascarado; sin veredicto del objeto fisico.",
       privateData: isEn
         ? "Private: NFC secret material and replay controls managed by nexID under the batch and tenant policy."
         : isBr
           ? "Privado: segredos NFC e controles de replay gerenciados pela nexID conforme a politica do lote e do tenant."
-          : "Privado: secretos NFC y controles de replay gestionados por nexID según la política del lote y del tenant.",
+          : "Privado: secretos NFC y controles de replay gestionados por nexID según la política del lote y de la marca.",
       decisionPath: isEn
         ? [
           { label: "Fresh message", body: "Read SUN/UID from the provisioned tag; this does not prove the physical item." },
@@ -449,13 +449,13 @@ function getTrustScenarioContext(
         ? "This scenario is for resellers, printers, integrators and suppliers: they operate within role boundaries while nexID manages NFC custody material and tenant policy."
         : isBr
           ? "Este cenario e para resellers, graficas, integradores e fornecedores: operam dentro dos limites do papel enquanto a nexID gerencia o material de custodia NFC e a politica do tenant."
-          : "Este escenario es para resellers, imprentas, integradores y proveedores: operan dentro de los límites del rol mientras nexID gestiona el material de custodia NFC y la política del tenant.",
+          : "Este escenario es para resellers, imprentas, integradores y proveedores: operan dentro de los límites del rol mientras nexID gestiona el material de custodia NFC y la política de la marca.",
       publicProof: isEn ? "Visible: partner role, batch status and audit receipt." : "Publico: rol del partner, estado del batch y recibo auditado.",
       privateData: isEn
         ? "Private: API keys, custody material managed by nexID, billing and tenant contracts."
         : isBr
           ? "Privado: API keys, material de custodia gerenciado pela nexID, faturamento e contratos do tenant."
-          : "Privado: API keys, material de custodia gestionado por nexID, facturación y contratos del tenant.",
+          : "Privado: API keys, material de custodia gestionado por nexID, facturación y contratos de la marca.",
       decisionPath: isEn
         ? [
           { label: "Role", body: "Define what each partner can encode." },
@@ -464,7 +464,7 @@ function getTrustScenarioContext(
         ]
         : [
           { label: "Rol", body: "Define que puede codificar cada partner." },
-          { label: "Batch", body: "Opera bajo politica y limites del tenant." },
+          { label: "Batch", body: "Opera bajo politica y limites de la marca." },
           { label: "Auditoria", body: "Deja prueba sin exponer secretos." },
         ],
       businessOutcome: isEn ? "Supplier scale without handing out raw keys, contracts or tenant data." : "Escala de proveedores sin entregar keys, contratos ni datos tenant.",
@@ -1132,7 +1132,7 @@ function getScenarioState(txt: DemoCopy, beat: Beat, routeKm: number, locale: Ap
     stateLabel: "LECTURA VALIDA",
     allowed: ["Unirse al club", "Guardar pasaporte", "Solicitud Polygon", "Voucher o recompra"],
     blocked: ["Transferir dueño sin ingreso/reclamo"],
-    chain: "Tokenización bajo política: el toque válido crea una solicitud y solo cierra con tx_hash/token_id si el tenant aprueba la operación.",
+    chain: "Tokenización bajo política: el toque válido crea una solicitud y solo cierra con tx_hash/token_id si la marca aprueba la operación.",
     primaryAction: "join",
     primaryLabel: txt.controls.joinClub,
   };
@@ -1452,7 +1452,7 @@ export function DemoLabClient({
       return;
     }
     if (action === "tokenize") {
-      setActionMessage(beat === 3 ? "Tokenización de valor preparada: requiere compra o reclamo validado antes de transferir propiedad." : beat === 1 ? "Solicitud de tokenización lista: Polygon registra tx_hash/token_id solo si el tenant aprueba la operación." : "Tokenización bloqueada por política de seguridad para este estado.");
+      setActionMessage(beat === 3 ? "Tokenización de valor preparada: requiere compra o reclamo validado antes de transferir propiedad." : beat === 1 ? "Solicitud de tokenización lista: Polygon registra tx_hash/token_id solo si la marca aprueba la operación." : "Tokenización bloqueada por política de seguridad para este estado.");
       return;
     }
     setActionMessage(beat === 2 ? "Club bloqueado por replay. Repetí la lectura NFC/SUN para continuar." : "Club/tienda listo: el consumidor puede asociarse y recibir beneficios de la marca.");
@@ -1807,9 +1807,9 @@ function DemoLabStudioHero({
     ]
     : [
       { label: "Senal fisica", title: "El identificador se vuelve un punto verificable.", body: "El toque NFC o QR abre el pasaporte e inicia una ruta de evidencia con fuente visible." },
-      { label: "Decision de confianza", title: "nexID clasifica la evidencia digital disponible.", body: "SUN, UID, politica del tenant y riesgo producen un resultado tecnico acotado; no certifican el contenido fisico." },
+      { label: "Decision de confianza", title: "nexID clasifica la evidencia digital disponible.", body: "SUN, UID, politica de la marca y riesgo producen un resultado tecnico acotado; no certifican el contenido fisico." },
       { label: "Evidencia operativa", title: "Los eventos registrados pueden formar un mapa con fuente.", body: "Custodia, ciudad, riesgo y prueba hash-only quedan separados de datos simulados o no disponibles." },
-      { label: "Accion comercial", title: "La marca obtiene la proxima accion elegible.", body: "Garantia, reclamo, CRM, loyalty u ownership dependen de identidad, compra y politica del tenant." },
+      { label: "Accion comercial", title: "La marca obtiene la proxima accion elegible.", body: "Garantia, reclamo, CRM, loyalty u ownership dependen de identidad, compra y politica de la marca." },
     ];
   const activeStepGuidance = activeTrustScenario === "polygon-ownership" && step === 2
     ? locale === "en"
@@ -1833,7 +1833,7 @@ function DemoLabStudioHero({
       { label: "API", title: "Acao operacional", body: "CRM, recall, garantia, loyalty ou webhook recebem um resultado acionavel.", proof: "Sistemas enterprise podem agir" },
     ]
     : [
-      { label: "nexID", title: "Veredicto de negocio", body: "UID, lote, politica del tenant y riesgo se vuelven una decision antes de abrir beneficios.", proof: "Reglas privadas quedan en nexID" },
+      { label: "nexID", title: "Veredicto de negocio", body: "UID, lote, politica de la marca y riesgo se vuelven una decision antes de abrir beneficios.", proof: "Reglas privadas quedan en nexID" },
       { label: "IOTA", title: "Recibo publico hash-only", body: "Merkle root o memo prueba inclusion sin exponer clientes, rutas privadas ni llaves.", proof: "Explorer prueba tiempo y payload" },
       { label: "Polygon", title: "Ownership aprobado", body: "Certificado u ownership aparece solo despues de claim del comprador y aprobacion.", proof: "Sin mint en replay o claim anonimo" },
       { label: "API", title: "Accion operativa", body: "CRM, recall, garantia, loyalty o webhook reciben un resultado accionable.", proof: "Sistemas enterprise pueden actuar" },
