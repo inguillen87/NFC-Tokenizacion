@@ -259,7 +259,8 @@ await pg.setViewport({ width: 1200, height: 1500 });
 const only = process.argv[3];
 if (only === 'escenas') {
   await pg.setViewport({ width: 1600, height: 1000 });
-  for (const [name, fn] of [['caja-seleccion-terroir', cajaPage], ['bienvenida-bodega', bienvenidaPage]]) {
+  const neutralCaja = () => cajaPage().replaceAll('>BALMEC<', '>RESERVA<').replaceAll('<span>B</span>', '<span>✦</span>').replace('BALMEC · TUPUNGATO', 'VALLE DE UCO · MENDOZA').replace('SELECCIÓN TERROIR · 6 BOTELLAS', '6 BOTELLAS · SELECCIÓN').replace('BODEGA BALMEC', 'MENDOZA');
+  for (const [name, fn] of [['caja-seleccion-terroir', cajaPage], ['bienvenida-bodega', bienvenidaPage], ['caja-neutral', neutralCaja]]) {
     const file = path.resolve(out, `_tmp.html`);
     fs.writeFileSync(file, fn());
     await pg.goto('file://' + file, { waitUntil: 'load' });
