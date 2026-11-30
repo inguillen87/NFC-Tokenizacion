@@ -16,11 +16,28 @@ import styles from "./events.module.css";
 /** Operator-facing reading result; unknown codes stay as sent by the API. */
 const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
   VALID: "Válida",
+  VALID_AUTHENTIC: "Válida",
+  VALID_CLOSED: "Válida · sello cerrado",
+  VALID_OPENED: "Válida · sello abierto",
+  VALID_OPENED_PREVIOUSLY: "Válida · abierto antes",
+  VALID_MANUAL_OPENED: "Válida · apertura declarada",
+  VALID_UNKNOWN_TAMPER: "Válida · sello sin dato",
+  OPENED: "Sello abierto",
+  OPENED_PREVIOUSLY: "Sello abierto antes",
   CLAIMED: "Reclamada por el cliente",
   TAMPER: "Sello abierto o manipulado",
+  TAMPERED: "Sello abierto o manipulado",
+  TAMPER_RISK: "Riesgo de manipulación",
   REPLAY_SUSPECT: "Posible copia (repetida)",
   INVALID: "No válida",
   UNKNOWN: "Sin resultado",
+};
+
+/** Known API reason phrases, shown in Spanish; anything else stays as sent. */
+const EVENT_REASON_LABEL: Readonly<Record<string, string>> = {
+  "copied URL / replay suspected": "URL copiada / posible repetición",
+  sun_ok: "Mensaje SUN verificado",
+  ownership_claimed: "Titularidad reclamada",
 };
 
 type EventRow = {
@@ -143,9 +160,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           : "Actividad",
     authentication: event.authenticationVerified ? "Verificada" : "No confirmada",
     geo: [row.location?.city, row.location?.country].filter((part) => part && !/^(no informad|sin zona)/i.test(String(part))).join(", ") || "—",
-    device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^no informad/i.test(String(part))).join(" · ") || "—",
+    device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^(no informad|unknown$)/i.test(String(part))).join(" · ") || "—",
     source: row.source,
-    reason: row.reason || "-",
+    reason: row.reason ? EVENT_REASON_LABEL[row.reason] ?? row.reason : "—",
     time: Number.isFinite(Date.parse(row.createdAt)) ? new Date(row.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }) : "No informada",
   }));
 
