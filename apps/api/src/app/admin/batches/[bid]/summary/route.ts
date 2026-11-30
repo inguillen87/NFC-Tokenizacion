@@ -108,7 +108,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ bid: str
           )
       )::int AS iot_metadata_rows,
       (b.meta_key_ct IS NOT NULL) AS has_meta_key,
-      (b.file_key_ct IS NOT NULL) AS has_file_key
+      (b.file_key_ct IS NOT NULL) AS has_file_key,
+      (array_agg(tp.image_url ORDER BY (lower(COALESCE(tp.product_name, '')) = lower(COALESCE(NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), ''))) DESC, tags.uid_hex) FILTER (WHERE tp.image_url LIKE 'https://%'))[1] AS cover_image_url
     FROM batches b
     JOIN tenants t ON t.id = b.tenant_id
     LEFT JOIN carrier_profiles cp ON cp.code = COALESCE(b.carrier_profile_code, NULLIF(b.sdm_config->>'carrier_profile_code', ''))
