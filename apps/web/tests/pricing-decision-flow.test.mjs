@@ -179,5 +179,5 @@ test("public and admin pricing separate recurring software from pilot and SLA sc
   assert.doesNotMatch(legacyCalculator, /const currencies = \["USD", "ARS", "BRL"\]/);
   assert.doesNotMatch(legacyCalculator, /monthlySaas:\s*(?:199|690|1650)/);
   assert.match(billing, /Una suscripci[oó]n no es el costo total de un piloto/i);
-  assert.match(billing, /hardware, encoding, rollout y gas se cotizan por alcance/i);
+  assert.match(billing, /tags, grabado, puesta en marcha y comisiones de red se cotizan según el alcance/i);
 });

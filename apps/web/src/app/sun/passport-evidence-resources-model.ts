@@ -109,8 +109,18 @@ function documentLink(value: unknown) {
   } catch { return null; }
 }
 
-function recordedTime(value: unknown, locale: PassportEvidenceLocale) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
+/** Acepta ISO y también el texto de timestamptz de Postgres ("2026-11-30 10:54:08.12+00"), siempre con zona horaria. */
+function normalizeTimestamp(value: unknown) {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?)(Z|[+-]\d{2}(?::?\d{2})?)$/.exec(value.trim());
+  if (!match) return null;
+  const zone = match[3] === "Z" ? "Z" : `${match[3].slice(0, 3)}:${match[3].slice(3).replace(":", "") || "00"}`;
+  return `${match[1]}T${match[2]}${zone}`;
+}
+
+function recordedTime(input: unknown, locale: PassportEvidenceLocale) {
+  const value = normalizeTimestamp(input);
+  if (!value) return null;
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
   if (new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) !== value.slice(0, 10)) return null;

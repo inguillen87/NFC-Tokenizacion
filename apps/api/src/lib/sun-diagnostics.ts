@@ -472,7 +472,7 @@ async function resolveCurrentSnapshotTapLocation(input: {
     const rows = await sql/*sql*/`
       SELECT
         event.id::text AS event_id,
-        event.created_at::text AS at,
+        to_char(event.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS at,
         event.result,
         event.city,
         event.country_code AS country,

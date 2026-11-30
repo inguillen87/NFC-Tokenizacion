@@ -1681,11 +1681,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     {
       label: isDemoPreview ? demoTruthCopy.passportEventLabel : isQrScan ? "Se consultó" : "Se analizó",
       title: isDemoPreview ? demoTruthCopy.passportEventTitle : isQrScan ? "Ficha QR abierta" : isTechnicallyAuthentic ? "Identidad NFC validada" : "Lectura en revisión",
-      body: isDemoPreview ? demoTruthCopy.passportEventBody : isQrScan ? "La consulta permite leer la ficha publicada. Compartir ubicación o datos de contacto requiere una acción separada." : isTechnicallyAuthentic ? "El mensaje del chip y la política del tenant sostienen el resultado técnico; no certifican el contenido físico." : "El sistema conserva evidencia, pero protege acciones sensibles.",
+      body: isDemoPreview ? demoTruthCopy.passportEventBody : isQrScan ? "La consulta permite leer la ficha publicada. Compartir ubicación o datos de contacto requiere una acción separada." : isTechnicallyAuthentic ? "El mensaje del chip y la política de la marca respaldan el resultado; no certifican el contenido físico." : "El sistema conserva evidencia, pero protege acciones sensibles.",
     },
     {
       label: "Ahora",
-      title: isDemoPreview ? demoTruthCopy.passportNowTitle : isQrScan ? "Siguiente paso opcional" : isFreshCommercialTap ? "Ficha publica abierta" : "Acciones protegidas",
+      title: isDemoPreview ? demoTruthCopy.passportNowTitle : isQrScan ? "Siguiente paso opcional" : isFreshCommercialTap ? "Ficha pública abierta" : "Acciones protegidas",
       body: isDemoPreview ? demoTruthCopy.passportNowBody : isQrScan ? "Si la persona compró, puede validar la compra o usar el NFC seguro. Si sólo está mirando en góndola, puede informarse sin reclamar nada." : isFreshCommercialTap ? "El lector puede informarse sin registrarse. Si compró, activa garantía o beneficios mediante una validación separada." : "Podés consultar la evidencia disponible. Las acciones protegidas requieren una lectura NFC nueva y sus validaciones correspondientes.",
     },
   ];
@@ -2031,7 +2031,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </div>
 
           {/* Wine content uses producer data, or explicitly labelled Demo Lab fixtures. */}
-          {isWineProduct && !demoPhotography && (
+          {/* Sin ficha sensorial cargada no se muestra el bloque: un vacío no le sirve al consumidor. */}
+          {isWineProduct && !demoPhotography && (dynamicTastingNotes || dynamicMaridaje) && (
             <div
               className="bg-slate-950/40 rounded-2xl border border-white/5 p-4 text-xs v3-space-y-4"
               data-sun-experience-impression={dynamicTastingNotes ? "TECHNICAL_SHEET_VIEWED" : undefined}
@@ -2263,7 +2264,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <span className="text-[9px] font-black uppercase tracking-[0.18em] text-cyan-300">Estado y sensores</span>
-                <h3 id="sun-condition-title" className="mt-1 text-sm font-black text-white">Condicion informada del producto</h3>
+                <h3 id="sun-condition-title" className="mt-1 text-sm font-black text-white">Condición informada del producto</h3>
               </div>
               <span className={`rounded-full border px-2.5 py-1 text-[9px] font-black ${sealClosed ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : sealOpened ? "border-amber-300/25 bg-amber-500/10 text-amber-100" : "border-white/10 bg-slate-900 text-slate-300"}`}>
                 {sealLabel}
@@ -2365,13 +2366,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               ) : null}
             </div>
           ) : (
-            <div role="status" className="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-4">
-              <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Monitoreo IoT</span>
-              <p className="mt-1 text-xs font-semibold text-slate-300">Sin telemetría IoT asociada a este lote.</p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                La identidad NFC y la bitácora de eventos siguen disponibles; no inferimos temperatura, humedad ni golpes sin evidencia.
-              </p>
-            </div>
+            <p role="status" className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+              Sin telemetría IoT asociada a este lote: no inferimos temperatura, humedad ni golpes sin evidencia.
+            </p>
           )}
           </section>
           )}

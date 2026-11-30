@@ -3,6 +3,8 @@
 import { ArrowUpRight, FileText, ScanLine } from "lucide-react";
 import { useSunLocale } from "./sun-locale-provider";
 import { CurrentEditorialResources } from "./current-editorial-resources";
+
+const HIDDEN_EDITORIAL_STATES = new Set(["legacy", "unpublished"]);
 import { passportEvidenceCopy, passportEvidenceResourcesModel, type PassportEvidenceResourcesProps } from "./passport-evidence-resources-model";
 import styles from "./passport-evidence-resources.module.css";
 
@@ -34,5 +36,7 @@ export function PassportEvidenceResources(props: PassportEvidenceResourcesProps)
     </ul></nav> : <p className={styles.empty}>{copy.empty}</p>}
     {view.hasDocuments ? <p className={styles.boundary}>{view.documentBoundary}</p> : null}
   </section>
-  {view.mode !== "demo" ? <CurrentEditorialResources currentEditorial={props.currentEditorial} /> : null}</>;
+  {/* Sin versión publicada (o una ficha anterior al editor) no hay nada que mostrarle al consumidor.
+      Retiros y fichas inválidas sí se muestran, porque cambian lo que la persona debe hacer. */}
+  {view.mode !== "demo" && !HIDDEN_EDITORIAL_STATES.has(String((props.currentEditorial as { state?: unknown } | null | undefined)?.state || "")) ? <CurrentEditorialResources currentEditorial={props.currentEditorial} /> : null}</>;
 }

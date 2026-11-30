@@ -267,9 +267,9 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
         isManualOpenedConsumerFlow ? "Apertura declarada" : isSensorOpenedConsumerFlow ? "Apertura detectada" : commercialActionsAllowed ? "Confirmada" : "Requerida",
       ),
     },
-    { label: "Política del lote", state: policyAllowsAction("claimOwnership") ? "Habilitada" : "No habilitada" },
-    { label: "Email o celular", state: claimAuthStarted ? "Envío solicitado" : "Pendiente" },
-    { label: "Ticket / POS", state: claimMode.includes("purchase") || claimMode.includes("review") ? "Revisable" : "Opcional" },
+    { label: "Garantía de la marca", state: policyAllowsAction("claimOwnership") ? "Disponible" : "No disponible" },
+    { label: "Tu email o celular", state: claimAuthStarted ? "Código enviado" : "Te lo pedimos después" },
+    { label: "Comprobante de compra", state: claimMode.includes("purchase") || claimMode.includes("review") ? "Te lo pueden pedir" : "Opcional" },
   ];
   const primaryCtaLabel = !commercialActionsAllowed
     ? "Necesito una nueva lectura NFC"

@@ -303,7 +303,7 @@ function tapSourcePresentation(point: SunPassportMapLocation | null) {
       kind: "consented_browser" as const,
       eyebrow: "Zona compartida por el teléfono",
       badge: "Navegador · aproximada",
-      legend: "Navegador consentido",
+      legend: "Tu zona (compartida)",
       explanation: "El navegador compartió esta zona aproximada después del tap y con consentimiento. La coordenada pública está redondeada.",
     };
   }

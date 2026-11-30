@@ -74,6 +74,11 @@ test("missing and invalid dates remain unavailable instead of using render time"
     assert.match(markup({ occurredAt }), /Fecha no disponible/);
   }
   assert.equal(model({ ...base, occurredAt: "2026-09-20T14:15:00-03:00" }).recordedAt.iso, "2026-09-20T17:15:00.000Z");
+  // Texto de timestamptz de Postgres: trae zona horaria, así que es una hora real.
+  assert.equal(model({ ...base, occurredAt: "2026-11-30 10:54:08.123456+00" }).recordedAt.iso, "2026-11-30T10:54:08.123Z");
+  assert.equal(model({ ...base, occurredAt: "2026-11-30 07:54:08-03" }).recordedAt.iso, "2026-11-30T10:54:08.000Z");
+  // Sin zona horaria sigue sin aceptarse.
+  assert.equal(model({ ...base, occurredAt: "2026-11-30 10:54:08" }).recordedAt, null);
 });
 
 test("event references preserve bigint digits and reject arbitrary identity text", () => {
@@ -136,11 +141,18 @@ test("historical documents remain in their reading block and never fill the curr
   const html = markup({ technicalSheetHref: "https://old.example.test/old.pdf", currentEditorial: {
     protocol: "nexid.current-editorial.v1", source: "passport_studio", state: "legacy", observedAt: null,
   } });
-  const currentIndex = html.indexOf('id="current-editorial-resources"');
-  assert.ok(currentIndex > html.indexOf('id="passport-evidence-resources"'));
-  assert.match(html.slice(0, currentIndex), /old\.example\.test\/old\.pdf/);
-  assert.doesNotMatch(html.slice(currentIndex), /old\.example\.test|<a /);
-  assert.match(html.slice(currentIndex), /data-editorial-state="legacy"/);
+  // Sin versión publicada la tarjeta vigente no se muestra; el documento histórico queda en su bloque.
+  assert.doesNotMatch(html, /id="current-editorial-resources"/);
+  assert.match(html, /old\.example\.test\/old\.pdf/);
+  assert.doesNotMatch(markup({ currentEditorial: { protocol: "nexid.current-editorial.v1", source: "passport_studio", state: "unpublished", observedAt: null } }), /current-editorial-resources/);
+  // Un lote retirado sí se muestra, sin heredar documentos históricos.
+  const withdrawn = markup({ technicalSheetHref: "https://old.example.test/old.pdf", currentEditorial: {
+    protocol: "nexid.current-editorial.v1", source: "passport_studio", state: "withdrawn", observedAt: null,
+  } });
+  const currentIndex = withdrawn.indexOf('id="current-editorial-resources"');
+  assert.ok(currentIndex > withdrawn.indexOf('id="passport-evidence-resources"'));
+  assert.doesNotMatch(withdrawn.slice(currentIndex), /old\.example\.test|<a /);
+  assert.match(withdrawn.slice(currentIndex), /data-editorial-state="withdrawn"/);
   assert.doesNotMatch(markup({ mode: "demo" }), /current-editorial-resources/);
 });
 
