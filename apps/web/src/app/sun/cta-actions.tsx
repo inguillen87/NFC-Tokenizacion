@@ -1224,8 +1224,8 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
             Configuración técnica: propiedad {labelPolicy(rightsPolicy.claimMode)} · token {labelPolicy(rightsPolicy.tokenizationPolicy)} · marketplace {labelPolicy(rightsPolicy.marketplaceMode)}
           </p>
         ) : null}
+        <p className="sun-cta-tip mt-3 text-[11px] text-slate-300">{gatedCopy}</p>
       </details>
-      <p className="sun-cta-tip text-[11px] text-slate-300">{gatedCopy}</p>
       {pending ? <p className="text-xs text-cyan-200" aria-live="polite">Ejecutando acción...</p> : null}
       {lastActionMessage ? <p className="rounded-lg border border-emerald-300/30 bg-emerald-500/10 p-2 text-xs text-emerald-100" aria-live="polite">{lastActionMessage}</p> : null}
       {actionError ? <p className="rounded-lg border border-rose-300/30 bg-rose-500/10 p-2 text-xs text-rose-100" aria-live="assertive">{actionError}</p> : null}

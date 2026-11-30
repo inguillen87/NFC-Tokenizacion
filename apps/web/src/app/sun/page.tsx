@@ -2391,10 +2391,14 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </section>
           )}
 
-          {/* Timeline points list */}
-          <div className="v3-space-y-3 pt-2">
-            <span className="block text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Cómo leer este pasaporte</span>
-            <div className="relative pl-4 v3-space-y-4 before:absolute before:inset-y-0 before:left-[5px] before:w-[2px] before:bg-slate-800">
+          {/* Las aclaraciones de alcance quedan juntas y plegadas: se leen a pedido, no interrumpen. */}
+          <details data-testid="sun-proof-scope" className="sun-proof-scope group rounded-2xl border border-white/10 bg-slate-950/30 p-3 pt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Qué prueba este escaneo
+              <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <span className="mt-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Cómo leer este pasaporte</span>
+            <div className="relative mt-3 pl-4 v3-space-y-4 before:absolute before:inset-y-0 before:left-[5px] before:w-[2px] before:bg-slate-800">
               {passportStorySteps.map((step, idx) => (
                 <div key={`${step.label}-${step.title}`} className="relative text-xs">
                   <div className={`absolute -left-[14px] top-1 w-2.5 h-2.5 rounded-full border-2 border-slate-950 ${idx === 3 ? pulseClass : "bg-slate-700"}`} />
@@ -2404,7 +2408,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 </div>
               ))}
             </div>
-          </div>
+          </details>
 
         {/* 4. Services: one clear menu, with protected flows disclosed on demand. */}
         {valleDemo ? <ValleSecretoExperience key={locale} locale={locale} /> : null}
