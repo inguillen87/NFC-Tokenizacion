@@ -101,6 +101,16 @@ const ROUTE_TITLES_ES: ReadonlyArray<readonly [string, string]> = [
   ["/settings", "Configuración"],
   ["/tags/", "Pasaporte del tag"],
   ["/batches/", "Detalle del lote"],
+  ["/experiences", "Experiencias y eventos"],
+  ["/leads-tickets", "Oportunidades y soporte"],
+  ["/loyalty", "Fidelización"],
+  ["/campaigns", "Campañas"],
+  ["/consumer-network", "Red de consumidores"],
+  ["/risk-analytics", "Riesgos e incidentes"],
+  ["/analytics", "Analítica"],
+  ["/tasks", "Tareas"],
+  ["/service-levels", "Niveles de servicio"],
+  ["/resellers", "Canales de venta"],
 ];
 
 const LOCALE_LABELS: Readonly<Record<string, string>> = { "es-AR": "Español", "pt-BR": "Português", en: "English" };
