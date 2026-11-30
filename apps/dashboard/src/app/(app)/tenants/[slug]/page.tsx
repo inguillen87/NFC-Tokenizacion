@@ -119,7 +119,7 @@ function proofLayers(tenantSlug: string) {
     {
       destination: "events" as const,
       label: "nexID Core",
-      body: "Identidad de producto, reglas de canal, CRM y permisos del tenant.",
+      body: "Identidad de producto, reglas de canal, CRM y permisos de la empresa.",
       href: `/events?tenant=${tenantSlug}`,
       icon: <ShieldCheck className="h-4 w-4" />,
       tone: "cyan",

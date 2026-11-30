@@ -439,7 +439,7 @@ function supplierPurposeContract(purpose: SupplierPackPurpose) {
   if (purpose === "production") {
     return {
       badge: "BLOQUEADO · QA V2",
-      detail: "Producción queda bloqueada hasta un plan QA v2 aprobado por el tenant; el QA fijo de 10 tags no libera este lote.",
+      detail: "Producción queda bloqueada hasta un plan QA v2 aprobado por la empresa; el QA fijo de 10 tags no libera este lote.",
       className: "border-rose-300/30 bg-rose-500/10 text-rose-100",
     };
   }
@@ -723,7 +723,7 @@ export function SupplierOrderConsole({
       : activePackPurpose === "legacy_unclassified"
         ? "Propósito sin clasificar: el QA permanece bloqueado hasta una clasificación auditada."
         : activePackPurpose === "production"
-          ? "El QA fijo de 10 tags es solo para trial de integración; producción requiere QA v2 aprobado por el tenant."
+          ? "El QA fijo de 10 tags es solo para trial de integración; producción requiere QA v2 aprobado por la empresa."
       : !qaBid.trim()
         ? "Selecciona un BID."
         : !selectedSubBatch
@@ -1654,7 +1654,7 @@ export function SupplierOrderConsole({
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100">Tenant Vault</p>
                 <p className="mt-2 text-sm leading-6 text-cyan-50">
-                  Evidencia operativa visible para el tenant: hashes, PDF, JSON, ZIP cifrado y estado. No expone storage interno, llaves ni passwords.
+                  Evidencia operativa visible para la empresa: hashes, PDF, JSON, ZIP cifrado y estado. No expone storage interno, llaves ni passwords.
                 </p>
               </div>
               <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-xs font-black text-cyan-100">

@@ -21,6 +21,6 @@ test("wine demo and globe scope NFC, TT, origin and NFT to digital evidence", ()
 
   assert.match(demoGlobe, /reporta estado TT para revisión/);
   assert.match(demoGlobe, /no certifica sello, contenido ni apertura física/);
-  assert.match(demoGlobe, /titularidad digital declarada según policy, no propiedad física/);
+  assert.match(demoGlobe, /titularidad digital declarada según la política, no propiedad física/);
   assert.doesNotMatch(demoGlobe, /Sellos de seguridad TagTamper|precinto anticopia/);
 });

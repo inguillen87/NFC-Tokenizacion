@@ -37,7 +37,7 @@ type VerifiedExperiencesPanelProps = {
 };
 
 const rules = [
-  { step: "01", title: "Evento NFC", body: "La persona presenta un mensaje NFC asociado. Replay o señales de riesgo bloquean según policy; no prueba el producto físico." },
+  { step: "01", title: "Evento NFC", body: "La persona presenta un mensaje NFC asociado. Replay o señales de riesgo bloquean según la política; no prueba el producto físico." },
   { step: "02", title: "Identidad", body: "Email, celular, billetera o cuenta nexID validada antes de publicar." },
   { step: "03", title: "Vínculo", body: "Producto guardado, club activo, entrada, comercio o titularidad según política." },
   { step: "04", title: "Reseña segura", body: "Estrellas, comentario, fotos opcionales, idioma y país aproximado." },
@@ -169,7 +169,7 @@ function buildStats(items: VerifiedExperienceItem[], moderation: VerifiedExperie
   const statusesAreReported = items.every((item) => typeof item.moderation_status === "string" && item.moderation_status.trim().length > 0);
   const pendingModeration = moderation?.pending ?? (statusesAreReported ? items.filter((item) => item.moderation_status === "pending").length : null);
   return [
-    { label: "Experiencias con evidencia", value: String(items.length), detail: "Solo con mensaje NFC, identidad o titularidad digital según policy" },
+    { label: "Experiencias con evidencia", value: String(items.length), detail: "Solo con mensaje NFC, identidad o titularidad digital según la política" },
     { label: "Promedio club", value: avgRating === null ? "—" : `${avgRating.toFixed(1)}/5`, detail: avgTrust === null ? "Trust no informado" : `Trust medio ${Math.round(avgTrust)}/100` },
     { label: "Moderación pendiente", value: pendingModeration === null ? "—" : String(pendingModeration), detail: pendingModeration === null ? "Estado no informado por la fuente" : "Nada se publica sin política de marca" },
     { label: "Idiomas activos", value: locales.size ? String(locales.size) : "—", detail: locales.size ? "Locales reportados por la fuente" : "Locale no informado" },

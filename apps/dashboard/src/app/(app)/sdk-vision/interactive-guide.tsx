@@ -26,7 +26,7 @@ const modes = [
     title: "Registrar una lectura visible",
     endpoint: "/api/v1/sdk/events",
     claim: "Registra identidad y telemetría. No afirma autenticidad criptográfica.",
-    captures: ["BID o identificador de lote", "Canal que originó la lectura", "Contexto permitido por el tenant"],
+    captures: ["BID o identificador de lote", "Canal que originó la lectura", "Contexto permitido por la empresa"],
     payload: {
       eventType: "qr.scan",
       bid: "LOT-2026-0042",
@@ -47,7 +47,7 @@ const modes = [
     label: "NFC seguro",
     title: "Verificar una señal criptográfica",
     endpoint: "/api/v1/sdk/verify",
-    claim: "El servidor evalúa firma dinámica, replay, carrier y política del tenant.",
+    claim: "El servidor evalúa firma dinámica, replay, carrier y política de la empresa.",
     captures: ["BID asociado al tag", "PICC data de la lectura", "ENC y CMAC dinámicos"],
     payload: {
       bid: "LOT-2026-0042",

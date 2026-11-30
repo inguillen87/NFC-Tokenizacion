@@ -84,7 +84,7 @@ export function CrmWindowActivityPanel({
                   <ol>
                     {model.zones.map((zone) => (
                       <li key={zone.key}>
-                        <button type="button" className="nexid-crm-activity-row" onClick={() => onSelectEvent(zone.events[0], zone.events)} title={`Abrir lecturas del tenant de este evento: ${zone.events[0].tenantSlug || "no informado"}`} aria-label={`${zone.label}. Abrir lecturas del tenant de este evento: ${zone.events[0].tenantSlug || "no informado"}`}>
+                        <button type="button" className="nexid-crm-activity-row" onClick={() => onSelectEvent(zone.events[0], zone.events)} title={`Abrir lecturas de la empresa de este evento: ${zone.events[0].tenantSlug || "no informado"}`} aria-label={`${zone.label}. Abrir lecturas de la empresa de este evento: ${zone.events[0].tenantSlug || "no informado"}`}>
                           <span><strong>{zone.label}</strong><small>{sourceSummary(zone)}</small></span>
                           <b className="nexid-crm-activity-count">{zone.total}</b>
                         </button>
@@ -101,7 +101,7 @@ export function CrmWindowActivityPanel({
                   <ol>
                     {model.products.map((product) => (
                       <li key={product.key}>
-                        <button type="button" className="nexid-crm-activity-row" onClick={() => onSelectEvent(product.events[0], product.events)} title={`Abrir lecturas del tenant de este evento: ${product.events[0].tenantSlug || "no informado"}`} aria-label={`${product.label}. Abrir lecturas del tenant de este evento: ${product.events[0].tenantSlug || "no informado"}`}>
+                        <button type="button" className="nexid-crm-activity-row" onClick={() => onSelectEvent(product.events[0], product.events)} title={`Abrir lecturas de la empresa de este evento: ${product.events[0].tenantSlug || "no informado"}`} aria-label={`${product.label}. Abrir lecturas de la empresa de este evento: ${product.events[0].tenantSlug || "no informado"}`}>
                           <span><strong>{product.label}</strong><small>Ver eventos asociados</small></span>
                           <b className="nexid-crm-activity-count">{product.total}</b>
                         </button>

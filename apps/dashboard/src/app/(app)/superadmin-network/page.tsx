@@ -221,7 +221,7 @@ export default async function SuperadminConsumerNetworkPage() {
     },
     {
       label: "Club y experiencias con evidencia",
-      body: "La red B2C queda moderada: las reviews requieren la evidencia y la identidad definidas por policy.",
+      body: "La red B2C queda moderada: las reviews requieren la evidencia y la identidad definidas por la política.",
       status: approvedExperiences > 0 ? "ready" : pendingExperiences > 0 ? "working" : "working",
       owner: "Growth",
     },

@@ -7,7 +7,7 @@ export default function ConsumerNetworkOverviewLoading() {
         variant="loading"
         title="Consultando clientes y campañas"
         description="Validamos scope, permisos y el contrato de cada fuente. Durante la carga no mostramos ceros ni estados operativos provisionales."
-        checklist={["Resumen del tenant", "Miembros y consentimientos", "Productos y taps"]}
+        checklist={["Resumen de la empresa", "Miembros y consentimientos", "Productos y taps"]}
         testId="consumer-network-loading"
       />
       <div aria-hidden="true" className="grid animate-pulse gap-4 motion-reduce:animate-none md:grid-cols-2 lg:grid-cols-4">

@@ -127,7 +127,7 @@ export default async function OrderRequestsPage({
           title="Acceso restringido a solicitudes con PII"
           description="Esta sesión no tiene la capacidad consumers.read_pii. El servidor no consultó nombres, emails, teléfonos ni mensajes de compra."
           checklist={[
-            "Solicitá acceso al administrador del tenant.",
+            "Solicitá acceso al administrador de la empresa.",
             "La exportación permanece deshabilitada mientras el acceso esté denegado.",
           ]}
           testId="order-requests-access-denied"

@@ -251,7 +251,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {adminContext.canSelectTenant ? (
             <label className="grid gap-1.5 text-xs font-bold text-slate-300">
               Tenant
-              <input suppressHydrationWarning name="tenant" defaultValue={tenantScope} placeholder="slug del tenant" autoComplete="off" className="min-h-11 rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-200" />
+              <input suppressHydrationWarning name="tenant" defaultValue={tenantScope} placeholder="slug de la empresa" autoComplete="off" className="min-h-11 rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-200" />
             </label>
           ) : (
             <input suppressHydrationWarning type="hidden" name="tenant" value={tenantScope} />

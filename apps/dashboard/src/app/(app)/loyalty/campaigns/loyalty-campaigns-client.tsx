@@ -766,7 +766,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
       "botella": ["activo digital tokenizado", "botella con microchip nexID NFC"],
       "botellas": ["lote digitalizado de etiquetas"],
       "olor": ["perfil aromático declarado por la marca"],
-      "tomar": ["registrar el consumo según la política del tenant", "desbloquear"],
+      "tomar": ["registrar el consumo según la política de la empresa", "desbloquear"],
       "oferta": ["drop exclusivo de asignación digital", "acceso anticipado al pool"],
       "descuento": ["recompensa nativa de fidelidad", "cashback digital de protocolo"],
       "gratis": ["airdrop de cortesía sin cargo", "recompensa directa de bloque"],
@@ -992,7 +992,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
   async function handleSendSandboxWhatsApp() {
     const endpoint = buildLoyaltyAdminUrl("campaigns/test-whatsapp", tenantScope);
     if (!endpoint) {
-      setTwilioStatus({ ok: false, message: "Seleccioná un tenant autorizado antes de enviar una prueba." });
+      setTwilioStatus({ ok: false, message: "Seleccioná una empresa autorizada antes de enviar una prueba." });
       return;
     }
     setTwilioStatus(null);
@@ -1288,7 +1288,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               data-testid="loyalty-trivia-unavailable"
               className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[0.07] px-4 py-3 text-xs leading-5 text-amber-100"
             >
-              La fuente de trivia no respondió para {tenantScope ? `tenant:${tenantScope}` : "un tenant autorizado"}.
+              La fuente de trivia no respondió para {tenantScope ? `tenant:${tenantScope}` : "una empresa autorizada"}.
               Las métricas quedan no disponibles y no se reemplazan por una medición demo. Motivo: <span className="font-mono">{triviaError}</span>.
             </div>
           ) : null}
@@ -1508,7 +1508,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                title={tenantScope ? "Enviar el preview al WhatsApp configurado" : "Seleccioná un tenant autorizado para enviar una prueba"}
+                title={tenantScope ? "Enviar el preview al WhatsApp configurado" : "Seleccioná una empresa autorizada para enviar una prueba"}
                 onClick={handleSendSandboxWhatsApp}
                 disabled={twilioSending || !twilioOptInConfirmed || !tenantScope}
                 className="gap-2 bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40"
@@ -1896,7 +1896,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString("es-AR")}</strong></span>
                   </div>
                   {camp.measurement !== "confirmed" ? (
-                    <p className="mt-2 text-[10px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas del tenant.</p>
+                    <p className="mt-2 text-[10px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
                   ) : null}
                 </Card>
                 );

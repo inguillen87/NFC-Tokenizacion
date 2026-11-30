@@ -260,7 +260,7 @@ export default function InvestorPitchDeck() {
               },
               {
                 title: "Asistente y participación opcional",
-                desc: "El tenant puede habilitar chat de servicio o encuestas. Una votación sólo se presenta como real cuando existe campaña publicada, participantes y resultados persistidos."
+                desc: "La empresa puede habilitar chat de servicio o encuestas. Una votación sólo se presenta como real cuando existe campaña publicada, participantes y resultados persistidos."
               }
             ].map((item, idx) => (
               <div key={idx} className="flex gap-3">
@@ -324,7 +324,7 @@ export default function InvestorPitchDeck() {
             },
             {
               title: "Recurrencia e Ingresos",
-              desc: "El post-tap puede conducir a membresías, garantía o marketplace cuando el tenant lo habilita. Conversión e ingreso incremental requieren atribución del piloto.",
+              desc: "El post-tap puede conducir a membresías, garantía o marketplace cuando la empresa lo habilita. Conversión e ingreso incremental requieren atribución del piloto.",
               metric: "Conversión",
               label: "Hipótesis comercial"
             }

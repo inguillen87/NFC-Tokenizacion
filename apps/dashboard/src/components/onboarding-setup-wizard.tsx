@@ -133,7 +133,7 @@ export function OnboardingSetupWizard({ session }: Props) {
   async function submitSetup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!tenantName.trim()) {
-      setError("Ingresa el nombre legal o comercial del tenant.");
+      setError("Ingresa el nombre legal o comercial de la empresa.");
       return;
     }
     const latitude = originLat.trim() === "" ? Number.NaN : Number(originLat);
@@ -181,7 +181,7 @@ export function OnboardingSetupWizard({ session }: Props) {
         <div className={styles.successIcon}><Check aria-hidden="true" /></div>
         <div>
           <span className={styles.eyebrow}>Workspace configurado</span>
-          <h2>La identidad base del tenant quedo guardada.</h2>
+          <h2>La identidad base de la empresa quedo guardada.</h2>
           <p>La lectura operativa se actualizara con las nuevas politicas y defaults.</p>
         </div>
       </section>
@@ -213,7 +213,7 @@ export function OnboardingSetupWizard({ session }: Props) {
             <span>01</span>
             <div><h3>Selecciona la vertical</h3><p>Aplicamos una politica inicial que luego puede auditarse desde Settings y SDK.</p></div>
           </div>
-          <div className={styles.verticalGrid} role="radiogroup" aria-label="Vertical del tenant">
+          <div className={styles.verticalGrid} role="radiogroup" aria-label="Vertical de la empresa">
             {VERTICALS.map((vertical) => {
               const selected = selectedVertical.key === vertical.key;
               return (
@@ -244,7 +244,7 @@ export function OnboardingSetupWizard({ session }: Props) {
         <form className={styles.detailsStep} onSubmit={submitSetup}>
           <div className={styles.stepIntro}>
             <span>02</span>
-            <div><h3 ref={stepHeadingRef} tabIndex={-1}>Identidad, producto y origen</h3><p>Son defaults del tenant, no datos finales de cada unidad.</p></div>
+            <div><h3 ref={stepHeadingRef} tabIndex={-1}>Identidad, producto y origen</h3><p>Son defaults de la empresa, no datos finales de cada unidad.</p></div>
           </div>
           <div className={styles.formGrid}>
             <Field id="tenant-name" label="Marca o empresa" value={tenantName} onChange={setTenantName} required Icon={Building2} />

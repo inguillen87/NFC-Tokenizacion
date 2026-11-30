@@ -382,7 +382,7 @@ export default function RewardsClient({
           <p className="mt-1 text-sm text-slate-400">
             {isDemo
               ? "Vista ilustrativa del catálogo: no escribe beneficios ni inventario real."
-              : "Gestioná los premios, experiencias y beneficios que tu tenant publica para sus consumidores."}
+              : "Gestioná los premios, experiencias y beneficios que tu empresa publica para sus consumidores."}
           </p>
         </div>
         {canWrite ? (

@@ -99,7 +99,7 @@ function ArtifactRow({ artifact, operator }: { artifact: TenantVaultArtifact; op
       {operator && artifact.download.available ? <TenantVaultDownloadControl artifact={artifact} /> : <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-300/15 bg-amber-500/5 px-3 py-2 text-xs text-amber-100">
         <FolderLock className="h-4 w-4 shrink-0" />
         {artifact.download.reason === "tenant_key_pack_download_forbidden"
-          ? "El tenant no puede descargar packs de claves."
+          ? "La empresa no puede descargar packs de claves."
           : artifact.download.reason === "operator_mfa_required"
             ? "La descarga privilegiada exige una sesión superadmin con MFA verificado."
           : "Este artefacto no contiene un pack cifrado recuperable."}
@@ -247,7 +247,7 @@ export function TenantVaultBrowser({ vault }: { vault: TenantVaultPayload }) {
           <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-200" /><div><h2 className="font-bold text-white">Límite de custodia verificado</h2><p className="mt-2 text-sm leading-6 text-slate-300">Cifrado de sobre a nivel aplicación. <strong>No es KMS gestionado ni HSM.</strong> La API declara managed_kms=false y hsm_backed=false.</p></div></div>
         </Card>
         <Card className="p-5">
-          <div className="flex items-start gap-3"><FolderLock className="mt-0.5 h-5 w-5 text-amber-200" /><div><h2 className="font-bold text-white">Entrega privilegiada y auditada</h2><p className="mt-2 text-sm leading-6 text-slate-300">Sólo nexID Operations puede recuperar el sobre cifrado. Cada solicitud exige motivo, idempotencia, control de integridad y un recibo atómico; el tenant nunca recibe packs de claves.</p></div></div>
+          <div className="flex items-start gap-3"><FolderLock className="mt-0.5 h-5 w-5 text-amber-200" /><div><h2 className="font-bold text-white">Entrega privilegiada y auditada</h2><p className="mt-2 text-sm leading-6 text-slate-300">Sólo nexID Operations puede recuperar el sobre cifrado. Cada solicitud exige motivo, idempotencia, control de integridad y un recibo atómico; la empresa nunca recibe packs de claves.</p></div></div>
         </Card>
       </div>
 

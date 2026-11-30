@@ -619,7 +619,7 @@ export function TenantAccountMenu({
       label: "Seguridad",
       value: isDemo ? "Sin acceso real" : isClerkSsoSession ? "Google SSO" : mfaVerified ? "Factor legacy reportado" : "TOTP no disponible",
       detail: isDemo
-        ? "Sesión demo aislada: no consulta eventos físicos ni datos del tenant productivo."
+        ? "Sesión demo aislada: no consulta eventos físicos ni datos de la empresa productiva."
         : isClerkSsoSession
         ? "Identidad Google verificada; TOTP nexID permanece deshabilitado."
         : mfaVerified
@@ -638,12 +638,12 @@ export function TenantAccountMenu({
     },
   ];
   const nextAction = setupCompleted === false && role === "tenant-admin"
-    ? { href: DASHBOARD_DESTINATIONS.onboarding.href, label: "Completar setup del tenant", meta: "Datos, equipo e integraciones base" }
+    ? { href: DASHBOARD_DESTINATIONS.onboarding.href, label: "Completar setup de la empresa", meta: "Datos, equipo e integraciones base" }
     : isTenantMode
       ? {
           href: DASHBOARD_DESTINATIONS.settings.href,
           label: "Administrar mi workspace",
-          meta: "Configuración, seguridad e integraciones del tenant",
+          meta: "Configuración, seguridad e integraciones de la empresa",
         }
       : canOpenDestination("tenants")
         ? {

@@ -384,7 +384,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
 
       <div className="grid gap-4 md:grid-cols-3">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400">Miembros activos del tenant</p>
+          <p className="text-xs uppercase tracking-widest text-slate-400">Miembros activos de la empresa</p>
           <p className="mt-2 text-2xl font-bold text-white">{overviewReady ? Number(overview.activeTenantMembers) : "—"}</p>
         </article>
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">

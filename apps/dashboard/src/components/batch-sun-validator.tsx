@@ -95,7 +95,7 @@ function summarizePayload(payload: unknown, mode: RunMode): { tone: string; titl
     return {
       tone: "success",
       title: "Mensaje NFC válido · TT reporta cerrado",
-      detail: `UID ${uid || "decodificado"} con TTStatus ${ttRaw || "4343"}. No certifica contenido, origen, custodia ni propiedad; las acciones dependen de policy.`,
+      detail: `UID ${uid || "decodificado"} con TTStatus ${ttRaw || "4343"}. No certifica contenido, origen, custodia ni propiedad; las acciones dependen de política.`,
     };
   }
 

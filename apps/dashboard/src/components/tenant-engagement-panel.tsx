@@ -367,7 +367,7 @@ export function TenantEngagementPanel({
       <section className={styles.root} aria-labelledby="engagement-title">
         <div className={styles.permissionState} role="status">
           <ShieldCheck size={24} />
-          <div><strong>Actividad post-tap protegida</strong><p>Este perfil no tiene el permiso CRM necesario para consultar la actividad del tenant.</p></div>
+          <div><strong>Actividad post-tap protegida</strong><p>Este perfil no tiene el permiso CRM necesario para consultar la actividad de la empresa.</p></div>
         </div>
       </section>
     );

@@ -161,7 +161,7 @@ export default function DemoGlobePage() {
                 <div>
                   <h4 className="text-xs font-black text-white uppercase tracking-wider">Vinos & Lujo</h4>
                   <p className="text-[11px] text-slate-300 mt-1 leading-normal">
-                    Integración TagTamper que reporta estado TT para revisión; no certifica sello, contenido ni apertura física. El NFT registra titularidad digital declarada según policy, no propiedad física.
+                    Integración TagTamper que reporta estado TT para revisión; no certifica sello, contenido ni apertura física. El NFT registra titularidad digital declarada según la política, no propiedad física.
                   </p>
                   <span className="text-[9px] font-mono text-cyan-400 mt-2 block">Imagen conceptual: botella con integración NTAG 424 DNA TT</span>
                 </div>

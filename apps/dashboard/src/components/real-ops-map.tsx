@@ -45,7 +45,7 @@ export function RealOpsMap({
 
   return (
     <GlobalOpsMap
-      title={scopeLabel.includes("multi") ? "Actividad geográfica global" : "Actividad geográfica del tenant"}
+      title={scopeLabel.includes("multi") ? "Actividad geográfica global" : "Actividad geográfica de la empresa"}
       subtitle="Eventos reportados por ciudad o zona. Los puntos independientes no se convierten en una ruta y la ausencia de fecha no se presenta como actividad reciente."
       mode={scopeLabel.includes("multi") ? "global" : "tenant"}
       points={normalizedPoints}

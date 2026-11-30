@@ -95,7 +95,7 @@ export function SessionRecoveryClient({ clerkEnabled = false, nextPath = "/" }: 
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
             El centro de control no puede confirmar tu acceso en este momento. Conservamos tu sesión y reintentamos automáticamente;
-            no mostramos información del tenant hasta recibir una respuesta válida.
+            no mostramos información de la empresa hasta recibir una respuesta válida.
           </p>
         </div>
       </div>

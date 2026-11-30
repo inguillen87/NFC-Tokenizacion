@@ -252,7 +252,7 @@ function validatePlan(form: PlanForm, lotSize: number) {
   const rejectNumber = Number(rejectNumberText);
   const targetAql = Number(targetAqlText);
   const cryptoFloor = Math.min(10, Math.max(0, lotSize));
-  if (!form.inspectionLevel.trim()) return { reason: "Calidad del tenant debe indicar el nivel de inspección.", payload: null };
+  if (!form.inspectionLevel.trim()) return { reason: "Calidad de la empresa debe indicar el nivel de inspección.", payload: null };
   if (!form.stratificationDimension) return { reason: "Elegí explícitamente roll, case o pallet para estratificar.", payload: null };
   if (!unsignedDecimal.test(targetAqlText) || !Number.isFinite(targetAql) || targetAql < 0 || targetAql > 100) return { reason: "El AQL suministrado debe ser explícito y estar entre 0 y 100.", payload: null };
   if (!unsignedInteger.test(sampleSizeText) || !Number.isSafeInteger(sampleSize) || sampleSize < cryptoFloor || sampleSize > lotSize || sampleSize > 5_000) {
@@ -260,7 +260,7 @@ function validatePlan(form: PlanForm, lotSize: number) {
   }
   if (!unsignedInteger.test(acceptNumberText) || !Number.isSafeInteger(acceptNumber) || acceptNumber < 0 || acceptNumber >= sampleSize) return { reason: "Ac debe ser un entero explícito no negativo menor que la muestra.", payload: null };
   if (!unsignedInteger.test(rejectNumberText) || !Number.isSafeInteger(rejectNumber) || rejectNumber !== acceptNumber + 1 || rejectNumber > sampleSize) return { reason: "Re debe ser explícito, exactamente Ac + 1 y no superar la muestra.", payload: null };
-  if (form.policyReference.trim().length < 3) return { reason: "Falta la referencia de la política del tenant.", payload: null };
+  if (form.policyReference.trim().length < 3) return { reason: "Falta la referencia de la política de la empresa.", payload: null };
   const policyHash = form.policyDocumentSha256.trim().toLowerCase();
   if (!SHA256_PATTERN.test(policyHash)) return { reason: "El documento de política requiere un digest sha256 válido.", payload: null };
   return {
@@ -387,7 +387,7 @@ export function SupplierProductionAcceptancePanel({
   const sessionBlockReason = !contractReady
     ? "El contrato autoritativo no está disponible."
     : !approvedPlan
-      ? "Falta un plan aprobado por Calidad del tenant."
+      ? "Falta un plan aprobado por Calidad de la empresa."
       : !SESSION_ACTIONS.has(acceptance.next_action)
         ? `El backend indica como próxima acción: ${humanToken(acceptance.next_action)}.`
         : "";
@@ -430,7 +430,7 @@ export function SupplierProductionAcceptancePanel({
       });
       setPlanForm({ ...EMPTY_PLAN_FORM });
       await refreshState();
-      setNotice("Plan registrado. Permanece sin aprobar hasta la decisión explícita de Calidad del tenant.");
+      setNotice("Plan registrado. Permanece sin aprobar hasta la decisión explícita de Calidad de la empresa.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "No se pudo registrar el plan.");
     } finally {
@@ -561,7 +561,7 @@ export function SupplierProductionAcceptancePanel({
           <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-100">Production acceptance v2</p>
           <h3 id="production-acceptance-title" className="mt-1 text-lg font-black text-white">Plan tenant + receiving QA por BID</h3>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-violet-50">
-            Calidad del tenant suministra AQL, muestra, Ac/Re y política. El servidor selecciona la muestra; el operador inspecciona físicamente cada unidad y sólo aporta observaciones y referencias de resultados SUN cuando correspondan.
+            Calidad de la empresa suministra AQL, muestra, Ac/Re y política. El servidor selecciona la muestra; el operador inspecciona físicamente cada unidad y sólo aporta observaciones y referencias de resultados SUN cuando correspondan.
           </p>
         </div>
         <Button type="button" variant="secondary" className="gap-2" disabled={busy} onClick={() => void refreshState().catch((error) => setNotice(error instanceof Error ? error.message : "No se pudo actualizar."))}>
@@ -598,10 +598,10 @@ export function SupplierProductionAcceptancePanel({
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <fieldset className="rounded-2xl border border-white/10 bg-slate-950/55 p-4" disabled={busy || Boolean(planBlockReason)}>
-          <legend className="px-1 text-xs font-black uppercase tracking-[0.16em] text-violet-100">1 · Plan suministrado por el tenant</legend>
+          <legend className="px-1 text-xs font-black uppercase tracking-[0.16em] text-violet-100">1 · Plan suministrado por la empresa</legend>
           {latestPlan ? <PlanSummary plan={latestPlan} /> : <p className="text-xs text-slate-400">Sin plan vigente.</p>}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <QaInput id="production-inspection-level" label="Nivel de inspección" value={planForm.inspectionLevel} placeholder="Valor de la política del tenant" onChange={(value) => setPlanForm((current) => ({ ...current, inspectionLevel: value }))} />
+            <QaInput id="production-inspection-level" label="Nivel de inspección" value={planForm.inspectionLevel} placeholder="Valor de la política de la empresa" onChange={(value) => setPlanForm((current) => ({ ...current, inspectionLevel: value }))} />
             <QaInput id="production-target-aql" label="AQL objetivo" value={planForm.targetAql} placeholder="Sin valor por defecto" inputMode="decimal" onChange={(value) => setPlanForm((current) => ({ ...current, targetAql: value }))} />
             <QaInput id="production-sample-size" label="Tamaño de muestra" value={planForm.sampleSize} placeholder="Definido por Calidad" inputMode="numeric" onChange={(value) => setPlanForm((current) => ({ ...current, sampleSize: value }))} />
             <QaInput id="production-accept-number" label="Ac" value={planForm.acceptNumber} placeholder="Entero" inputMode="numeric" onChange={(value) => setPlanForm((current) => ({ ...current, acceptNumber: value }))} />

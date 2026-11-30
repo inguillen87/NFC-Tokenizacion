@@ -20,7 +20,7 @@ export default async function SignUpPage() {
           </Link>
           <p className="mt-8 text-xs font-black uppercase tracking-[0.24em] text-cyan-200">Tenant onboarding</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-black leading-tight md:text-6xl">
-            Crea tu acceso y nexID arma tu tenant operativo.
+            Crea tu acceso y nexID arma tu empresa operativa.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
             El OAuth crea la identidad. El backend nexID completa usuario local,

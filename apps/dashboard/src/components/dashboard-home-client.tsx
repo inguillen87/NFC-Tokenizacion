@@ -158,7 +158,7 @@ export default function DashboardHomeClient({
   }> = isTenantAdmin
     ? [
         { destination: "campaigns", title: "Campañas por señal", description: "Consultar campañas WhatsApp/email basadas en señales de tap, ciudad y producto; las acciones dependen de los permisos de la sesión.", href: DASHBOARD_DESTINATIONS.campaigns.href, status: "habilitado", tone: "green" },
-        { destination: "rewards", title: "Beneficios y vouchers", description: "Consultar premios, canjes, códigos QR y reglas de expiración habilitados para el tenant.", href: DASHBOARD_DESTINATIONS.rewards.href, status: "habilitado", tone: "green" },
+        { destination: "rewards", title: "Beneficios y vouchers", description: "Consultar premios, canjes, códigos QR y reglas de expiración habilitados para la empresa.", href: DASHBOARD_DESTINATIONS.rewards.href, status: "habilitado", tone: "green" },
         { destination: "consumerOverview", title: "Actores y consentimiento", description: "Separar taps anónimos, productos reconocidos, actores identificados y permisos de contacto antes de activar métricas o campañas.", href: DASHBOARD_DESTINATIONS.consumerOverview.href, status: "habilitado", tone: "green" },
         { destination: "experiences", title: "Experiencias con evidencia", description: "Consultar experiencias sujetas a policy, moderación de marca y evidencia digital del evento NFC.", href: DASHBOARD_DESTINATIONS.experiences.href, status: "habilitado", tone: "green" },
       ]
@@ -306,7 +306,7 @@ export default function DashboardHomeClient({
                 </h2>
                 <Badge tone="cyan">Polygon / cola de anclaje</Badge>
               </div>
-              <p className="mt-2 text-xs text-slate-400">Estado de validaciones NFC, cola interna y anclaje blockchain cuando el tenant lo tiene habilitado; no representa autenticidad física.</p>
+              <p className="mt-2 text-xs text-slate-400">Estado de validaciones NFC, cola interna y anclaje blockchain cuando la empresa lo tiene habilitado; no representa autenticidad física.</p>
               
               <div className="mt-4 grid gap-3 grid-cols-2 md:grid-cols-4">
                 <div className="rounded-xl border border-white/5 bg-slate-900/50 p-3 text-xs text-slate-300">
@@ -381,7 +381,7 @@ export default function DashboardHomeClient({
               <EnterpriseOpsState
                 variant="empty"
                 title="Módulos de actividad no habilitados"
-                description="La sesión actual no tiene permisos para abrir campañas, beneficios ni superficies con datos de actores. Solicitá acceso al administrador del tenant."
+                description="La sesión actual no tiene permisos para abrir campañas, beneficios ni superficies con datos de actores. Solicitá acceso al administrador de la empresa."
                 compact
                 testId="home-loyalty-destinations-unavailable"
               />

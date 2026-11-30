@@ -18,7 +18,7 @@ export function ForgotPasswordPanel({
 
   async function submit() {
     if (!deliveryEnabled) {
-      setMessage("La recuperacion automatica no esta habilitada. Contacta al administrador de tu tenant.");
+      setMessage("La recuperacion automatica no esta habilitada. Contacta al administrador de tu empresa.");
       return;
     }
     if (!email.trim() || !email.includes("@")) {
@@ -35,7 +35,7 @@ export function ForgotPasswordPanel({
 
     if (!res) {
       setPending(false);
-      setMessage("No se pudo contactar el servicio de recuperacion. Contacta al administrador del tenant.");
+      setMessage("No se pudo contactar el servicio de recuperacion. Contacta al administrador de la empresa.");
       return;
     }
 
@@ -45,7 +45,7 @@ export function ForgotPasswordPanel({
     setMessage(
       res.ok && ["sent", "delivered", "queued"].includes(deliveryStatus)
         ? "Si la cuenta existe, el proveedor de entrega acepto la solicitud. Revisa el canal configurado."
-        : "No hay confirmacion de entrega del reset. Contacta al administrador del tenant; no se emitio ningun envio desde esta pantalla.",
+        : "No hay confirmacion de entrega del reset. Contacta al administrador de la empresa; no se emitio ningun envio desde esta pantalla.",
     );
   }
 
@@ -66,7 +66,7 @@ export function ForgotPasswordPanel({
       </Button>
       {!deliveryEnabled ? (
         <p className="rounded-xl border border-amber-300/25 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">
-          No existe un proveedor de email o SMS confirmado para este despliegue. Solicita el cambio de acceso a un administrador del tenant.
+          No existe un proveedor de email o SMS confirmado para este despliegue. Solicita el cambio de acceso a un administrador de la empresa.
         </p>
       ) : null}
       {message ? <p className="text-xs text-cyan-200">{message}</p> : null}

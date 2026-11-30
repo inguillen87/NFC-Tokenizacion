@@ -629,7 +629,7 @@ export function PhysicalTapsCommandCenter({
               maxPoints={24}
               heightClassName="h-[23rem]"
               evidenceSteps={[
-                { id: "source", label: "Fuente", value: `${payload.summary.total} TAP físicos`, detail: "Eventos source=real del tenant", tone: "tap" },
+                { id: "source", label: "Fuente", value: `${payload.summary.total} TAP físicos`, detail: "Eventos source=real de la empresa", tone: "tap" },
                 { id: "privacy", label: "Privacidad", value: "Zona aproximada", detail: "Red o browser consentido; sin domicilio", tone: "loyalty" },
                 { id: "journey", label: "Relación", value: "Unidades independientes", detail: "No se dibuja una ruta", tone: "origin" },
               ]}

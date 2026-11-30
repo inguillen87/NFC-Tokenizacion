@@ -96,7 +96,7 @@ test("runtime rates and visual scores withhold values without a denominator", ()
 });
 
 test("experience policy describes digital evidence instead of physical owner or product proof", () => {
-  assert.match(experiences, /Replay o señales de riesgo bloquean según policy; no prueba el producto físico/);
+  assert.match(experiences, /Replay o señales de riesgo bloquean según la política; no prueba el producto físico/);
   assert.match(experiences, /Titularidad digital confirmada/);
   assert.match(experiences, /Evento NFC registrado/);
   assert.doesNotMatch(experiences, /La persona toca el producto real|Dueño verificado|Tap físico confirmado/);

@@ -70,18 +70,18 @@ export function parseCampaignConsentAudience(payload: unknown, expected: Campaig
 }
 
 const AUDIENCE_ERROR_COPY: Record<string, string> = {
-  tenant_scope_required: "Seleccioná un tenant autorizado para consultar su audiencia.",
+  tenant_scope_required: "Seleccioná una empresa autorizada para consultar su audiencia.",
   tenant_scope_mismatch: "La respuesta no corresponde al tenant seleccionado. Los contactos se ocultaron.",
   campaign_audience_scope_mismatch: "La respuesta no corresponde al canal y finalidad seleccionados. Los contactos se ocultaron.",
   campaign_audience_contract_invalid: "La fuente devolvió un formato no válido. No se mostrarán contactos hasta verificarlo.",
   demo_audience_not_allowed: "La fuente devolvió datos demo. No se aceptan como audiencia real.",
   campaign_audience_unauthorized: "La sesión no permite consultar esta audiencia. Volvé a iniciar sesión.",
   campaign_audience_forbidden: "Tu rol no tiene acceso a la audiencia de este tenant. Consultá a su administrador.",
-  campaign_audience_tenant_required: "Falta un tenant autorizado para la consulta.",
-  campaign_audience_tenant_invalid: "El tenant de la consulta no es válido.",
+  campaign_audience_tenant_required: "Falta una empresa autorizada para la consulta.",
+  campaign_audience_tenant_invalid: "La empresa de la consulta no es válido.",
   campaign_audience_channel_invalid: "El canal solicitado no es válido.",
   campaign_audience_purpose_invalid: "La finalidad solicitada no está disponible.",
-  campaign_audience_tenant_not_found: "No se encontró el tenant autorizado en la fuente.",
+  campaign_audience_tenant_not_found: "No se encontró la empresa autorizada en la fuente.",
   campaign_audience_integrity_violation: "La fuente no pudo confirmar la integridad de los consentimientos. Los contactos se ocultaron.",
   campaign_audience_unavailable: "La fuente no está disponible. Podés volver a consultar sin perder el borrador.",
 };
@@ -123,7 +123,7 @@ export function CampaignConsentAudiencePanel({ audience, request, loading, error
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h3 className="text-base font-bold">Audiencia con consentimiento</h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Fuente: consentimientos persistidos del tenant · finalidad Marketing. Contactos protegidos, sin datos personales completos.</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Fuente: consentimientos persistidos de la empresa · finalidad Marketing. Contactos protegidos, sin datos personales completos.</p>
       </div>
       <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
         <label className="min-w-0 flex-1 text-xs font-semibold sm:flex-none">Canal de la audiencia
@@ -142,7 +142,7 @@ export function CampaignConsentAudiencePanel({ audience, request, loading, error
           <div><div className="text-2xl font-bold">{confirmed.count.toLocaleString("es-AR")}</div><div className="text-xs text-slate-600 dark:text-slate-300">Contactos elegibles · {CHANNEL_LABELS[request.channel]}</div></div>
           <div><div className="text-2xl font-bold">{confirmed.items.length.toLocaleString("es-AR")}</div><div className="text-xs text-slate-600 dark:text-slate-300">{confirmed.truncated ? "Muestra recibida · total mayor" : "Contactos recibidos · muestra completa"}</div></div>
           <div className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Membresía activa y consentimiento específico sin revocación al consultar. No equivale a una campaña aprobada ni a una entrega.</div>
-        </div> : <p className="text-sm">Seleccioná un tenant autorizado para consultar.</p>}
+        </div> : <p className="text-sm">Seleccioná una empresa autorizada para consultar.</p>}
     </div>
     {confirmed?.count === 0 ? <p className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-950">La fuente confirmó que no hay contactos elegibles para {CHANNEL_LABELS[request.channel]} y Marketing. No se reemplazan con perfiles demo ni con lecturas NFC.</p> : null}
     {confirmed && confirmed.items.length > 0 ? <>

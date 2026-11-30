@@ -262,7 +262,7 @@ export default async function LeadsTicketsPage({
           description="Esta sesión no tiene la capacidad leads.manage. El servidor omitió la consulta de leads y sus datos de contacto; tickets y pedidos conservan sus controles y disponibilidad independientes."
           checklist={[
             "La bandeja de prospectos permanece vacía por autorización, no por ausencia de actividad.",
-            "Solicitá leads.manage al administrador del tenant si tu función lo requiere.",
+            "Solicitá leads.manage al administrador de la empresa si tu función lo requiere.",
           ]}
           testId="leads-access-denied"
         />

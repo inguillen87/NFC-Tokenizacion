@@ -76,7 +76,7 @@ function getCommercialState(result?: string): CommercialState {
       label: "VALID",
       tone: "green",
       message: "Mensaje NFC válido e identidad del tag consistente con la respuesta del backend.",
-      recommendation: "Recomendación: continuar con el flujo comercial o solicitar ownership según la política del tenant.",
+      recommendation: "Recomendación: continuar con el flujo comercial o solicitar ownership según la política de la empresa.",
     };
   }
   if (result === "TAMPER") {

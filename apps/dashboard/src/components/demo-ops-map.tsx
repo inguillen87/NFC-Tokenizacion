@@ -267,7 +267,7 @@ export function DemoOpsMap({
         ) : (
           <div className={isCompact ? "min-w-0" : "min-w-[560px]"}>
           <GlobalOpsMap
-            title={mode === "demo" ? "Heatmap operativo demo" : mode === "tenant" ? "Heatmap agregado del tenant" : "Heatmap agregado multi-tenant"}
+            title={mode === "demo" ? "Heatmap operativo demo" : mode === "tenant" ? "Heatmap agregado de la empresa" : "Heatmap agregado multi-tenant"}
             subtitle="Mapa de calor y clusters por ciudad. No infiere recorridos entre puntos agregados."
             mode={mode}
             points={normalizedPoints}

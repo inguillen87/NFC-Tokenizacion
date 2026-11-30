@@ -250,7 +250,7 @@ export function RealtimeOpsMonitor({
   const generateAiInsights = () => {
     const visible = selectedTenant === "all" ? events : events.filter((event) => String(event.tenantSlug || "unknown").toLowerCase() === selectedTenant);
     if (!visible.length) {
-      setAiReport("Sin eventos en el stream activo. Primer paso: hacer 1 tap NFC fresco del tenant y confirmar su fuente en mapa, feed y analytics.");
+      setAiReport("Sin eventos en el stream activo. Primer paso: hacer 1 tap NFC fresco de la empresa y confirmar su fuente en mapa, feed y analytics.");
       return;
     }
     setAiAnalyzing(true);

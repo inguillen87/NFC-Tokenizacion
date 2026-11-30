@@ -58,7 +58,7 @@ const controls = [
   {
     icon: Webhook,
     title: "Salida verificable",
-    body: "Los webhooks se firman cuando el tenant configura un secreto de entrega.",
+    body: "Los webhooks se firman cuando la empresa configura un secreto de entrega.",
   },
 ];
 

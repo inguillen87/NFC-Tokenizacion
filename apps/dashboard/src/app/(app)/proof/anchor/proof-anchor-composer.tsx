@@ -112,10 +112,10 @@ function errorMessage(payload: Record<string, unknown>, fallback: string) {
   const message = readText(payload.message);
   if (message) return message;
   const known: Record<string, string> = {
-    ledger_provider_disabled: "La red esta deshabilitada por la politica del tenant.",
+    ledger_provider_disabled: "La red esta deshabilitada por la politica de la empresa.",
     ledger_provider_runtime_disabled: "La red no tiene un runtime de escritura activo.",
     proof_payload_sensitive_key_rejected: "El payload contiene un campo sensible. Usa solo referencias no confidenciales.",
-    tenant_not_found: "No se encontro el tenant indicado.",
+    tenant_not_found: "No se encontro la empresa indicada.",
     tenant_required: "Selecciona un tenant antes de registrar evidencia.",
     public_resource_id_required: "No se pudo generar el compromiso publico SHA-256 para IOTA.",
     public_resource_id_hash_required: "IOTA exige un compromiso publico SHA-256; el identificador interno permanece privado.",
@@ -292,7 +292,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
 
       setPhase(selectedProvider === "iota"
         ? "2 de 2: enviando el Merkle root a IOTA testnet..."
-        : "2 de 2: emitiendo el recibo auditable del tenant...");
+        : "2 de 2: emitiendo el recibo auditable de la empresa...");
       const anchorPath = selectedProvider === "none" ? "/api/admin/proof/anchor" : "/api/admin/proof/anchors";
       const anchorResponse = await fetch(anchorPath, {
         method: "POST",
@@ -381,7 +381,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <section className={styles.formSection} aria-labelledby="identity-title">
             <div className={styles.sectionHeading}>
               <div className={styles.sectionIcon}><Boxes aria-hidden="true" /></div>
-              <div><span>Paso 1</span><h2 id="identity-title">Identidad de la evidencia</h2><p>El tenant, el recurso y el tipo de evento determinan el contexto del hash.</p></div>
+              <div><span>Paso 1</span><h2 id="identity-title">Identidad de la evidencia</h2><p>La empresa, el recurso y el tipo de evento determinan el contexto del hash.</p></div>
             </div>
             <div className={styles.fieldGrid}>
               <label className={styles.field}>
@@ -483,7 +483,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                 type="button"
               >
                 <Database aria-hidden="true" />
-                <span><strong>Registro auditable nexID</strong><small>Recibo inmediato dentro del tenant, verificable por hash.</small></span>
+                <span><strong>Registro auditable nexID</strong><small>Recibo inmediato dentro de la empresa, verificable por hash.</small></span>
                 <em data-tone={localStatus.tone}>{localStatus.label}</em>
               </button>
               <button

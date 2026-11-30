@@ -91,7 +91,7 @@ test("global aggregates keep all events but disclose tenant-bounded drawer navig
   const html = render({ events: [event(1), event(2, { tenantSlug: "tenant-b", tenantId: "test-b" })] });
   assert.match(html, /<strong>2 eventos<\/strong>/);
   assert.match(html, /Vista global: cada detalle navega sólo su tenant/);
-  assert.match(html, /Abrir lecturas del tenant de este evento: tenant-a/);
+  assert.match(html, /Abrir lecturas de la empresa de este evento: tenant-a/);
   assert.match(html, /05\/09\/2026, 09:00 · tenant-a/);
   assert.match(html, /05\/09\/2026, 09:00 · tenant-b/);
   assert.equal((html.match(/data-signal="activity"/g) || []).length, 2);

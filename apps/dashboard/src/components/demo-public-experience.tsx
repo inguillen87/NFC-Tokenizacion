@@ -198,7 +198,7 @@ export function DemoPublicExperience() {
       <Card className="p-4 text-sm text-slate-300">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-semibold text-white">La etiqueta aporta un mensaje de identidad. El celular aporta contexto reportado. nexID evalúa el mensaje y la policy.</p>
+            <p className="font-semibold text-white">La etiqueta aporta un mensaje de identidad. El celular aporta contexto reportado. nexID evalúa el mensaje y la política.</p>
             <p className="mt-1 text-xs text-slate-400">No leemos “todo el chip” desde web: mostramos NDEF, contexto móvil reportado y el resultado backend del mensaje; no la verdad física del objeto.</p>
           </div>
           <Badge tone="cyan">Consumer-ready demo</Badge>

@@ -257,7 +257,7 @@ export default async function SubscriptionsPage({
             <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Acciones de cuenta</p>
             <div className="mt-4 grid gap-2 text-sm">
               <Link href={`/tenants/${primaryAccount.slug}`} className="rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-4 py-3 font-bold text-cyan-100 transition hover:border-cyan-200/60 hover:bg-cyan-400/16">
-                Abrir perfil del tenant
+                Abrir perfil de la empresa
               </Link>
               <Link href={`/api-keys${tenantQuery}`} className="rounded-xl border border-violet-300/25 bg-violet-500/10 px-4 py-3 font-bold text-violet-100 transition hover:border-violet-200/60 hover:bg-violet-500/16">
                 Ver API keys y webhooks

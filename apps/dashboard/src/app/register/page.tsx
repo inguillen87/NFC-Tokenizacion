@@ -32,7 +32,7 @@ export default async function RegisterPage() {
                 Este registro es para el <strong>dashboard administrativo</strong>. Para registro de consumidor (wallet/rewards), usá <a className="font-semibold underline-offset-2 hover:underline" href="https://nexid.lat/register">nexid.lat/register</a>.
               </div>
               <div className="mt-5 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-300">
-                <p><strong className="text-cyan-300">Tenant Admin</strong>: operación completa del tenant.</p>
+                <p><strong className="text-cyan-300">Tenant Admin</strong>: operación completa de la empresa.</p>
                 <p><strong className="text-cyan-300">Reseller</strong>: gestión de canal y clientes.</p>
                 <p><strong className="text-cyan-300">Viewer/Cliente</strong>: solo lectura y seguimiento.</p>
               </div>

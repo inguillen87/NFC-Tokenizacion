@@ -103,7 +103,7 @@ test("folder browser exposes truthful custody and a superadmin-only audited down
   assert.match(browser, /No es KMS gestionado ni HSM/);
   assert.match(browser, /TenantVaultDownloadControl/);
   assert.match(browser, /operator && artifact\.download\.available/);
-  assert.match(browser, /El tenant no puede descargar packs de claves/);
+  assert.match(browser, /La empresa no puede descargar packs de claves/);
   assert.match(browser, /operator_mfa_required/);
   assert.match(browser, /superadmin con MFA verificado/);
   assert.match(downloadControl, /Motivo obligatorio de la entrega privilegiada/);

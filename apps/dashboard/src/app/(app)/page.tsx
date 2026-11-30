@@ -283,7 +283,7 @@ export default async function DashboardHome({
         liveFeed: "Feed de eventos reportados",
         mission: "Mission control",
         mapTitle: "Mapa de ubicaciones reportadas",
-        mapSubtitle: isTenantAdmin ? "Ubicaciones reportadas por eventos de tu tenant." : "Ubicaciones reportadas por fuentes tenant, demo y partner.",
+        mapSubtitle: isTenantAdmin ? "Ubicaciones reportadas por eventos de tu empresa." : "Ubicaciones reportadas por fuentes tenant, demo y partner.",
         roleNote: isTenantAdmin ? "Alcance operativo por tenant, sin ruido cross-tenant." : "Permisos contextuales visibles en tenants, CRM y orquestación comercial.",
       };
 
@@ -369,7 +369,7 @@ export default async function DashboardHome({
   const opsSteps: OpsCommandStep[] = [
     {
       label: "Tenant y reglas comerciales",
-      body: tenantScope ? "El tenant está acotado a una marca. Revisar ownership, portal y marketplace antes de publicar." : "Superadmin ve todos los tenants y detecta quién está listo para rollout.",
+      body: tenantScope ? "La empresa está acotado a una marca. Revisar ownership, portal y marketplace antes de publicar." : "Superadmin ve todos los tenants y detecta quién está listo para rollout.",
       status: scopedOverviewRaw.length ? "ready" : "blocked",
       owner: "Super Admin",
     },
