@@ -161,18 +161,19 @@ function buildStats(items: VerifiedExperienceItem[], moderation: VerifiedExperie
       { label: "Idiomas", value: "—", detail: "Todavía no hay experiencias publicadas" },
     ];
   }
-  const ratings = items.map((item) => optionalScore(item.rating, 0, 5)).filter((value): value is number => value !== null);
-  const trustScores = items.map((item) => optionalScore(item.trust_score, 0, 100)).filter((value): value is number => value !== null);
+  const counted = items.filter((item) => item.moderation_status !== "rejected");
+  const ratings = counted.map((item) => optionalScore(item.rating, 0, 5)).filter((value): value is number => value !== null);
+  const trustScores = counted.map((item) => optionalScore(item.trust_score, 0, 100)).filter((value): value is number => value !== null);
   const avgRating = ratings.length ? ratings.reduce((acc, value) => acc + value, 0) / ratings.length : null;
   const avgTrust = trustScores.length ? trustScores.reduce((acc, value) => acc + value, 0) / trustScores.length : null;
   const locales = new Set(items.map((item) => String(item.original_locale || "").trim()).filter(Boolean));
   const statusesAreReported = items.every((item) => typeof item.moderation_status === "string" && item.moderation_status.trim().length > 0);
   const pendingModeration = moderation?.pending ?? (statusesAreReported ? items.filter((item) => item.moderation_status === "pending").length : null);
   return [
-    { label: "Experiencias con evidencia", value: String(items.length), detail: "Solo con mensaje NFC, identidad o titularidad digital según la política" },
-    { label: "Promedio club", value: avgRating === null ? "—" : `${avgRating.toFixed(1)}/5`, detail: avgTrust === null ? "Trust no informado" : `Trust medio ${Math.round(avgTrust)}/100` },
+    { label: "Experiencias con evidencia", value: String(counted.length), detail: counted.length === items.length ? "Solo con mensaje NFC, identidad o titularidad digital según la política" : `Sin contar ${items.length - counted.length} rechazada${items.length - counted.length === 1 ? "" : "s"} en moderación` },
+    { label: "Promedio club", value: avgRating === null ? "—" : `${avgRating.toFixed(1)}/5`, detail: avgTrust === null ? "Confianza no informada" : `Confianza media ${Math.round(avgTrust)}/100` },
     { label: "Moderación pendiente", value: pendingModeration === null ? "—" : String(pendingModeration), detail: pendingModeration === null ? "Estado no informado por la fuente" : "Nada se publica sin política de marca" },
-    { label: "Idiomas activos", value: locales.size ? String(locales.size) : "—", detail: locales.size ? "Locales reportados por la fuente" : "Locale no informado" },
+    { label: "Idiomas activos", value: locales.size ? String(locales.size) : "—", detail: locales.size ? "Idiomas informados por la fuente" : "Idioma no informado" },
   ];
 }
 
