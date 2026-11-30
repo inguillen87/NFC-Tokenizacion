@@ -11,7 +11,7 @@ type TagRow = {
   uidHex: string;
   bid: string;
   tenantSlug: string;
-  product: { name: string; winery: string; region: string; vintage: string };
+  product: { name: string; winery: string; region: string; vintage: string; imageUrl?: string | null };
   status: { tag: string; operational?: string; lifecycle?: string; lifecycleRevision?: number; lastResult: string };
   scans: { count: number; firstSeenAt: string | null; lastSeenAt: string | null };
   lastVerifiedLocation: { city: string; country: string };
@@ -212,7 +212,16 @@ export default async function TagsPage({ searchParams }: { searchParams: Promise
                   <tr key={`${row.bid}-${row.uidHex}`} className="border-b border-white/5 text-slate-200">
                     <td className="px-3 py-2"><Link href={`/tags/${encodeURIComponent(row.uidHex)}?tenant=${encodeURIComponent(row.tenantSlug)}&range=${encodeURIComponent(range)}&source=${encodeURIComponent(source)}`} className="text-cyan-200 hover:text-cyan-100">{row.uidHex}</Link></td>
                     <td className="px-3 py-2">{row.bid}</td>
-                    <td className="px-3 py-2">{row.product.name}<br /><span className="text-slate-400">{row.product.winery} / {row.product.region} / {row.product.vintage}</span></td>
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-11 w-9 shrink-0 place-items-center overflow-hidden rounded-md border border-white/10 bg-slate-900/70">
+                          {row.product.imageUrl && /^https:\/\//i.test(row.product.imageUrl)
+                            ? <img src={row.product.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                            : <span aria-hidden="true" className="h-3 w-3 rounded-full bg-slate-700" />}
+                        </span>
+                        <span className="min-w-0">{row.product.name}<br /><span className="text-slate-400">{row.product.winery} / {row.product.region} / {row.product.vintage}</span></span>
+                      </div>
+                    </td>
                     <td className="px-3 py-2"><StatusChip label={TAG_STATE_LABEL[row.status.lifecycle || row.status.tag] ?? (row.status.lifecycle || row.status.tag)} tone={(row.status.lifecycle || row.status.tag) === "active" ? "good" : "warn"} /><br /><span className="text-slate-500">operativo: {TAG_STATE_LABEL[row.status.operational || row.status.tag] ?? (row.status.operational || row.status.tag)} · rev. {row.status.lifecycleRevision || 0}</span></td>
                     <td className="px-3 py-2">{row.scans.count}</td>
                     <td className="px-3 py-2">{formatDate(row.scans.firstSeenAt)}</td>

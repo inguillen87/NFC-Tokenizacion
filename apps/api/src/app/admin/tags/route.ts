@@ -35,6 +35,7 @@ export async function GET(req: Request) {
       COALESCE(CASE WHEN profile_guard.allowed THEN NULLIF(tp.winery, '') END, NULLIF(b.sdm_config->>'winery', ''), NULLIF(b.sdm_config #>> '{sun,product,producer}', ''), tn.name) AS winery,
       COALESCE(CASE WHEN profile_guard.allowed THEN NULLIF(tp.region, '') END, NULLIF(b.sdm_config->>'region', ''), NULLIF(b.sdm_config #>> '{sun,origin,region}', '') ) AS region,
       COALESCE(CASE WHEN profile_guard.allowed THEN NULLIF(tp.vintage, '') END, NULLIF(b.sdm_config->>'vintage', ''), NULLIF(b.sdm_config #>> '{sun,product,vintage}', '') ) AS vintage,
+      CASE WHEN profile_guard.allowed THEN NULLIF(tp.image_url, '') END AS product_image_url,
       profile_guard.conflict AS tag_profile_conflict,
       t.status AS tag_status,
       COALESCE(t.lifecycle_state, t.status::text) AS lifecycle_state,
@@ -77,7 +78,24 @@ export async function GET(req: Request) {
         ) AS conflict
     ) profile_guard ON TRUE
     LEFT JOIN LATERAL (
-      SELECT e.result, e.city, e.country_code, e.created_at
+      SELECT
+        e.result,
+        -- La zona compartida con permiso después del tap tiene prioridad sobre la estimada por red (IP).
+        COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(to_jsonb(e)->'post_tap_location_observation'->>'city', '') END,
+          e.city
+        ) AS city,
+        COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(COALESCE(
+              to_jsonb(e)->'post_tap_location_observation'->>'countryCode',
+              to_jsonb(e)->'post_tap_location_observation'->>'country_code',
+              to_jsonb(e)->'post_tap_location_observation'->>'country'
+            ), '') END,
+          e.country_code
+        ) AS country_code,
+        e.created_at
       FROM events e
       WHERE e.batch_id = t.batch_id
         AND e.uid_hex = t.uid_hex
@@ -191,6 +209,7 @@ export async function GET(req: Request) {
       region: String(row.region || "-"),
       vintage: String(row.vintage || "-"),
       profileConflict: Boolean(row.tag_profile_conflict),
+      imageUrl: /^https:\/\//i.test(String(row.product_image_url || "")) ? String(row.product_image_url) : null,
     },
     status: {
       tag: String(row.lifecycle_state || row.tag_status || "unknown"),
