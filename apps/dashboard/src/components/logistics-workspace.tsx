@@ -10,7 +10,7 @@ export function LogisticsWorkspace({overview,tenant,canWrite,canSupplier,role}:{
   const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[panel,setPanel]=useState<"shipments"|"operations">("shipments");
   const router=useRouter();const [refreshing,setRefreshing]=useState(false);
   const rows=useMemo(()=>overview.rows.filter(row=>(filter==="all"||(filter==="attention"?["DELIVERED_OPENED","QUARANTINED"].includes(row.status):row.status===filter))&&[row.code,row.origin,row.destination,row.tenant].join(" ").toLowerCase().includes(search.trim().toLowerCase())),[overview.rows,filter,search]);
-  const updated=overview.observedAt?new Intl.DateTimeFormat("es-AR",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(overview.observedAt))+" UTC":"No confirmado";
+  const updated=overview.observedAt?new Intl.DateTimeFormat("es-AR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Argentina/Buenos_Aires"}).format(new Date(overview.observedAt))+" (hora de Argentina)":"No confirmado";
   const stats=overview.stats;
   return <main className={styles.root} data-testid="logistics-workspace" data-logistics-source={overview.ready?"production":"unavailable"}>
     <div className={styles.hero}><div><p className={styles.eyebrow}>Logística · registros y evidencia</p><h1>Envíos bajo control.</h1><p>Registrá el envío, vinculá el precinto y documentá su recepción. Cada operación confirmada conserva un comprobante; no se declara un paquete intacto por falta de información.</p></div><Link href="/" prefetch={false} className={styles.button}><ArrowLeft size={14} aria-hidden="true"/>Centro en Vivo</Link></div>
