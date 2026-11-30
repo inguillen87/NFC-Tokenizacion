@@ -11,6 +11,8 @@ const DECISIONS: readonly Decision[] = [
   { label: "Guardar como privada", moderationStatus: "private", visibility: "private", tone: "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10" },
 ];
 
+const STATUS_LABEL: Record<Decision["moderationStatus"], string> = { approved: "aprobada y publicada", rejected: "rechazada", private: "guardada como privada" };
+
 const ERROR_LABEL: Record<string, string> = {
   experience_not_found: "La reseña ya no existe.",
   public_requires_approved_status: "Solo se publica una reseña aprobada.",
@@ -22,6 +24,7 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [current, setCurrent] = useState(status);
 
   async function decide(decision: Decision) {
     setBusy(decision.moderationStatus);
@@ -37,7 +40,8 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
         setMessage(response.status === 403 ? "Tu usuario no tiene permiso para moderar reseñas." : ERROR_LABEL[String(data?.error)] ?? "No se pudo guardar la decisión.");
         return;
       }
-      setMessage("Decisión guardada.");
+      setCurrent(decision.moderationStatus);
+      setMessage(`Decisión guardada: ${STATUS_LABEL[decision.moderationStatus]}.`);
       router.refresh();
     } catch {
       setMessage("No se pudo conectar. Probá de nuevo.");
@@ -49,7 +53,7 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
   return (
     <div className="mt-3 border-t border-white/10 pt-3" data-testid="experience-moderation-actions">
       <div className="flex flex-wrap gap-2">
-        {DECISIONS.filter((decision) => decision.moderationStatus !== status).map((decision) => (
+        {DECISIONS.filter((decision) => decision.moderationStatus !== current).map((decision) => (
           <button
             key={decision.moderationStatus}
             type="button"

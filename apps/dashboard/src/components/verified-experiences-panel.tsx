@@ -110,6 +110,10 @@ function optionalScore(value: number | string | null | undefined, min: number, m
   return Math.max(min, Math.min(max, parsed));
 }
 
+function moderationRank(status: string | null | undefined) {
+  return ({ pending: 0, needs_brand_response: 1, approved: 2, private: 3, rejected: 4 } as Record<string, number>)[String(status || "")] ?? 2;
+}
+
 function normalizeExperience(item: VerifiedExperienceItem) {
   const badges = readBadges(item.verification_badges);
   const rating = optionalScore(item.rating, 0, 5);
@@ -183,7 +187,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
   const compact = mode === "marketplace";
   const stats = buildStats(items, moderation, availability);
   const experiences = availability === "ready"
-    ? items.slice(0, 3).map(normalizeExperience)
+    ? items.slice().sort((left, right) => moderationRank(left.moderation_status) - moderationRank(right.moderation_status)).slice(0, 3).map(normalizeExperience)
     : availability === "fixture"
       ? exampleExperiences.map((example) => ({ ...example, id: null as string | null, rawStatus: "" }))
       : [];
@@ -259,7 +263,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
 
           <div className="grid gap-3 lg:grid-cols-3">
             {experiences.map((experience, index) => (
-              <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+              <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className={`rounded-2xl border border-white/10 bg-slate-950/55 p-4 ${experience.rawStatus === "rejected" ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">{experience.tenant}</p>

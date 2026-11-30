@@ -12,7 +12,7 @@ const clubControls = [
   {
     title: "Quién puede opinar",
     body: "Mensaje NFC fresco con veredicto válido, contacto validado y acción digital confirmada por la fuente según política del lote.",
-    status: "Policy-gated",
+    status: "Según política",
   },
   {
     title: "Qué puede publicar",
@@ -22,12 +22,12 @@ const clubControls = [
   {
     title: "Cómo se protege la marca",
     body: "Moderación previa, filtro de lenguaje, filtro anti-spam, derecho de respuesta y bloqueo por riesgo.",
-    status: "Brand-safe",
+    status: "Marca protegida",
   },
   {
     title: "Qué gana el negocio",
     body: "Prueba social sujeta a evidencia, feedback por lote, club VIP y una experiencia de marketplace más confiable.",
-    status: "Growth",
+    status: "Crecimiento",
   },
 ];
 
@@ -187,7 +187,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
               El usuario entiende el beneficio y la empresa evita reviews falsas o destructivas.
             </p>
           </div>
-          <Badge tone="green">verified only</Badge>
+          <Badge tone="green">solo verificadas</Badge>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-4">
           {clubControls.map((item) => (
