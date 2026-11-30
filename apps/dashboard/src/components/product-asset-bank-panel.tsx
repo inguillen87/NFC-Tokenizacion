@@ -69,7 +69,7 @@ function splitGallery(value: string) {
     .filter(Boolean);
 }
 
-export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { canWrite?: boolean; tenantSlug?: string }) {
+export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "", technicalView = false }: { canWrite?: boolean; tenantSlug?: string; technicalView?: boolean }) {
   const [form, setForm] = useState<AssetForm>(() => ({ ...initialForm, tenantSlug: tenantSlug || initialForm.tenantSlug }));
   const [items, setItems] = useState<AssetItem[]>([]);
   const [pending, setPending] = useState(false);
@@ -210,10 +210,12 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { ca
         {!items.length ? <p className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">Sin perfiles para este filtro todavia.</p> : null}
       </div>
 
-      <details className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-3 text-xs text-slate-300">
-        <summary className="cursor-pointer font-semibold text-slate-100">Ultima respuesta API</summary>
-        <pre className="mt-2 max-h-72 overflow-auto">{lastResponse}</pre>
-      </details>
+      {technicalView ? (
+        <details className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-3 text-xs text-slate-300">
+          <summary className="cursor-pointer font-semibold text-slate-100">Última respuesta de la API</summary>
+          <pre className="mt-2 max-h-72 overflow-auto">{lastResponse}</pre>
+        </details>
+      ) : null}
     </Card>
   );
 }

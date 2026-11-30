@@ -59,7 +59,7 @@ export default async function TokenizationPage() {
             <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">La imagen, la etiqueta, el modelo 3D y la galería son de tu empresa y de cada tag. No son la prueba criptográfica, pero hacen legible el certificado, la billetera y el marketplace.</p>
           </div>
         </div>
-        <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} />
+        <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
       </section>
     </main>
   );
