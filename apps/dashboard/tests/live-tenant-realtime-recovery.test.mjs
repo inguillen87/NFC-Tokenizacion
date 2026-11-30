@@ -39,7 +39,7 @@ test("demo access is unmistakably isolated from a real tenant session", () => {
   assert.match(shell, /Sandbox ilustrativo: no muestra taps físicos\./);
   assert.match(shell, /Cambiar a cuenta piloto/);
   assert.match(session, /label: "Demo Bodega Balmec"/);
-  assert.match(account, /isDemo \? "Demo tenant"/);
+  assert.match(account, /isDemo \? "Empresa demo"/);
   assert.match(account, /Simulación local/);
   assert.match(crm, /isDemo=\{account\.isDemo\}/);
 });

@@ -555,6 +555,12 @@ function tenantNameFromSlug(slug?: string | null) {
   return normalized.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+const ROLE_LABEL_ES: Readonly<Record<string, string>> = {
+  "tenant-owner": "Dueño de la empresa", "tenant-admin": "Administrador", "security-analyst": "Analista de seguridad",
+  "operations-manager": "Gerente de operaciones", "packaging-operator": "Operador de empaque", "marketing-manager": "Marketing",
+  viewer: "Solo lectura", reseller: "Canal de venta", "supplier-operator": "Proveedor", "super-admin": "Super admin",
+};
+
 export function TenantAccountMenu({
   className = "",
   clerkEnabled,
@@ -599,7 +605,7 @@ export function TenantAccountMenu({
   const normalizedPermissions = isDemo
     ? ["Simulación local"]
     : hasWildcardAccess
-    ? [role === "super-admin" || mode === "global" ? "Acceso global" : "Tenant completo"]
+    ? [role === "super-admin" || mode === "global" ? "Acceso global" : "Empresa completa"]
     : permissions.length ? permissions.slice(0, 3) : ["Scope operativo"];
   const workspaceStatus = isDemo
     ? "Sandbox aislado"
@@ -1232,7 +1238,7 @@ export function TenantAccountMenu({
           {dashboardRoleInitials(role)}
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-sm leading-4 text-white">{isDemo ? "Demo tenant" : dashboardRoleLabel(role)}</b>
+          <b className="block truncate text-sm leading-4 text-white">{isDemo ? "Empresa demo" : (ROLE_LABEL_ES[role] ?? dashboardRoleLabel(role))}</b>
           <span className="mt-0.5 block truncate text-xs leading-4 text-slate-300">{tenantName}</span>
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition ${open ? "rotate-180 text-cyan-200" : ""}`} />
