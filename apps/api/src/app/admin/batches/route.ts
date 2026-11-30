@@ -79,7 +79,8 @@ export async function GET(req: Request) {
               jsonb_typeof(tp.locale_data #> '{manifest,iot}') = 'object'
               AND (tp.locale_data #> '{manifest,iot}') <> '{}'::jsonb
             )
-        )::int AS iot_metadata_rows
+        )::int AS iot_metadata_rows,
+        (array_agg(tp.image_url ORDER BY (lower(COALESCE(tp.product_name, '')) = lower(COALESCE(NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), ''))) DESC, tags.uid_hex) FILTER (WHERE tp.image_url LIKE 'https://%'))[1] AS cover_image_url
       FROM batches b
       JOIN tenants t ON t.id = b.tenant_id
       LEFT JOIN carrier_profiles cp ON cp.code = COALESCE(b.carrier_profile_code, NULLIF(b.sdm_config->>'carrier_profile_code', ''))
@@ -151,7 +152,8 @@ export async function GET(req: Request) {
               jsonb_typeof(tp.locale_data #> '{manifest,iot}') = 'object'
               AND (tp.locale_data #> '{manifest,iot}') <> '{}'::jsonb
             )
-        )::int AS iot_metadata_rows
+        )::int AS iot_metadata_rows,
+        (array_agg(tp.image_url ORDER BY (lower(COALESCE(tp.product_name, '')) = lower(COALESCE(NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), ''))) DESC, tags.uid_hex) FILTER (WHERE tp.image_url LIKE 'https://%'))[1] AS cover_image_url
       FROM batches b
       JOIN tenants t ON t.id = b.tenant_id
       LEFT JOIN carrier_profiles cp ON cp.code = COALESCE(b.carrier_profile_code, NULLIF(b.sdm_config->>'carrier_profile_code', ''))

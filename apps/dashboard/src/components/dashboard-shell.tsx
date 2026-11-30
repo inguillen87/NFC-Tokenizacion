@@ -344,7 +344,7 @@ export function DashboardShellInner({
       : pathname.startsWith("/tokenization")
         ? { title: locale === "en" ? "Digital certificates" : locale === "pt-BR" ? "Certificados digitais" : "Certificados digitales", subtitle: locale === "en" ? "Polygon and digital twins" : locale === "pt-BR" ? "Polygon e gêmeos digitais" : "Polygon y gemelos digitales" }
         : pathname.startsWith("/logistics")
-          ? { title: locale === "en" ? "Logistics" : locale === "pt-BR" ? "Logística" : "Logística", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
+          ? { title: locale === "en" ? "Shipments and seals" : locale === "pt-BR" ? "Envios e lacres" : "Envíos y precintos", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
           : currentRole !== "super-admin"
             ? {
                 title: pathname === "/" ? (locale === "en" ? "Control center" : locale === "pt-BR" ? "Centro de controle" : "Centro de control") : (searchableLinks.find((entry) => isActiveRoute(entry.href)) ? taskDestinationLabel(searchableLinks.find((entry) => isActiveRoute(entry.href))!, locale) : (locale === "en" ? title : ROUTE_TITLES_ES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? title)),
