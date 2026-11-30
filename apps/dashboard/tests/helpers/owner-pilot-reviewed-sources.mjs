@@ -43,7 +43,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/(app)/tokenization/page.tsx":Object.freeze({before:'45b299219c521c936fba170a505e3a36ff3862b965f299bf5ef1def09009d108',after:'261d3934de51422c0bd913a29980642883f11ddd2339f7cbe138b498d4d33b3d'}),
  "apps/dashboard/src/app/(app)/users/page.tsx":Object.freeze({before:'8256c084b9c4bb64acd9b4531de4ffeb6b304fe093036ed41c72be2a47f5d47f',after:'c787c75c73b6c7686b68d753e1178e324d8603e5d137246784af8422acbad211'}),
  "apps/dashboard/src/app/api/admin/[...path]/route.ts":Object.freeze({before:'978ca471ba17573c4bff8b34eb1ea8ad2a2789c6105d8930f24c1bea4af5e409',after:'e63917bbfc17c01688d940e6bcd405676fe4bec0e6deea5991782da07bccee0f'}),
- "apps/dashboard/src/app/globals.css":Object.freeze({before:'c7dca4f159cb4cc69db1abcf4c8c1f1c6c1666560631c6039033568470e18ae8',after:'aa0b6c7a7788313a100a9409d0e963beec68b22b85dcd2a970145c2ddfa6f143'}),
+ "apps/dashboard/src/app/globals.css":Object.freeze({before:'c7dca4f159cb4cc69db1abcf4c8c1f1c6c1666560631c6039033568470e18ae8',after:'2c76327b799745acbe4c23bad8ce4d4b5de1d2bb1df2e99f8b61104ebbf981dc'}),
  "apps/dashboard/src/app/register/page.tsx":Object.freeze({before:'42a1e45b6efad594e6fe7852142a62f4515054f342f6db4e8ab6d7163ccb4d06',after:'21ecd40bb2686c6a7477271d12d438f77267386519f3cd3ab02020721ab72b10'}),
  "apps/dashboard/src/app/session-recovery/session-recovery-client.tsx":Object.freeze({before:'10570b3bbb78858e494d5805398b856063750a121077d0e3895660fafb7c2f17',after:'cde855082a06d916e7db99476fb817e00006f4e6310c7b9945ee17a21126bf22'}),
  "apps/dashboard/src/app/sign-up/[[...sign-up]]/page.tsx":Object.freeze({before:'918d704f84caaefde771b1b2ee75d2e9b4a7ebfd4633a0bec4ec1162ee7641fa',after:'ec11c78a6476b92a2cd7bfce4d36150fbf887e515161ace0db9b834f1007f5bf'}),

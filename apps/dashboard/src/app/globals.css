@@ -329,6 +329,10 @@ html.theme-light .text-white {
   color: #0f172a !important;
 }
 
+html.theme-light .text-slate-100 {
+  color: #1e293b !important;
+}
+
 html.theme-light .text-slate-200,
 html.theme-light .text-slate-300,
 html.theme-light .text-slate-400,
