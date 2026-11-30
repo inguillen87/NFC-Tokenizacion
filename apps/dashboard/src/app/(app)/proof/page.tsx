@@ -401,7 +401,7 @@ export default async function ProofPage() {
   ]);
 
   const anchors = anchorsResult.ok && Array.isArray(anchorsResult.value.anchors)
-    ? anchorsResult.value.anchors
+    ? anchorsResult.value.anchors.filter((anchor) => adminContext.canSelectTenant || String(anchor.resource_type || "").toLowerCase() !== "qa_record")
     : [];
   // Internal QA release records stay visible to nexID super admins only.
   const events = eventsResult.ok && Array.isArray(eventsResult.value.events)
