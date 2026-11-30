@@ -118,7 +118,7 @@ function DeviceBucket({ title, items }: { title: string; items: Array<{ label: s
         <ul className="mt-2 space-y-2">
           {rows.map((item) => (
             <li key={item.label}>
-              <div className="flex items-baseline justify-between gap-2"><span className="truncate">{item.label}</span><b className="tabular-nums text-slate-200">{item.count.toLocaleString("es-AR")}</b></div>
+              <div className="flex items-baseline justify-between gap-2"><span className="truncate">{({ Mobile: "Celular", Desktop: "Escritorio", Tablet: "Tablet" } as Record<string, string>)[item.label] ?? unknownEs(item.label)}</span><b className="tabular-nums text-slate-200">{item.count.toLocaleString("es-AR")}</b></div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-700/30" aria-hidden><div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400" style={{ width: `${Math.max(3, Math.round((item.count / max) * 100))}%` }} /></div>
             </li>
           ))}
@@ -417,6 +417,23 @@ function meaningfulDelta(delta?: string | null) {
   return /^(?:comparativo|comparison)\s*n\/[ad]$/i.test(delta.trim()) ? undefined : delta;
 }
 
+const FEED_RESULT_LABEL: Record<string, string> = {
+  VALID: "Válida", VALID_CLOSED: "Válida · sello cerrado", VALID_OPENED: "Válida · precinto abierto", OPENED: "Precinto abierto",
+  REPLAY_SUSPECT: "Posible copia (repetida)", DUPLICATE: "Duplicada", INVALID: "Inválida", TAMPER: "Manipulación", TAMPER_RISK: "Riesgo de manipulación",
+  TAMPERED: "Manipulada", REVOKED: "Revocada", NOT_REGISTERED: "No registrada", NOT_ACTIVE: "No activa",
+};
+export function formatTrendDay(day: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!match) return String(day || "");
+  const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  return `${Number(match[3])} ${months[Number(match[2]) - 1] ?? ""}`.trim();
+}
+const SEVERITY_LABEL_ES: Record<string, string> = { critical: "crítica", high: "alta", medium: "media", low: "baja" };
+function unknownEs(value: unknown) {
+  const text = String(value ?? "").trim();
+  return !text || /^unknown( device)?$/i.test(text) ? "No informado" : text;
+}
+
 export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail, tenantView = false }: AnalyticsPanelsProps) {
   const [selectedDay, setSelectedDay] = useState<string>("");
   const [riskCategoryFilter, setRiskCategoryFilter] = useState<string>("ALL");
@@ -480,10 +497,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
   }, [scansTotal]);
 
   const riskRadar = [
-    { label: "Replay / duplicates", value: Number(api.duplicates || 0), max: Math.max(scansTotal, 1) },
-    { label: "Tamper alerts", value: Number(api.tamper || 0), max: Math.max(scansTotal, 1) },
-    { label: "Geo dispersion", value: Number(api.geoRegions || 0), max: 20 },
-    { label: "Device anomalies", value: deviceSignals.filter((item) => item.risk >= 8).length, max: Math.max(deviceSignals.length, 1) },
+    { label: "Repetidas / duplicadas", value: Number(api.duplicates || 0), max: Math.max(scansTotal, 1) },
+    { label: "Alertas de manipulación", value: Number(api.tamper || 0), max: Math.max(scansTotal, 1) },
+    { label: "Dispersión geográfica", value: Number(api.geoRegions || 0), max: 20 },
+    { label: "Dispositivos anómalos", value: deviceSignals.filter((item) => item.risk >= 8).length, max: Math.max(deviceSignals.length, 1) },
   ];
   const aiSummary = [
     `Taps del scope actual: ${scansTotal}. Mensajes aceptados: ${validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}.`,
@@ -505,9 +522,9 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     const dayMatch = selectedDay ? String(item.createdAt || "").includes(selectedDay) : true;
     const riskMatch = riskCategoryFilter === "ALL"
       ? true
-      : riskCategoryFilter === "Replay / duplicates"
+      : riskCategoryFilter === "Repetidas / duplicadas"
       ? ["DUPLICATE", "REPLAY_SUSPECT"].includes(String(item.result || "").toUpperCase())
-      : riskCategoryFilter === "Tamper alerts"
+      : riskCategoryFilter === "Alertas de manipulación"
       ? ["TAMPER", "TAMPERED", "OPENED"].includes(String(item.result || "").toUpperCase())
       : true;
     const severity = classifyEventAlertSeverity(item.result);
@@ -743,7 +760,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           {!trend.length ? <p className="text-sm text-slate-400">Sin datos para el período seleccionado.</p> : (
             <TapVelocityChart data={trend} onSelectDay={setSelectedDay} />
           )}
-          {selectedDay ? <p className="mt-2 text-xs text-cyan-200">Drill-down day activo: {selectedDay}</p> : null}
+          {selectedDay ? <p className="mt-2 flex items-center gap-2 text-xs text-cyan-200">Día seleccionado: {formatTrendDay(selectedDay)} <button type="button" onClick={() => setSelectedDay("")} className="rounded border border-cyan-300/30 px-1.5 py-0.5 text-[11px] hover:bg-cyan-400/10">Quitar filtro</button></p> : null}
         </OpsPanel>
 
         <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y lecturas válidas. Reclamo, garantía y marketplace aparecen cuando haya eventos propios.">
@@ -786,7 +803,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             <DeviceBucket title="Tipo de equipo" items={devices?.deviceType || []} />
             <DeviceBucket title="Zona horaria" items={devices?.timezones || []} />
           </div>
-          <p className="mt-2 text-xs text-slate-300">Mobile share: <b>{formatAnalyticsPercentage(mobileSharePercent)}</b></p>
+          <p className="mt-2 text-xs text-slate-300">Lecturas desde celular: <b>{formatAnalyticsPercentage(mobileSharePercent)}</b></p>
           <div className="mt-3">
             <DeviceRiskMatrix rows={deviceSignals} />
           </div>
@@ -846,13 +863,13 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
             <p>Eventos recientes de tu empresa.</p>
             <label>
-              Severity
+              Severidad
               <select suppressHydrationWarning value={feedSeverityFilter} onChange={(event) => setFeedSeverityFilter(event.target.value)} className="ml-2 rounded border border-white/10 bg-slate-950 px-2 py-1 text-slate-100">
-                <option value="all">all</option>
-                <option value="critical">critical</option>
-                <option value="high">high</option>
-                <option value="medium">medium</option>
-                <option value="none">none</option>
+                <option value="all">Todas</option>
+                <option value="critical">Crítica</option>
+                <option value="high">Alta</option>
+                <option value="medium">Media</option>
+                <option value="none">Sin alerta</option>
               </select>
             </label>
           </div>
@@ -862,8 +879,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
               const tone = severity === "critical" ? "risk" : severity === "high" ? "warn" : severity === "medium" ? "neutral" : "good";
               return (
                 <div key={item.id} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
-                  <p className="flex flex-wrap items-center gap-2"><b>{item.result}</b> · {item.uidHex} · {item.bid} {severity !== "none" ? <StatusChip label={`alert ${severity}`} tone={tone} /> : null}</p>
-                  <p className="text-slate-400">{item.city}, {item.country} · {item.device} · {fmtDate(item.createdAt)}</p>
+                  <p className="flex flex-wrap items-center gap-2"><b>{FEED_RESULT_LABEL[String(item.result || "").toUpperCase()] ?? item.result}</b> · {item.uidHex} · {item.bid} {severity !== "none" ? <StatusChip label={`Alerta ${SEVERITY_LABEL_ES[severity] ?? severity}`} tone={tone} /> : null}</p>
+                  <p className="text-slate-400">{unknownEs(item.city)}, {item.country} · {unknownEs(item.device)} · {fmtDate(item.createdAt)}</p>
                 </div>
               );
             })}
@@ -879,22 +896,22 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       <div className="grid gap-6 xl:grid-cols-2">
         <OpsPanel title="Radar de riesgo" subtitle="Semáforo rápido por dimensión crítica.">
           <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
-          <p className="mt-2 text-xs text-cyan-200">Drill-down risk: {riskCategoryFilter}</p>
+          <p className="mt-2 text-xs text-cyan-200">Filtro de riesgo: {riskCategoryFilter === "ALL" ? "todas las dimensiones" : riskCategoryFilter}</p>
         </OpsPanel>
 
         <OpsPanel title="Modelos con más riesgo" subtitle="Modelos y combinaciones con mayor riesgo relativo.">
           <div className="space-y-2">
             {deviceSignals.map((device) => (
               <div key={device.device} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
-                <div className="flex items-center justify-between gap-2"><p className="font-semibold text-white">{device.device}</p><p>{device.scans} taps</p></div>
-                <p className="text-slate-400">Países: <b>{device.countries}</b> · Valid: <b>{device.validRate}%</b> · Riesgo: <b>{device.risk}</b></p>
+                <div className="flex items-center justify-between gap-2"><p className="font-semibold text-white">{device.device}</p><p>{device.scans} {device.scans === 1 ? "lectura" : "lecturas"}</p></div>
+                <p className="text-slate-400">Países: <b>{device.countries}</b> · Válidas: <b>{device.validRate}%</b> · Riesgo: <b>{device.risk}</b></p>
               </div>
             ))}
             {!deviceSignals.length ? <p className="text-sm text-slate-400">Sin señales de dispositivo suficientes.</p> : null}
           </div>
         </OpsPanel>
 
-        <OpsPanel title="Recorrido del tag" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido fisico.">
+        <OpsPanel title="Recorrido del tag" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido físico.">
           <div className="space-y-2">
             {tagJourney.map((item) => {
               const product = productByUid.get(String(item.uid || "").toUpperCase());
@@ -907,10 +924,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
                 <div key={item.uid} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-semibold">{product?.productName || item.uid}</p>
-                    <p>{item.taps} taps - {declaredOrigin ? `distancia recta ${fmtDistance(distance)}` : "sin distancia logistica"}</p>
+                    <p>{item.taps} {item.taps === 1 ? "lectura" : "lecturas"} · {declaredOrigin ? `distancia recta ${fmtDistance(distance)}` : "sin distancia logística"}</p>
                   </div>
-                  <p className="mt-1 text-slate-300">{initialLabel}: <b>{item.origin.city}, {item.origin.country}</b> - ultimo tap: <b>{item.current.city}, {item.current.country}</b></p>
-                  <p className="text-slate-400">Primer tap: {fmtDate(item.firstSeenAt)} - ultimo tap: {fmtDate(item.lastSeenAt)} - {item.lastDevice}</p>
+                  <p className="mt-1 text-slate-300">{initialLabel}: <b>{item.origin.city}, {item.origin.country}</b> · última lectura: <b>{item.current.city}, {item.current.country}</b></p>
+                  <p className="text-slate-400">Primera lectura: {fmtDate(item.firstSeenAt)} · última: {fmtDate(item.lastSeenAt)} · {unknownEs(item.lastDevice)}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {originHref ? <a href={originHref} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300/30 px-2 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-400/10">{declaredOrigin ? "Ver origen declarado" : "Ver primer tap"}</a> : null}
                     {currentHref ? <a href={currentHref} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-300/30 px-2 py-1 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-400/10">Ver tap</a> : null}

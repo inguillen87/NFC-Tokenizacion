@@ -38,7 +38,7 @@ test("analytics labels explicit INVALID separately from replay, tamper and unkno
 test("journey connectors require a declared product-passport origin", () => {
   assert.match(analytics, /isDeclaredProductOrigin\(item\.originSource\) && item\.origin\.lat/);
   assert.match(analytics, /first_observed_event/);
-  assert.match(analytics, /sin distancia logistica/);
+  assert.match(analytics, /sin distancia logística/);
   assert.match(analytics, /antes \/ despues; sin ruta/);
 });
 

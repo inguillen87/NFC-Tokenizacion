@@ -204,7 +204,7 @@ export async function GET(req: Request) {
       `,
     tenant
       ? analyticsLocationSql/*sql*/`
-        SELECT to_char(date_trunc('day', e.created_at), 'Dy') AS day,
+        SELECT to_char(date_trunc('day', e.created_at AT TIME ZONE 'America/Argentina/Buenos_Aires'), 'YYYY-MM-DD') AS day,
           COUNT(*)::int AS scans,
           COUNT(*) FILTER (WHERE e.batch_id IS NOT NULL OR e.tag_id IS NOT NULL)::int AS product_recognized,
           COUNT(*) FILTER (WHERE LOWER(COALESCE(e.verdict, '')) = 'identified_unverified'
@@ -235,7 +235,7 @@ export async function GET(req: Request) {
         ORDER BY min(e.created_at)
       `
       : analyticsLocationSql/*sql*/`
-        SELECT to_char(date_trunc('day', e.created_at), 'Dy') AS day,
+        SELECT to_char(date_trunc('day', e.created_at AT TIME ZONE 'America/Argentina/Buenos_Aires'), 'YYYY-MM-DD') AS day,
           COUNT(*)::int AS scans,
           COUNT(*) FILTER (WHERE e.batch_id IS NOT NULL OR e.tag_id IS NOT NULL)::int AS product_recognized,
           COUNT(*) FILTER (WHERE LOWER(COALESCE(e.verdict, '')) = 'identified_unverified'
@@ -325,7 +325,7 @@ export async function GET(req: Request) {
     tenant
       ? analyticsLocationSql/*sql*/`
         SELECT
-          COALESCE(NULLIF(e.device_label, ''), split_part(COALESCE(e.user_agent, ''), ' ', 1), 'Unknown device') AS device,
+          COALESCE(NULLIF(e.device_label, ''), CASE WHEN e.user_agent ~* '(iphone|ipad)' THEN 'iPhone / iPad' WHEN e.user_agent ~* 'android' THEN 'Android' WHEN e.user_agent ~* 'windows' THEN 'Windows' WHEN e.user_agent ~* '(macintosh|mac os)' THEN 'Mac' WHEN e.user_agent ~* 'linux' THEN 'Linux' ELSE NULLIF(split_part(COALESCE(e.user_agent, ''), ' ', 1), '') END, 'Unknown device') AS device,
           COUNT(*)::int AS scans,
           COUNT(DISTINCT COALESCE(event_location.country_code, '--'))::int AS countries,
           COUNT(*) FILTER (WHERE e.verdict = 'valid' OR e.result = 'VALID' OR e.result LIKE 'VALID_%')::int AS valid,
@@ -344,7 +344,7 @@ export async function GET(req: Request) {
       `
       : analyticsLocationSql/*sql*/`
         SELECT
-          COALESCE(NULLIF(e.device_label, ''), split_part(COALESCE(e.user_agent, ''), ' ', 1), 'Unknown device') AS device,
+          COALESCE(NULLIF(e.device_label, ''), CASE WHEN e.user_agent ~* '(iphone|ipad)' THEN 'iPhone / iPad' WHEN e.user_agent ~* 'android' THEN 'Android' WHEN e.user_agent ~* 'windows' THEN 'Windows' WHEN e.user_agent ~* '(macintosh|mac os)' THEN 'Mac' WHEN e.user_agent ~* 'linux' THEN 'Linux' ELSE NULLIF(split_part(COALESCE(e.user_agent, ''), ' ', 1), '') END, 'Unknown device') AS device,
           COUNT(*)::int AS scans,
           COUNT(DISTINCT COALESCE(event_location.country_code, '--'))::int AS countries,
           COUNT(*) FILTER (WHERE e.verdict = 'valid' OR e.result = 'VALID' OR e.result LIKE 'VALID_%')::int AS valid,
@@ -381,7 +381,7 @@ export async function GET(req: Request) {
             COALESCE(NULLIF(country_code, ''), '--') AS country,
             lat,
             lng,
-            COALESCE(NULLIF(device_label, ''), split_part(COALESCE(user_agent, ''), ' ', 1), 'Unknown device') AS device,
+            COALESCE(NULLIF(device_label, ''), CASE WHEN user_agent ~* '(iphone|ipad)' THEN 'iPhone / iPad' WHEN user_agent ~* 'android' THEN 'Android' WHEN user_agent ~* 'windows' THEN 'Windows' WHEN user_agent ~* '(macintosh|mac os)' THEN 'Mac' WHEN user_agent ~* 'linux' THEN 'Linux' ELSE NULLIF(split_part(COALESCE(user_agent, ''), ' ', 1), '') END, 'Unknown device') AS device,
             ROW_NUMBER() OVER (PARTITION BY uid_hex ORDER BY created_at ASC) AS rn_first,
             ROW_NUMBER() OVER (PARTITION BY uid_hex ORDER BY created_at DESC) AS rn_last
           FROM scoped_events
@@ -430,7 +430,7 @@ export async function GET(req: Request) {
             COALESCE(NULLIF(e.country_code, ''), '--') AS country,
             e.lat,
             e.lng,
-            COALESCE(NULLIF(e.device_label, ''), split_part(COALESCE(e.user_agent, ''), ' ', 1), 'Unknown device') AS device,
+            COALESCE(NULLIF(e.device_label, ''), CASE WHEN e.user_agent ~* '(iphone|ipad)' THEN 'iPhone / iPad' WHEN e.user_agent ~* 'android' THEN 'Android' WHEN e.user_agent ~* 'windows' THEN 'Windows' WHEN e.user_agent ~* '(macintosh|mac os)' THEN 'Mac' WHEN e.user_agent ~* 'linux' THEN 'Linux' ELSE NULLIF(split_part(COALESCE(e.user_agent, ''), ' ', 1), '') END, 'Unknown device') AS device,
             ROW_NUMBER() OVER (PARTITION BY e.uid_hex ORDER BY e.created_at ASC) AS rn_first,
             ROW_NUMBER() OVER (PARTITION BY e.uid_hex ORDER BY e.created_at DESC) AS rn_last
           FROM scoped_events e
@@ -545,7 +545,7 @@ export async function GET(req: Request) {
       `,
     tenant
       ? sql/*sql*/`
-        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'platform', ''), 'Unknown') AS label, COUNT(*)::int AS count
+        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'platform', ''), NULLIF(e.user_agent, ''), 'Unknown') AS label, COUNT(*)::int AS count
         FROM events e
         JOIN tenants tn ON tn.id = e.tenant_id
         WHERE tn.slug = ${tenant}
@@ -554,21 +554,21 @@ export async function GET(req: Request) {
           AND COALESCE(e.user_agent, '') !~* ${SUN_AUTOMATED_FETCH_USER_AGENT_PATTERN_SOURCE}
         GROUP BY 1
         ORDER BY count DESC
-        LIMIT 8
+        LIMIT 200
       `
       : sql/*sql*/`
-        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'platform', ''), 'Unknown') AS label, COUNT(*)::int AS count
+        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'platform', ''), NULLIF(e.user_agent, ''), 'Unknown') AS label, COUNT(*)::int AS count
         FROM events e
         WHERE e.created_at >= now() - ${rangeSql}::interval
           AND (${source} = '' OR e.source::text = ${source})
           AND COALESCE(e.user_agent, '') !~* ${SUN_AUTOMATED_FETCH_USER_AGENT_PATTERN_SOURCE}
         GROUP BY 1
         ORDER BY count DESC
-        LIMIT 8
+        LIMIT 200
       `,
     tenant
       ? sql/*sql*/`
-        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'browser', ''), 'Unknown') AS label, COUNT(*)::int AS count
+        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'browser', ''), NULLIF(e.user_agent, ''), 'Unknown') AS label, COUNT(*)::int AS count
         FROM events e
         JOIN tenants tn ON tn.id = e.tenant_id
         WHERE tn.slug = ${tenant}
@@ -577,17 +577,17 @@ export async function GET(req: Request) {
           AND COALESCE(e.user_agent, '') !~* ${SUN_AUTOMATED_FETCH_USER_AGENT_PATTERN_SOURCE}
         GROUP BY 1
         ORDER BY count DESC
-        LIMIT 8
+        LIMIT 200
       `
       : sql/*sql*/`
-        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'browser', ''), 'Unknown') AS label, COUNT(*)::int AS count
+        SELECT COALESCE(NULLIF(e.meta->'sun_context'->'client'->>'browser', ''), NULLIF(e.user_agent, ''), 'Unknown') AS label, COUNT(*)::int AS count
         FROM events e
         WHERE e.created_at >= now() - ${rangeSql}::interval
           AND (${source} = '' OR e.source::text = ${source})
           AND COALESCE(e.user_agent, '') !~* ${SUN_AUTOMATED_FETCH_USER_AGENT_PATTERN_SOURCE}
         GROUP BY 1
         ORDER BY count DESC
-        LIMIT 8
+        LIMIT 200
       `,
     tenant
       ? sql/*sql*/`
@@ -615,7 +615,7 @@ export async function GET(req: Request) {
     tenant
       ? sql/*sql*/`
         SELECT
-          COUNT(*) FILTER (WHERE lower(COALESCE(e.meta->'sun_context'->'client'->>'mobile', 'false')) IN ('true','1','yes'))::int AS mobile_count,
+          COUNT(*) FILTER (WHERE lower(COALESCE(e.meta->'sun_context'->'client'->>'mobile', 'false')) IN ('true','1','yes') OR COALESCE(e.user_agent, '') ~* '(mobile|iphone|android)')::int AS mobile_count,
           COUNT(*)::int AS total_count
         FROM events e
         JOIN tenants tn ON tn.id = e.tenant_id
@@ -626,7 +626,7 @@ export async function GET(req: Request) {
       `
       : sql/*sql*/`
         SELECT
-          COUNT(*) FILTER (WHERE lower(COALESCE(e.meta->'sun_context'->'client'->>'mobile', 'false')) IN ('true','1','yes'))::int AS mobile_count,
+          COUNT(*) FILTER (WHERE lower(COALESCE(e.meta->'sun_context'->'client'->>'mobile', 'false')) IN ('true','1','yes') OR COALESCE(e.user_agent, '') ~* '(mobile|iphone|android)')::int AS mobile_count,
           COUNT(*)::int AS total_count
         FROM events e
         WHERE e.created_at >= now() - ${rangeSql}::interval
@@ -948,9 +948,9 @@ export async function GET(req: Request) {
     });
 
   const osBuckets = new Map<string, number>();
-  for (const row of (deviceOsRows as DeviceBucketRow[])) addBucket(osBuckets, normalizeOs({ platform: row.label }), Number(row.count || 0));
+  for (const row of (deviceOsRows as DeviceBucketRow[])) addBucket(osBuckets, normalizeOs({ platform: row.label, userAgent: row.label }), Number(row.count || 0));
   const browserBuckets = new Map<string, number>();
-  for (const row of (deviceBrowserRows as DeviceBucketRow[])) addBucket(browserBuckets, normalizeBrowser({ browser: row.label }), Number(row.count || 0));
+  for (const row of (deviceBrowserRows as DeviceBucketRow[])) addBucket(browserBuckets, normalizeBrowser({ browser: row.label, userAgent: row.label }), Number(row.count || 0));
   const timezoneBuckets = new Map<string, number>();
   for (const row of (timezoneRows as DeviceBucketRow[])) addBucket(timezoneBuckets, normalizeTimezone(row.label), Number(row.count || 0));
   const mobileBase = (mobileShareRows?.[0] || { mobile_count: 0, total_count: 0 }) as { mobile_count?: number; total_count?: number };

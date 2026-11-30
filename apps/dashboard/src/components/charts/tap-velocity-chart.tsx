@@ -3,6 +3,13 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartEmptyState, tooltipStyle, useReducedMotion } from "./chart-utils";
 
+function formatDayTick(day: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!match) return String(day || "");
+  const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  return `${Number(match[3])} ${months[Number(match[2]) - 1] ?? ""}`.trim();
+}
+
 export type TapVelocityPoint = { day: string; scans: number; duplicates: number; tamper: number; valid?: number };
 
 export function TapVelocityChart({
@@ -39,6 +46,7 @@ export function TapVelocityChart({
           <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
           <XAxis 
             dataKey="day" 
+            tickFormatter={formatDayTick}
             stroke="#64748b" 
             fontSize={10} 
             tickLine={false} 
@@ -52,7 +60,8 @@ export function TapVelocityChart({
             axisLine={false} 
             dx={-8}
           />
-          <Tooltip 
+          <Tooltip
+            labelFormatter={(label) => formatDayTick(String(label))} 
             contentStyle={tooltipStyle} 
             cursor={{ stroke: "rgba(255,255,255,0.05)", strokeWidth: 1.5 }}
           />

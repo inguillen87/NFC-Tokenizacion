@@ -1,5 +1,7 @@
 "use client";
 
+const TOKEN_STATUS_LABEL: Record<string, string> = { none: "Sin registro", "": "Sin registro", pending: "Pendiente", requested: "Solicitado", queued: "En cola", reconciling: "Conciliando", anchoring: "Anclando", failed: "Falló", error: "Falló" };
+
 type ProductRow = { uidHex: string; bid: string; productName: string; winery: string; region: string; vintage: string; scanCount: number; lastSeenAt?: string | null; tokenization?: { status?: string; network?: string } };
 
 export function TopProductsTable({ items }: { items: ProductRow[] }) {
@@ -32,8 +34,8 @@ export function TopProductsTable({ items }: { items: ProductRow[] }) {
                       ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.12)]" 
                       : "bg-slate-800/40 text-slate-400 border border-white/5"
                   }`}>
-                    {isMinted ? "MINTED" : (item.tokenization?.status?.toUpperCase() || "PENDING")}
-                    {item.tokenization?.network && (
+                    {isMinted ? "Registrado" : (TOKEN_STATUS_LABEL[String(item.tokenization?.status || "").toLowerCase()] ?? (item.tokenization?.status || "Sin registro"))}
+                    {item.tokenization?.network && item.tokenization.network !== "-" && (
                       <span className="text-[9px] opacity-60 ml-0.5">({item.tokenization.network})</span>
                     )}
                   </span>

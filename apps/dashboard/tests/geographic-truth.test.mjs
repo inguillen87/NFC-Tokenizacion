@@ -130,7 +130,7 @@ test("aggregated analytics points never invent a route or current recency", () =
   assert.match(analyticsSource, /lastSeen: cityLastSeenByKey\.get/);
   assert.doesNotMatch(analyticsSource, /<DemoOpsMap/);
   assert.match(analyticsSource, /isDeclaredProductOrigin\(item\.originSource\)/);
-  assert.match(analyticsSource, /sin distancia logistica/);
+  assert.match(analyticsSource, /sin distancia logística/);
   assert.match(analyticsSource, /isDeclaredProductOrigin\(item\.originSource\)/);
   assert.match(analyticsSource, /Primer tap reportado/);
   assert.doesNotMatch(analyticsSource, /última ubicación verificada/);
