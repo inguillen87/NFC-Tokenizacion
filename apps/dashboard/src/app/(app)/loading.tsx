@@ -2,12 +2,12 @@ import { EnterpriseOpsState } from "../../components/enterprise-ops-state";
 
 export default function DashboardWorkspaceLoading() {
   return (
-    <main className="space-y-6" aria-label="Cargando workspace operativo">
+    <main className="space-y-6" aria-label="Cargando tu panel">
       <EnterpriseOpsState
         variant="loading"
-        title="Sincronizando el workspace"
-        description="Estamos cargando el alcance autorizado, los indicadores y la actividad operativa. Los datos no se reemplazan por valores simulados durante la espera."
-        checklist={["Validando scope y permisos", "Consultando fuentes operativas", "Preparando filtros y visualizaciones"]}
+        title="Cargando tu panel"
+        description="Traemos tus datos reales. Mientras esperás, no mostramos valores inventados."
+        checklist={["Verificando permisos", "Consultando tus datos", "Preparando gráficos"]}
         testId="dashboard-workspace-loading"
       />
       <div aria-hidden="true" className="grid animate-pulse gap-4 motion-reduce:animate-none sm:grid-cols-2 xl:grid-cols-4">

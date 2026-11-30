@@ -192,13 +192,16 @@ export function developerReadiness(input: {
   const dataMode = input.dataMode || "production";
   const productionEvidence = dataMode === "production";
   const tenantEvidence = productionEvidence && input.tenantSelected;
+  const verifying = dataMode === "unknown";
   const steps: DeveloperReadinessStep[] = [
     {
       id: "tenant",
       label: "Empresa confirmada",
       detail: productionEvidence
         ? "Toda credencial y entrega queda aislada dentro de tu empresa."
-        : "La selección demo no acredita una empresa en producción.",
+        : verifying
+          ? "Verificando con nexID…"
+          : "La selección demo no acredita una empresa en producción.",
       complete: tenantEvidence,
       optional: false,
     },
@@ -207,7 +210,9 @@ export function developerReadiness(input: {
       label: "Credencial con permisos mínimos",
       detail: productionEvidence
         ? "Usá una credencial por servicio y sólo los permisos necesarios."
-        : "Las credenciales de muestra no cuentan como evidencia de integración.",
+        : verifying
+          ? "Verificando con nexID…"
+          : "Las credenciales de muestra no cuentan como evidencia de integración.",
       complete: tenantEvidence && input.activeKeys > 0,
       optional: false,
     },
@@ -216,7 +221,9 @@ export function developerReadiness(input: {
       label: "Primera llamada recibida",
       detail: productionEvidence
         ? "La métrica mensual confirma que el backend cliente llegó a nexID."
-        : "El tráfico simulado no completa la puesta en marcha real.",
+        : verifying
+          ? "Verificando con nexID…"
+          : "El tráfico simulado no completa la puesta en marcha real.",
       complete: tenantEvidence && input.monthRequests > 0,
       optional: false,
     },
@@ -225,7 +232,9 @@ export function developerReadiness(input: {
       label: "Webhook firmado",
       detail: productionEvidence
         ? "Necesario cuando ERP, CRM o e-commerce deben reaccionar a eventos."
-        : "El destino de ejemplo es ilustrativo y permanece en sólo lectura.",
+        : verifying
+          ? "Verificando con nexID…"
+          : "El destino de ejemplo es ilustrativo y permanece en sólo lectura.",
       complete: tenantEvidence && input.enabledWebhooks > 0,
       optional: true,
     },
@@ -234,7 +243,9 @@ export function developerReadiness(input: {
       label: "Primera entrega exitosa",
       detail: productionEvidence
         ? "Una entrega real valida URL, firma y respuesta del receptor."
-        : "Una entrega demo no prueba conectividad con el receptor del cliente.",
+        : verifying
+          ? "Verificando con nexID…"
+          : "Una entrega demo no prueba conectividad con el receptor del cliente.",
       complete: tenantEvidence && input.successfulDeliveries > 0,
       optional: true,
     },
