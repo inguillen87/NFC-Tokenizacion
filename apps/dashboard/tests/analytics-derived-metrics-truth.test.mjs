@@ -9,7 +9,7 @@ const multirubro = await readFile(new URL("../src/components/multirubro-ops-pane
 
 test("analytics never fabricates lifecycle conversions from journeys or fixed coefficients", () => {
   assert.match(analytics, /Mensajes NFC válidos \(derivado\)/);
-  assert.match(analytics, /Claim, garantía y marketplace quedan N\/D/);
+  assert.match(analytics, /Reclamo, garantía y marketplace aparecen cuando haya eventos propios/);
   assert.doesNotMatch(analytics, /claims \* 0\.35|claims \* 0\.2|stage: "Warranty"|stage: "Marketplace"/);
 });
 

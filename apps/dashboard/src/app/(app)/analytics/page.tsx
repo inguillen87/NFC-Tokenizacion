@@ -221,7 +221,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <span className="ml-2">· Fuente confirmada: <b className="text-white">{SOURCE_LABEL_ES[confirmedSourceLabel] ?? confirmedSourceLabel}</b>{adminContext.canSelectTenant ? <> · Filtro solicitado: <b className="text-white">{SOURCE_LABEL_ES[source] ?? source}</b></> : null} · Período: <b className="text-white">{RANGE_LABEL_ES[range] ?? range}</b> · País: <b className="text-white">{country || "todos"}</b></span>
         {analyticsData.meta.demoMode ? (
           <span className="ml-2 inline-flex rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-100">
-            DEMO DATA · source={analyticsData.meta.demoSource}
+            {adminContext.canSelectTenant ? <>DEMO DATA · source={analyticsData.meta.demoSource}</> : "Datos de demostración"}
           </span>
         ) : null}
       </div>

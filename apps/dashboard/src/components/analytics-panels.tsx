@@ -488,7 +488,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     `Taps del scope actual: ${scansTotal}. Mensajes aceptados: ${validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}.`,
     `Riesgo activo: ${riskSignals} senales entre duplicados y tamper (${riskRate}).`,
     `Risk Score: ${scansTotal > 0 && riskScore != null ? `${riskScore}/100` : "N/D"}.`,
-    `Proxima accion: ${scansTotal <= 0 ? "capturar y confirmar el primer tap del scope" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps validos"}.`,
+    `Proxima accion: ${scansTotal <= 0 ? "capturar y confirmar el primer tap de este filtro" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps validos"}.`,
   ];
   const summaryTruth = describeCognitiveSummary(summaryDelivery);
   const sourceLabel = dataSource === "production" ? "Producción confirmada" : dataSource === "demo" ? "Demo identificada" : dataSource === "imported" ? "Importado identificado" : "Fuentes mixtas identificadas";
@@ -607,7 +607,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-white">Exportaciones</p>
-              <p className="mt-1 text-xs text-slate-400">Datos del scope activo.</p>
+              <p className="mt-1 text-xs text-slate-400">Datos del filtro activo.</p>
             </div>
             <AnalyticsExportActions data={data} />
           </div>
@@ -620,10 +620,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
           {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
           {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
-          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
+          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta === "heatmap del scope" ? "con el filtro actual" : extra.geoDistributionDelta)} />
         </div>
 
-        <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle="KPIs del scope activo. Sin datos reales, no se inventa actividad.">
+        <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle="Indicadores del filtro activo. Sin datos reales, no se inventa actividad.">
           <div className="grid gap-3 md:grid-cols-4">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p><p className="mt-1 text-2xl font-semibold text-cyan-200">{api.scans ?? 0}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Mensajes válidos</p><p className="mt-1 text-2xl font-semibold text-emerald-300">{scansTotal > 0 && validRate != null ? `${validRate.toFixed(1)}%` : "N/D"}</p></div>
@@ -658,8 +658,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
 
         <OpsPanel title="Dataset vacío confirmado" subtitle={`No hay escaneos en ${sourceLabel.toLowerCase()} para el scope elegido.`}>
           <ul className="space-y-2 text-sm text-slate-300">
-            <li>- Revisar tenant, source, rango y pais en filtros.</li>
-            <li>- Confirmar que existan eventos SUN reales para este tenant.</li>
+            <li>- Revisar empresa, fuente, período y país en los filtros.</li>
+            <li>- Confirmar que haya escaneos reales de tus tags en ese período.</li>
             <li>- Escanear 1 NFC activo para inicializar feed, mapa y analytics.</li>
           </ul>
         </OpsPanel>
@@ -674,7 +674,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-white">Exportaciones</p>
-            <p className="mt-1 text-xs text-slate-400">KPIs y registros del período. No se inventan conversiones.</p>
+            <p className="mt-1 text-xs text-slate-400">Indicadores y registros del período. No se inventan conversiones.</p>
           </div>
           <AnalyticsExportActions data={data} />
         </div>
@@ -687,7 +687,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
         {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
         {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
-        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
+        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta === "heatmap del scope" ? "con el filtro actual" : extra.geoDistributionDelta)} />
       </div>
 
       <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>
@@ -695,12 +695,12 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p>
             <p className="mt-1 text-2xl font-semibold text-cyan-200">{api.scans ?? 0}</p>
-            <p className="text-xs text-slate-400">Taps totales en el scope actual.</p>
+            <p className="text-xs text-slate-400">Taps totales con el filtro actual.</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Confianza</p>
             <p className="mt-1 text-2xl font-semibold text-emerald-300">{validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}</p>
-            <p className="text-xs text-slate-400">Mensajes NFC aceptados por la política del scope.</p>
+            <p className="text-xs text-slate-400">Mensajes NFC aceptados por la política del lote.</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Riesgo</p>
@@ -745,7 +745,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           {selectedDay ? <p className="mt-2 text-xs text-cyan-200">Drill-down day activo: {selectedDay}</p> : null}
         </OpsPanel>
 
-        <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y tasa válida del API. Claim, garantía y marketplace quedan N/D hasta tener eventos propios.">
+        <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y lecturas válidas. Reclamo, garantía y marketplace aparecen cuando haya eventos propios.">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
               <p className="text-xs text-slate-400">Lecturas válidas</p>
@@ -794,7 +794,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
 
       <OpsPanel
         title="Señales comerciales agregadas"
-        subtitle="Lectura por tenant para segmentación y experiencia. Mide cobertura de señales reportadas; no identifica personas ni estima ingresos."
+        subtitle="Lectura de tu empresa para segmentación y experiencia. Mide cobertura de señales reportadas; no identifica personas ni estima ingresos."
       >
         <div data-commercial-signals-aggregate-only="true" className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -843,7 +843,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       <div className="grid gap-6 xl:grid-cols-2">
         <OpsPanel title="Muestra de eventos del período" subtitle={`Actividad reciente del dataset ${sourceLabel.toLowerCase()}.`}>
           <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
-            <p>Eventos recientes del tenant.</p>
+            <p>Eventos recientes de tu empresa.</p>
             <label>
               Severity
               <select suppressHydrationWarning value={feedSeverityFilter} onChange={(event) => setFeedSeverityFilter(event.target.value)} className="ml-2 rounded border border-white/10 bg-slate-950 px-2 py-1 text-slate-100">
@@ -866,7 +866,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
                 </div>
               );
             })}
-            {!filteredFeed.length ? <p className="text-sm text-slate-400">Sin eventos recientes para este scope/filtro.</p> : null}
+            {!filteredFeed.length ? <p className="text-sm text-slate-400">Sin eventos recientes para este filtro.</p> : null}
           </div>
         </OpsPanel>
 
@@ -876,7 +876,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Radar de riesgo" subtitle="Semáforo rápido por dimensión crítica del tenant.">
+        <OpsPanel title="Radar de riesgo" subtitle="Semáforo rápido por dimensión crítica.">
           <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
           <p className="mt-2 text-xs text-cyan-200">Drill-down risk: {riskCategoryFilter}</p>
         </OpsPanel>
@@ -917,7 +917,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
                 </div>
               );
             })}
-            {!tagJourney.length ? <p className="text-sm text-slate-400">Sin trazas de journey para el scope actual.</p> : null}
+            {!tagJourney.length ? <p className="text-sm text-slate-400">Sin recorridos de tags para el filtro actual.</p> : null}
           </div>
         </OpsPanel>
       </div>

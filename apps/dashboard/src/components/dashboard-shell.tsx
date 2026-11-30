@@ -269,7 +269,7 @@ export function DashboardShellInner({
   const canShowSandboxTools = currentIsDemo && !isTenantAdministrator && canOpenDestination("demoEncoder");
 
   const TENANT_ROLE_LABEL_ES: Record<string, string> = { "tenant-owner": "Dueño de la empresa", "tenant-admin": "Administrador de la empresa" };
-  const workspaceRoleLabel = (locale === "es" && TENANT_ROLE_LABEL_ES[role]) || roles[role] || "Tenant Admin";
+  const workspaceRoleLabel = (locale.startsWith("es") && TENANT_ROLE_LABEL_ES[role]) || roles[role] || "Tenant Admin";
   const quick = { faq: "FAQ", stack: "Tech Stack", glossary: "Glossary", docs: "Docs" };
   const audienceCopy = isTenantAdministrator
     ? { tone: "cyan" as const, label: locale === "en" ? "Company workspace" : locale === "pt-BR" ? "Painel da empresa" : "Panel de empresa" }
