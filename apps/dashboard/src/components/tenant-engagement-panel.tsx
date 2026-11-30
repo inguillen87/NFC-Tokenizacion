@@ -435,7 +435,7 @@ export function TenantEngagementPanel({
           <div>
             <strong>No pudimos confirmar esta fuente</strong>
             <p>No se muestran ceros ni estimaciones. Conservamos el último snapshot visible sólo si ya había sido validado.</p>
-            <code>{error || "tenant_engagement_unavailable"}</code>
+            <details><summary>Detalle técnico</summary><code>{error || "tenant_engagement_unavailable"}</code></details>
           </div>
           <button type="button" onClick={() => setRefreshTick((current) => current + 1)}>Reintentar</button>
         </div>

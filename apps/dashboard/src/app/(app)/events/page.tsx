@@ -13,6 +13,16 @@ import { normalizeTenantTapRealtimeEvent } from "@product/core";
 import { eventsFilterHref, filterEventsActivitySample, normalizeEventsActivityFilter } from "../../../lib/events-activity-filter";
 import styles from "./events.module.css";
 
+/** Operator-facing reading result; unknown codes stay as sent by the API. */
+const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
+  VALID: "Válida",
+  CLAIMED: "Reclamada por el cliente",
+  TAMPER: "Sello abierto o manipulado",
+  REPLAY_SUSPECT: "Posible copia (repetida)",
+  INVALID: "No válida",
+  UNKNOWN: "Sin resultado",
+};
+
 type EventRow = {
   id: number;
   tenantSlug: string;
@@ -123,7 +133,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     tenant: row.tenantSlug || "-",
     uid: row.uidHex,
     bid: row.bid,
-    result: row.result,
+    result: EVENT_RESULT_LABEL[String(row.result || "").toUpperCase()] ?? row.result,
     status: isRealtimeRisk(event.verdict, event.reason)
       ? "Riesgo explícito"
       : event.authenticationVerified
@@ -132,10 +142,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           ? "Producto reconocido"
           : "Actividad",
     authentication: event.authenticationVerified ? "Verificada" : "No confirmada",
-    geo: [row.location?.city, row.location?.country].filter(Boolean).join(", ") || "Sin zona informada",
-    device: [row.device?.os, row.device?.browser].filter(Boolean).join(" · ") || "No informado",
-    deviceType: row.device?.deviceType || "No informado",
-    timezone: row.device?.timezone || "No informada",
+    geo: [row.location?.city, row.location?.country].filter((part) => part && !/^(no informad|sin zona)/i.test(String(part))).join(", ") || "—",
+    device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^no informad/i.test(String(part))).join(" · ") || "—",
     source: row.source,
     reason: row.reason || "-",
     time: Number.isFinite(Date.parse(row.createdAt)) ? new Date(row.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }) : "No informada",
@@ -213,9 +221,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           { key: "status", label: copy.tables.events.status },
           { key: "authentication", label: "Autenticación del mensaje" },
           { key: "geo", label: copy.tables.events.geo },
-          { key: "device", label: "Sistema / navegador" },
-          { key: "deviceType", label: "Dispositivo" },
-          { key: "timezone", label: "Zona horaria reportada" },
+          { key: "device", label: "Equipo reportado" },
           { key: "source", label: "Fuente" },
           { key: "reason", label: "Motivo" },
           { key: "time", label: copy.tables.events.time },
