@@ -567,10 +567,10 @@ export function SdkAdminConsole({
           </div>
           <p id="developer-tenant-help" className="mt-2 text-xs text-slate-500">{scopedTenant ? "Fijado por tu sesión." : "Filtra credenciales y entregas."}</p>
         </Card>
-        <Card className="p-4"><Metric label="Credenciales activas" value={String(activeKeys)} tone="text-cyan-200" /></Card>
-        <Card className="p-4"><Metric label="Llamadas del mes" value={usage.monthRequests.toLocaleString("es-AR")} tone="text-emerald-200" /></Card>
+        <Card className="p-4"><Metric label="Credenciales activas" value={loading ? "—" : String(activeKeys)} tone="text-cyan-200" /></Card>
+        <Card className="p-4"><Metric label="Llamadas del mes" value={loading ? "—" : usage.monthRequests.toLocaleString("es-AR")} tone="text-emerald-200" /></Card>
         <Card className="p-4"><Metric label="Latencia media" value={usage.avgLatencyMs ? `${usage.avgLatencyMs} ms` : "—"} tone="text-amber-100" /></Card>
-        <Card className="p-4"><Metric label="Webhooks activos" value={String(enabledWebhooks)} tone="text-violet-200" /></Card>
+        <Card className="p-4"><Metric label="Webhooks activos" value={loading ? "—" : String(enabledWebhooks)} tone="text-violet-200" /></Card>
       </div>
 
       {isDemoData ? (

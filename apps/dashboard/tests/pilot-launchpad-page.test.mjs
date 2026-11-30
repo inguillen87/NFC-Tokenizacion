@@ -9,8 +9,8 @@ const compiled=ts.transpileModule(source.replace(/^import .*;\r?$/gm,''),{compil
 const tenant={id:'qa-session',role:'tenant-admin',tenantSlug:'qa-company',permissions:['batches:read'],deniedPermissions:[],isDemo:false,setupCompleted:true};
 async function page(session=tenant,query={},response=Response.json([],{headers:{'x-nexid-data-mode':'production'}})){
  const calls=[],contextCalls=[],exports={},React={createElement:(type,props,...children)=>({type,props,children})};
- const factory=new Function('exports','React','requireDashboardSession','createAdminPageContext','fetchAdminPage','resolvePilotScope','buildPilotLaunchpad','readPilotSource','OnboardingSetupWizard','PilotLaunchpad',compiled);
- factory(exports,React,async()=>session,async(s,slug)=>{contextCalls.push(slug);return{tenantSlug:slug};},async(context,path,init)=>{calls.push({context,path,init});return response;},resolvePilotScope,buildPilotLaunchpad,readPilotSource,'wizard','launchpad');
+ const factory=new Function('exports','React','requireDashboardSession','createAdminPageContext','fetchAdminPage','resolvePilotScope','buildPilotLaunchpad','readPilotSource','OnboardingSetupWizard','PilotLaunchpad','AccountSetupChecklist',compiled);
+ factory(exports,React,async()=>session,async(s,slug)=>{contextCalls.push(slug);return{tenantSlug:slug};},async(context,path,init)=>{calls.push({context,path,init});return response;},resolvePilotScope,buildPilotLaunchpad,readPilotSource,'wizard','launchpad','checklist');
  const node=await exports.default({searchParams:Promise.resolve(query)});return{node,model:node.children.find(x=>x?.type==='launchpad').props.model,calls,contextCalls};
 }
 test('real page performs only the existing company-bound batches GET and no optional blockchain/assets reads',async()=>{
@@ -24,4 +24,9 @@ test('the unchanged company setup wizard is available only to its actual tenant-
 });
 test('permission loss or an unavailable BFF cannot turn a previous selection into readiness',async()=>{
  for(const [status,expected]of [[403,'forbidden'],[503,'unavailable']]){const r=await page(tenant,{},Response.json({ok:false},{status}));assert.equal(r.model.state,expected);assert.deepEqual(r.model.batches,[]);}
+});
+
+test('account checklist renders only for a selected company scope and adds no server reads',async()=>{
+ const selected=await page();assert.ok(selected.node.children.some(x=>x?.type==='checklist'&&x.props.tenantSlug==='qa-company'));assert.equal(selected.calls.length,1);
+ const global=await page({...tenant,role:'super-admin',tenantSlug:null});assert.ok(!global.node.children.some(x=>x?.type==='checklist'));
 });

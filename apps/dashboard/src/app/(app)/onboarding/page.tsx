@@ -1,5 +1,6 @@
 import { OnboardingSetupWizard } from '../../../components/onboarding-setup-wizard';
 import { PilotLaunchpad } from '../../../components/pilot-launchpad';
+import { AccountSetupChecklist } from '../../../components/account-setup-checklist';
 import { requireDashboardSession } from '../../../lib/session';
 import { createAdminPageContext, fetchAdminPage } from '../../../lib/admin-page-access';
 import { resolvePilotScope, buildPilotLaunchpad, type PilotSource } from '../../../lib/pilot-launchpad-model';
@@ -17,6 +18,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
  const model = buildPilotLaunchpad(session, scope, source);
  return <main className="space-y-6" data-testid="pilot-onboarding-page">
   {session.role === 'tenant-admin' && scope.state === 'selected' && session.setupCompleted === false ? <OnboardingSetupWizard session={session} /> : null}
+  {scope.state === 'selected' ? <AccountSetupChecklist tenantSlug={scope.tenant} /> : null}
   <PilotLaunchpad key={`${session.id}:${scope.tenant}`} model={model} />
  </main>;
 }
