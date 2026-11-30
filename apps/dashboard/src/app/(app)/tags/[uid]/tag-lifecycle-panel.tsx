@@ -38,6 +38,8 @@ type LifecycleHistory = {
   created_at: string;
 };
 
+const RISK_LABEL: Readonly<Record<string, string>> = { none: "Sin riesgo", low: "Bajo", medium: "Medio", high: "Alto", critical: "Crítico" };
+
 const LABEL: Record<LifecycleState, string> = {
   inactive: "Inactivo",
   active: "Activo",
@@ -154,7 +156,7 @@ export function TagLifecyclePanel({
     <Card className="p-5" data-testid="tag-lifecycle-panel">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Lifecycle administrativo auditable</p>
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Estado administrativo del tag</p>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">
             Este estado puede bloquear un NFC ya verificado. No modifica las claves, el CMAC/SDM, el contador SUN ni reemplaza la evidencia física TagTamper.
           </p>
@@ -169,7 +171,8 @@ export function TagLifecyclePanel({
       {availability === "loading" ? <p className="mt-4 text-sm text-slate-400">Consultando estado canónico…</p> : null}
       {availability === "unavailable" ? (
         <div className="mt-4 rounded-xl border border-rose-300/25 bg-rose-500/10 p-4 text-sm text-rose-100">
-          <p>No se puede confirmar el lifecycle: {error || "fuente no disponible"}</p>
+          <p>No pudimos consultar el estado administrativo en este momento. Los datos de lecturas de abajo siguen siendo válidos.</p>
+          {error ? <p className="mt-1 font-mono text-[11px] text-rose-200/70">Detalle técnico: {error}</p> : null}
           <button type="button" onClick={() => void refresh()} className="mt-3 rounded-lg border border-rose-200/30 px-3 py-1.5 text-xs font-bold">Reintentar</button>
         </div>
       ) : null}
@@ -177,8 +180,8 @@ export function TagLifecyclePanel({
       {availability === "ready" && tag ? (
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">Estado operativo<br /><b className="text-sm text-white">{tag.operational_status}</b></div>
-            <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">Riesgo administrativo<br /><b className="text-sm text-white">{tag.risk_level}</b></div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">Estado operativo<br /><b className="text-sm text-white">{LABEL[tag.operational_status as LifecycleState] ?? tag.operational_status}</b></div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">Riesgo administrativo<br /><b className="text-sm text-white">{RISK_LABEL[String(tag.risk_level).toLowerCase()] ?? tag.risk_level}</b></div>
             <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">Última razón<br /><b className="text-sm text-white">{tag.lifecycle_reason || "Sin transición registrada"}</b></div>
           </div>
 
@@ -204,7 +207,7 @@ export function TagLifecyclePanel({
             </div>
           ) : (
             <p className="mt-4 rounded-xl border border-white/10 bg-slate-950/55 p-3 text-xs text-slate-400">
-              {tag.lifecycle_state === "revoked" ? "Revocado es un estado final; no se permite reactivar este UID." : "Tu sesión tiene acceso de lectura al lifecycle."}
+              {tag.lifecycle_state === "revoked" ? "Revocado es un estado final; no se permite reactivar este UID." : "Tu usuario puede consultar este estado; los cambios los registra un administrador con permiso de escritura."}
             </p>
           )}
 

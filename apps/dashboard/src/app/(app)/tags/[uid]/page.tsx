@@ -35,6 +35,53 @@ type PassportResponse = {
   }>;
 };
 
+/** Operator-facing reading result; unknown codes stay as sent by the API. */
+const RESULT_LABEL: Readonly<Record<string, string>> = {
+  OK: "Lectura correcta",
+  VALID: "Válida",
+  VALID_AUTHENTIC: "Válida",
+  VALID_CLOSED: "Válida · sello cerrado",
+  VALID_OPENED: "Válida · sello abierto",
+  VALID_OPENED_PREVIOUSLY: "Válida · abierto antes",
+  VALID_MANUAL_OPENED: "Válida · apertura declarada",
+  VALID_UNKNOWN_TAMPER: "Válida · sello sin dato",
+  OPENED: "Sello abierto",
+  OPENED_PREVIOUSLY: "Sello abierto antes",
+  CLAIMED: "Reclamada por el cliente",
+  TAMPER: "Sello abierto o manipulado",
+  TAMPERED: "Sello abierto o manipulado",
+  TAMPER_RISK: "Riesgo de manipulación",
+  REPLAY_SUSPECT: "Posible copia (repetida)",
+  INVALID: "No válida",
+  UNKNOWN: "Sin resultado",
+};
+const STATE_LABEL: Readonly<Record<string, string>> = { active: "Activo", inactive: "Inactivo", pending: "Pendiente", suspended: "Suspendido", blocked: "Bloqueado", revoked: "Revocado", lost: "Perdido", retired: "Retirado" };
+const TOKEN_LABEL: Readonly<Record<string, string>> = { minted: "Registrado", recording: "Registrando", pending: "Pendiente", simulated: "Simulado", failed: "Falló", none: "Sin registro" };
+const SOURCE_LABEL: Readonly<Record<string, string>> = { real: "real", demo: "demo", imported: "importada", sim: "simulada", simulated: "simulada" };
+const REASON_LABEL: Readonly<Record<string, string>> = {
+  "copied URL / replay suspected": "URL copiada / posible repetición",
+  sun_ok: "Mensaje SUN verificado",
+  ownership_claimed: "Titularidad reclamada",
+};
+
+function resultLabel(value: string) {
+  return RESULT_LABEL[String(value || "").toUpperCase()] ?? value;
+}
+
+function isGoodResult(value: string) {
+  return /^(ok|valid)/i.test(String(value || "")) && !/opened|tamper|unknown/i.test(String(value || ""));
+}
+
+/** Hide placeholder values such as "Unknown" instead of printing them. */
+function known(value: string | null | undefined) {
+  const text = String(value || "").trim();
+  return !text || /^(unknown|n\/a|null|undefined|-+)$/i.test(text) ? "" : text;
+}
+
+function place(city: string | null | undefined, country: string | null | undefined) {
+  return [known(city), known(country)].filter(Boolean).join(", ");
+}
+
 function formatDate(value: string | null | undefined) {
   if (!value) return "-";
   const d = new Date(value);
@@ -100,8 +147,8 @@ export default async function TagPassportPage({ params, searchParams }: { params
   const data = passportResult.data;
   const passport = data?.passport;
   const timeline = passportResult.availability === "ready" && data && Array.isArray(data.timeline) ? data.timeline : [];
-  const suspiciousCount = timeline.filter((event) => event.result !== "ok").length;
-  const uniqueCountries = new Set(timeline.map((event) => event.location.country).filter(Boolean)).size;
+  const suspiciousCount = timeline.filter((event) => !isGoodResult(event.result)).length;
+  const uniqueCountries = new Set(timeline.map((event) => known(event.location.country)).filter(Boolean)).size;
 
   return (
     <main className="space-y-6">
@@ -144,18 +191,18 @@ export default async function TagPassportPage({ params, searchParams }: { params
                 <h2 className="relative mt-1 text-2xl font-black tracking-tight text-slate-200">{passport.product.productName}</h2>
                 <p className="relative mt-1 text-sm text-slate-400">{passport.product.varietal} · {passport.product.vintage}</p>
                 <div className="relative mt-4 flex flex-wrap items-center gap-2 text-xs">
-                  <StatusChip label={passport.identity.lifecycleState || passport.identity.tagStatus} tone={(passport.identity.lifecycleState || passport.identity.tagStatus) === "active" ? "good" : "warn"} />
+                  <StatusChip label={STATE_LABEL[passport.identity.lifecycleState || passport.identity.tagStatus] ?? (passport.identity.lifecycleState || passport.identity.tagStatus)} tone={(passport.identity.lifecycleState || passport.identity.tagStatus) === "active" ? "good" : "warn"} />
                   <span className="rounded-full border border-slate-400/30 px-2.5 py-1 font-mono text-slate-300">UID {passport.identity.uidHex}</span>
                   <Link href={`/batches/${encodeURIComponent(passport.identity.bid)}`} className="rounded-full border border-cyan-300/40 px-2.5 py-1 font-semibold text-cyan-300 hover:bg-cyan-400/10">Lote {passport.identity.bid} →</Link>
-                  <span className="text-slate-400">operativo {passport.identity.tagStatus} · rev. {passport.identity.lifecycleRevision || 0}</span>
+                  <span className="text-slate-400">estado operativo: {STATE_LABEL[passport.identity.tagStatus] ?? passport.identity.tagStatus} · rev. {passport.identity.lifecycleRevision || 0}</span>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-px bg-slate-500/15 lg:grid-cols-2">
                 {[
                   { label: "Lecturas registradas", value: passport.identity.scanCount.toLocaleString("es-AR"), tone: "text-cyan-300" },
                   { label: "Contador del chip", value: passport.identity.readCounter.toLocaleString("es-AR"), tone: "text-slate-200" },
-                  { label: "Último evento reportado", value: formatDate(passport.provenance.lastVerified.at), tone: "text-slate-200", note: [passport.provenance.lastVerified.city, passport.provenance.lastVerified.country].filter(Boolean).join(", ") },
-                  { label: "Resultado más reciente", value: passport.provenance.lastVerified.result, tone: passport.provenance.lastVerified.result === "ok" ? "text-emerald-300" : "text-amber-300", note: passport.provenance.lastVerified.deviceLabel },
+                  { label: "Último evento reportado", value: formatDate(passport.provenance.lastVerified.at), tone: "text-slate-200", note: place(passport.provenance.lastVerified.city, passport.provenance.lastVerified.country) || "Sin ubicación reportada" },
+                  { label: "Resultado más reciente", value: resultLabel(passport.provenance.lastVerified.result), tone: isGoodResult(passport.provenance.lastVerified.result) ? "text-emerald-300" : "text-amber-300", note: known(passport.provenance.lastVerified.deviceLabel) || "Dispositivo no informado" },
                 ].map((tile) => (
                   <div key={tile.label} className="bg-slate-900/70 p-4">
                     <dt className="text-[11px] font-semibold text-slate-400">{tile.label}</dt>
@@ -182,7 +229,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
                     { label: "Cosecha", value: passport.provenance.origin.harvestYear || "—" },
                     { label: "Meses en barrica", value: passport.provenance.origin.barrelMonths ?? "—" },
                     { label: "Temperatura de guarda", value: passport.provenance.origin.temperatureStorage != null ? `${passport.provenance.origin.temperatureStorage} °C` : "—" },
-                    { label: "Primer evento reportado", value: formatDate(passport.provenance.firstVerified.at), note: [passport.provenance.firstVerified.city, passport.provenance.firstVerified.country].filter(Boolean).join(", ") },
+                    { label: "Primer evento reportado", value: formatDate(passport.provenance.firstVerified.at), note: place(passport.provenance.firstVerified.city, passport.provenance.firstVerified.country) },
                   ].map((fact) => (
                     <div key={fact.label} className="rounded-xl border border-slate-400/20 bg-slate-900/50 p-3">
                       <dt className="text-[11px] font-semibold text-slate-400">{fact.label}</dt>
@@ -197,7 +244,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
               <Card className="p-5">
                 <h2 className="text-sm font-bold text-slate-200">Registro digital</h2>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-[11px] font-semibold text-slate-400">Estado</dt><dd className="mt-1"><StatusChip label={passport.tokenization.status} tone={passport.tokenization.status === "minted" ? "good" : "neutral"} /></dd></div>
+                  <div><dt className="text-[11px] font-semibold text-slate-400">Estado</dt><dd className="mt-1"><StatusChip label={TOKEN_LABEL[passport.tokenization.status] ?? passport.tokenization.status} tone={passport.tokenization.status === "minted" ? "good" : "neutral"} /></dd></div>
                   <div><dt className="text-[11px] font-semibold text-slate-400">Red</dt><dd className="mt-1 font-bold text-slate-200">{passport.tokenization.network}</dd></div>
                   <div><dt className="text-[11px] font-semibold text-slate-400">ID del token</dt><dd className="mt-1 font-mono text-slate-200">{passport.tokenization.tokenId || "—"}</dd></div>
                   <div><dt className="text-[11px] font-semibold text-slate-400">Transacción</dt><dd className="mt-1 break-all font-mono text-xs text-slate-200">{passport.tokenization.txHash || "—"}</dd></div>
@@ -217,7 +264,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
               {!timeline.length ? <p className="mt-4 rounded-xl border border-dashed border-slate-400/30 p-4 text-sm text-slate-400">Todavía no hay lecturas en este período. Probá ampliar el rango o tocá la etiqueta con un celular para registrar la primera.</p> : (
                 <ol className="mt-4 space-y-0" data-testid="tag-passport-timeline">
                   {timeline.map((event, index) => {
-                    const ok = event.result === "ok";
+                    const ok = isGoodResult(event.result);
                     return (
                       <li key={event.id} className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-3 pb-4">
                         {index < timeline.length - 1 ? <span aria-hidden className="absolute left-[0.56rem] top-5 h-[calc(100%-0.75rem)] w-px bg-slate-500/30" /> : null}
@@ -225,10 +272,10 @@ export default async function TagPassportPage({ params, searchParams }: { params
                         <div className="min-w-0 rounded-xl border border-slate-400/20 bg-slate-900/50 p-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <b className="text-sm text-slate-200">{formatDate(event.createdAt)}</b>
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ok ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/15 text-amber-300"}`}>{ok ? "Lectura correcta" : event.result}</span>
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ok ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/15 text-amber-300"}`}>{resultLabel(event.result)}</span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-300">{[event.location.city, event.location.country].filter(Boolean).join(", ") || "Sin ubicación reportada"} · {event.device.label}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-slate-400">{[event.device.os, event.device.browser, event.device.deviceType, event.device.timezone].filter(Boolean).join(" · ")} · fuente {event.source}{event.reason ? ` · ${event.reason}` : ""}</p>
+                          <p className="mt-1 text-xs text-slate-300">{place(event.location.city, event.location.country) || "Sin ubicación reportada"}{known(event.device.label) ? ` · ${known(event.device.label)}` : ""}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-400">{[known(event.device.os), known(event.device.browser), known(event.device.deviceType), known(event.device.timezone), `fuente ${SOURCE_LABEL[event.source] ?? event.source}`, event.reason ? (REASON_LABEL[event.reason] ?? event.reason) : ""].filter(Boolean).join(" · ")}</p>
                         </div>
                       </li>
                     );
