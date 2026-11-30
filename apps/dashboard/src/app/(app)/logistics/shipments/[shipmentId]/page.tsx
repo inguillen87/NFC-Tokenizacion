@@ -19,7 +19,7 @@ type ShipmentDetailResponse = {
 function formatDate(value: unknown) {
   if (!value) return "-";
   const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function statusTone(status: string) {

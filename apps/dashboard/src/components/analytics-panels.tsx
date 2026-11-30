@@ -105,7 +105,7 @@ type AnalyticsPanelsProps = {
 function fmtDate(value: string | null) {
   if (!value) return "n/a";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "n/a" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(d.getTime()) ? "n/a" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function DeviceBucket({ title, items }: { title: string; items: Array<{ label: string; count: number }> }) {

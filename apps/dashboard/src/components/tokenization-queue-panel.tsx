@@ -93,7 +93,7 @@ function formatDate(value?: string | null) {
   if (!value) return "Sin procesar";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Sin procesar";
-  return date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
+  return date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function polygonExplorerUrl(network?: string, txHash?: string | null) {

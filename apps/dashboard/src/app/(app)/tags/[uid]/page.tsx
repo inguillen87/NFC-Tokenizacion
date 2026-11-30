@@ -16,7 +16,7 @@ type PassportResponse = {
   scope?: { tenant: string; source: string; range: string; country: string };
   passport?: {
     identity: { uidHex: string; bid: string; tenantSlug: string; tagStatus: string; lifecycleState?: string; lifecycleRevision?: number; readCounter: number; scanCount: number };
-    product: { productName: string; winery: string; region: string; vintage: string; varietal: string };
+    product: { productName: string; winery: string; region: string; vintage: string; varietal: string; imageUrl?: string | null };
     provenance: {
       origin: { harvestYear: string | null; barrelMonths: number | null; temperatureStorage: number | null };
       firstVerified: { at: string | null; city: string; country: string };
@@ -85,7 +85,7 @@ function place(city: string | null | undefined, country: string | null | undefin
 function formatDate(value: string | null | undefined) {
   if (!value) return "-";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -123,6 +123,17 @@ async function getPassport(
   } catch {
     return adminResourceFailure("unreachable");
   }
+}
+
+function deviceParts(device: { os: string; browser: string; deviceType: string }) {
+  const parts: string[] = [];
+  for (const raw of [device.os, device.browser, device.deviceType]) {
+    const value = String(raw || "").trim();
+    const key = value.toLowerCase();
+    if (!value || key === "unknown" || key === "desconocido" || parts.some((part) => part.toLowerCase().includes(key))) continue;
+    parts.push(key === "mobile" ? "Móvil" : key === "desktop" ? "Escritorio" : key === "tablet" ? "Tablet" : value);
+  }
+  return parts;
 }
 
 export default async function TagPassportPage({ params, searchParams }: { params: Promise<{ uid: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -185,8 +196,10 @@ export default async function TagPassportPage({ params, searchParams }: { params
         <>
           <Card className="overflow-hidden p-0" data-testid="tag-passport-hero">
             <div className="grid gap-0 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-              <div className="relative p-6">
+              <div className="relative flex gap-5 p-6">
                 <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_0%_0%,rgba(34,211,238,.14),transparent_60%)]" />
+                {typeof passport.product.imageUrl === "string" && passport.product.imageUrl.startsWith("https://") ? <img src={passport.product.imageUrl} alt="" loading="lazy" data-testid="tag-passport-product-image" className="relative h-28 w-20 flex-none rounded-xl border border-slate-400/25 bg-slate-900/60 object-cover" /> : null}
+                <div className="relative min-w-0 flex-1">
                 <p className="relative text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">{passport.product.winery} · {passport.product.region}</p>
                 <h2 className="relative mt-1 text-2xl font-black tracking-tight text-slate-200">{passport.product.productName}</h2>
                 <p className="relative mt-1 text-sm text-slate-400">{passport.product.varietal} · {passport.product.vintage}</p>
@@ -195,6 +208,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
                   <span className="rounded-full border border-slate-400/30 px-2.5 py-1 font-mono text-slate-300">UID {passport.identity.uidHex}</span>
                   <Link href={`/batches/${encodeURIComponent(passport.identity.bid)}`} className="rounded-full border border-cyan-300/40 px-2.5 py-1 font-semibold text-cyan-300 hover:bg-cyan-400/10">Lote {passport.identity.bid} →</Link>
                   <span className="text-slate-400">estado operativo: {STATE_LABEL[passport.identity.tagStatus] ?? passport.identity.tagStatus} · rev. {passport.identity.lifecycleRevision || 0}</span>
+                </div>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-px bg-slate-500/15 lg:grid-cols-2">
@@ -228,7 +242,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
                   {[
                     { label: "Cosecha", value: passport.provenance.origin.harvestYear || "—" },
                     { label: "Meses en barrica", value: passport.provenance.origin.barrelMonths ?? "—" },
-                    { label: "Temperatura de guarda", value: passport.provenance.origin.temperatureStorage != null ? `${passport.provenance.origin.temperatureStorage} °C` : "—" },
+                    ...(passport.provenance.origin.temperatureStorage != null ? [{ label: "Temperatura de guarda", value: `${passport.provenance.origin.temperatureStorage} °C` }] : []),
                     { label: "Primer evento reportado", value: formatDate(passport.provenance.firstVerified.at), note: place(passport.provenance.firstVerified.city, passport.provenance.firstVerified.country) },
                   ].map((fact) => (
                     <div key={fact.label} className="rounded-xl border border-slate-400/20 bg-slate-900/50 p-3">
@@ -275,7 +289,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
                             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ok ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/15 text-amber-300"}`}>{resultLabel(event.result)}</span>
                           </div>
                           <p className="mt-1 text-xs text-slate-300">{place(event.location.city, event.location.country) || "Sin ubicación reportada"}{known(event.device.label) ? ` · ${known(event.device.label)}` : ""}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-slate-400">{[known(event.device.os), known(event.device.browser), known(event.device.deviceType), known(event.device.timezone), `fuente ${SOURCE_LABEL[event.source] ?? event.source}`, event.reason ? (REASON_LABEL[event.reason] ?? event.reason) : ""].filter(Boolean).join(" · ")}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-400">{[...deviceParts(event.device), known(event.device.timezone), `fuente ${SOURCE_LABEL[event.source] ?? event.source}`, event.reason ? (REASON_LABEL[event.reason] ?? event.reason) : ""].filter(Boolean).join(" · ")}</p>
                         </div>
                       </li>
                     );

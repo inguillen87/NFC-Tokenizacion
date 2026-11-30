@@ -33,6 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ uid: str
       tp.harvest_year,
       tp.barrel_months,
       tp.temperature_storage,
+      CASE WHEN tp.image_url LIKE 'https://%' THEN tp.image_url END AS product_image_url,
       t.status AS tag_status,
       COALESCE(t.lifecycle_state, t.status::text) AS lifecycle_state,
       t.lifecycle_revision,
@@ -60,7 +61,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ uid: str
     JOIN tenants tn ON tn.id = b.tenant_id
     LEFT JOIN tag_profiles tp ON tp.tag_id = t.id
     LEFT JOIN LATERAL (
-      SELECT created_at, city, country_code, lat, lng
+      SELECT created_at, COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(to_jsonb(e)->'post_tap_location_observation'->>'city', '') END,
+          e.city
+        ) AS city, COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(COALESCE(
+              to_jsonb(e)->'post_tap_location_observation'->>'countryCode',
+              to_jsonb(e)->'post_tap_location_observation'->>'country_code',
+              to_jsonb(e)->'post_tap_location_observation'->>'country'
+            ), '') END,
+          e.country_code
+        ) AS country_code, lat, lng
       FROM events e
       WHERE e.batch_id = t.batch_id AND e.uid_hex = t.uid_hex
         AND (${source} = '' OR e.source::text = ${source})
@@ -69,7 +82,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ uid: str
       LIMIT 1
     ) first_evt ON TRUE
     LEFT JOIN LATERAL (
-      SELECT created_at, result, city, country_code, lat, lng, device_label
+      SELECT created_at, result, COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(to_jsonb(e)->'post_tap_location_observation'->>'city', '') END,
+          e.city
+        ) AS city, COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(COALESCE(
+              to_jsonb(e)->'post_tap_location_observation'->>'countryCode',
+              to_jsonb(e)->'post_tap_location_observation'->>'country_code',
+              to_jsonb(e)->'post_tap_location_observation'->>'country'
+            ), '') END,
+          e.country_code
+        ) AS country_code, lat, lng, device_label
       FROM events e
       WHERE e.batch_id = t.batch_id AND e.uid_hex = t.uid_hex
         AND (${source} = '' OR e.source::text = ${source})
@@ -98,8 +123,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ uid: str
       e.created_at,
       e.result,
       e.reason,
-      e.city,
-      e.country_code,
+      COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(to_jsonb(e)->'post_tap_location_observation'->>'city', '') END,
+          e.city
+        ) AS city,
+      COALESCE(
+          CASE WHEN to_jsonb(e)->'post_tap_location_observation'->>'consent' = 'true'
+            THEN NULLIF(COALESCE(
+              to_jsonb(e)->'post_tap_location_observation'->>'countryCode',
+              to_jsonb(e)->'post_tap_location_observation'->>'country_code',
+              to_jsonb(e)->'post_tap_location_observation'->>'country'
+            ), '') END,
+          e.country_code
+        ) AS country_code,
       e.lat,
       e.lng,
       e.device_label,
@@ -171,6 +208,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ uid: str
         region: String(profile.region || "-"),
         vintage: String(profile.vintage || "-"),
         varietal: String(profile.grape_varietal || "-"),
+        imageUrl: typeof profile.product_image_url === "string" && profile.product_image_url.length <= 2048 ? profile.product_image_url : null,
       },
       provenance: {
         origin: {
