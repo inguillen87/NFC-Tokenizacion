@@ -243,8 +243,8 @@ export async function listAdminPhysicalTaps(input: {
       tn.slug AS tenant_slug,
       b.bid,
       COALESCE(
-        NULLIF(e.product_name, ''),
         NULLIF(tp.product_name, ''),
+        NULLIF(e.product_name, ''),
         NULLIF(tp.sku, ''),
         NULLIF(b.sdm_config->>'product_name', ''),
         NULLIF(b.sdm_config #>> '{sun,product,name}', ''),
