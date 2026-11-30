@@ -4,7 +4,7 @@
   "buildCommand": "npm run build --if-present",
   "git": {
     "deploymentEnabled": {
-      "*": false,
+      "**": false,
       "main": true
     }
   }

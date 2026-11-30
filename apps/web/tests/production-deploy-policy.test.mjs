@@ -18,7 +18,7 @@ test("Vercel Git deploys only main: production follows main, no other branch dep
   for (const config of configs) {
     assert.deepEqual(
       config.value?.git?.deploymentEnabled,
-      { "*": false, main: true },
+      { "**": false, main: true },
       `${config.path} must deploy main automatically and keep every other branch from creating deployments`,
     );
   }
