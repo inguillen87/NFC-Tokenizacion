@@ -655,3 +655,15 @@
   .passport :is(a, button, select, summary):focus-visible { outline-color: Highlight; }
   .passport .photoCredit:focus-visible { outline-color: Highlight; }
 }
+
+/* Una sola acción principal visible: la de la ficha del producto repite el destino
+   del resumen, así que se presenta como secundaria (borde, sin degradé). */
+:global(.sun-tap-experience) .passport :global(.sun-result-card__primary) {
+  background: transparent !important;
+  border: 1.5px solid var(--passport-accent, #0f766e) !important;
+  color: var(--passport-accent, #0f766e) !important;
+  box-shadow: none !important;
+}
+:global(.sun-tap-experience) .passport :global(.sun-result-card__primary):hover {
+  background: color-mix(in srgb, var(--passport-accent, #0f766e) 10%, transparent) !important;
+}
