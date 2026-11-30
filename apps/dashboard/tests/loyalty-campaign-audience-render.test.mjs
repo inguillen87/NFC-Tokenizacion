@@ -98,7 +98,7 @@ test("the complete campaign client initially renders in demo and tenant modes wi
   try {
     for (const [tenantScope, allowDemoData] of [["demobodega", true], ["local-tenant-test", false], ["", false]]) {
       const html = renderToStaticMarkup(React.createElement(LoyaltyCampaignsClient, { tenantScope, allowDemoData }));
-      assert.ok(html.includes("Clientes &amp; campañas"));
+      assert.ok(html.includes("Campañas por señal"));
       if (tenantScope && !allowDemoData) assert.ok(html.includes("Consultando audiencia"));
       if (allowDemoData) assert.ok(html.includes("Datos demo · no son audiencia real"));
       if (!allowDemoData) assert.doesNotMatch(html, /Vendimia Passport \(Seasonal\)|Turista Brasil \(Localizado\)/);

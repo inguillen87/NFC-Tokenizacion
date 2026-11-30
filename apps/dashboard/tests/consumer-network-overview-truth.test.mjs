@@ -223,7 +223,7 @@ test("product state is derived only from validated counts and never labels zero 
   }, "bodega-a");
 
   assert.ok(parsed);
-  assert.equal(describeProductActivity(parsed.data[0]), "Guardado sin claim");
+  assert.equal(describeProductActivity(parsed.data[0]), "Guardado sin reclamar");
   assert.doesNotMatch(describeProductActivity(parsed.data[0]), /active|risk/i);
   assert.equal(describeProductActivity({ claimedCount: 0, savedCount: 0 }), "Sin actividad registrada");
 

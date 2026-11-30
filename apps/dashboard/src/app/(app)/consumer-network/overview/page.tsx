@@ -246,7 +246,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
 
   return (
     <main className="space-y-6">
-      <SectionHeading eyebrow="CRM DEL TENANT" title="Actores, consentimiento y actividad" description={description} />
+      <SectionHeading eyebrow="CRM del cliente" title="Personas, consentimiento y actividad" description={description} />
 
       <ConsumerNetworkLiveRefresh
         refreshEnabled={!session.isDemo}
@@ -264,7 +264,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         Fuente visible: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{dataSource === "production" ? "operational_classified" : dataSource}</b>
         {dataSource === "demo" ? " · DEMO DATA; no se agrega como actividad productiva." : null}
         {dataSource === "mixed" ? " · MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo." : null}
-        <span className="ml-2">Scope: <b>{adminContext.isGlobal ? "global autorizado" : adminContext.tenantSlug}</b>.</span>
+        <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : adminContext.tenantSlug}</b>.</span>
       </div>
 
       {showDemoSummary ? <ConsumerNetworkDemoSummary taps={taps} members={members} products={products} tenantSlug={adminContext.tenantSlug} /> : null}
@@ -392,7 +392,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           <p className="mt-2 text-2xl font-bold text-white">{overviewReady ? Number(overview.savedProducts) : "—"}</p>
         </article>
         <article className="rounded-xl border border-rose-500/20 bg-rose-950/20 p-4">
-          <p className="text-xs uppercase tracking-widest text-rose-300">Claims bloqueados por riesgo</p>
+          <p className="text-xs uppercase tracking-widest text-rose-300">Reclamos bloqueados por riesgo</p>
           <p className="mt-2 text-2xl font-bold text-rose-100">{overviewReady ? Number(overview.riskBlockedClaims) : "—"}</p>
         </article>
       </div>
@@ -427,7 +427,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             title="Actores conocidos"
             columns={[
               { key: "actor", label: "Alias o contacto enmascarado" },
-              { key: "tenant", label: "Tenant" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
               { key: "status", label: "Estado reportado" },
               { key: "points", label: "Puntos reportados" },
               { key: "provenance", label: "Procedencia" },
@@ -461,8 +461,8 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             title="Conversión por producto"
             columns={[
               { key: "product", label: "Producto" },
-              { key: "tenant", label: "Tenant" },
-              { key: "claimed", label: "Claims" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
+              { key: "claimed", label: "Reclamados" },
               { key: "saved", label: "Guardados" },
               { key: "status", label: "Lectura derivada" },
               { key: "provenance", label: "Procedencia" },
@@ -497,7 +497,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             title="Actividad de taps"
             columns={[
               { key: "event", label: "ID de evento" },
-              { key: "tenant", label: "Tenant" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
               { key: "verdict", label: "Veredicto reportado" },
               { key: "risk", label: "Riesgo reportado" },
               { key: "provenance", label: "Procedencia" },
