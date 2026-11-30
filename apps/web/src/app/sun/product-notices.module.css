@@ -6,3 +6,9 @@
 .notice:has(.lifted):not(:has([data-notice-status="active"])){--pn-text:#dfebf5;--pn-muted:#c5d7e5;--pn-line:#6b899c;--pn-bg:#152a3b;border-left-color:#9bbccb}
 .notice:has(.lifted):not(:has([data-notice-status="active"])) article.lifted{border:0;background:transparent;padding:0}
 :global(html.theme-light) .notice:has(.lifted):not(:has([data-notice-status="active"])),:global(html[data-theme="light"]) .notice:has(.lifted):not(:has([data-notice-status="active"])){--pn-text:#203f53;--pn-muted:#486477;--pn-line:#a5becd;--pn-bg:#f0f6fa;border-left-color:#567e95}
+
+/* Sin avisos: una sola línea discreta, para que el producto y su veredicto sigan primero. */
+.compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px 6px 12px}
+.compact>p{flex:1 1 12rem;min-width:0}
+.compact .footer{margin-top:0;flex:0 0 auto;gap:8px;flex-wrap:nowrap}
+.compact .footer button{min-height:32px;padding:4px 8px}

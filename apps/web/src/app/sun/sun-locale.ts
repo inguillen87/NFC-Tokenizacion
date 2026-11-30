@@ -137,6 +137,8 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Lectura registrada", pt: "Leitura registrada", en: "Recorded read" },
   { es: "Registrada ahora", pt: "Registrada agora", en: "Recorded now" },
   { es: "Etiqueta", pt: "Etiqueta", en: "Tag" },
+  { es: "Etiqueta frontal", pt: "Rótulo frontal", en: "Front label" },
+  { es: "Precinto NFC", pt: "Lacre NFC", en: "NFC seal" },
   { es: "Sello", pt: "Lacre", en: "Seal" },
   { es: "Tecnología", pt: "Tecnologia", en: "Technology" },
   { es: "Indicador técnico", pt: "Indicador técnico", en: "Technical indicator" },

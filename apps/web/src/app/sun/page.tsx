@@ -1403,6 +1403,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const productHeroImageUrl = isDemoPreview
     ? assetProfile.primaryImageUrl || productImageUrl
     : productImageUrl || productGalleryUrls[0] || null;
+  // Galería del producto: etiqueta y precinto cargados por la marca, solo en lecturas reales.
+  const productDetailImages = isDemoPreview ? [] : [
+    { key: "label", label: "Etiqueta frontal", src: String(productMedia.labelImageUrl || productMedia.label_image_url || "").trim() },
+    { key: "tag", label: "Precinto NFC", src: String(productGalleryUrls[0] || "").trim() },
+  ].filter((image) => /^https:\/\//i.test(image.src) && image.src !== productHeroImageUrl);
   const productVisualState = (isReplay || isRiskBlocked)
     ? "blocked"
     : (sealOpened || isVerifiedOpenedState)
@@ -2011,6 +2016,19 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               )}
               <span>{isDemoPreview ? "Perfil de muestra" : productHeroImageUrl ? "Imagen informada por la marca" : "Imagen no informada"}</span>
             </div> : null}
+
+            {!syngentaDemo && productDetailImages.length ? (
+              <div data-testid="sun-product-gallery" className="mt-3 grid w-full grid-cols-2 gap-3">
+                {productDetailImages.map((image) => (
+                  <figure key={image.key} className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60">
+                    <div className="aspect-[4/5] w-full">
+                      <SunProductImage src={image.src} alt={`${productDisplayName} · ${translateSunUiText(image.label, locale)}`} className="h-full w-full object-cover" zoomable />
+                    </div>
+                    <figcaption className="px-3 py-2 text-[11px] font-bold text-slate-300">{translateSunUiText(image.label, locale)}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : null}
 
             {demoPhotography ? <a data-testid="sun-demo-photo-source" href={demoPhotography.sourceUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={passportStyles.photoCredit}>
               {syngentaCopy?.photoCredit || translateSunUiText(`${demoPhotography.sourceLabel} · Referencia visual`, locale)}
