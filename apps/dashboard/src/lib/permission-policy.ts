@@ -366,6 +366,9 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   if (normalizedPath === "product-assets") {
     return normalizedMethod === "GET" ? "tokenization:read" : "batch.product.configure";
   }
+  if (normalizedPath === "product-assets/files") {
+    return "batch.product.configure";
+  }
   return null;
 }
 

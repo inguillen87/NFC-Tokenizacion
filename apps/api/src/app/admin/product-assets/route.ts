@@ -25,6 +25,16 @@ function galleryFrom(value: unknown) {
     .filter((item) => /^https?:\/\//i.test(item));
 }
 
+/** Quita valores vacíos para que un guardado parcial no pise lo ya cargado. */
+function compactRecord(record: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(record).filter(([, value]) => {
+    if (value === null || value === undefined) return false;
+    if (typeof value === "string") return value.trim() !== "";
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  }));
+}
+
 function maskUid(uid: unknown) {
   const raw = cleanUid(uid);
   if (!raw) return null;
@@ -173,10 +183,34 @@ export async function POST(req: Request) {
   const { forcedTenantSlug } = getAdminTenantScope(req);
   const tenantSlug = forcedTenantSlug || cleanText(body.tenantSlug || body.tenant || "demobodega");
   const bid = cleanText(body.bid || body.batchId);
-  const uidHex = cleanUid(body.uidHex || body.uid);
   if (!bid) return json({ ok: false, error: "bid_required" }, 400);
-  if (!/^[0-9A-F]{8,32}$/.test(uidHex)) return json({ ok: false, error: "valid_uid_hex_required" }, 400);
 
+  // Aplicar las mismas imágenes a varios tags del lote (por ejemplo, todos los de un producto).
+  if (Array.isArray(body.uidHexes)) {
+    const uids = [...new Set(body.uidHexes.map((value) => cleanUid(value)))];
+    if (!uids.length || uids.length > 500 || uids.some((uid) => !/^[0-9A-F]{8,32}$/.test(uid))) {
+      return json({ ok: false, error: "valid_uid_hex_list_required" }, 400);
+    }
+    let applied = 0;
+    const notFound: string[] = [];
+    let lastProfile: unknown = null;
+    for (const uid of uids) {
+      const result = await upsertTagAsset(body, tenantSlug, bid, uid);
+      if (result.status === 200) {
+        applied += 1;
+        lastProfile = (result.payload as Record<string, unknown>).assetReadiness;
+      } else notFound.push(maskUid(uid) || uid);
+    }
+    return json({ ok: applied > 0, applied, notFound, assetReadiness: lastProfile }, applied > 0 ? 200 : 404);
+  }
+
+  const uidHex = cleanUid(body.uidHex || body.uid);
+  if (!/^[0-9A-F]{8,32}$/.test(uidHex)) return json({ ok: false, error: "valid_uid_hex_required" }, 400);
+  const result = await upsertTagAsset(body, tenantSlug, bid, uidHex);
+  return json(result.payload, result.status);
+}
+
+async function upsertTagAsset(body: Record<string, unknown>, tenantSlug: string, bid: string, uidHex: string): Promise<{ status: number; payload: unknown }> {
   const tagRows = await sql/*sql*/`
     SELECT tg.id, tg.uid_hex, b.bid, t.slug AS tenant_slug, t.name AS tenant_name, tsp.vertical AS tenant_vertical
     FROM tags tg
@@ -189,7 +223,7 @@ export async function POST(req: Request) {
     LIMIT 1
   `;
   const tag = tagRows[0];
-  if (!tag) return json({ ok: false, error: "tag_not_found_for_batch" }, 404);
+  if (!tag) return { status: 404, payload: { ok: false, error: "tag_not_found_for_batch" } };
 
   const galleryUrls = galleryFrom(body.galleryUrls || body.gallery_urls || body.gallery);
   const media = {
@@ -215,7 +249,7 @@ export async function POST(req: Request) {
       ${cleanText(body.brandName || body.brand_name || body.winery || tag.tenant_name) || null},
       ${media.imageUrl},
       ${cleanText(body.notes) || null},
-      ${JSON.stringify({ media, manifest, assetBank: { uploaded_at: new Date().toISOString(), tenant_slug: tag.tenant_slug, bid } })}::jsonb
+      ${JSON.stringify({ media: compactRecord(media), manifest: compactRecord(manifest), assetBank: { uploaded_at: new Date().toISOString(), tenant_slug: tag.tenant_slug, bid } })}::jsonb
     )
     ON CONFLICT (tag_id) DO UPDATE SET
       sku = COALESCE(EXCLUDED.sku, tag_profiles.sku),
@@ -224,7 +258,14 @@ export async function POST(req: Request) {
       winery = COALESCE(EXCLUDED.winery, tag_profiles.winery),
       image_url = COALESCE(EXCLUDED.image_url, tag_profiles.image_url),
       notes = COALESCE(EXCLUDED.notes, tag_profiles.notes),
-      locale_data = COALESCE(tag_profiles.locale_data, '{}'::jsonb) || EXCLUDED.locale_data,
+      -- media y manifest se mezclan campo por campo: guardar solo la etiqueta no borra la foto
+      -- ni el lote/serie ya registrados.
+      locale_data = COALESCE(tag_profiles.locale_data, '{}'::jsonb)
+        || (EXCLUDED.locale_data - 'media' - 'manifest')
+        || jsonb_build_object(
+          'media', COALESCE(tag_profiles.locale_data -> 'media', '{}'::jsonb) || COALESCE(EXCLUDED.locale_data -> 'media', '{}'::jsonb),
+          'manifest', COALESCE(tag_profiles.locale_data -> 'manifest', '{}'::jsonb) || COALESCE(EXCLUDED.locale_data -> 'manifest', '{}'::jsonb)
+        ),
       updated_at = now()
   `;
 
@@ -241,12 +282,12 @@ export async function POST(req: Request) {
     sku: cleanText(body.sku),
   });
 
-  return json({
+  return { status: 200, payload: {
     ok: true,
     tenantSlug: tag.tenant_slug,
     bid,
     uidMasked: maskUid(tag.uid_hex),
     assetReadiness: summarizeAssetReadiness(profile),
     profile,
-  });
+  } };
 }

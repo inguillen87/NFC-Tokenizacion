@@ -49,6 +49,7 @@ import {
 
 const API_BASE = productUrls.api;
 const MAX_ADMIN_PROXY_BODY_BYTES = 512 * 1024;
+const MAX_PRODUCT_MEDIA_PROXY_BODY_BYTES = 4 * 1024 * 1024 + 64 * 1024;
 const DEFAULT_DEMO_TENANT = { slug: "demo-sandbox", name: "Demo Sandbox" };
 const DEMO_TENANT_NAMES: Record<string, string> = {
   "demo-sandbox": "Demo Sandbox",
@@ -1257,7 +1258,9 @@ async function forward(req: Request, path: string[]) {
     );
   }
 
-  const bodyResult = await readBoundedAdminProxyBody(req, ticketPatch ? 16 * 1024 : MAX_ADMIN_PROXY_BODY_BYTES);
+  // Las fotos del producto viajan en base64 (≤3 MiB de imagen ≈ 4 MiB de texto); solo esa ruta tiene el límite mayor.
+  const productMediaUpload = req.method === "POST" && normalizedPath === "product-assets/files";
+  const bodyResult = await readBoundedAdminProxyBody(req, ticketPatch ? 16 * 1024 : productMediaUpload ? MAX_PRODUCT_MEDIA_PROXY_BODY_BYTES : MAX_ADMIN_PROXY_BODY_BYTES);
   if (!bodyResult.ok) return bodyResult.response;
   const body = bodyResult.body;
   if (ticketPatch) {

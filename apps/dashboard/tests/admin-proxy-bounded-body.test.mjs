@@ -16,7 +16,9 @@ test("admin proxy authenticates and authorizes before consuming a mutation body"
   assert.ok(productionAuth >= 0, "production session boundary must exist");
   assert.ok(permissionCheck > productionAuth, "permission boundary must follow session auth");
   assert.ok(bodyRead > permissionCheck, "body must be consumed only after auth and permission checks");
-  assert.match(source, /readBoundedAdminProxyBody\(req, ticketPatch \? 16 \* 1024 : MAX_ADMIN_PROXY_BODY_BYTES\)/);
+  assert.match(source, /readBoundedAdminProxyBody\(req, ticketPatch \? 16 \* 1024 : productMediaUpload \? MAX_PRODUCT_MEDIA_PROXY_BODY_BYTES : MAX_ADMIN_PROXY_BODY_BYTES\)/);
+  assert.match(source, /const productMediaUpload = req\.method === "POST" && normalizedPath === "product-assets\/files";/);
+  assert.match(source, /const MAX_PRODUCT_MEDIA_PROXY_BODY_BYTES = 4 \* 1024 \* 1024 \+ 64 \* 1024;/);
   assert.doesNotMatch(source, /await req\.text\(\)/);
 });
 

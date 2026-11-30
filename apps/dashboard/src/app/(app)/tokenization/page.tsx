@@ -1,6 +1,7 @@
 import { Boxes, DatabaseZap, Fingerprint, ShieldCheck } from "lucide-react";
 import { SectionHeading } from "@product/ui";
 import { ProductAssetBankPanel } from "../../../components/product-asset-bank-panel";
+import { ProductPhotoUploader } from "../../../components/product-photo-uploader";
 import { TokenizationQueuePanel } from "../../../components/tokenization-queue-panel";
 import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches, isDashboardHighImpactCapability } from "../../../lib/permission-policy";
 import { requireDashboardSession } from "../../../lib/session";
@@ -59,7 +60,13 @@ export default async function TokenizationPage() {
             <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">La imagen, la etiqueta, el modelo 3D y la galería son de tu empresa y de cada tag. No son la prueba criptográfica, pero hacen legible el certificado, la billetera y el marketplace.</p>
           </div>
         </div>
-        <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
+        <ProductPhotoUploader tenantSlug={session.tenantSlug || ""} canWrite={canWriteAssets} />
+        <details className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <summary className="cursor-pointer text-sm font-bold text-slate-200">Carga avanzada por enlace (un tag por vez, modelo 3D y galería)</summary>
+          <div className="mt-4">
+            <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
+          </div>
+        </details>
       </section>
     </main>
   );
