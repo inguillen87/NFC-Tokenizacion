@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, LayoutDashboard, ScanLine } from "lucide-react";
 
-export const metadata = { title: "Página no encontrada · nexID" };
+export const metadata = { title: "Pantalla no disponible · nexID" };
 
 /** Branded 404 for the business console: clear next steps, no dead end. */
 export default function NotFound() {
@@ -11,8 +11,8 @@ export default function NotFound() {
       <section className="relative w-full max-w-lg rounded-3xl border border-white/10 bg-slate-900/70 p-8 text-center shadow-[0_30px_80px_-30px_rgba(8,47,73,.8)] backdrop-blur">
         <span aria-hidden className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-lg font-black text-slate-950 shadow-lg">NI</span>
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Error 404</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-white">Esta pantalla no existe</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-300">Puede que el enlace esté incompleto o que la sección haya cambiado de lugar. Tus datos no se modificaron.</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight text-white">No encontramos esta pantalla</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-300">Puede que el enlace esté incompleto, que la sección haya cambiado de lugar o que tu cuenta no tenga permiso para verla. Si la necesitás, pedile acceso al administrador de tu empresa. Tus datos no se modificaron.</p>
         <div className="mt-7 grid gap-3 sm:grid-cols-2">
           <Link href="/" prefetch={false} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-black text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-200 motion-reduce:transform-none">
             <LayoutDashboard aria-hidden className="h-4 w-4" /> Ir al centro de control
