@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { OpsPanel, StatCard, StatusChip } from "@product/ui";
+import { TrendStatCard } from "./trend-stat-card";
 import { DemoOpsMap } from "./demo-ops-map";
 import { DeviceRiskMatrix } from "./charts/device-risk-matrix";
 import { RiskRadarChart } from "./charts/risk-radar-chart";
@@ -680,10 +681,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         </div>
       </div>
       <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
-        <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
-        <StatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
-        <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
-        <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
+        <TrendStatCard label={kpis.scans} value={String(api.scans ?? 0)} numericValue={Number(api.scans ?? 0)} series={trend.map((day) => day.scans)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
+        <TrendStatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
+        <TrendStatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} numericValue={Number(api.duplicates ?? 0)} series={trend.map((day) => day.duplicates)} higherIsBetter={false} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
+        <TrendStatCard label={kpis.tamper} value={String(api.tamper ?? 0)} numericValue={Number(api.tamper ?? 0)} series={trend.map((day) => day.tamper)} higherIsBetter={false} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
         <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
         {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
         {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
