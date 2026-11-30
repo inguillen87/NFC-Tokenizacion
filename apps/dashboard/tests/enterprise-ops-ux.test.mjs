@@ -46,7 +46,7 @@ test("CRM tracks connection, snapshots, heartbeat freshness and degraded stream 
   assert.match(crmSource, /dataAvailability !== "ready" \|\| !streamConfirmed \|\| streamIsStale/);
   assert.match(crmSource, /no representan un cero operativo/);
   assert.match(crmSource, /data-testid="crm-stream-live-region"/);
-  assert.match(crmSource, /aria-label="Filtrar lecturas por tenant"/);
+  assert.match(crmSource, /aria-label="Filtrar lecturas por empresa"/);
 });
 
 test("realtime map has accessible status, failure fallback and a textual geographic summary", () => {
