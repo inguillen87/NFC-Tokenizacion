@@ -52,6 +52,6 @@ test("dashboard Polygon confirmation requires polygon.rpc_verified", () => {
   const statusCopy = polygonSummary.match(/<p>\s*\{([\s\S]*?)\}\s*<\/p>/);
   assert.ok(statusCopy, "Polygon summary status copy must exist");
   assert.match(statusCopy[1].trim(), /^polygonRpcVerified\s*\?/);
-  assert.match(statusCopy[1], /verificacion (?:RPC )?pendiente/i);
+  assert.match(statusCopy[1], /verificación (?:en la red )?pendiente/i);
   assert.doesNotMatch(statusCopy[1], /polygonTxHref\s*\?\s*"Transaccion de ownership disponible"/);
 });

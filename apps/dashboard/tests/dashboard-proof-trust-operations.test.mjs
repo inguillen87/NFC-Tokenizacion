@@ -27,8 +27,8 @@ test("public testnet references come from productUrls.api and stay outside tenan
   assert.match(proofSource, /\/public\/proof\/demo-cases/);
   assert.match(proofSource, /data-testid="proof-private-tenant"/);
   assert.match(proofSource, /data-testid="proof-public-testnet"/);
-  assert.match(proofSource, /Los casos publicos de referencia no participan de estas metricas/);
-  assert.match(proofSource, /nunca se suman al tenant/);
+  assert.match(proofSource, /Los casos públicos de referencia no participan de estas métricas/);
+  assert.match(proofSource, /Nunca se suman a tu empresa/);
 
   const metricsStart = proofSource.indexOf("const metrics: Metric[]");
   const metricsEnd = proofSource.indexOf("const anchorsToDisplay", metricsStart);
@@ -54,8 +54,8 @@ test("public IOTA confirmation copy uses RPC fields", () => {
   assert.ok(iotaSummaryStart >= 0 && iotaSummaryEnd > iotaSummaryStart, "IOTA testnet summary must exist");
   const iotaSummary = proofSource.slice(iotaSummaryStart, iotaSummaryEnd);
 
-  assert.match(iotaSummary, /iotaReference\?\.rpc_verified\s*\?\s*"Anchors y memos confirmados por RPC"/);
-  assert.match(iotaSummary, /iotaDemoTxHref\s*\?\s*"Transaccion configurada, verificacion pendiente"/);
+  assert.match(iotaSummary, /iotaReference\?\.rpc_verified\s*\?\s*"Anclajes confirmados en la red"/);
+  assert.match(iotaSummary, /iotaDemoTxHref\s*\?\s*"Transacción configurada, verificación pendiente"/);
   assert.doesNotMatch(iotaSummary, /iotaDemoTxHref\s*\?\s*"[^"]*confirmad/i);
 
   const publicCasesStart = proofSource.indexOf("{realIotaCases.map");
@@ -63,8 +63,8 @@ test("public IOTA confirmation copy uses RPC fields", () => {
   assert.ok(publicCasesStart >= 0 && publicCasesEnd > publicCasesStart, "IOTA public case list must exist");
   const publicCaseList = proofSource.slice(publicCasesStart, publicCasesEnd);
 
-  assert.match(publicCaseList, /demoCase\.network_verification\?\.anchor\?\.verified\s*\?\s*"RPC confirmado"/);
-  assert.doesNotMatch(publicCaseList, /demoCase\.(?:status|tx_hash)[^?]*\?\s*"RPC confirmado"/);
+  assert.match(publicCaseList, /demoCase\.network_verification\?\.anchor\?\.verified\s*\?\s*"Confirmado en la red"/);
+  assert.doesNotMatch(publicCaseList, /demoCase\.(?:status|tx_hash)[^?]*\?\s*"Confirmado en la red"/);
 });
 
 test("hash-only verification remains available when anchor_id is absent", () => {
@@ -87,7 +87,7 @@ test("tenant metrics are calculated and fail to an unavailable value", () => {
   assert.match(proofSource, /network\.includes\("polygon"\) \|\| network\.includes\("amoy"\)/);
   assert.match(proofSource, /value === null \? "-"/);
   assert.match(proofSource, /No disponible/);
-  assert.match(proofSource, /Sandbox BFF/);
+  assert.match(proofSource, /Datos de prueba/);
 });
 
 test("anchors and events expose the required verifiable fields", () => {
@@ -103,11 +103,11 @@ test("anchors and events expose the required verifiable fields", () => {
 });
 
 test("copy separates tenant evidence, public testnet, IOTA integrity and Polygon ownership", () => {
-  assert.match(proofSource, /Evidencia privada del tenant/);
-  assert.match(proofSource, /Testnet publico de referencia/);
-  assert.match(proofSource, /IOTA integridad hash-only vs Polygon ownership/);
-  assert.match(proofSource, /No publica el payload privado ni representa ownership/);
-  assert.match(proofSource, /No sustituye el historial operativo del tenant/);
+  assert.match(proofSource, /Evidencia privada de tu empresa/);
+  assert.match(proofSource, /Casos públicos de referencia/);
+  assert.match(proofSource, /IOTA prueba integridad; Polygon registra titularidad/);
+  assert.match(proofSource, /No publica los datos privados ni representa titularidad/);
+  assert.match(proofSource, /No sustituye el historial operativo de tu empresa/);
   assert.match(proofSource, /withPath\(productUrls\.web, "\/proof\/verify"\)/);
   assert.match(proofSource, /withPath\(productUrls\.web, "\/proof\/ownership"\)/);
   assert.match(proofSource, /href="\/tokenization"/);

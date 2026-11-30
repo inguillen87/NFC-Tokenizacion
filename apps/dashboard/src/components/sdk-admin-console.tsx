@@ -266,7 +266,7 @@ export function SdkAdminConsole({
   const mutationDisabledHelp = isDemoData
     ? "Sesión DEMO DATA en sólo lectura: las muestras no crean, cambian ni revocan recursos."
     : loading
-      ? "Esperá a que termine la carga del tenant antes de modificar recursos."
+      ? "Esperá a que termine la carga antes de modificar recursos."
       : "No hay una fuente de producción verificada; recargá los datos antes de modificar recursos.";
   const apiKeyMutationDisabledHelp = !canManageApiKeys
     ? "Tu sesión puede consultar credenciales, pero no tiene api_keys.manage."
@@ -274,9 +274,9 @@ export function SdkAdminConsole({
       ? "Crear o revocar API keys requiere MFA verificado en la sesión actual."
       : mutationDisabledHelp;
   const claimPolicyMutationDisabledHelp = !canManageClaimPolicy
-    ? "Tu sesión no tiene ownership.claim_policy.manage."
+    ? "Tu perfil no tiene permiso para cambiar la política de titularidad."
     : !mfaVerified
-      ? "Cambiar la política de ownership o su PIN requiere MFA verificado en la sesión actual."
+      ? "Cambiar la política de titularidad o su PIN requiere MFA verificado en la sesión actual."
       : mutationDisabledHelp;
 
   function applyTenant() {
@@ -369,11 +369,11 @@ export function SdkAdminConsole({
     setSecret("");
     if (!ensureApiKeyMutationAllowed()) return;
     if (!tenant) {
-      setNotice({ tone: "error", text: "Seleccioná un tenant antes de crear una API key." });
+      setNotice({ tone: "error", text: "Seleccioná una empresa antes de crear una credencial." });
       return;
     }
     if (!selectedScopes.length) {
-      setNotice({ tone: "error", text: "Seleccioná al menos un scope para crear la API key." });
+      setNotice({ tone: "error", text: "Seleccioná al menos un permiso para crear la credencial." });
       return;
     }
     setPendingAction("create-key");
@@ -395,7 +395,7 @@ export function SdkAdminConsole({
       setNotice({ tone: "success", text: "Key creada. Guardá el secreto ahora: nexID no puede volver a mostrarlo." });
       await load();
     } catch (error) {
-      setNotice({ tone: "error", text: error instanceof Error ? error.message : "No se pudo crear la key." });
+      setNotice({ tone: "error", text: error instanceof Error ? error.message : "No se pudo crear la credencial." });
     } finally {
       setPendingAction(null);
     }
@@ -417,7 +417,7 @@ export function SdkAdminConsole({
       setNotice({ tone: "success", text: `${row.name} fue revocada.` });
       await load();
     } catch (error) {
-      setNotice({ tone: "error", text: error instanceof Error ? error.message : "No se pudo revocar la key." });
+      setNotice({ tone: "error", text: error instanceof Error ? error.message : "No se pudo revocar la credencial." });
     } finally {
       setPendingAction(null);
     }
@@ -428,7 +428,7 @@ export function SdkAdminConsole({
     setNotice(null);
     if (!ensureClaimPolicyMutationAllowed()) return;
     if (!tenant) {
-      setNotice({ tone: "error", text: "Seleccioná un tenant antes de cambiar la política de claim." });
+      setNotice({ tone: "error", text: "Seleccioná una empresa antes de cambiar la política de titularidad." });
       return;
     }
     setPendingAction("save-policy");
@@ -446,7 +446,7 @@ export function SdkAdminConsole({
           pin: claimPin || undefined,
         }),
       }).then(readJson);
-      setNotice({ tone: "success", text: "Política guardada: el ownership requiere un POS token válido." });
+      setNotice({ tone: "success", text: "Política guardada: reclamar la titularidad requiere una compra validada en caja (POS)." });
     } catch (error) {
       setNotice({ tone: "error", text: error instanceof Error ? error.message : "No se pudo guardar la política." });
     } finally {
@@ -460,7 +460,7 @@ export function SdkAdminConsole({
     setWebhookOneTimeSecret("");
     if (!ensureMutationAllowed()) return;
     if (!tenant) {
-      setNotice({ tone: "error", text: "Seleccioná un tenant antes de crear un webhook." });
+      setNotice({ tone: "error", text: "Seleccioná una empresa antes de crear un webhook." });
       return;
     }
     if (!selectedWebhookEvents.length) {
@@ -551,7 +551,7 @@ export function SdkAdminConsole({
     <div className="space-y-6">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
         <Card className="p-4">
-          <label className="text-xs uppercase tracking-[0.16em] text-slate-500" htmlFor="developer-tenant">Tenant operativo</label>
+          <label className="text-xs uppercase tracking-[0.16em] text-slate-500" htmlFor="developer-tenant">Empresa</label>
           <div className="mt-2 flex gap-2">
             <input
               id="developer-tenant"
@@ -567,8 +567,8 @@ export function SdkAdminConsole({
           </div>
           <p id="developer-tenant-help" className="mt-2 text-xs text-slate-500">{scopedTenant ? "Fijado por tu sesión." : "Filtra credenciales y entregas."}</p>
         </Card>
-        <Card className="p-4"><Metric label="Keys activas" value={String(activeKeys)} tone="text-cyan-200" /></Card>
-        <Card className="p-4"><Metric label="Requests del mes" value={usage.monthRequests.toLocaleString("es-AR")} tone="text-emerald-200" /></Card>
+        <Card className="p-4"><Metric label="Credenciales activas" value={String(activeKeys)} tone="text-cyan-200" /></Card>
+        <Card className="p-4"><Metric label="Llamadas del mes" value={usage.monthRequests.toLocaleString("es-AR")} tone="text-emerald-200" /></Card>
         <Card className="p-4"><Metric label="Latencia media" value={usage.avgLatencyMs ? `${usage.avgLatencyMs} ms` : "—"} tone="text-amber-100" /></Card>
         <Card className="p-4"><Metric label="Webhooks activos" value={String(enabledWebhooks)} tone="text-violet-200" /></Card>
       </div>
@@ -594,7 +594,7 @@ export function SdkAdminConsole({
         <Card className="p-5" role="region" aria-labelledby="integration-readiness-title">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Onboarding operativo</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Puesta en marcha</p>
               <h2 id="integration-readiness-title" className="mt-2 text-xl font-semibold text-white">De cero a primera llamada</h2>
               <p className="mt-1 text-sm text-slate-400">Tres pasos obligatorios; webhooks sólo si tu sistema necesita eventos asíncronos.</p>
             </div>
@@ -622,7 +622,7 @@ export function SdkAdminConsole({
         <Card className="min-w-0 overflow-hidden p-5" role="region" aria-labelledby="quickstart-title">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Quickstart server-side</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Ejemplo para tu servidor</p>
               <h2 id="quickstart-title" className="mt-2 text-xl font-semibold text-white">{profileId === "erp-csv" ? "Primera consulta del catálogo" : "Primera verificación en minutos"}</h2>
               <p className="mt-1 text-sm text-slate-400">{profileId === "erp-csv" ? "Usá el BID registrado del cliente. Este perfil no necesita una lectura NFC ni permiso sdk:verify." : "Usá valores reales del lector NFC. La API key nunca debe llegar al navegador o a la app móvil."}</p>
             </div>
@@ -661,10 +661,10 @@ export function SdkAdminConsole({
       <Card id="create-sdk-key" className="p-5" role="region" aria-labelledby="api-key-title">
         <div className="grid gap-4 lg:grid-cols-[1fr_minmax(280px,0.65fr)] lg:items-end">
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">API keys</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Credenciales</p>
             <h2 id="api-key-title" className="mt-2 text-xl font-semibold text-white">Una credencial por servicio</h2>
             {!apiKeyMutationsAllowed ? <p id="api-key-mutation-gate" className="mt-3 text-xs leading-5 text-amber-100">{apiKeyMutationDisabledHelp}</p> : null}
-            <p className="mt-1 text-sm text-slate-400">Elegí una ruta recomendada y ajustá sólo si tu arquitectura lo exige. No existe un preset de acceso total.</p>
+            <p className="mt-1 text-sm text-slate-400">Elegí una ruta recomendada y ajustá sólo si tu arquitectura lo exige. No existe un perfil con acceso total.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
             <label className="block text-sm text-slate-300" htmlFor="sdk-key-name">
@@ -705,13 +705,13 @@ export function SdkAdminConsole({
         </fieldset>
 
         <fieldset className="mt-5 border-t border-white/10 pt-4">
-          <legend className="px-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Scopes efectivos</legend>
+          <legend className="px-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Permisos incluidos</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {SDK_SCOPE_OPTIONS.map((scope) => (
               <label key={scope.value} className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-slate-950/70 p-3 transition hover:border-cyan-300/40">
                 <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" checked={selectedScopes.includes(scope.value)} onChange={(event) => toggleScope(scope.value, event.target.checked)} disabled={!canManageApiKeys || !mfaVerified} />
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-sm font-medium text-white">{scope.label}<span className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${scope.access === "read" ? "bg-sky-400/10 text-sky-200" : "bg-amber-400/10 text-amber-100"}`}>{scope.access}</span></span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-white">{scope.label}<span className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${scope.access === "read" ? "bg-sky-400/10 text-sky-200" : "bg-amber-400/10 text-amber-100"}`}>{scope.access === "read" ? "lectura" : "escritura"}</span></span>
                   <span className="mt-1 block text-xs leading-5 text-slate-400">{scope.description}</span>
                   <span className="mt-1 block break-all font-mono text-[11px] text-cyan-200">{scope.value}</span>
                 </span>
@@ -719,8 +719,8 @@ export function SdkAdminConsole({
             ))}
           </div>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-slate-400">{selectedScopes.length} de {SDK_SCOPE_OPTIONS.length} scopes · aplicá mínimo privilegio</p>
-            <Button type="button" onClick={createKey} disabled={!apiKeyMutationsAllowed || !tenant || !keyName.trim() || !selectedScopes.length || pendingAction !== null} aria-busy={pendingAction === "create-key"} aria-describedby={!apiKeyMutationsAllowed ? "api-key-mutation-gate" : undefined} title={!apiKeyMutationsAllowed ? apiKeyMutationDisabledHelp : undefined}>{pendingAction === "create-key" ? "Creando…" : "Crear key"}</Button>
+            <p className="text-xs text-slate-400">{selectedScopes.length} de {SDK_SCOPE_OPTIONS.length} permisos · dale sólo lo necesario</p>
+            <Button type="button" onClick={createKey} disabled={!apiKeyMutationsAllowed || !tenant || !keyName.trim() || !selectedScopes.length || pendingAction !== null} aria-busy={pendingAction === "create-key"} aria-describedby={!apiKeyMutationsAllowed ? "api-key-mutation-gate" : undefined} title={!apiKeyMutationsAllowed ? apiKeyMutationDisabledHelp : undefined}>{pendingAction === "create-key" ? "Creando…" : "Crear credencial"}</Button>
           </div>
         </fieldset>
 
@@ -743,14 +743,14 @@ export function SdkAdminConsole({
 
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <caption className="sr-only">Credenciales SDK del tenant seleccionado</caption>
+            <caption className="sr-only">Credenciales de tu empresa</caption>
             <thead className="text-xs uppercase tracking-[0.14em] text-slate-500">
-              <tr><th className="py-2">Nombre</th><th>Prefix</th><th>Scopes</th><th>Estado</th><th>Último uso</th><th>Vence</th><th><span className="sr-only">Acciones</span></th></tr>
+              <tr><th className="py-2">Nombre</th><th>Prefijo</th><th>Permisos</th><th>Estado</th><th>Último uso</th><th>Vence</th><th><span className="sr-only">Acciones</span></th></tr>
             </thead>
             <tbody className="divide-y divide-white/10 text-slate-300">
               {loading ? <tr><td className="py-6 text-slate-400" colSpan={7}>Cargando credenciales…</td></tr> : null}
               {!loading && !keys.length ? (
-                <tr><td className="py-8" colSpan={7}><EmptyState title="Todavía no hay API keys" body="Elegí una ruta de integración, revisá los scopes y creá una credencial dedicada para tu backend." actionHref="#create-sdk-key" actionLabel="Configurar primera key" /></td></tr>
+                <tr><td className="py-8" colSpan={7}><EmptyState title="Todavía no hay API keys" body="Elegí una ruta de integración, revisá los permisos y creá una credencial dedicada para tu backend." actionHref="#create-sdk-key" actionLabel="Crear la primera credencial" /></td></tr>
               ) : null}
               {!loading ? keys.map((row) => (
                 <tr key={row.id}>
@@ -770,9 +770,9 @@ export function SdkAdminConsole({
 
       <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
         {canManageClaimPolicy ? <Card className="p-5" role="region" aria-labelledby="claim-policy-title">
-          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Ownership · opcional</p>
-          <h2 id="claim-policy-title" className="mt-2 text-xl font-semibold text-white">Compra antes que claim</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">Para retail, exigí un POS token válido y sumá PIN sólo cuando caja u operación lo necesiten. Un tap de góndola no transfiere propiedad.</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Titularidad · opcional</p>
+          <h2 id="claim-policy-title" className="mt-2 text-xl font-semibold text-white">Primero la compra, después el reclamo</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-400">Para retail, exigí una compra validada en caja (POS) y sumá un PIN sólo cuando caja u operación lo necesiten. Un tap de góndola no transfiere propiedad.</p>
           <div className="mt-5 space-y-3">
             <label className="block text-sm text-slate-300" htmlFor="claim-bid">Lote / BID</label>
             <input id="claim-bid" className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={bid} onChange={(event) => setBid(event.target.value)} autoComplete="off" />
@@ -783,8 +783,8 @@ export function SdkAdminConsole({
         </Card> : null}
 
         <Card className="p-5" role="region" aria-labelledby="webhook-create-title">
-          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Outbound webhooks</p>
-          <h2 id="webhook-create-title" className="mt-2 text-xl font-semibold text-white">Eventos firmados hacia tu stack</h2>
+          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Webhooks salientes</p>
+          <h2 id="webhook-create-title" className="mt-2 text-xl font-semibold text-white">Eventos firmados hacia tus sistemas</h2>
           <p className="mt-1 text-sm leading-6 text-slate-400">El receptor debe verificar la firma sobre el body crudo antes de parsear JSON y responder 2xx rápido. Sólo se aceptan destinos HTTPS públicos.</p>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             <label className="text-sm text-slate-300" htmlFor="webhook-name">Nombre

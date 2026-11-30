@@ -55,7 +55,7 @@ test("SDK page, console and BFF share canonical role, deny and MFA gates", async
   assert.match(consoleSource, /ensureApiKeyMutationAllowed/);
   assert.match(consoleSource, /canManageApiKeys && mfaVerified/);
   assert.match(consoleSource, /claimPolicyMutationsAllowed = mutationsAllowed && canManageClaimPolicy && mfaVerified/);
-  assert.match(consoleSource, /Cambiar la política de ownership o su PIN requiere MFA/);
+  assert.match(consoleSource, /Cambiar la política de titularidad o su PIN requiere MFA/);
   assert.match(pageSource, /dashboardHighImpactPermissionMatches\([\s\S]*"api_keys\.read"/);
   assert.match(pageSource, /dashboardHighImpactPermissionMatches\([\s\S]*"api_keys\.manage"/);
   assert.match(pageSource, /session\.deniedPermissions/);

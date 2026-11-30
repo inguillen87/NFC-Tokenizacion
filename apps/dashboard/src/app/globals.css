@@ -670,6 +670,31 @@ html.theme-light .text-rose-300 {
   color: #be123c !important;
 }
 
+html.theme-light [class*="text-amber-50/"],
+html.theme-light [class*="text-amber-100/"] {
+  color: #92400e !important;
+}
+
+html.theme-light [class*="text-cyan-100/"],
+html.theme-light [class*="text-cyan-50/"] {
+  color: #0e7490 !important;
+}
+
+html.theme-light [class*="text-emerald-100/"],
+html.theme-light [class*="text-emerald-200/"] {
+  color: #047857 !important;
+}
+
+html.theme-light [class*="text-rose-50/"],
+html.theme-light [class*="text-rose-100/"],
+html.theme-light [class*="text-rose-200/"] {
+  color: #be123c !important;
+}
+
+html.theme-light [class*="text-violet-200/"] {
+  color: #6d28d9 !important;
+}
+
 html.theme-light [class*="bg-amber-500/"] {
   background: rgba(245, 158, 11, 0.12) !important;
   border-color: rgba(180, 83, 9, 0.24) !important;

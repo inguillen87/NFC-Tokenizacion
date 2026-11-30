@@ -82,7 +82,7 @@ export const SDK_SCOPE_OPTIONS = [
   },
   {
     value: "sdk:claim",
-    label: "Gestionar ownership",
+    label: "Gestionar titularidad",
     description: "Crea claims sujetos a la política de compra del lote.",
     access: "write",
   },
@@ -101,13 +101,13 @@ export const SDK_SCOPE_OPTIONS = [
   {
     value: "sdk:epcis:read",
     label: "Consultar EPCIS",
-    description: "Consulta y exporta el perfil EPCIS/CBV 2.0 acotado del tenant con paginación por cursor.",
+    description: "Consulta y exporta el perfil EPCIS/CBV 2.0 acotado de tu empresa con paginación por cursor.",
     access: "read",
   },
   {
     value: "sdk:epcis:write",
     label: "Capturar EPCIS",
-    description: "Captura documentos EPCIS JSON/JSON-LD validados contra el registro GS1 del tenant; no equivale a autenticación NFC.",
+    description: "Captura documentos EPCIS JSON/JSON-LD validados contra el registro GS1 de tu empresa; no equivale a autenticación NFC.",
     access: "write",
   },
 ] as const;
@@ -127,7 +127,7 @@ export const SDK_INTEGRATION_PROFILES = [
   {
     id: "commerce",
     label: "Comercio",
-    title: "POS + ownership",
+    title: "POS + titularidad",
     description: "Para e-commerce o retail que separa lectura, compra y reclamo de propiedad.",
     scopes: ["sdk:verify", "sdk:products", "sdk:pos", "sdk:claim"],
     keyName: "production · commerce backend",
@@ -166,8 +166,8 @@ export type SdkIntegrationProfileId = (typeof SDK_INTEGRATION_PROFILES)[number][
 export const WEBHOOK_EVENT_OPTIONS = [
   { value: "sdk.verify", label: "Verificación", description: "Resultado de validación del mensaje NFC." },
   { value: "sdk.pos.activated", label: "Compra POS", description: "Activación emitida por una compra válida." },
-  { value: "sdk.claim.created", label: "Claim creado", description: "Inicio del flujo de ownership." },
-  { value: "sdk.claim.claimed", label: "Ownership confirmado", description: "Claim confirmado según la política del lote." },
+  { value: "sdk.claim.created", label: "Reclamo de titularidad iniciado", description: "Alguien inició el reclamo del producto." },
+  { value: "sdk.claim.claimed", label: "Titularidad confirmada", description: "Reclamo confirmado según la política del lote." },
   { value: "sdk.external_event", label: "Evento externo", description: "Evento aceptado desde un sistema del cliente." },
 ] as const;
 
@@ -195,18 +195,18 @@ export function developerReadiness(input: {
   const steps: DeveloperReadinessStep[] = [
     {
       id: "tenant",
-      label: "Tenant confirmado",
+      label: "Empresa confirmada",
       detail: productionEvidence
-        ? "Toda credencial y entrega queda aislada dentro de este tenant."
-        : "La selección demo no acredita un tenant operativo de producción.",
+        ? "Toda credencial y entrega queda aislada dentro de tu empresa."
+        : "La selección demo no acredita una empresa en producción.",
       complete: tenantEvidence,
       optional: false,
     },
     {
       id: "key",
-      label: "Key de mínimo privilegio",
+      label: "Credencial con permisos mínimos",
       detail: productionEvidence
-        ? "Usá una key por servicio y sólo los scopes necesarios."
+        ? "Usá una credencial por servicio y sólo los permisos necesarios."
         : "Las credenciales de muestra no cuentan como evidencia de integración.",
       complete: tenantEvidence && input.activeKeys > 0,
       optional: false,
@@ -216,7 +216,7 @@ export function developerReadiness(input: {
       label: "Primera llamada recibida",
       detail: productionEvidence
         ? "La métrica mensual confirma que el backend cliente llegó a nexID."
-        : "El tráfico simulado no completa el onboarding de producción.",
+        : "El tráfico simulado no completa la puesta en marcha real.",
       complete: tenantEvidence && input.monthRequests > 0,
       optional: false,
     },
@@ -231,7 +231,7 @@ export function developerReadiness(input: {
     },
     {
       id: "delivery",
-      label: "Entrega 2xx observada",
+      label: "Primera entrega exitosa",
       detail: productionEvidence
         ? "Una entrega real valida URL, firma y respuesta del receptor."
         : "Una entrega demo no prueba conectividad con el receptor del cliente.",
@@ -369,9 +369,9 @@ export async function POST(request) {
 }
 
 const DEVELOPER_ERROR_COPY: Record<string, string> = {
-  tenant_not_found: "El tenant no existe o no está disponible para tu sesión.",
-  tenant_required_or_not_found: "Seleccioná un tenant válido antes de crear la credencial.",
-  invalid_scope_set: "La combinación de scopes no es válida. Elegí un perfil recomendado o revisá la selección.",
+  tenant_not_found: "La empresa no existe o no está disponible para tu sesión.",
+  tenant_required_or_not_found: "Seleccioná una empresa válida antes de crear la credencial.",
+  invalid_scope_set: "La combinación de permisos no es válida. Elegí un perfil recomendado o revisá la selección.",
   empty_scope_set: "Seleccioná al menos un scope para esta integración.",
   webhook_signing_secret_required: "El webhook activo necesita un signing secret de al menos 32 bytes.",
   webhook_signing_secret_too_short: "El signing secret es demasiado corto: usá al menos 32 bytes aleatorios.",

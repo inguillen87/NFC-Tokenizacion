@@ -315,12 +315,13 @@ function statusPresentation(value: unknown): { label: string; tone: StatusTone }
   if (status === "submitted" || status === "pending" || status === "processing") {
     return { label: status === "submitted" ? "Enviado" : "Pendiente", tone: "pending" };
   }
+  if (status === "local") return { label: "Solo local", tone: "neutral" };
   return { label: readText(value) || "No informado", tone: "neutral" };
 }
 
 function sourceLabel(result: FetchResult<unknown>) {
   if (!result.ok) return "no disponible";
-  return result.mode === "demo" ? "sandbox" : "tenant";
+  return result.mode === "demo" ? "prueba" : "en vivo";
 }
 
 function privateDataState(results: Array<FetchResult<unknown>>): PrivateDataState {
@@ -331,10 +332,10 @@ function privateDataState(results: Array<FetchResult<unknown>>): PrivateDataStat
 }
 
 function privateStateLabel(state: PrivateDataState) {
-  if (state === "demo") return "Sandbox BFF";
+  if (state === "demo") return "Datos de prueba";
   if (state === "partial") return "Lectura parcial";
   if (state === "unavailable") return "Datos no disponibles";
-  return "Datos del tenant";
+  return "Datos de tu empresa";
 }
 
 function isOwnershipTransaction(row: TokenizationRequest) {
@@ -354,8 +355,38 @@ function isRealIotaReference(demoCase: PublicProofCase) {
   return anchorTx || receiptTx;
 }
 
+const RESOURCE_TYPE_LABEL: Record<string, string> = {
+  wine_batch: "Lote de vino",
+  batch: "Lote",
+  tag: "Tag",
+  product: "Producto",
+  pharma_batch: "Lote farmacéutico",
+  agro_input_batch: "Lote de insumo agro",
+  secure_delivery_pack: "Envío seguro",
+  shipment: "Envío",
+  qa_record: "Registro de calidad",
+};
+
+const EVENT_TYPE_LABEL: Record<string, string> = {
+  origin_attested: "Origen declarado",
+  qa_release: "Liberación de calidad",
+  first_valid_tap: "Primer escaneo válido",
+  bottled: "Embotellado",
+  shipped: "Despachado",
+  received: "Recibido",
+  custody_transfer: "Cambio de custodia",
+  seal_applied: "Precinto aplicado",
+  recall: "Retiro del mercado",
+};
+
+function humanCode(value: unknown, labels: Record<string, string>) {
+  const raw = readText(value);
+  if (!raw) return "";
+  return labels[raw.toLowerCase()] || raw.replace(/_/g, " ").replace(/^./, (char) => char.toUpperCase());
+}
+
 function resourceLabel(resourceType: unknown, resourceId: unknown) {
-  const type = readText(resourceType);
+  const type = humanCode(resourceType, RESOURCE_TYPE_LABEL);
   const id = readText(resourceId);
   return {
     type: type || "Recurso no informado",
@@ -424,31 +455,31 @@ export default async function ProofPage() {
     {
       label: "Anclajes registrados",
       value: anchorsResult.ok ? anchors.length : null,
-      detail: anchorsResult.ok ? "Total devuelto por el BFF" : "No disponible",
+      detail: anchorsResult.ok ? "Paquetes de evidencia guardados" : "No disponible",
       icon: Database,
     },
     {
       label: "Anclajes confirmados",
       value: anchorsResult.ok ? confirmedAnchors : null,
-      detail: anchorsResult.ok ? "Estado confirmado" : "No disponible",
+      detail: anchorsResult.ok ? "Confirmados en la red" : "No disponible",
       icon: BadgeCheck,
     },
     {
       label: "Eventos recientes",
       value: eventsResult.ok ? events.length : null,
-      detail: eventsResult.ok ? "Ventana BFF de hasta 60" : "No disponible",
+      detail: eventsResult.ok ? "Últimos 60 como máximo" : "No disponible",
       icon: Activity,
     },
     {
       label: "Eventos incluidos",
       value: anchorsResult.ok ? includedEventCount : null,
-      detail: anchorsResult.ok ? "Suma de event_count" : "No disponible",
+      detail: anchorsResult.ok ? "Hitos cubiertos por los paquetes" : "No disponible",
       icon: Hash,
     },
     {
       label: "Transacciones de titularidad",
       value: tokenizationResult.ok ? ownershipTxCount : null,
-      detail: tokenizationResult.ok ? "Filtradas por meta.evidence_verified, tx_hash y red Polygon/Amoy" : "No disponible",
+      detail: tokenizationResult.ok ? "Solo con evidencia verificada y transacción en Polygon" : "No disponible",
       icon: Fingerprint,
     },
   ];
@@ -483,8 +514,8 @@ export default async function ProofPage() {
           <span className={styles.eyebrow}><ShieldCheck aria-hidden="true" /> Operaciones de confianza</span>
           <h1>Evidencia y titularidad</h1>
           <p>
-            Evidencia operativa del tenant, referencias publicas de testnet y responsabilidad de cada red,
-            sin combinar fuentes ni asumir disponibilidad.
+            Qué quedó probado de tu operación, qué casos públicos sirven de referencia y qué garantiza cada red,
+            sin mezclar fuentes ni suponer datos.
           </p>
         </div>
         <nav className={styles.actions} aria-label="Acciones de evidencia">
@@ -494,7 +525,7 @@ export default async function ProofPage() {
             </Link>
           ) : null}
           <a className={canWriteProof ? styles.action : `${styles.action} ${styles.primaryAction}`} href={PUBLIC_VERIFY_URL} target="_blank" rel="noreferrer">
-            <FileCheck2 aria-hidden="true" /> Verificador publico <ArrowUpRight aria-hidden="true" />
+            <FileCheck2 aria-hidden="true" /> Verificador público <ArrowUpRight aria-hidden="true" />
           </a>
           <a className={styles.action} href={PUBLIC_OWNERSHIP_URL} target="_blank" rel="noreferrer">
             <Fingerprint aria-hidden="true" /> Titularidad <ArrowUpRight aria-hidden="true" />
@@ -503,7 +534,7 @@ export default async function ProofPage() {
             <Boxes aria-hidden="true" /> Registro digital
           </Link>
           <a className={styles.action} href={PUBLIC_DEMO_LAB_URL} target="_blank" rel="noreferrer">
-            <ExternalLink aria-hidden="true" /> Demo Lab
+            <ExternalLink aria-hidden="true" /> Ver demos
           </a>
         </nav>
       </header>
@@ -512,19 +543,19 @@ export default async function ProofPage() {
         <div className={styles.sectionHeader}>
           <div>
             <span className={styles.sectionNumber}>01</span>
-            <h2 id="private-proof-title">Evidencia privada del tenant</h2>
-            <p>Lecturas autenticadas por BFF. Los casos publicos de referencia no participan de estas metricas.</p>
+            <h2 id="private-proof-title">Evidencia privada de tu empresa</h2>
+            <p>Solo datos de tu cuenta. Los casos públicos de referencia no participan de estas métricas.</p>
           </div>
           <span className={styles.modeBadge} data-mode={tenantState}>{privateStateLabel(tenantState)}</span>
         </div>
 
-        <div className={styles.sourceList} aria-label="Estado de las fuentes tenant">
-          <span>Anchors: {sourceLabel(anchorsResult)}</span>
+        <div className={styles.sourceList} aria-label="Estado de las fuentes de tu empresa">
+          <span>Anclajes: {sourceLabel(anchorsResult)}</span>
           <span>Eventos: {sourceLabel(eventsResult)}</span>
-          <span>Ownership: {sourceLabel(tokenizationResult)}</span>
+          <span>Titularidad: {sourceLabel(tokenizationResult)}</span>
         </div>
 
-        <div className={styles.metrics} aria-label="Metricas calculadas del tenant">
+        <div className={styles.metrics} aria-label="Métricas de tu empresa">
           {metrics.map((metric) => {
             const Icon = metric.icon;
             return (
@@ -541,8 +572,8 @@ export default async function ProofPage() {
           <div className={styles.collection}>
             <div className={styles.collectionHeader}>
               <div>
-                <h3>Anchors recientes</h3>
-                <p>Status, recurso, inclusion y salida verificable.</p>
+                <h3>Anclajes recientes</h3>
+                <p>Estado, recurso, hitos incluidos y enlace para verificar.</p>
               </div>
               {anchorsResult.ok && anchors.length > anchorsToDisplay.length ? (
                 <span>Mostrando {anchorsToDisplay.length} de {anchors.length}</span>
@@ -550,9 +581,9 @@ export default async function ProofPage() {
             </div>
 
             {!anchorsResult.ok ? (
-              <EmptyState>Anchors no disponibles.</EmptyState>
+              <EmptyState>Anclajes no disponibles.</EmptyState>
             ) : anchorsToDisplay.length === 0 ? (
-              <EmptyState>No hay anchors para este tenant.</EmptyState>
+              <EmptyState>Todavía no hay anclajes de tu empresa.</EmptyState>
             ) : (
               <div className={styles.anchorList}>
                 {anchorsToDisplay.map((anchor, index) => {
@@ -633,7 +664,7 @@ export default async function ProofPage() {
             <div className={styles.collectionHeader}>
               <div>
                 <h3>Eventos recientes</h3>
-                <p>Identidad del evento y hash canonico.</p>
+                <p>Identificador del evento y su huella (hash).</p>
               </div>
               {eventsResult.ok && events.length > eventsToDisplay.length ? (
                 <span>Ultimos {eventsToDisplay.length} de {events.length}</span>
@@ -654,7 +685,7 @@ export default async function ProofPage() {
                     <article className={styles.event} key={readText(event.id) || `${hash}-${index}`}>
                       <div className={styles.eventHeading}>
                         <div>
-                          <span>{readText(event.event_type) || "Evento"}</span>
+                          <span>{humanCode(event.event_type, EVENT_TYPE_LABEL) || "Evento"}</span>
                           <h4>{resource.id}</h4>
                         </div>
                         <time dateTime={timestamp || undefined}>{formatTimestamp(timestamp)}</time>
@@ -674,8 +705,8 @@ export default async function ProofPage() {
         <div className={styles.sectionHeader}>
           <div>
             <span className={styles.sectionNumber}>02</span>
-            <h2 id="public-proof-title">Testnet publico de referencia</h2>
-            <p>Datos obtenidos desde la API publica. Son referencias verificables y nunca se suman al tenant.</p>
+            <h2 id="public-proof-title">Casos públicos de referencia</h2>
+            <p>Ejemplos verificables en redes de prueba, tomados de la API pública. Nunca se suman a tu empresa.</p>
           </div>
           <span className={styles.modeBadge} data-mode={publicProofResult.ok ? "production" : "unavailable"}>
             {publicProofResult.ok ? "API publica" : "No disponible"}
@@ -683,32 +714,32 @@ export default async function ProofPage() {
         </div>
 
         {!publicProofResult.ok ? (
-          <EmptyState>La referencia publica de testnet no esta disponible.</EmptyState>
+          <EmptyState>La referencia pública no está disponible.</EmptyState>
         ) : (
           <div className={styles.publicContent}>
             <div className={styles.testnetSummary}>
               <article data-network="iota">
-                <div><Network aria-hidden="true" /><span>IOTA testnet</span></div>
+                <div><Network aria-hidden="true" /><span>IOTA · red de prueba</span></div>
                 <strong>{readText(iotaReference?.network) || "Red no informada"}</strong>
-                <p>{iotaReference?.rpc_verified ? "Anchors y memos confirmados por RPC" : iotaDemoTxHref ? "Transaccion configurada, verificacion pendiente" : "Transaccion de referencia no disponible"}</p>
+                <p>{iotaReference?.rpc_verified ? "Anclajes confirmados en la red" : iotaDemoTxHref ? "Transacción configurada, verificación pendiente" : "Transacción de referencia no disponible"}</p>
                 <div className={styles.rowActions}>
                   {iotaContractHref ? <a href={iotaContractHref} target="_blank" rel="noreferrer">Contrato <ArrowUpRight aria-hidden="true" /></a> : null}
-                  {iotaDemoTxHref ? <a href={iotaDemoTxHref} target="_blank" rel="noreferrer">Transaccion <ArrowUpRight aria-hidden="true" /></a> : null}
+                  {iotaDemoTxHref ? <a href={iotaDemoTxHref} target="_blank" rel="noreferrer">Transacción <ArrowUpRight aria-hidden="true" /></a> : null}
                 </div>
               </article>
               <article data-network="polygon" data-testid="public-polygon-reference">
-                <div><Fingerprint aria-hidden="true" /><span>Polygon testnet</span></div>
+                <div><Fingerprint aria-hidden="true" /><span>Polygon · red de prueba</span></div>
                 <strong>{readText(polygonReference?.network) || "Red no informada"}</strong>
                 <p>
                   {polygonRpcVerified
-                    ? `${readText(polygonReference?.demo_token_id) ? `Token ${readText(polygonReference?.demo_token_id)} · ` : ""}RPC verificado · ${polygonReference?.owner_custody === "platform_managed" ? "custodia nexID" : "holder externo"}`
+                    ? `${readText(polygonReference?.demo_token_id) ? `Token ${readText(polygonReference?.demo_token_id)} · ` : ""}verificado en la red · ${polygonReference?.owner_custody === "platform_managed" ? "custodia nexID" : "dueño externo"}`
                     : polygonTxHref
-                      ? "Transaccion configurada; verificacion RPC pendiente"
-                      : "Emision Polygon no disponible"}
+                      ? "Transacción configurada; verificación en la red pendiente"
+                      : "Emisión en Polygon no disponible"}
                 </p>
                 <div className={styles.rowActions}>
                   {polygonContractHref ? <a href={polygonContractHref} target="_blank" rel="noreferrer">Contrato <ArrowUpRight aria-hidden="true" /></a> : null}
-                  {polygonTxHref ? <a href={polygonTxHref} target="_blank" rel="noreferrer">Transaccion <ArrowUpRight aria-hidden="true" /></a> : null}
+                  {polygonTxHref ? <a href={polygonTxHref} target="_blank" rel="noreferrer">Transacción <ArrowUpRight aria-hidden="true" /></a> : null}
                   {polygonCertificateHref ? <a href={polygonCertificateHref} target="_blank" rel="noreferrer">Certificado <FileCheck2 aria-hidden="true" /></a> : null}
                 </div>
               </article>
@@ -717,13 +748,13 @@ export default async function ProofPage() {
             <div className={styles.collectionHeader}>
               <div>
                 <h3>Casos IOTA con evidencia externa</h3>
-                <p>Solo se muestran casos cuyo receipt y contenido fueron confirmados contra IOTA RPC.</p>
+                <p>Solo se muestran casos cuyo recibo y contenido se confirmaron directamente en la red IOTA.</p>
               </div>
               <span>{realIotaCases.length} referencias</span>
             </div>
 
             {realIotaCases.length === 0 ? (
-              <EmptyState>La API no devolvio casos IOTA con una salida externa verificable.</EmptyState>
+              <EmptyState>La API no devolvió casos IOTA verificables.</EmptyState>
             ) : (
               <div className={styles.publicCases}>
                 {realIotaCases.map((demoCase, index) => {
@@ -742,16 +773,16 @@ export default async function ProofPage() {
                           <span>{readText(demoCase.vertical) || "Caso de referencia"}</span>
                           <h3>{readText(demoCase.title) || resource.id}</h3>
                         </div>
-                        <span>{demoCase.network_verification?.anchor?.verified ? "RPC confirmado" : readText(demoCase.network) || "IOTA testnet"}</span>
+                        <span>{demoCase.network_verification?.anchor?.verified ? "Confirmado en la red" : readText(demoCase.network) || "IOTA · red de prueba"}</span>
                       </div>
                       <dl>
                         <div><dt>Recurso</dt><dd>{resource.type} / {resource.id}</dd></div>
-                        <div><dt>Event hash</dt><dd><code title={hash || undefined}>{shortHash(hash, 16, 12)}</code></dd></div>
-                        <div><dt>Anchor ID</dt><dd><code title={anchorId || undefined}>{shortHash(anchorId, 12, 8)}</code></dd></div>
+                        <div><dt>Huella del evento</dt><dd><code title={hash || undefined}>{shortHash(hash, 16, 12)}</code></dd></div>
+                        <div><dt>ID del anclaje</dt><dd><code title={anchorId || undefined}>{shortHash(anchorId, 12, 8)}</code></dd></div>
                       </dl>
                       <div className={styles.rowActions}>
                         {txHref ? <a href={txHref} target="_blank" rel="noreferrer">Tx IOTA <ArrowUpRight aria-hidden="true" /></a> : null}
-                        {receiptHref ? <a href={receiptHref} target="_blank" rel="noreferrer">Receipt <ArrowUpRight aria-hidden="true" /></a> : null}
+                        {receiptHref ? <a href={receiptHref} target="_blank" rel="noreferrer">Recibo <ArrowUpRight aria-hidden="true" /></a> : null}
                         {certificateHref ? <a href={certificateHref} target="_blank" rel="noreferrer">Certificado <FileCheck2 aria-hidden="true" /></a> : null}
                         {verifyHref ? <a href={verifyHref} target="_blank" rel="noreferrer">Verificar <FileCheck2 aria-hidden="true" /></a> : null}
                       </div>
@@ -768,7 +799,7 @@ export default async function ProofPage() {
         <div className={styles.sectionHeader}>
           <div>
             <span className={styles.sectionNumber}>03</span>
-            <h2 id="trust-layers-title">IOTA integridad hash-only vs Polygon ownership</h2>
+            <h2 id="trust-layers-title">IOTA prueba integridad; Polygon registra titularidad</h2>
             <p>Las dos redes resuelven responsabilidades distintas; una no reemplaza a la otra.</p>
           </div>
         </div>
@@ -778,11 +809,11 @@ export default async function ProofPage() {
             <div className={styles.layerIcon}><Link2 aria-hidden="true" /></div>
             <div>
               <span>IOTA</span>
-              <h3>Integridad hash-only</h3>
-              <p>Publica hashes, Merkle roots y referencias de transaccion. No publica el payload privado ni representa ownership.</p>
+              <h3>Integridad (solo huellas)</h3>
+              <p>Publica huellas (hashes), raíces Merkle y referencias de transacción. No publica los datos privados ni representa titularidad.</p>
               <dl>
                 <div><dt>Prueba</dt><dd>Existencia e integridad de evidencia</dd></div>
-                <div><dt>Dato publico</dt><dd>Hash, root y referencia de red</dd></div>
+                <div><dt>Dato público</dt><dd>Huella, raíz y referencia de red</dd></div>
                 <div><dt>Red</dt><dd>{publicProofResult.ok ? readText(iotaReference?.network) || "No informada" : "No disponible"}</dd></div>
               </dl>
             </div>
@@ -793,10 +824,10 @@ export default async function ProofPage() {
             <div>
               <span>Polygon</span>
               <h3>Titularidad digital y certificado</h3>
-              <p>Registra mint o transferencia y habilita un certificado verificable segun policy. No sustituye el historial operativo del tenant. No prueba propiedad fisica.</p>
+              <p>Registra la emisión o transferencia y habilita un certificado verificable según la política. No sustituye el historial operativo de tu empresa. No prueba propiedad física.</p>
               <dl>
-                <div><dt>Evidencia</dt><dd>Titularidad digital, garantia digital o activo tokenizado</dd></div>
-                <div><dt>Dato publico</dt><dd>Tx, contrato y token cuando aplica</dd></div>
+                <div><dt>Evidencia</dt><dd>Titularidad digital, garantía digital o certificado digital</dd></div>
+                <div><dt>Dato público</dt><dd>Transacción, contrato y certificado cuando aplica</dd></div>
                 <div><dt>Red</dt><dd>{publicProofResult.ok ? readText(polygonReference?.network) || "No informada" : "No disponible"}</dd></div>
               </dl>
             </div>
@@ -805,7 +836,7 @@ export default async function ProofPage() {
 
         <div className={styles.privacyNote}>
           <ShieldCheck aria-hidden="true" />
-          <p>La evidencia publica se limita a referencias criptograficas y de red. La evidencia privada permanece en el alcance autenticado del tenant; ninguna de las dos acredita por si sola propiedad, ubicacion o custodia fisica.</p>
+          <p>La evidencia pública se limita a referencias criptográficas y de red. La evidencia privada queda dentro de la cuenta de tu empresa; ninguna de las dos acredita por sí sola propiedad, ubicación o custodia física.</p>
         </div>
       </section>
     </main>
