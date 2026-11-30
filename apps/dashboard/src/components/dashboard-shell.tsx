@@ -340,7 +340,7 @@ export function DashboardShellInner({
     : pathname.startsWith("/proof")
       ? { title: "Evidencia y titularidad", subtitle: "Operaciones de confianza" }
       : pathname.startsWith("/tokenization")
-        ? { title: "Ownership Operations", subtitle: "Polygon and digital twins" }
+        ? { title: locale === "en" ? "Digital certificates" : locale === "pt-BR" ? "Certificados digitais" : "Certificados digitales", subtitle: locale === "en" ? "Polygon and digital twins" : locale === "pt-BR" ? "Polygon e gêmeos digitais" : "Polygon y gemelos digitales" }
         : pathname.startsWith("/logistics")
           ? { title: locale === "en" ? "Logistics" : locale === "pt-BR" ? "Logística" : "Logística", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
           : currentRole !== "super-admin"

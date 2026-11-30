@@ -128,7 +128,37 @@ function statusClass(tone: ReturnType<typeof statusDescriptor>["tone"]) {
   return "border-white/10 bg-white/[0.04] text-slate-200";
 }
 
-export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { canWrite?: boolean; tenantSlug?: string }) {
+const CHECK_LABEL_ES: Record<string, string> = {
+  mode: "Modo de emisión",
+  auto_tokenize: "Emisión automática al escanear",
+  uid_salt: "Protección de los UID",
+  metadata: "Ficha pública del certificado",
+  rpc_url: "Conexión a Polygon",
+  rpc_live: "Conexión a Polygon en vivo",
+  chain_id: "Red Polygon Amoy",
+  contract_address: "Dirección del contrato",
+  contract_code: "Contrato publicado en la red",
+  default_recipient: "Billetera receptora",
+  deploy_owner: "Dueño del contrato",
+  minter_address: "Cuenta emisora autorizada",
+  minter_key: "Clave de la cuenta emisora",
+  minter_match: "Clave y cuenta emisora coinciden",
+  minter_gas: "Saldo para comisiones",
+  minter_or_executor: "Emisor configurado",
+  executor: "Servicio emisor externo",
+};
+
+const CHECK_STATUS_ES: Record<string, string> = { pass: "OK", fail: "Falla", warn: "Revisar" };
+
+function modeBadgeLabel(mode: string, polygonLive: boolean) {
+  if (polygonLive) return "En vivo";
+  if (mode === "simulated") return "Simulación";
+  if (mode === "disabled" || mode === "off") return "Apagado";
+  if (mode === "polygon") return "Sin verificar";
+  return "Sin habilitar";
+}
+
+export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", technicalView = false }: { canWrite?: boolean; tenantSlug?: string; technicalView?: boolean }) {
   const [rows, setRows] = useState<TokenizationRow[]>([]);
   const [pending, setPending] = useState(false);
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
@@ -220,14 +250,14 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { c
   const simulationMode = mode === "simulated";
   const disabledMode = mode === "disabled" || mode === "off";
   const actionAllowed = canWrite && !disabledMode && (simulationMode || polygonLive);
-  const modeLabel = polygonLive ? "Polygon Amoy verificado en vivo" : simulationMode ? "Simulación explícita" : disabledMode ? "Tokenization deshabilitada" : mode === "polygon" ? "Polygon configurado, no verificado" : "Estado no disponible";
+  const modeLabel = polygonLive ? "Polygon Amoy verificado en vivo" : simulationMode ? "Simulación explícita" : disabledMode ? "Certificados desactivados" : mode === "polygon" ? "Polygon configurado, sin verificar" : "Red todavía no habilitada";
   const modeBody = polygonLive
-    ? "La última prueba autenticada confirmó RPC, chain 80002, bytecode, signer autorizado y gas. Cada mint aún exige recibo y verificación de evidencia."
+    ? "La última verificación confirmó la red Amoy, el contrato, la cuenta emisora y el saldo para comisiones. Cada emisión igual exige recibo y evidencia."
     : simulationMode
-      ? "Sirve para ensayar la operación. Guarda una referencia interna, pero no crea tx hash, token ID ni explorer."
+      ? "Sirve para ensayar la operación. Guarda una referencia interna, pero no crea transacción, certificado ni enlace al explorador."
       : disabledMode
-        ? "El runtime falla cerrado. Ninguna solicitud se presenta como blockchain hasta que un operador habilite un modo."
-        : `La consola no habilita acciones hasta validar el runtime en vivo${readiness?.executor?.reason ? ` (${readiness.executor.reason})` : ""}.`;
+        ? "Está apagado a propósito. Ninguna solicitud figura como registrada en blockchain hasta que nexID habilite un modo."
+        : `Podés ver la cola; las acciones se habilitan cuando nexID verifique la red en vivo${technicalView && readiness?.executor?.reason ? ` (${readiness.executor.reason})` : ""}.`;
 
   return (
     <div className="space-y-4">
@@ -236,29 +266,29 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { c
           <div className="border-b border-white/10 p-5 xl:border-b-0 xl:border-r">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Runtime control</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Estado de la red</p>
                 <h2 className="mt-1 text-2xl font-black text-white">{modeLabel}</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{modeBody}</p>
               </div>
               <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${polygonLive ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : simulationMode ? "border-violet-300/25 bg-violet-500/10 text-violet-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
                 <span className={`h-2 w-2 rounded-full ${polygonLive ? "bg-emerald-300" : simulationMode ? "bg-violet-300" : "bg-amber-300"}`} />
-                {mode || "offline"}
+                {modeBadgeLabel(mode, polygonLive)}
               </span>
             </div>
 
             <div className="mt-5 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-4">
-              <RuntimeMetric label="Network" value={polygonLive ? "Amoy 80002" : simulationMode ? "Sin chain" : "No activa"} />
+              <RuntimeMetric label="Red" value={polygonLive ? "Amoy 80002" : simulationMode ? "Sin blockchain" : "No activa"} />
               <RuntimeMetric label="Contrato" value={readiness?.contract?.deployed ? "Verificado" : readiness?.contract?.address ? "Sin bytecode" : "No configurado"} />
-              <RuntimeMetric label="Signer" value={readiness?.executor?.liveVerified ? "Executor verificado" : readiness?.executor?.configured ? "Executor no verificado" : readiness?.useLocalMinter ? "Local" : "No disponible"} />
-              <RuntimeMetric label="Gas" value={typeof readiness?.minter?.balancePol === "number" ? `${readiness.minter.balancePol.toFixed(4)} POL` : "No informado"} />
+              <RuntimeMetric label="Emisor" value={readiness?.executor?.liveVerified ? "Verificado" : readiness?.executor?.configured ? "Sin verificar" : readiness?.useLocalMinter ? "Local" : "No configurado"} />
+              <RuntimeMetric label="Comisiones" value={typeof readiness?.minter?.balancePol === "number" ? `${readiness.minter.balancePol.toFixed(4)} POL` : "No informado"} />
             </div>
           </div>
 
           <div className="p-5">
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Regla de producto</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Cómo funciona</p>
             <div className="mt-3 space-y-3">
-              <FlowRule icon={Fingerprint} title="nexID decide elegibilidad" body="Mensaje NFC válido según política, tenant, lote, titularidad digital y canal." />
-              <FlowRule icon={ShieldCheck} title="IOTA conserva evidencia" body="Merkle root hash-only para auditoría de hitos; no representa propiedad." />
+              <FlowRule icon={Fingerprint} title="nexID decide elegibilidad" body="Mensaje NFC válido según política, empresa, lote, titularidad digital y canal." />
+              <FlowRule icon={ShieldCheck} title="IOTA conserva evidencia" body="Guarda la huella (hash) de cada hito para auditoría; no representa propiedad." />
               <FlowRule icon={Boxes} title="Polygon registra el certificado digital" body="Esta cola puede ejecutar mint con recibo verificable. Las transferencias quedan como solicitud hasta incorporar executor, recibo y verificación ownerOf; no acredita propiedad física." />
             </div>
           </div>
@@ -268,7 +298,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { c
       <Card className="p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Queue por tenant</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Cola de tu empresa</p>
             <h2 className="mt-1 text-xl font-black text-white">Solicitudes y recibos</h2>
             <p className="mt-1 text-sm text-slate-400">{message}</p>
           </div>
@@ -323,7 +353,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { c
               <div>
                 <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-200" aria-hidden="true" />
                 <p className="mt-3 text-sm font-black text-white">No hay solicitudes en este filtro</p>
-                <p className="mt-1 text-xs text-slate-400">Cambia el estado o genera una solicitud desde un tap elegible.</p>
+                <p className="mt-1 text-xs text-slate-400">Cambiá el filtro o generá una solicitud desde un tap elegible.</p>
               </div>
             </div>
           ) : null}
@@ -333,27 +363,29 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "" }: { c
           <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Tu perfil puede auditar la cola, pero no ejecutar mint ni simulaciones.</p>
         ) : null}
         {canWrite && !actionAllowed ? (
-          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Las acciones están deshabilitadas hasta que el runtime sea una simulación explícita o Polygon Amoy esté completamente verificado.</p>
+          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Las acciones están cerradas hasta que nexID habilite el modo simulación o verifique Polygon Amoy por completo.</p>
         ) : null}
       </Card>
 
       <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Readiness técnico</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Chequeo técnico</p>
             <h2 className="mt-1 text-xl font-black text-white">Controles antes de operar</h2>
           </div>
-          <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-300">sin secretos en UI</span>
+          <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-300">sin datos secretos</span>
         </div>
         <div className="mt-4 grid gap-2 md:grid-cols-2">
-          {(readiness?.checks || []).map((item) => <ReadinessRow key={item.key} item={item} />)}
-          {!readiness ? <p className="rounded-lg border border-rose-300/20 bg-rose-500/10 p-3 text-xs text-rose-100">No se pudo consultar el runtime. Las acciones permanecen cerradas.</p> : null}
+          {(readiness?.checks || []).map((item) => <ReadinessRow key={item.key} item={item} showDetail={technicalView} />)}
+          {!readiness ? <p className="rounded-lg border border-rose-300/20 bg-rose-500/10 p-3 text-xs text-rose-100">No se pudo consultar el estado de la red. Las acciones siguen cerradas.</p> : null}
         </div>
 
-        <details className="mt-4 rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-300">
-          <summary className="cursor-pointer font-black text-slate-100">Respuesta técnica de la última operación</summary>
-          <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-white/10 bg-black/30 p-3 text-[11px] leading-5">{lastResponse}</pre>
-        </details>
+        {technicalView ? (
+          <details className="mt-4 rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-300">
+            <summary className="cursor-pointer font-black text-slate-100">Respuesta técnica de la última operación</summary>
+            <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-white/10 bg-black/30 p-3 text-[11px] leading-5">{lastResponse}</pre>
+          </details>
+        ) : null}
       </Card>
     </div>
   );
@@ -426,7 +458,7 @@ function QueueRow({
 
       <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
-          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Network</dt>
+          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Red</dt>
           <dd className="mt-1 break-words font-semibold text-slate-200">{status === "simulated" ? "Sin blockchain" : row.network || "-"}</dd>
         </div>
         <div>
@@ -474,7 +506,7 @@ function QueueRow({
   );
 }
 
-function ReadinessRow({ item }: { item: ReadinessCheck }) {
+function ReadinessRow({ item, showDetail = false }: { item: ReadinessCheck; showDetail?: boolean }) {
   const Icon = item.status === "pass" ? CheckCircle2 : item.status === "fail" ? AlertTriangle : Clock3;
   const classes = item.status === "pass"
     ? "border-emerald-300/20 bg-emerald-500/[0.07] text-emerald-100"
@@ -485,10 +517,10 @@ function ReadinessRow({ item }: { item: ReadinessCheck }) {
     <div className={`grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-lg border p-3 ${classes}`}>
       <Icon className="mt-0.5 h-4 w-4" aria-hidden="true" />
       <div className="min-w-0">
-        <b className="block text-xs text-white">{item.label}</b>
-        {item.detail ? <p className="mt-1 break-words text-[11px] leading-5 opacity-75">{item.detail}</p> : null}
+        <b className="block text-xs text-white">{CHECK_LABEL_ES[item.key] || item.label}</b>
+        {showDetail && item.detail ? <p className="mt-1 break-words text-[11px] leading-5 opacity-75">{item.detail}</p> : null}
       </div>
-      <span className="text-[9px] font-black uppercase tracking-[0.12em]">{item.status}</span>
+      <span className="text-[9px] font-black uppercase tracking-[0.12em]">{CHECK_STATUS_ES[item.status] || "Pendiente"}</span>
     </div>
   );
 }

@@ -73,7 +73,7 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { ca
   const [form, setForm] = useState<AssetForm>(() => ({ ...initialForm, tenantSlug: tenantSlug || initialForm.tenantSlug }));
   const [items, setItems] = useState<AssetItem[]>([]);
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState("Banco de assets listo: consulta por tenant/lote o carga fotos/modelos reales.");
+  const [status, setStatus] = useState("Listo: consultá por lote o cargá fotos y modelos reales.");
   const [lastResponse, setLastResponse] = useState("{}");
 
   function patchForm(key: keyof AssetForm, value: string) {
@@ -92,10 +92,10 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { ca
       setLastResponse(JSON.stringify(data, null, 2));
       if (!response.ok || data?.ok === false) throw new Error(String(data?.reason || data?.error || "asset_bank_load_failed"));
       setItems(Array.isArray(data.items) ? data.items : []);
-      setStatus(`Assets cargados: ${Array.isArray(data.items) ? data.items.length : 0} perfiles.`);
+      setStatus(`Productos con imágenes: ${Array.isArray(data.items) ? data.items.length : 0}.`);
     } catch (error) {
       setItems([]);
-      setStatus(error instanceof Error ? error.message : "asset_bank_load_failed");
+      setStatus(error instanceof Error ? error.message : "No se pudieron cargar las imágenes");
     } finally {
       setPending(false);
     }
@@ -123,10 +123,10 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { ca
       const data = await parseJsonSafe(response);
       setLastResponse(JSON.stringify(data, null, 2));
       if (!response.ok || data?.ok === false) throw new Error(String(data?.reason || data?.error || "asset_bank_save_failed"));
-      setStatus("Asset bank guardado. El tap, certificado, portal y marketplace pueden mostrar los assets aprobados de este producto.");
+      setStatus("Imágenes guardadas. El escaneo, el certificado, el portal y el marketplace ya pueden mostrarlas.");
       await loadAssets();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "asset_bank_save_failed");
+      setStatus(error instanceof Error ? error.message : "No se pudieron guardar las imágenes");
     } finally {
       setPending(false);
     }
@@ -141,40 +141,40 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "" }: { ca
     <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200">Banco de assets del tenant</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200">Fotos, etiqueta y modelo 3D</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-            Carga la foto del producto, etiqueta, tag aplicado y modelo 3D por tenant/lote/UID. Es la fuente visual que usan el tap mobile, el certificado, la wallet y el marketplace.
+            Cargá la foto del producto, la etiqueta, el tag aplicado y el modelo 3D por lote y UID. Es lo que ve el consumidor al escanear, en el certificado, la billetera y el marketplace.
           </p>
         </div>
         <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-100">
-          tenant asset bank
+          banco de imágenes
         </span>
       </div>
 
       <div className="mt-5 grid gap-3 lg:grid-cols-3">
-        <Field disabled={!canWrite} label="Tenant" value={form.tenantSlug} onChange={(value) => patchForm("tenantSlug", value)} placeholder="demobodega" />
+        <Field disabled={!canWrite || Boolean(tenantSlug)} label="Empresa" value={form.tenantSlug} onChange={(value) => patchForm("tenantSlug", value)} placeholder="demobodega" />
         <Field disabled={!canWrite} label="BID / lote" value={form.bid} onChange={(value) => patchForm("bid", value)} placeholder="DEMO-2026-02" />
-        <Field disabled={!canWrite} label="UID requerido" value={form.uidHex} onChange={(value) => patchForm("uidHex", value)} placeholder="04A7..." />
+        <Field disabled={!canWrite} label="UID del tag" value={form.uidHex} onChange={(value) => patchForm("uidHex", value)} placeholder="04A7..." />
         <Field disabled={!canWrite} label="Producto" value={form.productName} onChange={(value) => patchForm("productName", value)} placeholder="Gran Reserva Malbec" />
         <Field disabled={!canWrite} label="Marca" value={form.brandName} onChange={(value) => patchForm("brandName", value)} placeholder="Bodega Demo" />
-        <Field disabled={!canWrite} label="Foto producto" value={form.imageUrl} onChange={(value) => patchForm("imageUrl", value)} placeholder="https://cdn.../producto.png" />
+        <Field disabled={!canWrite} label="Foto del producto" value={form.imageUrl} onChange={(value) => patchForm("imageUrl", value)} placeholder="https://cdn.../producto.png" />
         <Field disabled={!canWrite} label="Etiqueta frontal" value={form.labelImageUrl} onChange={(value) => patchForm("labelImageUrl", value)} placeholder="https://cdn.../etiqueta.png" />
-        <Field disabled={!canWrite} label="Modelo GLB" value={form.modelUrl} onChange={(value) => patchForm("modelUrl", value)} placeholder="https://cdn.../producto.glb" />
+        <Field disabled={!canWrite} label="Modelo 3D (GLB)" value={form.modelUrl} onChange={(value) => patchForm("modelUrl", value)} placeholder="https://cdn.../producto.glb" />
         <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Galeria / tag aplicado</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Galería / tag aplicado</span>
           <textarea
             suppressHydrationWarning
             disabled={!canWrite}
             className="mt-1 min-h-20 w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
             value={form.galleryUrls}
             onChange={(event) => patchForm("galleryUrls", event.target.value)}
-            placeholder="Una URL por linea o separadas por coma"
+            placeholder="Una URL por línea o separadas por coma"
           />
         </label>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button disabled={!canWrite || pending || !form.bid.trim() || !form.uidHex.trim()} onClick={() => void saveAsset()}>{pending ? "Guardando..." : canWrite ? "Guardar assets" : "Solo lectura"}</Button>
+        <Button disabled={!canWrite || pending || !form.bid.trim() || !form.uidHex.trim()} onClick={() => void saveAsset()}>{pending ? "Guardando..." : canWrite ? "Guardar imágenes" : "Solo lectura"}</Button>
         <Button variant="secondary" disabled={pending} onClick={() => void loadAssets()}>Consultar</Button>
       </div>
 
