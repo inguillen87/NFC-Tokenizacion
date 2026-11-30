@@ -88,7 +88,7 @@ export function ValleSecretoExperience({ locale }: { locale: SunLocale }) {
       <span className={styles.eyebrow}><Compass size={18} aria-hidden="true" />{copy.treasure}</span>
       <h3 id="valle-treasure-title">{copy.treasureIntro}</h3>
       <div className={styles.stamps} role="group" aria-label={`${Math.max(0, Math.min(step, 3))} / 3`}>
-        {[0, 1, 2].map(index => <span key={index} data-complete={step > index ? "true" : "false"}>{step > index ? <Check size={18} aria-hidden="true" /> : index + 1}</span>)}
+        {[0, 1, 2].map(index => <span key={index} data-complete={step > index ? "true" : "false"} aria-current={step === index ? "step" : undefined}>{step > index ? <Check size={18} aria-hidden="true" /> : index + 1}</span>)}
       </div>
       {step < 0 ? <button type="button" className={styles.primary} data-testid="wine-treasure-start" onClick={begin}>{copy.start}</button> : completed ? <div>
         <h4>{copy.complete}</h4><p>{copy.completeText}</p><ExternalLink href={wine.experiences}>{copy.experiences}</ExternalLink>
