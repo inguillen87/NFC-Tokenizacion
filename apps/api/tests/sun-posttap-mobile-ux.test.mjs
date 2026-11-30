@@ -4,6 +4,7 @@ import test from "node:test";
 
 const route = await readFile(new URL("../src/app/sun/route.ts", import.meta.url), "utf8");
 const webPassport = await readFile(new URL("../../web/src/app/sun/page.tsx", import.meta.url), "utf8");
+const webProductImage = await readFile(new URL("../../web/src/app/sun/sun-product-image.tsx", import.meta.url), "utf8");
 const sensorEvidence = await readFile(new URL("../src/lib/sun-sensor-evidence.ts", import.meta.url), "utf8");
 
 test("physical SUN passport puts official configured product and image in the first mobile card", () => {
@@ -18,8 +19,12 @@ test("physical SUN passport puts official configured product and image in the fi
   assert.ok(summaryStart >= 0 && summaryEnd > summaryStart);
   assert.match(firstMobileCard, /productHeroImageUrl/);
   assert.match(firstMobileCard, /productDisplayName/);
-  assert.match(firstMobileCard, /fetchPriority="high"/);
-  assert.match(firstMobileCard, /<SunProductHeroStage/);
+  // The first card's product image is the priority image: eager and fetchPriority high.
+  assert.match(firstMobileCard, /<SunProductImage[\s\S]*?\bpriority\b[\s\S]*?\/>/);
+  assert.match(webProductImage, /fetchPriority=\{priority \? "high" : "low"\}/);
+  // Without a configured image the first card says so plainly instead of inventing one.
+  assert.match(firstMobileCard, /data-testid="sun-product-placeholder"/);
+  assert.match(firstMobileCard, /Imagen no informada/);
 });
 
 test("seal state and SUN freshness remain independent above the fold", () => {
@@ -79,7 +84,7 @@ test("technical bytes and action availability use structured contracts on the cl
   assert.match(webPassport, /Byte \{byte\.index\}/);
   assert.match(webPassport, /allowedActions=\{allowedActions\}/);
   assert.match(webPassport, /blockedActions=\{blockedActions\}/);
-  assert.match(webPassport, /resolvePostTapQuickActionAvailability\(\{ allowedActions, blockedActions \}\)/);
+  assert.match(webPassport, /resolvePostTapQuickActionAvailability\(\{ allowedActions, blockedActions[,}\s]/);
 });
 
 test("technical SUN evidence follows canonical cryptographic verification for every valid TT state", () => {

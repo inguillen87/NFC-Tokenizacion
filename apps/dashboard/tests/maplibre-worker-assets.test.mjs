@@ -32,19 +32,24 @@ for (const application of ['dashboard', 'web']) {
 test('asset preparation refuses arbitrary filesystem destinations', async () => {
   for (const value of ['api', '../other', '', null]) await assert.rejects(prepareMapLibreAssets(value), /Unsupported/);
 });
-test('both actual Next configs generate the assets even when npm install scripts are disabled', async () => {
-  for (const application of ['dashboard', 'web']) {
-    const source = await readFile(join(root, 'apps', application, 'next.config.mjs'), 'utf8');
-    assert.match(source, new RegExp(`await prepareMapLibreAssets\\('${application}'\\)`));
-  }
+test('the dashboard Next config generates the assets even when npm install scripts are disabled', async () => {
+  const source = await readFile(join(root, 'apps', 'dashboard', 'next.config.mjs'), 'utf8');
+  assert.match(source, /await prepareMapLibreAssets\('dashboard'\)/);
 });
-test('every production map configures the worker before creating its Map', async () => {
-  for (const path of ['apps/dashboard/src/components/realtime-maplibre-map.tsx', 'apps/web/src/app/sun/sun-passport-map.tsx', 'packages/ui/src/real-geographic-map.tsx']) {
+test('every production map configures a same-origin worker before creating its Map', async () => {
+  for (const path of ['apps/dashboard/src/components/realtime-maplibre-map.tsx', 'packages/ui/src/real-geographic-map.tsx']) {
     const source = await readFile(join(root, path), 'utf8');
     const configured = source.indexOf('configureMapLibreWorker(maplibre)');
     const created = source.indexOf('new maplibre.Map(');
     assert.ok(configured > 0 && created > configured, path);
   }
+  // The published web SUN map uses its own versioned same-origin worker helper.
+  const web = await readFile(join(root, 'apps/web/src/app/sun/sun-passport-map.tsx'), 'utf8');
+  const webConfigured = web.indexOf('configureSunMapWorker(maplibre, window.location.origin)');
+  assert.ok(webConfigured > 0 && web.indexOf('new maplibre.Map(') > webConfigured, 'apps/web/src/app/sun/sun-passport-map.tsx');
+  const webWorker = await readFile(join(root, 'apps/web/src/lib/sun-map-worker.ts'), 'utf8');
+  assert.match(webWorker, new RegExp(`SUN_MAP_WORKER_PATH = '/maplibre/${MAPLIBRE_ASSET_VERSION.replaceAll('.', '\\.')}/maplibre-gl-worker\\.mjs'`));
+  assert.match(webWorker, /map_worker_origin_mismatch/);
 });
 test('generated split worker imports resolve to the retained module rather than missing hashed filenames', async () => {
   await prepareMapLibreAssets('dashboard');

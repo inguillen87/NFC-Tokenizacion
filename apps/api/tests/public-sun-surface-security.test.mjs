@@ -17,6 +17,7 @@ import {
 const sunRoute = await readFile(new URL("../src/app/sun/route.ts", import.meta.url), "utf8");
 const snapshotRoute = await readFile(new URL("../src/app/sun/snapshot/[diagnosticId]/route.ts", import.meta.url), "utf8");
 const webSunPage = await readFile(new URL("../../web/src/app/sun/page.tsx", import.meta.url), "utf8");
+const webSunAvailability = await readFile(new URL("../../web/src/app/sun/sun-availability.ts", import.meta.url), "utf8");
 const webNextConfig = await readFile(new URL("../../web/next.config.mjs", import.meta.url), "utf8");
 const certificateRoute = await readFile(new URL("../src/app/public/certificates/[eventId]/route.ts", import.meta.url), "utf8");
 const receiptOcrRoute = await readFile(new URL("../src/app/public/cta/receipt-ocr/route.ts", import.meta.url), "utf8");
@@ -177,7 +178,9 @@ test("snapshot lookup verifies the signed capability before reading diagnostics"
   assert.match(snapshotRoute, /x-robots-tag/);
   assert.match(sunRoute, /createSunSnapshotAccessToken/);
   assert.match(sunRoute, /target\.searchParams\.set\("access", snapshotAccessToken/);
-  assert.match(webSunPage, /snapshotId && snapshotTrace && snapshotAccess/);
+  // The page resolves a snapshot entry only with id, trace and signed access together.
+  assert.match(webSunAvailability, /input\.snapshotId && input\.snapshotTrace && input\.snapshotAccess \? "snapshot" : "incomplete"/);
+  assert.match(webSunPage, /if \(entry === "snapshot"\)/);
   assert.match(webSunPage, /&access=\$\{encodeURIComponent\(snapshotAccess\)\}/);
   assert.match(webNextConfig, /source: "\/sun"/);
   assert.match(webNextConfig, /Referrer-Policy", value: "no-referrer"/);

@@ -50,7 +50,12 @@ test("web SUN page can hydrate a snapshot created by the API tap route", async (
   assert.match(webSource, /snapshotId/);
   assert.match(webSource, /freshToken/);
   assert.match(webSource, /\/sun\/snapshot\//);
-  assert.match(webSource, /payload\?\.contract/);
+  // The published page reads snapshots through its contract reader, which accepts
+  // only an ok envelope's contract with a non-empty status code.
+  const webSnapshotRead = await readFile(new URL("../../web/src/app/sun/sun-snapshot-read.ts", import.meta.url), "utf8");
+  assert.match(webSource, /readSunSnapshotResult\(`\$\{resolvedApiBase\}\/sun\/snapshot\//);
+  assert.match(webSnapshotRead, /body\?\.ok === true \? body\.contract : null/);
+  assert.match(webSnapshotRead, /typeof contract\.status\?\.code !== "string"/);
   assert.match(webSource, /isFreshHandoff/);
   assert.match(webSource, /isSnapshotView/);
   assert.match(webSource, /isFreshCommercialTap/);

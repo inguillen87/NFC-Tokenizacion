@@ -200,8 +200,14 @@ test("selected unsupported intent never falls back to legacy writer", async () =
 async function throughExistingTransport(payload, options = {}) {
   const h = harness(options), calls = [], priorFetch = globalThis.fetch;
   class LocalNextResponse extends Response {}
-  const proxy = load(readFileSync(new URL("../../web/src/app/api/_lib/runtime-proxy.ts", import.meta.url), "utf8"), {
+  const webLib = rel => readFileSync(new URL("../../web/src/app/api/_lib/" + rel, import.meta.url), "utf8");
+  // The published web proxy strips tap-capability cookies and sends through its
+  // server-only transport; both run here as the real modules, not stand-ins.
+  const tapHandoff = load(webLib("consumer-tap-handoff.ts"), {});
+  const transport = load(webLib("server-api-transport.ts"), { "server-only": {} }, { VERCEL_ENV: "production" });
+  const proxy = load(webLib("runtime-proxy.ts"), {
     server: { NextResponse: LocalNextResponse }, config: { productUrls: { api: "https://qa-api.example.invalid" } },
+    "consumer-tap-handoff": tapHandoff, "server-api-transport": transport,
   });
   const bff = load(readFileSync(new URL("../../web/src/app/api/consumer/[...path]/route.ts", import.meta.url), "utf8"), { "runtime-proxy": proxy });
   const client = load(readFileSync(new URL("../../../packages/api-client/src/index.ts", import.meta.url), "utf8"), { zod: { z } }).createApiClient({ baseURL: "https://nexid.lat/api" });
@@ -212,9 +218,10 @@ async function throughExistingTransport(payload, options = {}) {
       return bff.POST(request, { params: Promise.resolve({ path: ["rewards", REWARD, "claim"] }) });
     }
     assert.equal(wire, "https://qa-api.example.invalid/consumer/rewards/" + REWARD + "/claim");
-    assert.equal(init.headers.cookie, "nexid_consumer=qa-synthetic"); assert.equal(init.headers.origin, "https://nexid.lat");
-    assert.equal(init.headers["sec-fetch-site"], "same-origin");
-    return h.post(init.body, { raw: true, headers: init.headers });
+    const upstream = Object.fromEntries(new Headers(init.headers));
+    assert.equal(upstream.cookie, "nexid_consumer=qa-synthetic"); assert.equal(upstream.origin, "https://nexid.lat");
+    assert.equal(upstream["sec-fetch-site"], "same-origin");
+    return h.post(init.body, { raw: true, headers: upstream });
   };
   try { const result = await client.postJson("/consumer/rewards/" + REWARD + "/claim", payload); return { result, calls, handler: h.calls }; }
   finally { globalThis.fetch = priorFetch; assert.equal(calls.length, 2, "One client POST and one BFF upstream POST, without retry"); }
