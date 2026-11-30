@@ -42,7 +42,7 @@ export default async function ResellersPage() {
   ]);
 
   return (
-    <main className="v3-space-y-8">
+    <main className="space-y-8">
       <SectionHeading eyebrow={copy.nav.resellers} title={copy.pages.resellers.title} description={copy.pages.resellers.description} />
       {!canManageLeads ? (
         <EnterpriseOpsState
@@ -56,7 +56,7 @@ export default async function ResellersPage() {
           testId="reseller-leads-access-denied"
         />
       ) : null}
-      <DataTable
+      <DataTable {...copy.tableFeedback}
         title="Leads inbox ⓘ"
         columns={[{ key: "contact", label: "Contact" }, { key: "company", label: "Company" }, { key: "status", label: "Status" }, { key: "source", label: "Source" }, { key: "volume", label: "Volume" }]}
         rows={leads.map((item: Record<string, unknown>) => ({
@@ -75,7 +75,7 @@ export default async function ResellersPage() {
         statusMap={copy.statuses}
       />
 
-      <DataTable
+      <DataTable {...copy.tableFeedback}
         title="Tickets ⓘ"
         columns={[{ key: "contact", label: "Contact" }, { key: "title", label: "Title" }, { key: "status", label: "Status" }]}
         rows={tickets.map((item: Record<string, unknown>) => ({
@@ -92,7 +92,7 @@ export default async function ResellersPage() {
         statusMap={copy.statuses}
       />
 
-      <DataTable
+      <DataTable {...copy.tableFeedback}
         title="Orders / Chip requests ⓘ"
         columns={[{ key: "contact", label: "Contact" }, { key: "company", label: "Company" }, { key: "status", label: "Status" }, { key: "source", label: "Source" }, { key: "volume", label: "Volume" }]}
         rows={orders.map((item: Record<string, unknown>) => ({

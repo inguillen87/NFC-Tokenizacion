@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 import { Badge, Card, StatusChip } from "@product/ui";
+import RewardReservationNotice from "../../../../components/reward-reservation-notice";
+import { rewardProgramConfigurationLink } from "../../../../lib/reward-reservation-notices";
 import {
   Plus,
   Edit2,
@@ -20,6 +21,9 @@ import {
 } from "lucide-react";
 
 interface Reward {
+  id?: string;
+  program_id?: string;
+  tenant_slug?: string;
   code: string;
   title: string;
   points: number;
@@ -27,10 +31,51 @@ interface Reward {
   description?: string;
   type?: string;
   image_url?: string;
-  stock_total?: number;
-  stock_remaining?: number;
+  stock_total?: number | null;
+  stock_remaining?: number | null;
   requires_age_gate?: boolean;
   network_visible?: boolean;
+  reservation_requirements?: unknown;
+}
+
+type RewardForm = { code: string; title: string; description: string; type: string; points_cost: number; stock_total: number | null; image_url: string; status: string; requires_age_gate: boolean; network_visible: boolean };
+
+export function buildRewardSavePayload(tenant: string, form: RewardForm, editing: Reward | null) {
+  const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+  const scope = (editing?.tenant_slug || tenant).trim().toLowerCase();
+  if (!scope) throw new Error("tenant_required");
+  if (!Number.isSafeInteger(form.points_cost) || form.points_cost < 0 || form.points_cost > 2_147_483_647) throw new Error("invalid_points_cost");
+  if (form.stock_total !== null && (!Number.isSafeInteger(form.stock_total) || form.stock_total < 0 || form.stock_total > 2_147_483_647)) throw new Error("invalid_stock_total");
+  if (editing && (!uuid.test(editing.id || "") || !uuid.test(editing.program_id || "")
+    || typeof editing.requires_age_gate !== "boolean" || typeof editing.network_visible !== "boolean")) throw new Error("reward_configuration_unavailable");
+  if (!editing && form.stock_total === null) throw new Error("invalid_stock_total");
+  const { stock_total, ...metadata } = form;
+  return {
+    tenant_slug: scope, ...metadata,
+    ...(editing ? { reward_id: editing.id, program_id: editing.program_id } : { creationIntent: "admin-reward-first-create.v1" }),
+    ...(!editing || stock_total !== (editing.stock_total ?? null) ? { stock_total } : {}),
+    ...(!editing ? { stock_remaining: stock_total } : {}),
+  };
+}
+
+export function rewardSaveErrorCopy(code: unknown): string {
+  const messages: Record<string, string> = {
+    tenant_required: "Seleccioná la empresa antes de guardar. Tu formulario sigue aquí.",
+    invalid_points_cost: "El costo debe ser un número entero desde cero. Revisalo; tu formulario sigue aquí.",
+    invalid_stock_total: "El stock total debe ser un número entero desde cero. Revisalo; tu formulario sigue aquí.",
+    invalid_stock_remaining: "No pudo validarse el stock. Volvé a consultar el beneficio antes de guardar.",
+    stock_total_below_consumed: "El total no puede ser menor que las unidades ya consumidas. Puede haber nuevos canjes; revisá el stock y conservá tu formulario.",
+    reward_stock_unavailable: "No pudo confirmarse el stock guardado. Volvé a consultar; tu formulario sigue aquí.",
+    reward_configuration_unavailable: "Falta la configuración guardada del beneficio. Volvé a consultar antes de editar; tu formulario sigue aquí.",
+    reward_program_ambiguous: "Este código existe en más de un programa. Volvé a consultar y elegí el beneficio exacto.",
+    loyalty_program_not_found: "La empresa necesita un programa de beneficios configurado. Contactá al administrador; tu formulario sigue aquí.",
+    reward_not_found: "El beneficio ya no está disponible en este programa. Volvé a consultar; tu formulario sigue aquí.",
+    reward_update_conflict: "El beneficio cambió mientras guardabas. Volvé a consultar; tu formulario sigue aquí.",
+    reward_creation_unavailable: "La creación segura no está disponible en esta versión. Tu formulario sigue aquí; consultá el catálogo y volvé a intentar cuando el servicio esté actualizado.",
+    reward_create_conflict: "Este código ya pertenece a un beneficio. Elegí otro código o abrí el beneficio existente para editarlo. Tu formulario sigue aquí.",
+    invalid_reward_creation_intent: "No pudo confirmarse si estabas creando o editando. Tu formulario sigue aquí; volvé a consultar el catálogo antes de continuar.",
+  };
+  return typeof code === "string" && messages[code] ? messages[code] : "No se pudo confirmar el guardado. Tu formulario sigue aquí; revisá los datos y reintentá la consulta.";
 }
 
 interface RewardsClientProps {
@@ -42,6 +87,37 @@ interface RewardsClientProps {
   availability: "ready" | "ready_empty" | "forbidden" | "upstream_error";
   sourceReason: string;
 }
+
+type RewardDialogSource = Pick<RewardsClientProps, "initialRewards" | "tenantScope" | "canWrite" | "isDemo" | "dataSource" | "availability">;
+type RewardDialogOwner = { id: number; source: RewardDialogSource; phase: "idle" | "pending" | "confirmed" | "uncertain"; action: number; scope: string; retired: boolean; controller: AbortController | null; timer: ReturnType<typeof setTimeout> | null; stop: (() => void) | null };
+type RewardDialogResult = { kind: "confirmed" } | { kind: "refused"; error: unknown } | { kind: "uncertain" };
+const REWARD_SAVE_DEADLINE_MS = 6000;
+function parseRewardCatalogReview(value: unknown, tenant: string): Reward[] | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const body = value as Record<string, unknown>;
+  if (body.ok !== true || body.tenant !== tenant || body.scope !== "tenant" || (body.demoMode !== undefined && body.demoMode !== false) || (body.dataSource !== undefined && body.dataSource !== "production") || !Array.isArray(body.rewards)) return null;
+  const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+  const number = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= 2_147_483_647;
+  const ids = new Set<string>();
+  for (const raw of body.rewards) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const row = raw as Record<string, unknown>;
+    if (typeof row.id !== "string" || !uuid.test(row.id) || ids.has(row.id) || typeof row.program_id !== "string" || !uuid.test(row.program_id)
+      || row.tenant_slug !== tenant || typeof row.code !== "string" || !row.code.trim() || row.code.length > 100
+      || typeof row.title !== "string" || !row.title.trim() || row.title.length > 300 || !number(row.points)
+      || !["active", "paused", "draft", "archived"].includes(String(row.status))
+      || typeof row.requires_age_gate !== "boolean" || typeof row.network_visible !== "boolean"
+      || !(row.stock_total === null || number(row.stock_total)) || !(row.stock_remaining === null || number(row.stock_remaining))
+      || (typeof row.stock_total === "number" && typeof row.stock_remaining === "number" && row.stock_remaining > row.stock_total)
+      || !(row.image_url === null || row.image_url === undefined || typeof row.image_url === "string" && row.image_url.length <= 2048)
+      || !(row.description === null || row.description === undefined || typeof row.description === "string" && row.description.length <= 4000)
+      || !(row.type === null || row.type === undefined || typeof row.type === "string" && row.type.length <= 100)) return null;
+    ids.add(row.id);
+  }
+  return body.rewards as Reward[];
+}
+
+const sameRewardDialogSource = (a: RewardDialogSource, b: RewardDialogSource) => a.initialRewards === b.initialRewards && a.tenantScope === b.tenantScope && a.canWrite === b.canWrite && a.isDemo === b.isDemo && a.dataSource === b.dataSource && a.availability === b.availability;
 
 const PRESET_IMAGES = [
   { label: "Degustación Sunset (Mendoza)", value: "/images/wine_tasting.png" },
@@ -64,15 +140,32 @@ const REWARD_TYPES = [
 ];
 
 export default function RewardsClient({
-  initialRewards,
+  initialRewards: serverRewards,
   tenantScope,
   isDemo,
   canWrite,
-  dataSource,
-  availability,
-  sourceReason,
+  dataSource: serverDataSource,
+  availability: serverAvailability,
+  sourceReason: serverSourceReason,
 }: RewardsClientProps) {
-  const router = useRouter();
+  const serverSource: RewardDialogSource = { initialRewards: serverRewards, tenantScope, canWrite, isDemo, dataSource: serverDataSource, availability: serverAvailability };
+  const [catalogSnapshot, setCatalogSnapshot] = useState<{ base: RewardDialogSource; rewards: Reward[]; held: boolean } | null>(null);
+  const freshCatalog = catalogSnapshot && sameRewardDialogSource(catalogSnapshot.base, serverSource) ? catalogSnapshot : null;
+  const initialRewards = freshCatalog?.rewards ?? serverRewards;
+  const dataSource = freshCatalog ? "production" as const : serverDataSource;
+  const availability = freshCatalog ? initialRewards.length ? "ready" as const : "ready_empty" as const : serverAvailability;
+  const sourceReason = freshCatalog ? "" : serverSourceReason;
+  const source: RewardDialogSource = freshCatalog?.held ? serverSource : { initialRewards, tenantScope, canWrite, isDemo, dataSource, availability };
+  const latestSource = useRef(source); latestSource.current = source;
+  const mounted = useRef(false);
+  const ownerSequence = useRef(0);
+  const owner = useRef<RewardDialogOwner | null>(null);
+  const catalogReader = useRef<RewardDialogOwner | null>(null);
+  const [catalogReading, setCatalogReading] = useState(false);
+  const [readMessage, setReadMessage] = useState<{ source: RewardDialogSource; text: string } | null>(null);
+  const reviewScopes = useRef(new Set<string>());
+  const [reviewRequired, setReviewRequired] = useState<string[]>([]);
+  const [catalogNotice, setCatalogNotice] = useState<{ source: RewardDialogSource; text: string } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingReward, setEditingReward] = useState<Reward | null>(null);
   
@@ -82,116 +175,204 @@ export default function RewardsClient({
   const [description, setDescription] = useState("");
   const [type, setType] = useState("WINE_BOX");
   const [pointsCost, setPointsCost] = useState(500);
-  const [stockTotal, setStockTotal] = useState(100);
+  const [stockTotal, setStockTotal] = useState<number | null>(100);
   const [imageUrl, setImageUrl] = useState("/images/wine_tasting.png");
   const [status, setStatus] = useState("active");
   const [requiresAgeGate, setRequiresAgeGate] = useState(false);
   const [networkVisible, setNetworkVisible] = useState(true);
-  const [customTenant, setCustomTenant] = useState("demobodega");
+  const [customTenant, setCustomTenant] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  const openCreateModal = () => {
-    if (!canWrite) return;
-    setEditingReward(null);
-    setCode("");
-    setTitle("");
-    setDescription("");
-    setType("WINE_BOX");
-    setPointsCost(500);
-    setStockTotal(100);
-    setImageUrl("/images/wine_tasting.png");
-    setStatus("active");
-    setRequiresAgeGate(false);
-    setNetworkVisible(true);
-    setMessage(null);
-    setIsModalOpen(true);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const currentOwner = owner.current && !owner.current.retired && sameRewardDialogSource(owner.current.source, source) ? owner.current : null;
+  const effectiveScope = (tenantScope || customTenant).trim().toLowerCase();
+  const reviewBlocked = reviewRequired.includes(effectiveScope);
+  const readingCurrentCatalog = Boolean(catalogReading && catalogReader.current && sameRewardDialogSource(catalogReader.current.source, source));
+  const currentReadMessage = readMessage && sameRewardDialogSource(readMessage.source, source) ? readMessage.text : null;
+  const saveBlocked = loading || currentOwner?.phase === "pending" || reviewBlocked || currentOwner?.phase === "confirmed" || currentOwner?.phase === "uncertain";
+  const activeCatalogNotice = catalogNotice && sameRewardDialogSource(catalogNotice.source, source) ? catalogNotice.text : null;
+  const programConfigurationHref = availability === "ready" && !isDemo
+    ? rewardProgramConfigurationLink(editingReward, { tenantScope, dataSource }) : null;
+  function owns(candidate: RewardDialogOwner | null, action?: number): candidate is RewardDialogOwner {
+    return Boolean(candidate && mounted.current && !candidate.retired && owner.current === candidate
+      && sameRewardDialogSource(candidate.source, latestSource.current) && (action === undefined || candidate.action === action));
+  }
+  function retire(candidate: RewardDialogOwner | null) {
+    if (!candidate || candidate.retired) return;
+    candidate.retired = true; candidate.action += 1;
+    if (candidate.timer !== null) clearTimeout(candidate.timer);
+    candidate.timer = null; candidate.stop?.(); candidate.stop = null;
+    candidate.controller?.abort(); candidate.controller = null;
+    if (owner.current === candidate) owner.current = null;
+    if (catalogReader.current === candidate) catalogReader.current = null;
+  }
+  function requireReview(candidate: RewardDialogOwner) {
+    candidate.phase = "uncertain";
+    if (candidate.scope) { reviewScopes.current.add(candidate.scope); setReviewRequired([...reviewScopes.current]); }
+  }
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; retire(owner.current); retire(catalogReader.current); };
+  }, []);
+  useEffect(() => {
+    const read = catalogReader.current;
+    if (read && !sameRewardDialogSource(read.source, latestSource.current)) { retire(read); setCatalogReading(false); }
+    const previous = owner.current;
+    if (previous && !sameRewardDialogSource(previous.source, latestSource.current)) {
+      if (previous.phase === "pending" || previous.phase === "uncertain") requireReview(previous);
+      retire(previous); setIsModalOpen(false); setLoading(false); setMessage(null);
+    }
+  }, [initialRewards, tenantScope, canWrite, isDemo, dataSource, availability]);
+  useEffect(() => {
+    if (isModalOpen && owns(currentOwner) && !dialogRef.current?.open) dialogRef.current?.showModal();
+  }, [isModalOpen, currentOwner]);
+  useEffect(() => { if (message && owns(currentOwner)) feedbackRef.current?.focus(); }, [message, currentOwner]);
+  const closeOwner = (candidate: RewardDialogOwner | null, native = false) => {
+    if (!owns(candidate)) return;
+    if (candidate.phase === "pending" || candidate.phase === "uncertain") requireReview(candidate);
+    if (candidate.phase === "confirmed") setCatalogNotice({ source: candidate.source, text: "Cambios guardados. Consultá el catálogo para ver su estado actualizado." });
+    retire(candidate); if (!native) dialogRef.current?.close(); setIsModalOpen(false); setLoading(false);
   };
-
+  const closeModal = () => closeOwner(currentOwner);
+  const containModalFocus = (event: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== "Tab") return;
+    const targets = [...event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])")];
+    const first = targets[0], last = targets[targets.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey ? active === first || !targets.includes(active as HTMLElement) : active === last || !targets.includes(active as HTMLElement)) {
+      event.preventDefault(); (event.shiftKey ? last : first)?.focus();
+    }
+  };
+  const beginDialog = () => {
+    if (!mounted.current || !canWrite || !tenantScope.trim() || !sameRewardDialogSource(source, latestSource.current)
+      || owner.current?.phase === "pending" || (catalogReader.current && sameRewardDialogSource(catalogReader.current.source, source)) || reviewScopes.current.has(effectiveScope)) return false;
+    retire(owner.current);
+    owner.current = { id: ++ownerSequence.current, source, phase: "idle", action: 0, scope: effectiveScope, retired: false, controller: null, timer: null, stop: null };
+    setLoading(false); setMessage(null); setIsModalOpen(true); return true;
+  };
+  const openCreateModal = () => {
+    if (!beginDialog()) return;
+    setEditingReward(null); setCode(""); setTitle(""); setDescription(""); setType("WINE_BOX"); setPointsCost(500);
+    setStockTotal(100); setImageUrl("/images/wine_tasting.png"); setStatus("active"); setRequiresAgeGate(false); setNetworkVisible(true);
+  };
   const openEditModal = (reward: Reward) => {
-    if (!canWrite) return;
-    setEditingReward(reward);
-    setCode(reward.code);
-    setTitle(reward.title);
-    setDescription(reward.description || "");
-    setType(reward.type || "WINE_BOX");
-    setPointsCost(reward.points);
-    setStockTotal(reward.stock_total || 100);
-    setImageUrl(reward.image_url || "/images/wine_tasting.png");
-    setStatus(reward.status || "active");
-    setRequiresAgeGate(!!reward.requires_age_gate);
-    setNetworkVisible(reward.network_visible !== false);
-    setMessage(null);
-    setIsModalOpen(true);
+    if (!beginDialog()) return;
+    setEditingReward(reward); setCode(reward.code); setTitle(reward.title); setDescription(reward.description || "");
+    setType(reward.type || "WINE_BOX"); setPointsCost(reward.points); setStockTotal(reward.stock_total ?? null); setImageUrl(reward.image_url ?? "");
+    setStatus(reward.status || "active"); setRequiresAgeGate(!!reward.requires_age_gate); setNetworkVisible(reward.network_visible !== false);
+  };
+  const consultCatalog = async () => {
+    if (!mounted.current || !tenantScope.trim() || !sameRewardDialogSource(source, latestSource.current) || isDemo || !effectiveScope || owner.current !== currentOwner
+      || (catalogReader.current && sameRewardDialogSource(catalogReader.current.source, source))) return;
+    // A completed/uncertain writer cannot be replayed while this separate read runs.
+    const previous = owner.current;
+    if (previous && owns(previous)) {
+      if (previous.phase === "pending" || previous.phase === "idle") return;
+      previous.action += 1; previous.stop?.(); previous.stop = null; previous.controller?.abort(); previous.controller = null;
+      if (previous.timer !== null) clearTimeout(previous.timer); previous.timer = null;
+    }
+    retire(catalogReader.current);
+    const candidate: RewardDialogOwner = { id: ++ownerSequence.current, source, phase: "pending", action: 1, scope: effectiveScope, retired: false, controller: new AbortController(), timer: null, stop: null };
+    catalogReader.current = candidate; setCatalogReading(true); setReadMessage(null);
+    const controller = candidate.controller!;
+    const current = () => mounted.current && catalogReader.current === candidate && !candidate.retired
+      && sameRewardDialogSource(candidate.source, latestSource.current);
+    const deadline = new Promise<Reward[] | null>(resolve => {
+      candidate.stop = () => resolve(null);
+      candidate.timer = setTimeout(() => { controller.abort(); resolve(null); }, REWARD_SAVE_DEADLINE_MS);
+    });
+    const request = (async (): Promise<Reward[] | null> => {
+      try {
+        const response = await fetch("/api/admin/loyalty/rewards?" + new URLSearchParams({ tenant: effectiveScope }), {
+          method: "GET", credentials: "same-origin", cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) { void response.body?.cancel().catch(() => {}); return null; }
+        const mode = String(response.headers.get("x-nexid-data-mode") || "").trim().toLowerCase();
+        if (mode !== "production") { void response.body?.cancel().catch(() => {}); return null; }
+        return parseRewardCatalogReview(await response.json(), effectiveScope);
+      } catch { return null; }
+    })();
+    const rows = await Promise.race([request, deadline]);
+    if (!current()) return;
+    retire(candidate); setCatalogReading(false);
+    if (rows === null) {
+      setReadMessage({ source, text: reviewScopes.current.has(effectiveScope)
+        ? "No pudimos consultar el catálogo. Conservamos el formulario y el resultado sigue sin confirmar; podés reintentar la consulta."
+        : "No pudimos consultar el catálogo. El guardado confirmado no se vuelve a enviar; podés reintentar la consulta." });
+      return;
+    }
+    // A catalogue read cannot settle an earlier uncertain server write.
+    const held = reviewScopes.current.has(effectiveScope);
+    setCatalogSnapshot({ base: serverSource, rewards: rows, held });
+    if (held) {
+      setReadMessage({ source, text: "Catálogo consultado. Esta consulta no confirma el guardado anterior; la edición sigue en pausa. Conservamos tu formulario y podés volver a consultar." });
+      return;
+    }
+    // Only an already-confirmed writer can leave its form after this separate read.
+    retire(owner.current); setIsModalOpen(false); setLoading(false); setMessage(null);
+    setCatalogNotice({ source: { ...source, initialRewards: rows, dataSource: "production", availability: rows.length ? "ready" : "ready_empty" },
+      text: "Catálogo consultado. Revisá la versión guardada antes de iniciar otra operación." });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canWrite) {
-      setMessage({ type: "error", text: "Esta sesión tiene acceso de solo lectura." });
-      return;
-    }
-    setLoading(true);
-    setMessage(null);
-
-    const payload = {
-      tenant_slug: tenantScope || customTenant,
-      code,
-      title,
-      description,
-      type,
-      points_cost: pointsCost,
-      stock_total: stockTotal,
-      stock_remaining: stockTotal,
-      image_url: imageUrl,
-      status,
-      requires_age_gate: requiresAgeGate,
-      network_visible: networkVisible
-    };
-
+    e.preventDefault(); const candidate = currentOwner;
+    if (!owns(candidate) || !latestSource.current.canWrite || !latestSource.current.tenantScope.trim() || candidate.phase !== "idle" || catalogReader.current) return;
+    let payload: ReturnType<typeof buildRewardSavePayload>;
     try {
-      const response = await fetch("/api/admin/loyalty/rewards", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await response.json();
-      if (response.ok && data.ok) {
-        setMessage({
-          type: "success",
-          text: editingReward ? "Beneficio actualizado con éxito" : "Nuevo beneficio creado con éxito"
+      payload = buildRewardSavePayload(tenantScope || customTenant, { code, title, description, type, points_cost: pointsCost, stock_total: stockTotal,
+        image_url: imageUrl, status, requires_age_gate: requiresAgeGate, network_visible: networkVisible }, editingReward);
+    } catch (error) { setMessage({ type: "error", text: rewardSaveErrorCopy(error instanceof Error ? error.message : null) }); return; }
+    if (reviewScopes.current.has(payload.tenant_slug)) return;
+    candidate.scope = payload.tenant_slug; candidate.phase = "pending"; const action = ++candidate.action;
+    const controller = new AbortController(); candidate.controller = controller;
+    setLoading(true); setMessage(null);
+    const creating = editingReward === null;
+    const deadline = new Promise<RewardDialogResult>(resolve => {
+      candidate.stop = () => resolve({ kind: "uncertain" });
+      candidate.timer = setTimeout(() => { controller.abort(); resolve({ kind: "uncertain" }); }, REWARD_SAVE_DEADLINE_MS);
+    });
+    const request = (async (): Promise<RewardDialogResult> => {
+      try {
+        const response = await fetch(creating ? "/api/admin/loyalty/rewards/create" : "/api/admin/loyalty/rewards", {
+          method: "POST", credentials: "same-origin", cache: "no-store", signal: controller.signal,
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
         });
-        setTimeout(() => {
-          setIsModalOpen(false);
-          router.refresh();
-        }, 1500);
-      } else {
-        setMessage({
-          type: "error",
-          text: data.error || "Error al procesar la solicitud"
-        });
-      }
-    } catch (err: any) {
-      setMessage({
-        type: "error",
-        text: "Error de red al conectar con el servidor"
-      });
-    } finally {
-      setLoading(false);
+        // Unsupported old deployments cannot fall back to the legacy upsert route.
+        if (creating && response.status === 404) { void response.body?.cancel().catch(() => {}); return { kind: "refused", error: "reward_creation_unavailable" }; }
+        const data: unknown = await response.json();
+        const body = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, unknown> : null;
+        if (response.ok && body?.ok === true) return { kind: "confirmed" };
+        return [400, 401, 403, 404, 409].includes(response.status) && body?.ok === false
+          ? { kind: "refused", error: body.error } : { kind: "uncertain" };
+      } catch { return { kind: "uncertain" }; }
+    })();
+    const result = await Promise.race([request, deadline]);
+    if (!owns(candidate, action)) return;
+    if (candidate.timer !== null) clearTimeout(candidate.timer);
+    candidate.timer = null; candidate.stop = null; candidate.controller = null;
+    setLoading(false);
+    if (result.kind === "confirmed") {
+      candidate.phase = "confirmed";
+      setMessage({ type: "success", text: creating ? "Nuevo beneficio creado. Consultá el catálogo para ver su estado actualizado." : "Beneficio actualizado. Consultá el catálogo para ver su estado actualizado." });
+    } else if (result.kind === "refused") {
+      candidate.phase = "idle"; setMessage({ type: "error", text: rewardSaveErrorCopy(result.error) });
+    } else {
+      requireReview(candidate);
+      setMessage({ type: "error", text: "No pudimos confirmar el resultado. El guardado puede haberse completado. Conservamos tu formulario. Podés consultar el catálogo, pero la edición sigue en pausa porque esa consulta no confirma el guardado anterior." });
     }
   };
 
   return (
     <div
-      className="v3-space-y-6"
+      className="space-y-6"
       data-rewards-availability={availability}
       data-rewards-source={dataSource}
       data-rewards-source-reason={sourceReason || undefined}
     >
+      {reviewBlocked ? <div role="alert" className="rounded-2xl border border-amber-300/40 bg-amber-400/10 p-4 text-sm text-amber-100"><p>Hay un guardado cuyo resultado no pudimos confirmar. Podés consultar el catálogo, pero esa consulta no confirma la operación anterior. La edición sigue en pausa; cerrar la ventana no revierte un guardado.</p><button type="button" onClick={() => void consultCatalog()} aria-disabled={readingCurrentCatalog} className="inline-flex min-h-11 items-center underline underline-offset-4">{readingCurrentCatalog ? "Consultando catálogo…" : "Consultar catálogo"}</button></div> : activeCatalogNotice ? <div role="status" className="rounded-2xl border border-cyan-300/30 p-4 text-sm text-slate-200"><p>{activeCatalogNotice}</p><button type="button" onClick={() => void consultCatalog()} aria-disabled={readingCurrentCatalog} className="inline-flex min-h-11 items-center underline underline-offset-4">{readingCurrentCatalog ? "Consultando catálogo…" : "Consultar catálogo"}</button></div> : null}
+      {readingCurrentCatalog ? <p role="status" className="text-sm text-slate-300">Consultando el catálogo sin repetir el guardado…</p> : currentReadMessage && !isModalOpen ? <p role="alert" className="text-sm text-amber-100">{currentReadMessage}</p> : null}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
@@ -208,7 +389,8 @@ export default function RewardsClient({
           <button
             type="button"
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white text-sm font-semibold rounded-xl transition-all shadow-[0_4px_20px_rgba(6,182,212,0.15)] hover:shadow-[0_4px_25px_rgba(6,182,212,0.3)] hover:-translate-y-0.5"
+            aria-disabled={reviewBlocked || readingCurrentCatalog}
+            className="flex items-center gap-2 px-4 py-2 bg-cyan-800 hover:bg-cyan-700 text-[#ffffff] text-sm font-semibold rounded-xl transition-all shadow-[0_4px_20px_rgba(6,182,212,0.15)] hover:shadow-[0_4px_25px_rgba(6,182,212,0.3)] hover:-translate-y-0.5"
           >
             <Plus className="h-4 w-4" />
             Nuevo Beneficio
@@ -223,7 +405,7 @@ export default function RewardsClient({
 
       <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
         <div>
-          Scope operativo: <b className="text-cyan-300 font-mono">{tenantScope ? `tenant:${tenantScope}` : "global / multi-tenant"}</b>
+          Catálogo de: <b className="text-cyan-300">{tenantScope ? (tenantScope === "demobodega" ? "Bodega Balmec" : tenantScope) : "todos los clientes"}</b>
         </div>
         <div className="flex items-center gap-2 text-slate-400">
           <Sparkles className="h-3.5 w-3.5 text-amber-400" />
@@ -249,6 +431,13 @@ export default function RewardsClient({
         <div role="status" className="rounded-2xl border border-white/10 bg-slate-900/50 p-5 text-sm text-slate-300">
           La fuente respondió correctamente y confirmó que todavía no hay beneficios configurados para este scope.
         </div>
+      ) : null}
+
+      {availability === "ready" && dataSource === "production" ? (
+        <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm leading-relaxed text-slate-300">
+          Activo indica el estado del beneficio. Cada reserva también depende del programa, la vigencia y los requisitos de la persona.
+          Revisá <strong>Condiciones de acceso</strong> en cada beneficio antes de comunicar su disponibilidad.
+        </p>
       ) : null}
 
       {availability === "ready" ? <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -293,14 +482,14 @@ export default function RewardsClient({
                         : "bg-cyan-500/20 border-cyan-500/30 text-cyan-400"
                     }`}
                   >
-                    {item.status || "active"}
+                    {({ active: "Activo", paused: "Pausado", draft: "Borrador", archived: "Archivado" } as Record<string, string>)[item.status || "active"] ?? item.status}
                   </span>
                 </div>
                 
                 {/* Type Tag */}
                 <div className="absolute bottom-3 left-3">
                   <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[9px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
-                    {item.type || "EXPERIENCE"}
+                    {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
                   </span>
                 </div>
               </div>
@@ -320,6 +509,8 @@ export default function RewardsClient({
                   {item.description || "Sin descripción disponible."}
                 </p>
 
+                <RewardReservationNotice reward={item} tenantScope={tenantScope} dataSource={dataSource} />
+
                 <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between">
                   <div>
                     <p className="text-lg font-black text-white">{item.points} <span className="text-xs font-normal text-slate-400">pts</span></p>
@@ -331,6 +522,7 @@ export default function RewardsClient({
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
+                      aria-disabled={reviewBlocked || readingCurrentCatalog}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-white/10 hover:border-cyan-500/30 text-xs text-slate-300 hover:text-cyan-400 font-semibold transition-all"
                     >
                       <Edit2 className="h-3 w-3" />
@@ -347,25 +539,36 @@ export default function RewardsClient({
       </div> : null}
 
       {/* MODAL */}
-      {isModalOpen && canWrite && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      {isModalOpen && canWrite && currentOwner && (
+        <dialog key={currentOwner.id} ref={dialogRef} aria-labelledby="reward-edit-heading" onKeyDown={containModalFocus} onCancel={(event) => { event.preventDefault(); closeModal(); }} onClose={() => closeOwner(currentOwner, true)} className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-screen max-w-none border-0 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl animate-in fade-in zoom-in duration-200">
             <header className="flex items-center justify-between border-b border-white/10 bg-slate-900/50 px-6 py-4">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <h2 id="reward-edit-heading" className="text-lg font-bold text-white flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-cyan-400" />
                 {editingReward ? "Editar Beneficio" : "Crear Nuevo Beneficio"}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                type="button"
+                aria-label="Cerrar edición del beneficio"
+                onClick={closeModal}
                 className="rounded-lg p-1 text-slate-400 hover:bg-white/5 hover:text-white transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
             </header>
 
-            <form onSubmit={handleSubmit} className="p-6 v3-space-y-4 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} aria-busy={loading} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              {loading && <p role="status" className="text-sm leading-relaxed text-slate-300">Guardando los cambios. Si cerrás esta ventana, consultá el catálogo antes de volver a guardar.</p>}
+              {editingReward && <section aria-label="Condiciones guardadas del beneficio" className="space-y-3">
+                <p className="text-sm leading-relaxed text-slate-300">Esta edición conserva la asociación con el programa, la vigencia y las condiciones personalizadas. Guardar no garantiza que una persona pueda reservar; se validan los requisitos del programa y del beneficio.</p>
+                <RewardReservationNotice reward={editingReward} tenantScope={tenantScope} dataSource={dataSource} initiallyOpen />
+                {programConfigurationHref && <a href={programConfigurationHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-cyan-400/40 px-3 py-2 text-sm font-semibold text-cyan-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">Consultar programa (abre otra pestaña)</a>}
+              </section>}
               {message && (
                 <div
+                  ref={feedbackRef}
+                  role={message.type === "error" ? "alert" : "status"}
+                  tabIndex={-1}
                   className={`flex items-start gap-3 p-3 rounded-xl border text-sm ${
                     message.type === "success"
                       ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
@@ -382,15 +585,18 @@ export default function RewardsClient({
               )}
 
               {/* Scope Selection for Super Admin */}
+              {currentReadMessage && <p role="alert" className="text-sm text-amber-100">{currentReadMessage}</p>}
+              <fieldset disabled={saveBlocked} aria-label="Datos del beneficio" className="min-w-0 space-y-4 border-0 p-0">
               {!tenantScope && !editingReward && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="reward-edit-tenant" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                     Tenant Responsable
                   </label>
                   <select
+                    id="reward-edit-tenant"
                     value={customTenant}
                     onChange={(e) => setCustomTenant(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   >
                     <option value="demobodega">Bodega Balmec (demobodega)</option>
                     <option value="demoevents">Demo Events (demoevents)</option>
@@ -401,28 +607,30 @@ export default function RewardsClient({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="reward-edit-code" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                     Código de Control
                   </label>
                   <input
+                    id="reward-edit-code"
                     type="text"
                     required
                     value={code}
                     disabled={!!editingReward}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="E.g. WINE-KIT-6B"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed uppercase font-mono"
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed uppercase font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="reward-edit-type" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                     Tipo de Beneficio
                   </label>
                   <select
+                    id="reward-edit-type"
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   >
                     {REWARD_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -434,66 +642,80 @@ export default function RewardsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                <label htmlFor="reward-edit-title" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                   Título del Beneficio
                 </label>
                 <input
+                  id="reward-edit-title"
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="E.g. Caja Madera Edición Limitada"
-                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                <label htmlFor="reward-edit-description" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                   Descripción Detallada
                 </label>
                 <textarea
+                  id="reward-edit-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Explicá claramente qué incluye y cómo se reclama..."
                   rows={3}
-                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500 resize-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="reward-edit-points" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                     Costo en Puntos
                   </label>
                   <input
+                    id="reward-edit-points"
                     type="number"
                     min={0}
                     required
-                    value={pointsCost}
-                    onChange={(e) => setPointsCost(parseInt(e.target.value, 10) || 0)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                    value={Number.isNaN(pointsCost) ? "" : pointsCost}
+                    step={1}
+                    max={2_147_483_647}
+                    onChange={(e) => setPointsCost(e.target.value === "" ? NaN : Number(e.target.value))}
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                    Stock Disponible
+                  <label htmlFor="reward-edit-stock" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                    Stock total
                   </label>
                   <input
+                    id="reward-edit-stock"
+                    aria-describedby="reward-edit-stock-help"
                     type="number"
                     min={0}
                     required
-                    value={stockTotal}
-                    onChange={(e) => setStockTotal(parseInt(e.target.value, 10) || 0)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                    step={1}
+                    max={2_147_483_647}
+                    disabled={Boolean(editingReward && editingReward.stock_total == null)}
+                    value={stockTotal === null || Number.isNaN(stockTotal) ? "" : stockTotal}
+                    onChange={(e) => setStockTotal(e.target.value === "" ? NaN : Number(e.target.value))}
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   />
+                  <p id="reward-edit-stock-help" className="mt-2 text-xs text-slate-400">{editingReward
+                    ? editingReward.stock_total == null ? "Sin límite de stock registrado. Esta edición conserva el stock existente."
+                      : `Disponible en la última consulta: ${editingReward.stock_remaining ?? "sin confirmar"}. Cambiar el total agrega o quita unidades; conserva las ya consumidas, incluidos los nuevos canjes.`
+                    : "Al crear el beneficio, el total es su disponibilidad inicial."}</p>
                 </div>
               </div>
 
               {/* Image selector */}
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                  Imagen Realista (Imágenes premium generadas)
+                <label htmlFor="reward-edit-image" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  Imagen del beneficio
                 </label>
                 <div className="grid grid-cols-1 gap-2 mb-2">
                   {PRESET_IMAGES.map((img) => (
@@ -513,23 +735,25 @@ export default function RewardsClient({
                   ))}
                 </div>
                 <input
+                  id="reward-edit-image"
                   type="text"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="O ingresá una URL personalizada..."
-                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-hidden"
+                  className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="reward-edit-status" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                     Estado
                   </label>
                   <select
+                    id="reward-edit-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-hidden focus:ring-1 focus:ring-cyan-500"
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                   >
                     <option value="active">Activo (Publicado)</option>
                     <option value="paused">Pausado</option>
@@ -537,7 +761,7 @@ export default function RewardsClient({
                   </select>
                 </div>
 
-                <div className="flex flex-col justify-end v3-space-y-2">
+                <div className="flex flex-col justify-end space-y-2">
                   <label className="flex items-center gap-2 text-slate-300 text-sm select-none cursor-pointer">
                     <input
                       type="checkbox"
@@ -560,25 +784,27 @@ export default function RewardsClient({
                 </div>
               </div>
 
-              <footer className="flex items-center justify-end gap-3 pt-6 border-t border-white/10">
+              </fieldset>
+              <footer className="flex flex-wrap items-center justify-end gap-3 pt-6 border-t border-white/10">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="flex items-center gap-2 px-5 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-all shadow-[0_4px_15px_rgba(6,182,212,0.1)]"
+                  aria-disabled={saveBlocked}
+                  className="flex items-center gap-2 px-5 py-2 bg-cyan-800 hover:bg-cyan-700 disabled:opacity-50 text-[#ffffff] text-sm font-semibold rounded-xl transition-all shadow-[0_4px_15px_rgba(6,182,212,0.1)]"
                 >
-                  {loading ? "Guardando..." : "Guardar Beneficio"}
+                  {loading ? "Guardando..." : currentOwner.phase === "confirmed" ? "Guardado" : currentOwner.phase === "uncertain" ? "Resultado sin confirmar" : "Guardar Beneficio"}
                 </button>
+                {(currentOwner.phase === "confirmed" || currentOwner.phase === "uncertain") && <button type="button" onClick={() => void consultCatalog()} aria-disabled={readingCurrentCatalog} className="inline-flex min-h-11 items-center rounded-xl border border-cyan-300/40 px-3 text-sm font-semibold text-cyan-100 underline underline-offset-4">{readingCurrentCatalog ? "Consultando catálogo…" : "Consultar catálogo"}</button>}
               </footer>
             </form>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

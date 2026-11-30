@@ -8,9 +8,9 @@ const secureLogoutSource = await readFile(new URL("../src/components/secure-dash
 
 test("settings page is an enterprise account command center", () => {
   assert.match(settingsSource, /data-testid="settings-command-center"/);
-  assert.match(settingsSource, /Centro de administracion del workspace/);
+  assert.match(settingsSource, /Centro de administración del workspace/);
   assert.match(settingsSource, /Cuenta operativa/);
-  assert.match(settingsSource, /Siguiente accion recomendada/);
+  assert.match(settingsSource, /Siguiente acción recomendada/);
   assert.match(settingsSource, /data-testid="settings-primary-action"/);
   assert.match(settingsSource, /data-testid="settings-session-actions"/);
   assert.match(settingsSource, /Volver al dashboard/);
@@ -21,7 +21,7 @@ test("settings page is an enterprise account command center", () => {
   assert.match(settingsSource, /testId="settings-logout"/);
   assert.match(secureLogoutSource, /method="post" action="\/logout"/);
   assert.match(secureLogoutSource, /await dashboardFetch\("\/logout", \{[\s\S]*method: "POST",[\s\S]*credentials: "same-origin"/);
-  assert.match(secureLogoutSource, /Cerrar sesion segura/);
+  assert.match(secureLogoutSource, /Cerrar sesión segura/);
 });
 
 test("settings renders the account email without triggering Cloudflare HTML rewriting", () => {

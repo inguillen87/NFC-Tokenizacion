@@ -20,6 +20,8 @@ import type {
   CustomerTicketRecord,
 } from "../../../lib/customer-signal-timeline";
 import { authoritativeLeadTenant, leadBelongsToTenant } from "../../../lib/customer-signal-timeline";
+import { parseCustomerInboxPayload } from "../../../lib/customer-inbox-state";
+import { readTicketResponse } from "../../../lib/ticket-request-deadline";
 import LeadsTicketsClient from "./leads-tickets-client";
 
 type AdminCollectionResult<T extends CustomerSignalRecord = CustomerSignalRecord> = {
@@ -38,23 +40,30 @@ async function adminGet<T extends CustomerSignalRecord>(
   allowDemoData: boolean,
 ): Promise<AdminCollectionResult<T>> {
   try {
-    const response = await fetchAdminPage(context, path);
+    const { response, body: payload } = await readTicketResponse(
+      async (_url, init) => fetchAdminPage(context, path, init), path,
+      { cache: "no-store", redirect: "error" }, new AbortController(),
+    );
     const meta = readDemoDataMetaFromResponse(response);
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) return accessDeniedCollection<T>();
       return { rows: [], availability: "upstream_error", source: "unavailable" };
     }
-    const payload = await response.json().catch(() => null);
+    const kind = path === "/admin/leads" ? "leads" : path === "/admin/tickets" ? "tickets"
+      : path === "/admin/consumer-portal/order-requests" ? "orders" : null;
+    if (kind) return parseCustomerInboxPayload<T>(kind, payload, response.headers.get("x-nexid-data-mode"), {
+      tenantScope: context.tenantSlug, demoMode: allowDemoData,
+    });
     const payloadRows = Array.isArray(payload)
       ? payload
       : payload && typeof payload === "object" && Array.isArray((payload as Record<string, unknown>).items)
         ? (payload as Record<string, unknown>).items as unknown[]
         : null;
-    if (!payloadRows || (meta.demoMode && !allowDemoData)) {
+    if (!payloadRows || payloadRows.some(row => !row || typeof row !== "object" || Array.isArray(row)) || (meta.demoMode && !allowDemoData)) {
       return { rows: [], availability: "invalid_payload", source: "unavailable" };
     }
     return {
-      rows: payloadRows.filter((row): row is CustomerSignalRecord => Boolean(row) && typeof row === "object" && !Array.isArray(row)) as T[],
+      rows: payloadRows as T[],
       availability: "ready",
       source: meta.demoMode ? "demo" : "production",
     };
@@ -72,16 +81,17 @@ async function adminMemberTimelineGet(
   consumerId: string,
 ): Promise<CustomerMemberTimelineState> {
   try {
-    const response = await fetchAdminPage(
-      context,
-      `/admin/consumer-network/member/${encodeURIComponent(consumerId)}/timeline`,
+    const path = `/admin/consumer-network/member/${encodeURIComponent(consumerId)}/timeline`;
+    const { response, body: payload } = await readTicketResponse(
+      async (_url, init) => fetchAdminPage(context, path, init), path,
+      { method: "GET", cache: "no-store", redirect: "error" }, new AbortController(),
     );
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) return unavailableMemberTimeline("access_denied");
       if (response.status === 404) return unavailableMemberTimeline("member_not_found");
       return unavailableMemberTimeline(response.status >= 500 ? "upstream_error" : "invalid_payload");
     }
-    const payload = await response.json().catch(() => null);
+    if (response.headers.get("x-nexid-data-mode") !== "production") return unavailableMemberTimeline("invalid_payload");
     const parsed = parseCustomerMemberTimelinePayload(payload, {
       tenant: context.tenantSlug,
       consumerId,
@@ -158,7 +168,7 @@ export default async function LeadsTicketsPage({
   const selectedMember = members.find((member) => member.id.toLowerCase() === requestedConsumer) || null;
   const memberTimeline = !tenantScope
     ? unavailableMemberTimeline("tenant_required")
-    : !canReadMemberTimeline
+    : !canReadMemberTimeline || allowDemoData
       ? unavailableMemberTimeline("access_denied")
       : !requestedConsumer
         ? unavailableMemberTimeline("not_selected")
@@ -184,7 +194,7 @@ export default async function LeadsTicketsPage({
         hot: "Hot pipeline",
         feed: "Commercial control room",
         scope: "Current scope",
-        global: "global / multi-tenant",
+        global: "todos los clientes",
         source: "Lead source",
         crmLite: "CRM-lite consolidated",
         opportunities: "Commercial opportunities",
@@ -199,25 +209,25 @@ export default async function LeadsTicketsPage({
           hot: "Pipeline quente",
           feed: "Sala de controle comercial",
           scope: "Escopo atual",
-          global: "global / multi-tenant",
+          global: "todos los clientes",
           source: "Fonte do lead",
           crmLite: "CRM-lite consolidado",
           opportunities: "Oportunidades comerciais",
-          why: "Por que esta vista importa",
+          why: "Por qué esta vista importa",
         }
       : {
           leads: "Prospectos",
           tickets: "Tickets",
           meetings: "Reuniones privadas",
-          orders: "Ordenes",
+          orders: "Órdenes",
           hot: "Pipeline caliente",
           feed: "Sala comercial",
-          scope: "Scope actual",
-          global: "global / multi-tenant",
+          scope: "Cliente",
+          global: "todos los clientes",
           source: "Fuente del lead",
           crmLite: "CRM-lite consolidado",
           opportunities: "Oportunidades comerciales",
-          why: "Por que esta vista importa",
+          why: "Por qué esta vista importa",
         };
   const labels = { ...baseLabels, ...copy.crmAi };
 
@@ -238,11 +248,11 @@ export default async function LeadsTicketsPage({
   });
 
   return (
-    <main className="v3-space-y-8">
-      <SectionHeading eyebrow={copy.nav.leadsTickets} title={copy.pages.leadsTickets.title} description={copy.pages.leadsTickets.description} />
+    <main className="space-y-8">
+      <SectionHeading eyebrow={locale === "en" ? copy.nav.leadsTickets : locale === "pt-BR" ? "Comercial" : "Comercial"} title={locale === "en" ? copy.pages.leadsTickets.title : locale === "pt-BR" ? "Oportunidades e suporte" : "Oportunidades y soporte"} description={locale === "en" ? copy.pages.leadsTickets.description : locale === "pt-BR" ? "Pedidos comerciais e suporte recebidos pelo assistente e formulários." : "Consultas comerciales y de soporte que llegan por el asistente y los formularios."} />
 
       <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
-        {labels.scope}: <b className="text-cyan-300 font-mono">{tenantScope ? `tenant:${tenantScope}` : labels.global}</b>.
+        {labels.scope}: <b className="text-cyan-300">{tenantScope || labels.global}</b>.
       </section>
 
       {!canManageLeads ? (
@@ -262,7 +272,7 @@ export default async function LeadsTicketsPage({
         <EnterpriseOpsState
           variant="warning"
           title={unavailableSources.length === 3 ? "CRM sin confirmación de upstream" : "CRM parcialmente disponible"}
-          description="Una o más fuentes no pudieron confirmar su estado. Las colecciones afectadas se muestran vacías, pero no deben interpretarse como cero actividad comercial."
+          description="Una o más fuentes no pudieron confirmar su estado. Las fuentes afectadas no muestran registros ni conteos confirmados; las demás conservan su disponibilidad independiente."
           checklist={unavailableSources.map((source) => `${source.label}: ${source.availability.replaceAll("_", " ")}`)}
           action={(
             <a href={retryHref} className="rounded-xl border border-amber-200/30 bg-amber-300/10 px-4 py-2 text-sm font-black text-amber-100 hover:bg-amber-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200">
@@ -284,6 +294,8 @@ export default async function LeadsTicketsPage({
         copy={copy}
         labels={labels}
         demoMode={allowDemoData}
+        locale={locale}
+        canLookupTickets={canManageLeads}
         leadsSource={leadsResult.source}
         signalCollections={{
           leads: { availability: leadsResult.availability, source: leadsResult.source },

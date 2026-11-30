@@ -56,6 +56,11 @@ test("realtime map has accessible status, failure fallback and a textual geograp
   assert.match(mapSource, /role="status" aria-busy="true"/);
   assert.match(mapSource, /role="alert"/);
   assert.match(mapSource, /prefers-reduced-motion: reduce/);
+  assert.match(mapSource, /data-map-data-state=\{dataState\}/);
+  assert.match(mapSource, /data-testid="crm-maplibre-data-state"/);
+  assert.match(mapSource, /data-testid="crm-map-empty-state"/);
+  assert.match(mapSource, /Cartografía disponible · eventos sin confirmar/);
+  assert.doesNotMatch(mapSource, /data-testid="crm-map-empty-state" className="[^"]*absolute inset-0/);
   assert.match(mapSource, /Resumen textual del mapa/);
   assert.match(mapSource, /El resumen textual conserva las zonas disponibles y explicita su nivel de precisi/);
 });
@@ -65,6 +70,6 @@ test("commercial CRM reports partial upstream availability instead of silent emp
   assert.match(leadsSource, /availability: "upstream_error"/);
   assert.match(leadsSource, /availability: "invalid_payload"/);
   assert.match(leadsSource, /CRM parcialmente disponible/);
-  assert.match(leadsSource, /no deben interpretarse como cero actividad comercial/);
+  assert.match(leadsSource, /no muestran registros ni conteos confirmados/);
   assert.match(leadsSource, /href=\{retryHref\}/);
 });

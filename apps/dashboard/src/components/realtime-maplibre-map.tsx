@@ -1,15 +1,19 @@
 "use client";
 
+import { configureMapLibreWorker } from "@product/ui/maplibre-worker";
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, Popup } from "maplibre-gl";
 import { resolveTrustMapSource } from "@product/ui/trust-map-source";
 import { resolveEventMapCoordinate, type MapCoordinatePrecision } from "../lib/geo-coordinates";
 import { classifyLocationProvenance, locationProvenanceLabel, type LocationProvenanceClass } from "../lib/location-provenance";
 import { isRealtimeRisk, type TenantTapRealtimeEvent } from "../lib/realtime-feed";
+import { startFiniteTapArrivalAnimation, type RealtimeTapArrival } from "../lib/realtime-tap-arrival";
 
 type MapMode = "tenant" | "global";
 type MapView = "heat" | "points" | "nearby";
 export type BaseMapLayer = "dark" | "light" | "satellite" | "terrain";
+export type MapDataState = "real" | "demo" | "unavailable";
 
 type MapHotspot = {
   key: string;
@@ -100,6 +104,30 @@ function basemapStyleKey(layer: BaseMapLayer) {
   if (layer === "satellite") return "satellite";
   if (TRUST_MAP_SOURCE.rasterTileTemplate) return "operator-raster";
   return layer === "dark" || layer === "terrain" ? "openfreemap-dark" : "openfreemap-light";
+}
+
+function addMissingCircleImage(map: MapLibreMap, imageId: string) {
+  const match = /^circle-(\d+)$/.exec(imageId);
+  if (!match || map.hasImage(imageId)) return;
+
+  const size = Math.max(8, Math.min(32, Number(match[1]) || 11));
+  const pixels = new Uint8Array(size * size * 4);
+  const center = (size - 1) / 2;
+  const radius = Math.max(2, center - 0.75);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const distance = Math.hypot(x - center, y - center);
+      if (distance > radius) continue;
+      const offset = (y * size + x) * 4;
+      pixels[offset] = 255;
+      pixels[offset + 1] = 255;
+      pixels[offset + 2] = 255;
+      pixels[offset + 3] = distance > radius - 1 ? Math.round((radius - distance) * 255) : 255;
+    }
+  }
+
+  map.addImage(imageId, { width: size, height: size, data: pixels });
 }
 
 function ensureTerrainEnhancement(map: MapLibreMap, activeLayer: BaseMapLayer) {
@@ -332,7 +360,9 @@ function ensureLayers(map: MapLibreMap, data: TapFeatureCollection) {
       source: "tap-events",
       filter: ["!", ["has", "point_count"]],
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["get", "localTaps"], 1, 3, 4, 5, 12, 8, 30, 12],
+        // A legible marker is independent from heat intensity. Even one
+        // observed event must remain discoverable at regional zoom levels.
+        "circle-radius": ["interpolate", ["linear"], ["get", "localTaps"], 1, 5, 4, 6, 12, 8, 30, 12],
         "circle-color": [
           "case",
           ["==", ["get", "risk"], 1], "#fb7185",
@@ -340,11 +370,11 @@ function ensureLayers(map: MapLibreMap, data: TapFeatureCollection) {
           ["==", ["get", "locationClass"], "network_approx"], "#f59e0b",
           "#a78bfa",
         ],
-        "circle-blur": ["interpolate", ["linear"], ["zoom"], 7, 1.15, 11, 0.32],
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0, 9, 0.12, 11, 0.58, 13, 0.78],
+        "circle-blur": 0.08,
+        "circle-opacity": 0.92,
         "circle-stroke-color": "rgba(255,255,255,.8)",
-        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 11, 1],
-        "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 11, 0.72],
+        "circle-stroke-width": 1.5,
+        "circle-stroke-opacity": 0.9,
       },
     });
   }
@@ -390,22 +420,6 @@ function ensureLayers(map: MapLibreMap, data: TapFeatureCollection) {
     });
   }
 
-  if (!map.getLayer("tap-pulse")) {
-    map.addLayer({
-      id: "tap-pulse",
-      type: "circle",
-      source: "tap-events",
-      filter: ["!", ["has", "point_count"]],
-      paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 0, 10, 12, 13, 22],
-        "circle-color": "rgba(34,211,238,0)",
-        "circle-stroke-color": ["case", ["==", ["get", "risk"], 1], "#fb7185", "#22d3ee"],
-        "circle-stroke-width": 1,
-        "circle-stroke-opacity": 0.28,
-      },
-    });
-  }
-
   if (!map.getLayer("tap-points")) {
     map.addLayer({
       id: "tap-points",
@@ -439,7 +453,6 @@ function setLayerVisibility(map: MapLibreMap, view: MapView) {
   set("tap-bubbles", view === "heat");
   set("tap-nearby-radius", view === "nearby");
   set("tap-clusters", view !== "nearby");
-  set("tap-pulse", view === "points" || view === "nearby");
   set("tap-points", view === "points" || view === "nearby");
 }
 
@@ -463,6 +476,7 @@ function setBasemapLayer(map: MapLibreMap, layer: BaseMapLayer) {
   }
   map.easeTo({ pitch: layer === "terrain" ? 52 : 0, bearing: layer === "terrain" ? -18 : 0, duration: mapMotionDuration(500) });
   const pointStroke = layer === "light" ? "#0f172a" : "#ffffff";
+  if (map.getLayer("tap-bubbles")) map.setPaintProperty("tap-bubbles", "circle-stroke-color", pointStroke);
   if (map.getLayer("tap-points")) map.setPaintProperty("tap-points", "circle-stroke-color", pointStroke);
   if (map.getLayer("tap-clusters")) map.setPaintProperty("tap-clusters", "circle-stroke-color", layer === "light" ? "rgba(15,23,42,.72)" : "rgba(255,255,255,.78)");
 }
@@ -494,6 +508,9 @@ export function RealtimeMapLibreMap({
   baseMap,
   mode,
   zoom,
+  dataState,
+  dataStateDetail,
+  arrival,
 }: {
   hotspots: MapHotspot[];
   events: TenantTapRealtimeEvent[];
@@ -501,6 +518,9 @@ export function RealtimeMapLibreMap({
   baseMap?: BaseMapLayer;
   mode: MapMode;
   zoom: number;
+  dataState: MapDataState;
+  dataStateDetail: string;
+  arrival?: RealtimeTapArrival | null;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -511,6 +531,7 @@ export function RealtimeMapLibreMap({
   const zoomRef = useRef(zoom);
   const activeBaseMapRef = useRef<BaseMapLayer>(baseMap || "light");
   const activeStyleKeyRef = useRef("");
+  const consumedArrivalRef = useRef("");
   const mapTitleId = useId();
   const mapSummaryId = useId();
   const [loaded, setLoaded] = useState(false);
@@ -550,11 +571,11 @@ export function RealtimeMapLibreMap({
   useEffect(() => {
     let cancelled = false;
     let cleanupResize: (() => void) | null = null;
-    let cleanupAnimation: (() => void) | null = null;
 
     const boot = async () => {
       setMapError(null);
       const maplibre = await import("maplibre-gl");
+      configureMapLibreWorker(maplibre);
       if (cancelled || !containerRef.current || mapRef.current) return;
 
       maplibreRef.current = maplibre;
@@ -572,10 +593,10 @@ export function RealtimeMapLibreMap({
       });
 
       mapRef.current = map;
+      map.on("styleimagemissing", (event) => addMissingCircleImage(map, event.id));
       map.addControl(new maplibre.ScaleControl({ unit: "metric" }), "bottom-left");
       map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
 
-      let pulseStarted = false;
       map.on("style.load", () => {
         if (cancelled) return;
         const currentData = geojsonRef.current;
@@ -584,19 +605,6 @@ export function RealtimeMapLibreMap({
         setLayerVisibility(map, mapViewRef.current);
         setBasemapLayer(map, activeBaseMapRef.current);
         fitData(maplibre, map, currentData, zoomRef.current);
-        if (!pulseStarted && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          pulseStarted = true;
-          let frame = 0;
-          const animatePulse = () => {
-            const wave = (Math.sin((performance.now() / 900) * Math.PI) + 1) / 2;
-            if (map.getLayer("tap-pulse")) {
-              map.setPaintProperty("tap-pulse", "circle-stroke-opacity", 0.12 + wave * 0.28);
-            }
-            frame = requestAnimationFrame(animatePulse);
-          };
-          frame = requestAnimationFrame(animatePulse);
-          cleanupAnimation = () => cancelAnimationFrame(frame);
-        }
         setLoaded(true);
       });
 
@@ -610,7 +618,7 @@ export function RealtimeMapLibreMap({
         if (coords) map.easeTo({ center: coords, zoom: expansionZoom, duration: mapMotionDuration(450) });
       });
 
-      map.on("click", "tap-points", (event: MapLayerMouseEvent) => {
+      const onTapClick = (event: MapLayerMouseEvent) => {
         const feature = event.features?.[0] as TapFeature | undefined;
         const coordinates = feature?.geometry.coordinates;
         const props = feature?.properties;
@@ -621,7 +629,7 @@ export function RealtimeMapLibreMap({
           .setHTML(`
             <div class="nexid-map-popup-card">
               <b>${escapeHtml(props.uid)}</b>
-              <span>${escapeHtml(props.city)}, ${escapeHtml(props.country)}</span>
+              <span>${props.locationClass === "network_approx" ? "Zona de red: " : "Zona reportada: "}${escapeHtml(props.city)}, ${escapeHtml(props.country)}</span>
               <small>${escapeHtml(props.verdict)} / ${escapeHtml(props.device)}</small>
               <small>${escapeHtml(props.locationLabel)}</small>
               <small>Fuente: ${escapeHtml(locationProvenanceLabel(props.locationSource))}</small>
@@ -629,10 +637,14 @@ export function RealtimeMapLibreMap({
             </div>
           `)
           .addTo(map);
-      });
+      };
 
-      map.on("mouseenter", "tap-points", () => { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", "tap-points", () => { map.getCanvas().style.cursor = ""; });
+      // Density markers expose the same observed evidence as the Events view.
+      for (const layer of ["tap-bubbles", "tap-points"]) {
+        map.on("click", layer, onTapClick);
+        map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
+      }
       map.on("mouseenter", "tap-clusters", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "tap-clusters", () => { map.getCanvas().style.cursor = ""; });
 
@@ -652,7 +664,6 @@ export function RealtimeMapLibreMap({
     return () => {
       cancelled = true;
       cleanupResize?.();
-      cleanupAnimation?.();
       popupRef.current?.remove();
       mapRef.current?.remove();
       mapRef.current = null;
@@ -668,7 +679,12 @@ export function RealtimeMapLibreMap({
     source?.setData(geojson as any);
     const heatSource = map.getSource("tap-events-heat") as GeoJSONSource | undefined;
     heatSource?.setData(geojson as any);
-  }, [geojson, loaded]);
+    const arrivalSource = map.getSource("tap-arrival") as GeoJSONSource | undefined;
+    if (arrivalSource && arrival) {
+      const ids = new Set(arrival.eventIds);
+      arrivalSource.setData({ type: "FeatureCollection", features: geojson.features.filter((feature) => ids.has(feature.properties.eventId)) });
+    }
+  }, [arrival, geojson, loaded]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -699,11 +715,55 @@ export function RealtimeMapLibreMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, signature, zoom]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || dataState !== "real" || !arrival || consumedArrivalRef.current === arrival.key) return;
+    consumedArrivalRef.current = arrival.key;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches || arrival.expiresAt <= Date.now()) return;
+    const ids = new Set(arrival.eventIds);
+    const features = geojsonRef.current.features.filter((feature) => ids.has(feature.properties.eventId));
+    if (!features.length) return;
+    // Separate, transient overlay: the density source, weights and historical
+    // markers remain untouched. Only explicitly gated SSE arrivals get a ring.
+    map.addSource("tap-arrival", { type: "geojson", data: { type: "FeatureCollection", features } });
+    map.addLayer({
+      id: "tap-arrival-ring",
+      type: "circle",
+      source: "tap-arrival",
+      paint: {
+        "circle-radius": 7,
+        "circle-color": "rgba(0,0,0,0)",
+        "circle-stroke-color": ["case", ["==", ["get", "locationClass"], "network_approx"], "#f59e0b", ["==", ["get", "locationClass"], "consented_gps"], "#2dd4bf", "#a78bfa"],
+        "circle-stroke-width": 2.5,
+        "circle-stroke-opacity": 0.85,
+      },
+    });
+    return startFiniteTapArrivalAnimation({
+      expiresAt: arrival.expiresAt,
+      motion,
+      now: Date.now,
+      requestFrame: (callback) => window.requestAnimationFrame(callback),
+      cancelFrame: (id) => window.cancelAnimationFrame(id),
+      paint: (progress) => {
+        if (mapRef.current !== map || !map.getLayer("tap-arrival-ring")) return;
+        map.setPaintProperty("tap-arrival-ring", "circle-radius", 7 + progress * 18);
+        map.setPaintProperty("tap-arrival-ring", "circle-stroke-opacity", (1 - progress) * 0.85);
+      },
+      clear: () => {
+        if (mapRef.current !== map) return;
+        if (map.getLayer("tap-arrival-ring")) map.removeLayer("tap-arrival-ring");
+        if (map.getSource("tap-arrival")) map.removeSource("tap-arrival");
+      },
+    });
+  }, [arrival, dataState, loaded]);
+
   return (
     <div
       data-testid="crm-maplibre-map"
       data-map-view={mapView}
       data-base-map={baseMap || themeBaseMap}
+      data-map-data-state={dataState}
       data-zoom={zoom.toFixed(2)}
       aria-labelledby={mapTitleId}
       aria-describedby={mapSummaryId}
@@ -712,19 +772,21 @@ export function RealtimeMapLibreMap({
     >
       <h3 id={mapTitleId} className="sr-only">Mapa operativo de lecturas con precisión geográfica declarada</h3>
       <div ref={containerRef} className="h-full w-full" />
-      <div id={mapSummaryId} className="nexid-map-status pointer-events-none absolute left-16 top-20 max-w-[calc(100%-5rem)] rounded-xl border border-white/10 bg-slate-950/78 px-3.5 py-2.5 text-sm font-semibold text-slate-300 shadow-xl backdrop-blur sm:top-16 lg:top-20">
-        <b className="text-base font-black text-cyan-200">{geojson.features.length}</b> ubicaciones mapeables <span aria-hidden="true">·</span> {hotspots.length} zonas <span aria-hidden="true">·</span> {mode === "tenant" ? "tenant" : "global"}
-        <span className="mt-1 block text-[11px] font-medium leading-4 text-slate-400">
-          {precisionSummary.reported} reportadas · {precisionSummary.approximate} aproximadas · sin coordenada persistida, el evento no se dibuja
+      <div id={mapSummaryId} className="nexid-map-status absolute left-3 top-3 z-10 max-w-[calc(100%-1.5rem)] rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs font-semibold text-slate-300 shadow-xl backdrop-blur sm:max-w-[27rem]">
+        <span data-testid="crm-maplibre-data-state" data-state={dataState} className="nexid-map-data-badge text-[10px] font-black uppercase tracking-wide">
+          {dataState === "real" ? "Registros persistidos · ubicación según fuente" : dataState === "demo" ? "Eventos demo aislados" : "Capa de eventos sin confirmar"}
         </span>
-        <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold" aria-label="Procedencia de las ubicaciones visibles">
-          <span className="text-emerald-200"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />GPS consentido {sourceSummary.consented_gps}</span>
-          <span className="text-amber-200"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />Red/IP {sourceSummary.network_approx}</span>
-          <span className="text-violet-200"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-400" aria-hidden="true" />Mixta/otra {sourceSummary.mixed_approx + sourceSummary.other_reported}</span>
-        </span>
+        <span className="nexid-map-status-summary mt-1 block"><b className="nexid-map-status-count text-cyan-200">{geojson.features.length}</b> coordenadas · Teléfono {sourceSummary.consented_gps} · Red/IP {sourceSummary.network_approx}</span>
+        <details className="nexid-map-precision-details mt-1">
+          <summary className="min-h-8 cursor-pointer py-1 text-[11px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Fuente, precisión y limitaciones</summary>
+          {dataState === "unavailable" ? <p className="nexid-map-status-detail py-1">{dataStateDetail}</p> : <>
+            <p className="nexid-map-status-precision py-1">{precisionSummary.reported} reportadas · {precisionSummary.approximate} aproximadas · {sourceSummary.mixed_approx + sourceSummary.other_reported} de fuente mixta u otra.</p>
+            <p className="py-1">Red/IP representa la conexión y puede situarse en otra ciudad. El teléfono comparte una zona aproximada con permiso, después del TAP. La verificación NFC no verifica coordenadas.</p>
+          </>}
+        </details>
       </div>
       {!loaded && !mapError ? (
-        <div className="absolute inset-0 grid place-items-center bg-slate-950/70 text-center text-sm text-slate-300" role="status" aria-busy="true">
+        <div className="nexid-map-loading absolute inset-0 grid place-items-center bg-slate-950/70 text-center text-sm text-slate-300" role="status" aria-busy="true">
           <div>
             <span className="mx-auto mb-3 block h-7 w-7 animate-spin rounded-full border-2 border-cyan-300/25 border-t-cyan-300 motion-reduce:animate-none" aria-hidden="true" />
             <b className="block text-white">Preparando mapa operativo</b>
@@ -733,7 +795,7 @@ export function RealtimeMapLibreMap({
         </div>
       ) : null}
       {mapError ? (
-        <div className="absolute inset-0 grid place-items-center bg-slate-950/90 p-6 text-center text-sm text-slate-300" role="alert">
+        <div className="nexid-map-error absolute inset-0 grid place-items-center bg-slate-950/90 p-6 text-center text-sm text-slate-300" role="alert">
           <div className="max-w-md">
             <b className="block text-rose-200">Mapa visual no disponible</b>
             <span className="mt-1 block">{mapError} El resumen textual conserva las zonas disponibles y explicita su nivel de precisión.</span>
@@ -741,20 +803,20 @@ export function RealtimeMapLibreMap({
         </div>
       ) : null}
       {loaded && !mapError && !geojson.features.length ? (
-        <div className="absolute inset-0 grid place-items-center bg-slate-950/55 text-center text-sm text-slate-300">
-          <div>
-            <b className="block text-white">Sin ubicaciones utilizables en esta ventana</b>
-            Cambia tenant o rango temporal, o realiza un tap con ciudad/GPS informado.
+        <div data-testid="crm-map-empty-state" className="nexid-map-empty-state pointer-events-none absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-center text-center text-sm text-slate-300">
+          <div className="nexid-map-empty-state-card max-w-md rounded-2xl border border-white/12 bg-slate-950/82 px-5 py-4 shadow-2xl backdrop-blur-xl">
+            <b className="block text-white">{dataState === "unavailable" ? "Cartografía disponible · eventos sin confirmar" : dataState === "demo" ? "Demo sin ubicaciones utilizables" : "Sin ubicaciones utilizables en esta ventana"}</b>
+            <span className="mt-1 block leading-5">{dataState === "unavailable" ? "Podés explorar la base geográfica; los puntos aparecerán al confirmar tenant, ventana y fuente." : "Revisá fuente y período. Sin permiso de ubicación no hay coordenada del teléfono; las lecturas siguen disponibles en la tabla."}</span>
           </div>
         </div>
       ) : null}
-      <details className="absolute bottom-8 right-3 z-10 max-w-[min(22rem,calc(100%-1.5rem))] rounded-xl border border-white/10 bg-slate-950/85 text-xs text-slate-300 shadow-xl backdrop-blur">
+      <details className="absolute bottom-20 right-3 z-10 max-w-[min(22rem,calc(100%-1.5rem))] rounded-xl border border-white/10 bg-slate-950/85 text-xs text-slate-300 nexid-map-text-summary shadow-xl backdrop-blur sm:bottom-16">
         <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 font-black text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
           Resumen textual del mapa
         </summary>
         <div className="border-t border-white/10 px-3 py-2">
           {textualHotspots.length ? (
-            <ol className="v3-space-y-1.5">
+            <ol className="space-y-1.5">
               {textualHotspots.map((hotspot) => (
                 <li key={hotspot.key}>
                   <b className="text-white">{hotspot.city}, {hotspot.country}</b>: {hotspot.taps} taps, {hotspot.valid} válidos, {hotspot.risk} con riesgo. Resumen por zona; no implica GPS exacto.

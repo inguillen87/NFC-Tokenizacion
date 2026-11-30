@@ -1,19 +1,31 @@
+import { readSunSnapshotResult, readSunPublicContract } from "./sun-snapshot-read";
+import { resolveSunEntry, type SunAvailability } from "./sun-availability";
+import { ProductNoticeProvider } from "../../lib/product-notice-resource";
+import { PassportEssentialSignals } from "./passport-essential-signals";
+import { PassportEvidenceResources } from "./passport-evidence-resources";
+import { ConsumerPassportLink } from "./consumer-passport-link";
+import { ProductNotices } from "./product-notices";
+import { SunLocationQuickAction } from "./sun-location-quick-action";
+import { SunProductImage } from "./sun-product-image";
 import type { Metadata } from "next";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowDown, ArrowLeft, ChevronRight, MapPin, MessageCircle, Package, PackageCheck, PackageOpen, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
-import { CtaActions } from "./cta-actions";
+import { AlertTriangle, ArrowDown, ArrowLeft, ChevronDown, ChevronRight, Info, MapPin, MessageCircle, Package, PackageCheck, PackageOpen, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { DeferredCtaActions, DeferredQREngagementSuite } from "./sun-deferred-consumer-tools";
+import { getReportNavigation } from "./report-problem-model";
+import { ReportProblemForm } from "./report-problem-form";
 import { FreshHandoffUrlCleaner } from "./fresh-handoff-url-cleaner";
-import { SunProductHeroStage, type SunVisualKind } from "./sun-product-hero-stage";
+import type { SunVisualKind } from "./sun-product-hero-stage";
 import { SunPassportHeader } from "./sun-passport-header";
 import { SunLocaleProvider } from "./sun-locale-provider";
 import { formatSunDateTime, translateSunUiText, type SunLocale } from "./sun-locale";
-import { QREngagementSuite } from "./qr-engagement-suite";
 import { PostTapNextStep } from "./post-tap-next-step";
 import { SunSectionNav } from "./sun-section-nav";
 import { SunServicesHub, type SunPublishedPromotion } from "./sun-services-hub";
 import { SunLocationExperience } from "./sun-location-experience";
+import { SunLocationOriginHeading, SunLocationProvider, SunLocationRequestButton, SunLocationSummary } from "./sun-location-controller";
 import type { SunPassportMapLocation } from "./sun-passport-map";
 import { SunUpdatesOptIn } from "./sun-updates-opt-in";
 import { resolveSunConsumerStatus } from "./sun-consumer-status";
@@ -22,18 +34,35 @@ import { AgroDppExperience } from "./agro-dpp-experience";
 import { WineExperienceEvents } from "./wine-experience-events";
 import { normalizeAgroDppProfile } from "./agro-dpp-model";
 import { resolveCommercialTapFreshness, resolvePostTapQuickActionAvailability } from "./post-tap-policy";
+import { resolveTenantActionAvailability } from "./tenant-action-availability";
 import { fmtDistance, haversineKm } from "./sun-route-distance";
 import { resolveSunTtEvidence, type SunTtTechnicalInput } from "./sun-tt-evidence";
 import { selectSunTruthCopy, SUN_DEMO_BADGE, SUN_DEMO_COPY } from "./sun-truth-copy";
 import { productUrls } from "@product/config";
-import { DeviceSignatureBadge, EmptyState, KeyValueSpec, TimelineRail } from "@product/ui";
+import { DeviceSignatureBadge } from "../../../../../packages/ui/src/device-signature-badge";
+import { EmptyState } from "../../../../../packages/ui/src/empty-state";
+import { KeyValueSpec } from "../../../../../packages/ui/src/key-value-spec";
+import { TimelineRail } from "../../../../../packages/ui/src/timeline-rail";
 import { getWebI18n } from "../../lib/locale";
 import { resolveProductAssetProfile } from "../../lib/product-asset-bank";
 import {
   resolveDemoExperienceAction,
   resolveDemoProductProfile,
 } from "../../lib/demo-product-profiles";
-import { BrandHomeLink } from "../../components/brand-home-link";
+import passportStyles from "./sun-passport-experience.module.css";
+import { resolveSunDemoPhotography } from "./sun-demo-photography";
+import { resolveSunTenantIdentity } from "./sun-tenant-identity";
+import { selectedValleSecretoDemo, valleSecretoDemoResult } from "./valle-secreto-demo";
+import { ValleSecretoExperience, ValleSecretoDemoServices } from "./valle-secreto-experience";
+import { ValleSecretoDemoMap } from "./valle-secreto-demo-map";
+import { selectedSyngentaDemo, syngentaDemoCopy, syngentaDemoResult } from "./syngenta-demo";
+const SyngentaDemoExperience = dynamic(() => import("./syngenta-demo-experience").then(module => module.SyngentaDemoExperience));
+const SyngentaDemoServices = dynamic(() => import("./syngenta-demo-experience").then(module => module.SyngentaDemoServices));
+const SyngentaDemoOrigin = dynamic(() => import("./syngenta-demo-experience").then(module => module.SyngentaDemoOrigin));
+import { isSunDemoGalleryEntry, resolveSunDemoProfile } from "./sun-demo-entry";
+import { SunDemoGallery } from "./sun-demo-gallery";
+import { resolveSunDemoScenario, sunDemoScenarioSignals } from "./sun-demo-scenario";
+import { SunDemoScenarioSelector } from "./sun-demo-scenario-selector";
 
 function apiBase(params?: Record<string, string | string[] | undefined>) {
   const override = typeof params?.api === "string" ? params.api.trim() : "";
@@ -98,6 +127,8 @@ type SunCarrierFields = {
 
 type SunContract = {
   ok?: boolean;
+  currentEditorial?: unknown;
+  supportReport?: { token?: string; eventId?: string; expiresAt?: string } | null;
   eventId?: string | null;
   certificate?: { shareToken?: string | null; url?: string | null };
   status?: SunCarrierFields & {
@@ -175,6 +206,7 @@ type SunContract = {
     }>;
   };
   engagement?: {
+    configuration?: unknown;
     promotions?: Array<{
       title?: string | null;
       description?: string | null;
@@ -336,13 +368,12 @@ function sunFallbackResult(params: Record<string, string | string[] | undefined>
     return {
       ok: false,
       status: {
-        code: "SUN_UPSTREAM_UNAVAILABLE",
-        label: "Verificacion pendiente",
+        code: "SUN_SOURCE_PENDING",
+        label: "Consulta pendiente",
         tone: "warn",
-        summary: "No pudimos contactar la API de SUN en este momento.",
-        reason: "api_unavailable",
-        productState: "NOT_REGISTERED",
-        tamperSupported: true,
+        summary: "No hay un resultado disponible para esta consulta.",
+        reason: "source_pending",
+        tamperSupported: false,
         tamperStatus: "UNKNOWN",
       },
       identity: {
@@ -353,44 +384,55 @@ function sunFallbackResult(params: Record<string, string | string[] | undefined>
       },
       product: {
         name: "Producto conectado",
-        winery: "Tenant pendiente",
+        winery: "Marca no informada",
         region: "Origen pendiente",
         varietal: "N/A",
       },
       provenance: { origin: "Sin datos de origen", timelineSummary: [] },
       tapContext: undefined,
-      tag_tamper: { available: true, status: "unknown" },
-      troubleshooting: ["La API de validacion no respondio. Reintentá el tap o revisá conectividad/API."],
+      tag_tamper: { available: false, status: "unknown" },
+      troubleshooting: [],
     };
   }
+
+  const valleResult = valleSecretoDemoResult(isDemoPreview, resolveSunDemoProfile(isDemoPreview, params), readParam(params, "scenario"));
+  if (valleResult) return valleResult;
+  const syngentaResult = syngentaDemoResult(isDemoPreview, resolveSunDemoProfile(isDemoPreview, params), readParam(params, "scenario"));
+  if (syngentaResult) return syngentaResult;
 
   const isDemoLabHandoff = readParam(params, "demo") === "1"
     && readParam(params, "source") === "demo-lab";
   const handoffProfile = resolveDemoProductProfile(readParam(params, "profile"));
-  const demoProduct = isDemoLabHandoff
+  const initialDemoProduct = isDemoLabHandoff
     ? { name: handoffProfile.name, vertical: handoffProfile.vertical, category: handoffProfile.category }
     : demoProductFromParams(params);
-  const demoBrand = isDemoLabHandoff ? handoffProfile.brand : "Bodega Balmec";
-  const demoRegion = isDemoLabHandoff ? handoffProfile.region : "Valle de Uco, Mendoza";
-  const demoLot = isDemoLabHandoff ? handoffProfile.lot : "BALMEC-2026-02";
+  const photography = resolveSunDemoPhotography({ isDemoPreview, isDemoLabHandoff, visual: readParam(params, "visual"), vertical: initialDemoProduct.vertical });
+  const demoProduct = photography ? { ...initialDemoProduct, name: photography.name } : initialDemoProduct;
+  const demoBrand = photography?.brand || (isDemoLabHandoff ? handoffProfile.brand : "Bodega Balmec");
+  const demoRegion = photography?.region || (isDemoLabHandoff ? handoffProfile.region : "Valle de Uco, Mendoza");
+  const demoLot = photography?.lot || (isDemoLabHandoff ? handoffProfile.lot : "BALMEC-2026-02");
   const demoOrigin = isDemoLabHandoff
     ? handoffProfile.origin
     : { city: "Tunuyan", country: "AR", lat: -33.2095, lng: -69.1211 };
   const demoTap = isDemoLabHandoff
     ? handoffProfile.sampleTap
     : { city: "Buenos Aires", country: "AR", lat: -34.6037, lng: -58.3816 };
+  // This branch is reachable only after the explicit demo gate above.
+  const scenario = resolveSunDemoScenario(readParam(params, "scenario"), "opened");
+  const signals = sunDemoScenarioSignals(scenario);
+  const invalid = scenario === "invalid";
 
   return {
-    ok: true,
+    ok: signals.ok,
     status: {
-      code: "AUTH_OK",
-      label: "Etiqueta digital válida · apertura informada",
-      tone: "good",
-      summary: "La etiqueta digital de muestra informa una apertura y un origen declarado dentro de la simulación.",
+      code: signals.code,
+      label: signals.label,
+      tone: signals.tone,
+      summary: signals.summary,
       reason: "demo_preview",
-      productState: "VALID_OPENED",
-      tamperSupported: true,
-      tamperStatus: "OPENED",
+      productState: signals.productState,
+      tamperSupported: !invalid,
+      tamperStatus: signals.tamperStatus,
     },
     identity: {
       bid: demoLot,
@@ -403,21 +445,22 @@ function sunFallbackResult(params: Record<string, string | string[] | undefined>
     },
     product: {
       name: demoProduct.name,
+      imageUrl: photography?.imageUrl || (isDemoLabHandoff ? handoffProfile.images[0] : null),
       winery: demoBrand,
       region: demoRegion,
       varietal: demoProduct.vertical === "vino" ? "Malbec" : demoProduct.category,
-      vintage: demoProduct.vertical === "vino" ? "2021" : null,
-      barrelMonths: demoProduct.vertical === "vino" ? 12 : null,
-      storage: demoProduct.vertical === "vino" ? "Cava 16C" : "Condición declarada por la marca",
+      vintage: !photography && demoProduct.vertical === "vino" ? "2021" : null,
+      barrelMonths: !photography && demoProduct.vertical === "vino" ? 12 : null,
+      storage: photography ? null : demoProduct.vertical === "vino" ? "Cava 16C" : "Condición declarada por la marca",
       category: demoProduct.category,
       vertical: demoProduct.vertical,
     },
     provenance: {
       origin: demoRegion,
       firstVerified: { at: "2026-04-24T14:00:00.000Z", city: demoOrigin.city, country: demoOrigin.country },
-      lastVerifiedLocation: { at: "2026-05-01T18:30:00.000Z", city: demoTap.city, country: demoTap.country, result: "VALID_OPENED" },
+      lastVerifiedLocation: { at: "2026-05-01T18:30:00.000Z", city: demoTap.city, country: demoTap.country, result: signals.productState },
       timelineSummary: [
-        { at: "2026-05-01T18:30:00.000Z", result: "VALID_OPENED", city: demoTap.city, country: demoTap.country, device: "mobile", lat: demoTap.lat, lng: demoTap.lng },
+        { at: "2026-05-01T18:30:00.000Z", result: signals.productState, city: demoTap.city, country: demoTap.country, device: "mobile", lat: demoTap.lat, lng: demoTap.lng },
         { at: "2026-04-30T22:20:00.000Z", result: "VALID_CLOSED", city: demoOrigin.city, country: demoOrigin.country, device: "mobile", lat: demoOrigin.lat, lng: demoOrigin.lng },
       ],
     },
@@ -426,9 +469,10 @@ function sunFallbackResult(params: Record<string, string | string[] | undefined>
       wineryCoordinates: { lat: demoOrigin.lat, lng: demoOrigin.lng },
     },
     tapContext: { city: demoTap.city, country: demoTap.country, lat: demoTap.lat, lng: demoTap.lng },
-    tokenization: { status: "sandbox_ready", network: "Polygon Amoy", txHash: null, tokenId: null },
-    tag_tamper: { available: true, status: "opened", raw: "4F4F" },
-    cta: { claimOwnership: true, registerWarranty: true, provenance: true, tokenize: true },
+    tokenization: { status: invalid ? "blocked" : "sandbox_ready", network: "Polygon Amoy", txHash: null, tokenId: null },
+    tag_tamper: { available: signals.tagAvailable, status: signals.tagStatus, raw: null },
+    cta: { claimOwnership: !invalid, registerWarranty: !invalid, provenance: !invalid, tokenize: !invalid },
+    ...(invalid ? { allowedActions: [], blockedActions: ["claim", "warranty", "tokenize", "purchase", "rewards"] } : {}),
     troubleshooting: [],
     technical: { raw: { piccDataPrefix: "04A7", encPrefix: "4F4F", cmacPrefix: "SUN" } },
   };
@@ -477,7 +521,42 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       ? params.fresh_token.trim()
       : "";
   const resolvedApiBase = apiBase(params);
-  const isDemoPreview = !isQrScan && query.toString().length === 0 && !snapshotId;
+  const hasSnapshotMarker = ["snapshot", "trace", "access", "snapshot_access", "fresh", "fresh_token"].some((key) => params[key] !== undefined);
+  const entry = resolveSunEntry({
+    isQrScan,
+    demoRequested: readParam(params, "demo") === "1",
+    snapshotId, snapshotTrace, snapshotAccess, freshToken,
+    hasSnapshotMarker,
+    hasDynamicMarker: ["v", "bid", "picc_data", "enc", "cmac"].some((key) => params[key] !== undefined),
+    dynamic: ["v", "bid", "picc_data", "enc", "cmac"].map((key) => query.get(key) || ""),
+  });
+  const isDemoPreview = !isQrScan && query.toString().length === 0 && !snapshotId && entry === "demo";
+  if (isSunDemoGalleryEntry(entry, params)) {
+    const { locale } = await getWebI18n(readParam(params, "lang") || readParam(params, "locale"));
+    return <SunLocaleProvider initialLocale={locale}><SunDemoGallery /></SunLocaleProvider>;
+  }
+  const valleDemo = selectedValleSecretoDemo(isDemoPreview, resolveSunDemoProfile(isDemoPreview, params));
+  const syngentaDemo = selectedSyngentaDemo(isDemoPreview, resolveSunDemoProfile(isDemoPreview, params));
+  const demoScenario = resolveSunDemoScenario(readParam(params, "scenario"), valleDemo || syngentaDemo ? "closed" : "opened");
+  const scenarioTruth = {
+    decision: demoScenario === "invalid"
+      ? "Escenario de muestra: lectura no válida. La identidad y el sello no se confirmaron; las acciones protegidas están bloqueadas. No se evaluó un producto real."
+      : `Escenario de muestra: sello ${demoScenario === "opened" ? "abierto" : "cerrado"}. No se realizó un tap físico ni existe evidencia real en esta vista.`,
+    stageTitle: demoScenario === "invalid" ? "Lectura no válida en esta simulación" : `Sello ${demoScenario === "opened" ? "abierto" : "cerrado"} en esta simulación`,
+    stageBody: demoScenario === "invalid"
+      ? "La lectura de muestra no permite confirmar identidad ni sello. Las acciones protegidas están bloqueadas."
+      : "Escenario ilustrativo para la presentación. No se realizó un toque NFC ni se inspeccionó un envase físico.",
+  };
+  const baseDemoTruthCopy = valleDemo ? {
+    ...SUN_DEMO_COPY,
+    ...scenarioTruth,
+    trust: "La ficha y la fotografía provienen de información pública de Valle Secreto. El sello, los sensores y las acciones son simulados; no verifican una botella real.",
+    productStatusTitle: "Profundo · experiencia de muestra",
+    productStatusBody: "Conocé la ficha pública del vino y probá el recorrido. La verificación de una botella requiere su etiqueta NFC real.",
+    passportEventBody: "Esta presentación combina la ficha pública de la viña con un escenario de lectura simulado.",
+    passportNowTitle: "Descubrir Valle Secreto",
+    passportNowBody: "Consultá el vino, seguí las pistas y conocé la viña. Esta muestra no activa compras, beneficios ni propiedad.",
+  } : { ...SUN_DEMO_COPY, ...scenarioTruth };
   const isDemoLabHandoff = isDemoPreview
     && readParam(params, "demo") === "1"
     && readParam(params, "source") === "demo-lab";
@@ -485,6 +564,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const requestedLanguage = readParam(params, "lang");
   const webI18n = await getWebI18n(requestedLanguage || (isDemoLabHandoff ? requestedDemoLocale : null));
   const locale = webI18n.locale;
+  const syngentaCopy = syngentaDemo ? syngentaDemoCopy(locale, demoScenario) : null;
+  const demoTruthCopy = syngentaCopy ? { ...baseDemoTruthCopy, ...syngentaCopy } : baseDemoTruthCopy;
   query.set("lang", locale);
   const demoLabProfile = isDemoLabHandoff
     ? resolveDemoProductProfile(readParam(params, "profile"))
@@ -503,6 +584,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
 
   let result: SunContract;
   let snapshotResult: SunContract | null = null;
+  let availability: SunAvailability = entry === "empty" || entry === "incomplete" ? entry : "ready";
 
   if (isQrScan) {
     const requestedProduct = readParam(params, "product") || readParam(params, "productName");
@@ -522,12 +604,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       const value = incomingHeaders.get(key);
       if (value) forwardedHeaders.set(key, value);
     });
-    const apiQrResult = await fetch(`${resolvedApiBase}/sun?${qrQuery.toString()}`, {
-      headers: forwardedHeaders,
-      cache: "no-store",
-    })
-      .then((res) => res.ok ? res.json() : null)
-      .catch(() => null) as SunContract | null;
+    const qrRead = await readSunPublicContract(`${resolvedApiBase}/sun?${qrQuery.toString()}`, forwardedHeaders);
+    availability = qrRead.availability;
+    const apiQrResult = qrRead.contract as SunContract | null;
     result = apiQrResult || {
       ok: false,
       status: {
@@ -561,31 +640,30 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       troubleshooting: ["Reintentá cuando la API esté disponible. No tomes esta vista como validación del producto ni del mensaje."],
     };
   } else if (isDemoPreview) {
-    // Opening /sun as a guided demo is not a physical NFC read. Resolve it
-    // locally so it cannot generate false MALFORMED_URL noise in the SUN API.
+    // Only an explicit demo request creates sample data. It stays local.
     result = sunFallbackResult(params, true);
   } else {
-    snapshotResult = snapshotId && snapshotTrace && snapshotAccess
-      ? await fetch(`${resolvedApiBase}/sun/snapshot/${encodeURIComponent(snapshotId)}?trace=${encodeURIComponent(snapshotTrace)}&access=${encodeURIComponent(snapshotAccess)}${freshToken ? `&fresh=${encodeURIComponent(freshToken)}` : ""}`, { cache: "no-store" })
-        .then((res) => res.ok ? res.json() : null)
-        .then((payload) => payload?.contract || null)
-        .catch(() => null) as SunContract | null
-      : null;
+    const hasSnapshotReference = hasSnapshotMarker;
+    if (entry === "snapshot") {
+      const snapshotRead = await readSunSnapshotResult(`${resolvedApiBase}/sun/snapshot/${encodeURIComponent(snapshotId)}?trace=${encodeURIComponent(snapshotTrace)}&access=${encodeURIComponent(snapshotAccess)}${freshToken ? `&fresh=${encodeURIComponent(freshToken)}` : ""}`);
+      availability = snapshotRead.availability;
+      snapshotResult = snapshotRead.contract as SunContract | null;
+    }
     const hasCompleteDynamicSunPayload = ["bid", "picc_data", "enc", "cmac"]
       .every((key) => Boolean(query.get(key)?.trim()));
-    if (!snapshotResult && hasCompleteDynamicSunPayload) {
+    if (!hasSnapshotReference && !snapshotResult && hasCompleteDynamicSunPayload) {
       // Keep the browser as the first caller of the SUN API. A server-side BFF
       // fetch would attribute Vercel's server region/IP to the tap instead of
       // the phone. The API validates and persists the dynamic payload, then
       // redirects the browser back to the signed snapshot URL.
       redirect(`${resolvedApiBase}/sun?${query.toString()}`);
     }
-    const response = snapshotResult ? null : await fetch(`${resolvedApiBase}/sun?${query.toString()}`, { cache: "no-store" }).catch(() => null);
-    const parsedResult = response?.ok
-      ? await response.json().catch(() => null) as SunContract | null
-      : null;
-    result = snapshotResult || parsedResult || sunFallbackResult(params, isDemoPreview);
+    // Incomplete input has no physical scan to consume. A failed snapshot must
+    // never fall back to the dynamic endpoint, even if its URL contains NFC data.
+    result = snapshotResult || sunFallbackResult(params, false);
   }
+
+  const hasSourceResult = availability === "ready";
 
   const bid = String(result.identity?.bid || params.bid || "");
   const uid = String(result.identity?.uid || "");
@@ -613,7 +691,6 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     || Boolean(result.tag_tamper?.available);
   const blockedActions = result.blockedActions || [];
   const allowedActions = result.allowedActions || [];
-  const postTapQuickActions = resolvePostTapQuickActionAvailability({ allowedActions, blockedActions });
   const rightsPolicy = result.rightsPolicy || {};
   const condition = result.condition || {};
   const conditionState = String(rightsPolicy.conditionState || condition.state || result.tapSecurity?.conditionState || "");
@@ -689,11 +766,19 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const isRiskBlocked = isReplay || isTamperRisk || isSunProfileMismatch || isInvalidSealState || (!isTechnicallyAuthentic && !isQrScan);
   const agroProfile = normalizeAgroDppProfile(result.product?.agro);
   const isAgroDpp = Boolean(agroProfile);
+  const sunTenantIdentity = resolveSunTenantIdentity(result);
+  const tenantSlug = sunTenantIdentity.tenantSlug || "";
   const engagementBaseEligible = !isDemoPreview
+    && result.ok === true
+    && Boolean(tenantSlug)
     && (isQrScan || isFreshCommercialTap || isVerifiedOpenedState)
     && !isManualOpenedState
     && !isRiskBlocked
     && !isSnapshotView;
+  const tenantActions = resolveTenantActionAvailability({ configuration: result.engagement?.configuration,
+    verifiedTenant: Boolean(tenantSlug), canEngage: engagementBaseEligible, isDemoPreview, allowedActions, blockedActions });
+  const postTapQuickActions = resolvePostTapQuickActionAvailability({ allowedActions, blockedActions,
+    configuration: result.engagement?.configuration, verifiedTenant: Boolean(tenantSlug), canEngage: engagementBaseEligible, isDemoPreview });
   const troubleshooting = result.troubleshooting || [];
   const wineryCoordinates = result.iot?.wineryCoordinates;
   const resolvedOriginCoords = isUsableCoordinate(wineryCoordinates?.lat, wineryCoordinates?.lng)
@@ -790,7 +875,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         : hasCurrentTapCoords
           ? "Fuente reportada"
           : "Sin ubicación";
-  const summaryLocationFriendlyCopy = isDemoPreview
+  const summaryLocationFriendlyCopy = !hasSourceResult
+    ? "No hay coordenadas informadas para esta lectura. Las ciudades del historial o de la red no se atribuyen a este tap."
+    : isDemoPreview
     ? "Esta ubicación pertenece a la simulación y no a un teléfono real."
     : hasConfirmedBrowserLocation
       ? "El teléfono compartió una zona aproximada después del tap y con tu permiso."
@@ -813,7 +900,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     sensorEvidenceKind === "declared_static"
     && (sensorSnapshot?.cellarTemperature || sensorSnapshot?.humidity || sensorSnapshot?.lightExposure || sensorSnapshot?.transitShock),
   );
-  const usesDemoSensorEvidence = isDemoPreview && !hasReportedSensorEvidence && !hasDeclaredSensorEvidence;
+  const usesDemoSensorEvidence = isDemoPreview && !syngentaDemo && !hasReportedSensorEvidence && !hasDeclaredSensorEvidence;
   const hasSensorEvidence = hasReportedSensorEvidence || hasDeclaredSensorEvidence || usesDemoSensorEvidence;
   const sensorEvidenceLabel = hasReportedSensorEvidence
     ? "Evento recibido por API o integración"
@@ -846,16 +933,25 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       shock: dynamicShock,
     },
   };
+  const demoPhotography = valleDemo ? {
+    name: valleDemo.name, brand: valleDemo.brand, region: valleDemo.region, imageUrl: valleDemo.imageUrl,
+    sourceUrl: valleDemo.photoSource, sourceLabel: "Fotografía: Valle Secreto", lot: "MUESTRA-VS-2019",
+  } : syngentaDemo ? {
+    name: syngentaDemo.name, brand: syngentaDemo.brand, region: "", imageUrl: syngentaDemo.imageUrl,
+    sourceUrl: syngentaDemo.photoSource, sourceLabel: syngentaCopy!.photoCredit, lot: syngentaDemo.lot,
+  } : resolveSunDemoPhotography({ isDemoPreview, isDemoLabHandoff, visual: readParam(params, "visual"), vertical: result.product?.vertical || "" });
   const hasDeclaredTastingProfile = Boolean(result.product?.notes || result.product?.tasting_notes || result.product?.maridaje);
-  const usesDemoTastingProfile = isDemoPreview && !hasDeclaredTastingProfile;
+  const usesDemoTastingProfile = isDemoPreview && !demoPhotography && !hasDeclaredTastingProfile;
   const dynamicTastingNotes = result.product?.notes
     || result.product?.tasting_notes
     || (usesDemoTastingProfile ? "Entrada dulce y carnosa, taninos maduros y final persistente." : null);
   const dynamicMaridaje = result.product?.maridaje
     || (usesDemoTastingProfile ? "Carnes asadas, pastas intensas o quesos curados." : null);
-  const livePillLabel = isDemoPreview ? "Muestra demo" : isQrScan ? "QR / SDK" : isFreshHandoff ? "Tap físico activo" : isSnapshotView ? "Consulta segura" : "Tap SUN";
+  const livePillLabel = isDemoPreview ? "Muestra demo" : !hasSourceResult ? "Consulta pendiente" : isQrScan ? "QR / SDK" : isFreshHandoff ? "Tap físico activo" : isSnapshotView ? "Consulta segura" : "Tap SUN";
   const consumerStatus = resolveSunConsumerStatus({
+    availability,
     isDemoPreview,
+    demoSealState: isDemoPreview ? demoScenario : undefined,
     isQrScan,
     isTechnicallyAuthentic,
     isVerifiedClosedState,
@@ -879,8 +975,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const trustScore = Number.isFinite(apiQualityScore)
     ? Math.max(0, Math.min(100, apiQualityScore))
     : null;
-  const lastEventAt = result.provenance?.timelineSummary?.[0]?.at || result.provenance?.lastVerifiedLocation?.at || null;
-  const tapTimeIsoCandidate = result.tapContext?.utcTime || lastEventAt || "";
+  const tapTimeIsoCandidate = result.tapContext?.utcTime || "";
   const localTapTimeIso = Number.isFinite(new Date(tapTimeIsoCandidate).getTime()) ? tapTimeIsoCandidate : "";
   const localTapTimeLabel = localTapTimeIso
     ? fmtDate(localTapTimeIso, result.tapContext?.timezone, locale)
@@ -896,7 +991,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : isTamperRisk || result.status?.tone === "risk"
         ? "sun-status-dot--risk"
         : "sun-status-dot--warn";
-  const pulseClass = isSnapshotView
+  const pulseClass = !hasSourceResult
+    ? "bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.75)]"
+    : isSnapshotView
     ? "bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.75)]"
     : isSunProfileMismatch
     ? "bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]"
@@ -926,19 +1023,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           : trustScore != null
             ? "Score bajo reportado"
             : "Sin score reportado";
-  const reportProblemHref = "/?contact=sales&intent=sun_mobile#contact-modal";
-  const productSectionHref = isAgroDpp ? "#agro-dpp" : "#product-info";
+  const reportContext = {
+    bid, eventId, isDemoPreview,
+    supportToken: result.supportReport?.eventId === eventId ? result.supportReport.token || "" : "",
+  };
+  const reportNavigation = getReportNavigation(reportContext);
+  const hasProtectedTools = Boolean(!isDemoPreview && bid && (uid || eventId));
+  const needsFreshTap = hasSourceResult && (isSnapshotView || isQrScan || isRiskBlocked);
+  const showTapInstructions = needsFreshTap
+    || (reportNavigation.href === "#fresh-tap-required" && (hasSourceResult || hasProtectedTools));
   const consumerActionHref = isAgroDpp ? "#agro-dpp" : "#consumer-choice";
-  const recommendedAction = isFreshCommercialTap
-    ? { label: "Ver ficha y opciones", href: consumerActionHref, helper: rightsPolicy.recommendedNextStep || "No hace falta registrarse para leer la ficha. Contacto, club, garantia y propiedad son pasos opt-in separados." }
-    : isSnapshotView
-      ? { label: "Ver ficha", href: productSectionHref, helper: "Consulta segura: evidencia digital y registros declarados quedan visibles. Acciones sensibles requieren otro tap físico." }
-    : isSunProfileMismatch
-      ? { label: "Avisar a soporte", href: reportProblemHref, helper: "El producto y el lote quedan visibles. Garantia, club o tokenizacion esperan el perfil SUN correcto o el payload del proveedor." }
-    : !isRiskBlocked && isTechnicallyAuthentic
-      ? { label: "Ver detalles de trazabilidad", href: "#geo-trace", helper: "Revisá origen, fuente y consistencia antes de guardar." }
-      : { label: "Reportar y reintentar tap", href: reportProblemHref, helper: "Señal de riesgo alta. Escaneá físicamente de nuevo." };
-  const tenantSlug = String(result.identity?.tenantSlug || "").trim();
   // Browser geolocation is posted through the same-origin BFF. Calling the API
   // origin directly would trigger a JSON CORS preflight and fail closed.
   const telemetryEndpoint = "/api/sun-context";
@@ -961,8 +1055,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : rawLocationSource === "ip_geo" || rawLocationSource === "edge_ip_approx"
         ? "Zona de red · no es GPS"
         : "Ubicación de esta lectura";
-  const summaryLocationDisplay = hasCurrentTapCoords ? tapDisplay : "Sin ubicación registrada";
-  const summaryLocationEvidence = hasCurrentTapCoords
+  const summaryLocationDisplay = valleDemo ? translateSunUiText("Mendoza, Argentina · ejemplo", locale) : hasCurrentTapCoords ? tapDisplay : "Sin ubicación registrada";
+  const summaryLocationEvidence = valleDemo ? translateSunUiText("Punto de ejemplo en Mendoza; no es una lectura física.", locale) : hasCurrentTapCoords
     ? tapLocationPrecisionLabel
     : isDemoPreview
       ? "Sin coordenadas en esta simulación"
@@ -979,7 +1073,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         : hasConfirmedBrowserLocation
           ? "Origen y zona compartida"
           : "Origen y ubicación reportada";
-  const locationSectionDescription = isDemoPreview
+  const locationSectionDescription = valleDemo
+    ? "La viña en Chile y una lectura de ejemplo en Mendoza. Probá tu zona aproximada con permiso, sin crear una lectura real."
+    : !hasSourceResult
+    ? "No hay coordenadas informadas para esta lectura. Las ciudades del historial o de la red no se atribuyen a este tap."
+    : isDemoPreview
     ? "Los puntos y la conexión son simulados y no representan un recorrido físico."
     : !hasCurrentTapCoords
       ? "El mapa muestra únicamente el origen declarado. Esta lectura no informó coordenadas y no se reutiliza una ciudad histórica como ubicación actual."
@@ -998,7 +1096,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       ? {
         label: "Ubicación",
         title: "No compartida en esta lectura",
-        body: "La validación NFC quedó registrada sin coordenadas. Las ciudades del historial o de la red no se atribuyen a este tap.",
+        body: "No hay coordenadas informadas para esta lectura. Las ciudades del historial o de la red no se atribuyen a este tap.",
       }
       : isNetworkEstimatedLocation
         ? {
@@ -1045,11 +1143,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const rewardsHref = localizeHref(result.cta?.rewardsUrl) || withTapQuery("/me/rewards", "rewards");
   const tapMarketplaceHref = localizeHref(result.cta?.marketplaceUrl) || withTapQuery(marketplaceHref, "marketplace");
   const certificateShareToken = String(result.certificate?.shareToken || "").trim();
-  const certificateHref = !isQrScan && /^\d+$/.test(eventId)
+  const certificateHref = !isDemoPreview && !isQrScan && certificateShareToken && /^\d+$/.test(eventId)
     ? `/certificado/${encodeURIComponent(eventId)}${certificateShareToken ? `?share=${encodeURIComponent(certificateShareToken)}` : ""}`
     : "";
   const declaredPromotion = result.engagement?.promotions?.find((promotion) => String(promotion?.title || "").trim());
-  const publishedPromotion: SunPublishedPromotion | null = declaredPromotion
+  const publishedPromotion: SunPublishedPromotion | null = valleDemo || syngentaDemo ? null : declaredPromotion
     ? {
         title: String(declaredPromotion.title || "").trim(),
         description: declaredPromotion.description ? String(declaredPromotion.description) : null,
@@ -1100,7 +1198,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const protectedBannerCopy = isSnapshotView
     ? "Evidencia NFC y trazabilidad declarada visibles. Puntos, club, garantia y tokenizacion quedan protegidos hasta un nuevo tap fisico."
     : isSunProfileMismatch
-      ? "El lote fue detectado como Bodega Balmec, pero la lectura SUN no descifra a un UID autorizado. Hay que corregir claves/layout o registrar el payload fisico del proveedor."
+    ? "El lote fue detectado, pero la lectura SUN no corresponde a una etiqueta autorizada. La marca debe revisar el perfil SUN o el registro del proveedor antes de habilitar acciones protegidas."
     : isReplay
       ? "La URL/SUN ya fue usada. Conservamos la evidencia y pedimos un nuevo tap fisico para acciones comerciales."
       : "Por seguridad, este producto no puede guardarse en la coleccion ni sumar puntos con esta lectura.";
@@ -1148,12 +1246,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     result.condition?.carrier_label ||
     result.technical?.carrierLabel ||
     result.technical?.carrier_label ||
-    carrierLabels[rawCarrierProfileCode] ||
-    (result.status?.tamperSupported || result.tag_tamper?.available
-      ? "NTAG 424 DNA TT"
-      : result.technical?.raw
-        ? "NTAG 424 DNA"
-        : "QR / NFC");
+    carrierLabels[rawCarrierProfileCode] || "Tecnología no informada";
   const isCryptoCarrier = !isQrScan && (
     rawCarrierProfileCode === "ntag424_dna" ||
     rawCarrierProfileCode === "ntag424_dna_tt" ||
@@ -1229,7 +1322,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : tokenBlocked
         ? "Mostramos la evidencia digital disponible, pero el mint queda bloqueado hasta tener un tap fresco y apto."
         : "Si la marca lo habilita y el comprador valida la compra, el producto puede sumar certificado NFT/sandbox, wallet, club o marketplace.";
-  const realReplayDecisionText = isSunProfileMismatch
+  const realReplayDecisionText = !hasSourceResult
+    ? consumerStatus.copy
+    : isSunProfileMismatch
     ? "Producto y lote declarados en plataforma. La activación comercial queda pendiente porque el perfil SUN del batch no coincide con la lectura física registrada."
     : isReplay
       ? "Replay detectado: esta URL SUN ya fue usada. Garantía, rewards y tokenización quedan bloqueados hasta un nuevo tap físico."
@@ -1243,8 +1338,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             ? "Un operador registró una apertura. Esa declaración no reemplaza una lectura criptográfica del sello ni una inspección del envase."
             : isVerifiedOpenedState && isTechnicallyAuthentic
               ? rightsSummary || "Mensaje SUN válido y estado TT abierto reportado. Podés iniciar una validación de compra separada para cuenta, puntos o club."
-              : rightsSummary || "Lectura de control: la evidencia técnica del mensaje NFC sigue disponible, pero algunas acciones comerciales quedan restringidas.";
-  const replayDecisionText = selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.decision, realReplayDecisionText);
+               : rightsSummary || "No pudimos confirmar la identidad digital en esta lectura. Las acciones protegidas siguen sin habilitarse; podés consultar el resultado o avisar a la marca.";
+  const replayDecisionText = selectSunTruthCopy(isDemoPreview, demoTruthCopy.decision, realReplayDecisionText);
   const tokenEvidenceLabel = hasOnChainProof
     ? `On-chain ${tokenNetwork}`
     : tokenPending
@@ -1272,14 +1367,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : Array.isArray(productMedia.gallery_urls)
       ? productMedia.gallery_urls.map((item) => String(item || "").trim()).filter(Boolean)
       : [];
-  // Demo previews resolve their product and brand only from the allowlisted
-  // server-side fixture. Free URL fields must never override that contract.
-  const requestedBrandDisplay = isDemoPreview
-    ? ""
-    : readParam(params, "winery") || readParam(params, "brand") || "";
+  // The API or explicit demo fixture supplies identity; free URL fields cannot
+  // change the brand, media selection or destination of consumer information.
   const assetProfile = resolveProductAssetProfile({
-    tenantSlug: result.tenant?.slug || result.identity?.tenantSlug,
-    brandName: requestedBrandDisplay || result.product?.winery || result.tenant?.name || result.tenant?.slug,
+    tenantSlug,
+    brandName: sunTenantIdentity.brandName,
     productName,
     bid: result.identity?.bid,
     vertical: result.product?.vertical || result.rightsPolicy?.vertical || verticalLabel,
@@ -1294,24 +1386,23 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const productDisplayName = assetProfile.productName || productName;
   const isWineProduct = [result.product?.vertical, result.tenant?.vertical, productDisplayName]
     .some((value) => /\b(wine|vino|malbec|reserva|bodega)\b/i.test(String(value || "")));
-  const showEngagementSuite = engagementBaseEligible && isWineProduct;
-  const normalizedEngagementAllowed = allowedActions.map((action) => String(action).trim().toLowerCase());
-  const normalizedEngagementBlocked = blockedActions.map((action) => String(action).trim().toLowerCase());
-  const hasEngagementAllowList = normalizedEngagementAllowed.some((action) => ["lead", "feedback", "sommelier"].includes(action));
-  const canSubscribeToBrand = engagementBaseEligible
-    && !normalizedEngagementBlocked.includes("lead")
-    && (!hasEngagementAllowList || normalizedEngagementAllowed.includes("lead"));
+  const showEngagementSuite = (engagementBaseEligible || isDemoPreview) && isWineProduct;
+  const canSubscribeToBrand = tenantActions.lead;
   const servicePolicyAvailability = {
-    promotion: !isRiskBlocked,
+    promotion: !isRiskBlocked && (isDemoPreview || tenantActions.state !== "unavailable"),
     purchase: postTapQuickActions.marketplace && !isRiskBlocked,
     subscribe: canSubscribeToBrand && !isRiskBlocked,
     claimOrManage: postTapQuickActions.primary && !isRiskBlocked,
     warranty: postTapQuickActions.warranty && !isRiskBlocked,
   };
-  const consumerBrandName = requestedBrandDisplay || result.product?.winery || result.tenant?.name || result.tenant?.slug || "la marca";
-  const engagementWineryName = consumerBrandName === "la marca" ? "Bodega Premium" : consumerBrandName;
-  const engagementTenantSlug = readParam(params, "tenant") || tenantSlug || "demobodega";
-  const productHeroImageUrl = assetProfile.primaryImageUrl || productImageUrl;
+  const consumerBrandName = sunTenantIdentity.brandName || "la marca";
+  const engagementWineryName = consumerBrandName;
+  const engagementTenantSlug = tenantSlug;
+  // Stock photography belongs to the labelled demo. A real reading shows only
+  // media supplied in its product contract, never a guessed product or vertical.
+  const productHeroImageUrl = isDemoPreview
+    ? assetProfile.primaryImageUrl || productImageUrl
+    : productImageUrl || productGalleryUrls[0] || null;
   const productVisualState = (isReplay || isRiskBlocked)
     ? "blocked"
     : (sealOpened || isVerifiedOpenedState)
@@ -1336,7 +1427,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : trustScore != null
         ? "Lectura de riesgo: no habilitamos acciones sensibles hasta repetir el tap."
         : "Lectura técnica sin score reportado: revisá la evidencia y la política antes de activar beneficios.";
-  const trustCopy = selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.trust, realTrustCopy);
+  const trustCopy = selectSunTruthCopy(isDemoPreview, demoTruthCopy.trust, realTrustCopy);
   const effectiveTrustCopy = isDemoPreview ? trustCopy : !isReplay && !isSnapshotView && rightsSummary ? rightsSummary : trustCopy;
   const rightsModeCards = [
     { label: "Rubro", value: verticalLabel },
@@ -1385,7 +1476,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             ? 5
             : 0;
 
-  const tenantDisplayName = requestedBrandDisplay || result.tenant?.name || result.product?.winery || result.tenant?.slug || result.identity?.tenantSlug || "Bodega Premium";
+  const tenantDisplayName = sunTenantIdentity.brandName || "Marca no informada";
   const publicLotDisplay = String(result.product?.lotLabel || result.identity?.displayLot || "").trim() || null;
   const batchDisplay = publicLotDisplay || (isDemoPreview ? bid || result.identity?.bid || "Batch de muestra" : null);
   const technicalBid = bid || result.identity?.bid || "N/A";
@@ -1404,7 +1495,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         ? "review"
         : "visible";
   const productFirstStatusTitle = isDemoPreview
-    ? SUN_DEMO_COPY.productStatusTitle
+    ? demoTruthCopy.productStatusTitle
     : isQrScan
       ? "Ficha QR del producto"
       : isFreshCommercialTap
@@ -1415,7 +1506,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         ? "Producto visible, acciones protegidas"
         : "Identidad NFC validada";
   const productFirstStatusBody = isDemoPreview
-    ? SUN_DEMO_COPY.productStatusBody
+    ? demoTruthCopy.productStatusBody
     : isQrScan
       ? "Canal de bajo costo para informar, captar leads, medir interes y activar fidelizacion. No prueba autenticidad criptografica NFC ni activa propiedad automaticamente."
       : isFreshCommercialTap
@@ -1436,14 +1527,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     ...(hasConsumerComparableDistance ? [{ label: "Separación lineal", value: distanceDisplay }] : []),
   ].filter((item) => item.value);
   const productFirstBadges = [
-    isDemoPreview ? SUN_DEMO_COPY.productBadge : isQrScan ? "Ficha QR" : "Lectura NFC registrada",
+    isDemoPreview ? demoTruthCopy.productBadge : isQrScan ? "Ficha QR" : "Lectura NFC registrada",
     batchDisplay,
     carrierLabel,
     isQrScan ? "Sin propiedad automatica" : isFreshCommercialTap ? "Ficha abierta" : "Acciones protegidas",
   ].filter(Boolean);
 
-  const friendlyStageTitle = isDemoPreview
-    ? SUN_DEMO_COPY.stageTitle
+  const friendlyStageTitle = !hasSourceResult
+    ? consumerStatus.headline
+    : isDemoPreview
+    ? demoTruthCopy.stageTitle
     : isQrScan
       ? "Ficha publica del producto"
       : isSunProfileMismatch
@@ -1451,14 +1544,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : isManualOpenedState
     ? "Un operador registró una apertura"
     : isRiskBlocked
-    ? "Necesitamos un nuevo tap fisico"
+    ? consumerStatus.headline
     : isSnapshotView
       ? "Consulta segura del producto"
       : isVerifiedOpenedState
         ? "Lectura válida · sello abierto"
         : "Identidad NFC validada";
-  const friendlyStageBody = isDemoPreview
-    ? SUN_DEMO_COPY.stageBody
+  const friendlyStageBody = !hasSourceResult
+    ? consumerStatus.copy
+    : isDemoPreview
+    ? demoTruthCopy.stageBody
     : isQrScan
       ? "Con el QR podés conocer el producto y acceder a las opciones que la marca dejó disponibles. Garantía o titularidad requieren una validación adicional."
       : isSunProfileMismatch
@@ -1466,24 +1561,28 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : isManualOpenedState
     ? "La apertura fue declarada por un operador. No fue detectada automáticamente por el sello; si no la reconocés o el envase está dañado, no uses el producto y avisá para revisión."
     : isRiskBlocked
-    ? "Vemos la prueba, pero no habilitamos garantia, club ni NFT con una lectura sospechosa o repetida."
+    ? consumerStatus.copy
     : isSnapshotView
       ? "La evidencia digital y los datos declarados se pueden revisar. Para activar beneficios sensibles, tocá de nuevo la etiqueta."
       : isVerifiedOpenedState
         ? "La lectura digital es válida y el tag informa sello abierto. Podés leer la ficha; asociar el producto a una cuenta es opcional y separado."
-        : "La lectura es fresca. Primero lees la ficha; si queres, despues dejas contacto o acreditas compra.";
+        : "Podés conocer el producto. Las opciones de la marca requieren sus validaciones y son voluntarias.";
   const primaryPostTapAction = isDemoPreview
-    ? { label: "Ver opciones de muestra", href: "#sun-services", tone: "trace" }
+    ? syngentaCopy
+      ? { label: syngentaCopy.assistantAction, href: "#syngenta-assistant", tone: "trace" }
+    : isDemoLabHandoff
+      ? { label: "Ver opciones de muestra", href: "#sun-services", tone: "trace" }
+      : { label: "Conocer el producto", href: "#product-info", tone: "trace" }
+    : !hasSourceResult
+    ? { label: "Qué puedo hacer", href: "#sun-availability-help", tone: "trace" }
     : isQrScan && isAgroDpp
     ? { label: "Ver pasaporte agro", href: "#agro-dpp", tone: "trace" }
     : isQrScan
     ? { label: "Conocer el producto", href: consumerActionHref, tone: "trace" }
     : isSunProfileMismatch
-    ? { label: "Avisar a soporte", href: reportProblemHref, tone: "trace" }
-    : isManualOpenedState
-      ? { label: "Avisar a la marca", href: reportProblemHref, tone: "risk" }
-    : isFreshCommercialTap && isVerifiedOpenedState
-      ? { label: "Avisar a la marca", href: reportProblemHref, tone: "risk" }
+    ? { ...reportNavigation, tone: "trace" }
+    : isManualOpenedState || (isFreshCommercialTap && isVerifiedOpenedState)
+      ? { ...reportNavigation, tone: "risk" }
       : isFreshCommercialTap
         ? { label: "Ver garantía y beneficios", href: consumerActionHref, tone: "trace" }
     : isSnapshotView
@@ -1491,7 +1590,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         : isRiskBlocked
           ? { label: "Cómo hacer un nuevo toque", href: "#fresh-tap-required", tone: "risk" }
           : { label: "Ver mapa y fuentes", href: "#geo-trace", tone: "trace" };
-  const consumerSignalLabel = isQrScan
+  const consumerSignalLabel = !hasSourceResult
+    ? consumerStatus.label
+    : isQrScan
     ? "Ficha digital disponible"
     : isReplay
       ? "Lectura repetida"
@@ -1511,7 +1612,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : sealOpened
       ? "Apertura detectada"
       : "Estado del sello no disponible";
-  const consumerResultTone = isReplay || isSunProfileMismatch || isTamperRisk
+  const consumerResultTone = !hasSourceResult
+    ? "notice"
+    : isReplay || isSunProfileMismatch || isTamperRisk
     ? "review"
     : isOpenedAttentionState
       ? "opened"
@@ -1520,8 +1623,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : "verified";
   const simpleJourneySteps = [
     {
-      label: isDemoPreview ? SUN_DEMO_COPY.journeyLabel : isQrScan ? "Producto informado" : "Identidad NFC",
-      detail: isDemoPreview ? SUN_DEMO_COPY.journeyDetail : isQrScan ? "QR / SDK" : isSunProfileMismatch ? "Batch detectado" : isTechnicallyAuthentic ? "Mensaje validado" : "En revisión",
+      label: isDemoPreview ? demoTruthCopy.journeyLabel : isQrScan ? "Producto informado" : "Identidad NFC",
+      detail: isDemoPreview ? demoTruthCopy.journeyDetail : isQrScan ? "QR / SDK" : isSunProfileMismatch ? "Batch detectado" : isTechnicallyAuthentic ? "Mensaje validado" : "En revisión",
       state: isQrScan ? "done" : isSunProfileMismatch ? "warn" : isTechnicallyAuthentic ? "done" : "warn",
     },
     {
@@ -1566,28 +1669,44 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       { label: "Coordenadas comparables", ok: hasConsumerComparableDistance },
       { label: trustScore == null ? "Score no reportado" : "Score de calidad informado", ok: trustScore != null && !isRiskBlocked && trustScore >= 65 },
     ];
-  const passportStorySteps = [
+  const passportStorySteps = !hasSourceResult ? [
+    { label: "Consulta", title: consumerStatus.headline, body: consumerStatus.copy },
+  ] : [
     {
       label: "Declaró",
       title: result.product?.region || result.provenance?.origin || "Origen no declarado",
-      body: "La marca cargó el origen declarado, el lote, el producto y sus reglas antes de salir al canal.",
+      body: "La ficha reúne los datos declarados por la empresa. Su publicación no acredita el origen físico ni una fecha de producción.",
     },
     tapLocationStoryStep,
     {
-      label: isDemoPreview ? SUN_DEMO_COPY.passportEventLabel : isQrScan ? "Se consultó" : "Se analizó",
-      title: isDemoPreview ? SUN_DEMO_COPY.passportEventTitle : isQrScan ? "Ficha QR abierta" : isTechnicallyAuthentic ? "Identidad NFC validada" : "Lectura en revisión",
-      body: isDemoPreview ? SUN_DEMO_COPY.passportEventBody : isQrScan ? "La marca recibe telemetría, ubicación aproximada y señales de interés sin exigir registro." : isTechnicallyAuthentic ? "El mensaje del chip y la política del tenant sostienen el resultado técnico; no certifican el contenido físico." : "El sistema conserva evidencia, pero protege acciones sensibles.",
+      label: isDemoPreview ? demoTruthCopy.passportEventLabel : isQrScan ? "Se consultó" : "Se analizó",
+      title: isDemoPreview ? demoTruthCopy.passportEventTitle : isQrScan ? "Ficha QR abierta" : isTechnicallyAuthentic ? "Identidad NFC validada" : "Lectura en revisión",
+      body: isDemoPreview ? demoTruthCopy.passportEventBody : isQrScan ? "La consulta permite leer la ficha publicada. Compartir ubicación o datos de contacto requiere una acción separada." : isTechnicallyAuthentic ? "El mensaje del chip y la política del tenant sostienen el resultado técnico; no certifican el contenido físico." : "El sistema conserva evidencia, pero protege acciones sensibles.",
     },
     {
       label: "Ahora",
-      title: isDemoPreview ? SUN_DEMO_COPY.passportNowTitle : isQrScan ? "Siguiente paso opcional" : isFreshCommercialTap ? "Ficha publica abierta" : "Acciones protegidas",
-      body: isDemoPreview ? SUN_DEMO_COPY.passportNowBody : isQrScan ? "Si la persona compró, puede validar la compra o usar el NFC seguro. Si sólo está mirando en góndola, puede informarse sin reclamar nada." : isFreshCommercialTap ? "El lector puede informarse sin registrarse. Si compró, activa garantía o beneficios mediante una validación separada." : "Repetí el tap físico para activar garantía, beneficios o certificado.",
+      title: isDemoPreview ? demoTruthCopy.passportNowTitle : isQrScan ? "Siguiente paso opcional" : isFreshCommercialTap ? "Ficha publica abierta" : "Acciones protegidas",
+      body: isDemoPreview ? demoTruthCopy.passportNowBody : isQrScan ? "Si la persona compró, puede validar la compra o usar el NFC seguro. Si sólo está mirando en góndola, puede informarse sin reclamar nada." : isFreshCommercialTap ? "El lector puede informarse sin registrarse. Si compró, activa garantía o beneficios mediante una validación separada." : "Podés consultar la evidencia disponible. Las acciones protegidas requieren una lectura NFC nueva y sus validaciones correspondientes.",
     },
   ];
 
+  const evidenceResources = hasSourceResult ? <PassportEvidenceResources
+    mode={isDemoPreview ? "demo" : isQrScan ? "qr" : isSnapshotView ? "historical" : isFreshCommercialTap ? "fresh" : "unknown"}
+    carrierCode={rawCarrierProfileCode}
+    occurredAt={result.tapContext?.utcTime}
+    eventReference={eventId}
+    statusLabel={consumerStatus.identityLabel}
+    certificateHref={certificateHref}
+    technicalSheetHref={agroProfile?.technicalSheetUrl}
+    safetySheetHref={agroProfile?.safetySheetUrl}
+    currentEditorial={result.currentEditorial}
+    showProductNotices={!isDemoPreview && result.ok === true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}
+  /> : null;
 
   return (
     <SunLocaleProvider initialLocale={locale}>
+    <SunLocationProvider key={`${bid}:${eventId}:${telemetryReadCounter}`}>
+    <ProductNoticeProvider key={`${tenantSlug}:${bid}`} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}>
     <main className="sun-tap-experience relative flex min-h-screen flex-col items-center overflow-x-clip bg-[#060813] px-4 pb-[calc(env(safe-area-inset-bottom)+8.5rem)] pt-4 font-sans text-slate-100 sm:pt-8">
       <FreshHandoffUrlCleaner enabled={Boolean(isFreshHandoff && freshToken)} />
       <WineExperienceEvents
@@ -1622,17 +1741,19 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       <div className="absolute -top-40 -left-40 w-80 h-80 bg-violet-600/10 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute top-1/2 -right-40 w-96 h-96 bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="sun-tap-shell w-full max-w-[430px] z-10 v3-space-y-5 mx-auto">
+      <div className={`${passportStyles.passport} sun-tap-shell w-full max-w-[430px] z-10 v3-space-y-5 mx-auto`} data-demo-profile={syngentaDemo ? "syngenta" : undefined}>
         
         <SunPassportHeader
           isQrScan={isQrScan}
           livePillLabel={livePillLabel}
           pulseClass={pulseClass}
         />
+        <ProductNotices tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
 
         {demoLabReturnHref ? (
           <Link
             href={demoLabReturnHref}
+            prefetch={false}
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-cyan-300/20 bg-cyan-500/10 px-4 text-xs font-black text-cyan-100 transition hover:border-cyan-200/40 hover:bg-cyan-400/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -1640,11 +1761,13 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </Link>
         ) : null}
 
-        <SunSectionNav variant={isAgroDpp ? "agro" : "default"} />
+        {isAgroDpp ? <SunSectionNav variant="agro" /> : null}
 
+        {isAgroDpp ? <PassportEssentialSignals identityLabel={consumerStatus.identityLabel} sealLabel={consumerStatus.sealLabel} tone={consumerStatus.tone} carrierCode={rawCarrierProfileCode} isQr={isQrScan} isDemo={isDemoPreview} isHistorical={isSnapshotView}/> : null}
         {isAgroDpp && agroProfile ? (
           <AgroDppExperience
             profile={agroProfile}
+            reportNavigation={reportNavigation}
             bid={bid}
             eventId={eventId}
             freshToken={freshToken}
@@ -1659,16 +1782,17 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             isQr={isQrScan}
             isFreshTap={isFreshCommercialTap}
             timeline={result.provenance?.timelineSummary || []}
+            resources={evidenceResources}
           />
         ) : null}
 
-        {!isAgroDpp ? <>
-        {/* 1. First-tap summary: product first, then a compact truthful result. */}
+        {/* Product and reading outcome come before the demo controls. */}
+        {!isAgroDpp ? (
         <section
           id="sun-summary"
+          aria-labelledby="sun-summary-product-title"
           className="sun-summary-panel scroll-mt-24 relative overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 p-3 shadow-2xl backdrop-blur-2xl sm:p-4"
         >
-          <div className="pointer-events-none absolute right-0 top-0 h-32 w-32 rounded-full bg-cyan-500 opacity-10 blur-[60px]" />
 
           <div className="relative z-10 v3-space-y-2.5">
             <div
@@ -1677,29 +1801,18 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             >
               <div className="sun-summary-product__visual relative h-28 overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_34%,rgba(34,211,238,0.18),transparent_54%),rgba(2,6,23,0.62)] shadow-inner">
                 {productHeroImageUrl ? (
-                  <img
+                  <SunProductImage
                     src={productHeroImageUrl}
                     alt={productDisplayName}
                     className="h-full w-full object-contain p-1.5 drop-shadow-[0_12px_18px_rgba(0,0,0,0.42)]"
-                    loading="eager"
-                    fetchPriority="high"
+                    zoomable
+                    priority
                   />
                 ) : (
                   <div className="sun-summary-product-stage h-full w-full" aria-label={`Vista del producto ${productDisplayName}`}>
-                    <SunProductHeroStage
-                      kind={productVisualKind}
-                      productName={productDisplayName}
-                      imageUrl={productHeroImageUrl}
-                      originDisplay={originDisplay}
-                      tapDisplay={tapDisplay}
-                      distanceDisplay={distanceDisplay}
-                      state={productVisualState}
-                      originLat={wineryPoint[0]?.lat}
-                      originLng={wineryPoint[0]?.lng}
-                      tapLat={currentTapPoint[0]?.lat}
-                      tapLng={currentTapPoint[0]?.lng}
-                      isDemoPreview={isDemoPreview}
-                    />
+                    <div data-testid="sun-product-placeholder" className="grid h-full w-full place-items-center text-cyan-300">
+                      <Package className="h-12 w-12" aria-hidden="true"/><span className="sr-only">Imagen no informada</span>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1713,24 +1826,24 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 <p data-sun-server-evidence="true" className="mt-2 text-[9px] font-black uppercase tracking-[0.18em] text-cyan-300">
                   {tenantDisplayName}
                 </p>
-                <h1 data-sun-server-evidence="true" className="sun-summary-product__title mt-1 break-words text-[21px] font-black leading-[1.02] tracking-tight text-white">
+                <h1 id="sun-summary-product-title" data-sun-server-evidence="true" className="sun-summary-product__title mt-1 break-words text-[21px] font-black leading-[1.02] tracking-tight text-white">
                   {productDisplayName}
                 </h1>
                 <p data-sun-server-evidence="true" className="mt-1 break-words text-[10px] leading-4 text-slate-400">
                   {productLine || verticalLabel}
                 </p>
-                {batchDisplay ? (
-                  <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/45 px-2 py-1 text-[9px] font-bold text-slate-300">
-                    <span>{isDemoPreview ? "Batch de muestra" : "Lote"}</span>
-                    <span aria-hidden="true">·</span>
-                    <span data-sun-server-evidence="true">{batchDisplay}</span>
-                  </span>
-                ) : null}
+
               </div>
             </div>
 
             <div
               data-testid="sun-summary-status"
+              data-availability={availability}
+              data-status-tone={consumerStatus.tone}
+              data-demo-scenario={isDemoPreview ? demoScenario : undefined}
+              data-demo-product-state={isDemoPreview ? result.status?.productState : undefined}
+              data-demo-tamper-state={isDemoPreview ? result.status?.tamperStatus : undefined}
+              data-demo-protected-actions={isDemoPreview && demoScenario === "invalid" ? "blocked" : undefined}
               className={`sun-summary-status rounded-2xl border border-l-4 p-3.5 ${
                 consumerStatus.tone === "closed"
                   ? "border-emerald-300/25 border-l-emerald-400 bg-emerald-500/[0.07]"
@@ -1755,12 +1868,14 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                     ? <PackageCheck className="h-5 w-5" strokeWidth={2} />
                     : consumerStatus.tone === "opened"
                       ? <PackageOpen className="h-5 w-5" strokeWidth={2} />
-                      : consumerStatus.tone === "verified" || consumerStatus.tone === "info"
+                      : consumerStatus.tone === "info"
+                        ? <Info className="h-5 w-5" strokeWidth={2} />
+                      : consumerStatus.tone === "verified"
                         ? <ShieldCheck className="h-5 w-5" strokeWidth={2} />
                         : <ShieldAlert className="h-5 w-5" strokeWidth={2} />}
                 </span>
                 <div className="min-w-0">
-                  <span className={`block text-[10px] font-black uppercase tracking-[0.13em] ${
+                  <span className={`sr-only ${
                     consumerStatus.tone === "closed"
                       ? "text-emerald-300"
                       : consumerStatus.tone === "opened" || consumerStatus.tone === "review"
@@ -1779,30 +1894,58 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               <p className="sun-summary-status__copy mt-2.5 text-[11px] leading-[1.55] text-slate-300">
                 {consumerStatus.copy}
               </p>
+              {isManualOpenedState ? <aside data-testid="sun-summary-manual-opening" className={passportStyles.manualOpening}>
+                <strong>Un operador registró una apertura</strong>
+                <p>{friendlyStageBody}</p>
+              </aside> : null}
             </div>
 
-            <dl
-              data-testid="sun-summary-facts"
-              className="grid grid-cols-3 divide-x divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-slate-950/35 px-1 py-2 text-center"
-            >
-              <div className="min-w-0 px-1.5">
-                <dt className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Identidad</dt>
-                <dd className={`mt-0.5 break-words text-[10px] font-bold leading-4 ${consumerStatus.tone === "risk" ? "text-rose-200" : "text-emerald-300"}`}>{consumerStatus.identityLabel}</dd>
-              </div>
-              <div className="min-w-0 px-1.5">
-                <dt className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Sello</dt>
-                <dd className={`mt-0.5 break-words text-[10px] font-bold leading-4 ${consumerStatus.tone === "closed" ? "text-emerald-300" : consumerStatus.tone === "opened" || consumerStatus.tone === "review" ? "text-amber-200" : "text-slate-300"}`}>{consumerStatus.sealLabel}</dd>
-              </div>
-              <div className="min-w-0 px-1.5">
-                <dt className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Servicios</dt>
-                <dd className={`mt-0.5 break-words text-[10px] font-bold leading-4 ${isRiskBlocked || !isFreshCommercialTap ? "text-amber-200" : "text-cyan-200"}`}>{consumerServicesLabel}</dd>
-              </div>
-            </dl>
+            {canRequestBrowserLocation && !hasConfirmedBrowserLocation ? <SunLocationQuickAction /> : null}
 
+            <div data-testid="sun-summary-actions" className="sun-summary-actions flex flex-col gap-1">
+              <a
+                href={primaryPostTapAction.href}
+                data-testid="sun-summary-primary"
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl bg-white px-2.5 text-center text-[11px] font-black leading-tight text-slate-950 shadow-[0_8px_24px_rgba(255,255,255,0.08)] transition hover:bg-cyan-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                {primaryPostTapAction.label}
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+              </a>
+              <a
+                href={!hasSourceResult ? "/demo-lab" : !isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
+                  ? "#sun-condition"
+                  : "#sun-origin"}
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-cyan-300/25 bg-cyan-500/10 px-2 text-center text-[10px] font-black leading-tight text-cyan-100 transition hover:bg-cyan-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                {!hasSourceResult ? "Explorar una demostración" : !isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
+                  ? "Entender apertura"
+                  : syngentaCopy?.originAction || "Ver origen y mapa"}
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+              </a>
+            </div>
+
+            <details className={passportStyles.summaryDetails} data-testid="sun-summary-evidence">
+              <summary><ShieldCheck className="h-4 w-4" aria-hidden="true"/><span>Qué informa esta lectura</span><ChevronDown className="h-4 w-4" aria-hidden="true"/></summary>
+              <div className={passportStyles.summaryDetailsBody}>
+                {batchDisplay ? (
+                  <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/45 px-2 py-1 text-[9px] font-bold text-slate-300">
+                    <span>{isDemoPreview ? "Batch de muestra" : "Lote"}</span>
+                    <span aria-hidden="true">·</span>
+                    <span data-sun-server-evidence="true">{batchDisplay}</span>
+                  </span>
+                ) : null}
+            <PassportEssentialSignals identityLabel={consumerStatus.identityLabel} sealLabel={consumerStatus.sealLabel} tone={consumerStatus.tone} carrierCode={rawCarrierProfileCode} isQr={isQrScan} isDemo={isDemoPreview} isHistorical={isSnapshotView}/>
+              </div>
+            </details>
+
+            <details className={passportStyles.summaryDetails} data-testid="sun-summary-location-disclosure">
+              <summary><MapPin className="h-4 w-4" aria-hidden="true"/><span>Ubicación y horario</span><ChevronDown className="h-4 w-4" aria-hidden="true"/></summary>
+              <div className={passportStyles.summaryDetailsBody}>
             <div
               data-testid="sun-summary-location"
               className="sun-summary-location rounded-2xl border border-cyan-300/15 bg-slate-950/45 p-3 text-left shadow-inner"
             >
+              <SunLocationSummary>
               <div className="flex items-start gap-2.5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-500/10 text-cyan-200" aria-hidden="true">
                   <MapPin className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -1825,112 +1968,162 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 </div>
               </div>
               {canRequestBrowserLocation && !hasConfirmedBrowserLocation ? (
-                <a
-                  data-testid="sun-location-consent-cta"
-                  href="#tap-location-consent"
-                  className="mt-2.5 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-3 text-[10px] font-black text-cyan-100 transition hover:bg-cyan-400/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300"
-                >
-                  <span>Compartir ubicación aproximada del teléfono</span>
-                  <span className="rounded-full bg-slate-950/40 px-2 py-1 text-[8px] uppercase tracking-[0.1em] text-cyan-200">Opcional · con permiso</span>
-                </a>
+                <a href="#share-phone-location" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/20 px-3 py-2 text-sm font-bold text-cyan-100">Compartir ubicación del teléfono ↑</a>
               ) : null}
               <details className="sun-summary-location-details mt-2 border-t border-white/5 pt-2 text-[9px] text-slate-400">
                 <summary className="min-h-8 cursor-pointer list-none py-1.5 font-bold text-slate-300 marker:hidden">
                   Ver fuente y horario
                 </summary>
                 <div className="v3-space-y-1 pb-1 leading-4">
-                  <p className="break-words"><span className="font-bold text-slate-500">Fuente / precisión:</span> <span data-sun-server-evidence="true">{summaryLocationEvidence}</span></p>
-                  <p className="break-words"><span className="font-bold text-slate-500">Hora del tap:</span> <span data-sun-datetime={localTapTimeIso || undefined} data-sun-time-zone={result.tapContext?.timezone || undefined} data-sun-server-evidence={(!localTapTimeIso).toString()}>{summaryLocationTime}</span></p>
+                  <p className="break-words"><span className="font-bold text-slate-400">Fuente / precisión:</span> <span data-sun-server-evidence="true">{summaryLocationEvidence}</span></p>
+                  <p className="break-words"><span className="font-bold text-slate-400">Hora del tap:</span> <span data-sun-datetime={localTapTimeIso || undefined} data-sun-time-zone={result.tapContext?.timezone || undefined} data-sun-server-evidence={Boolean(!localTapTimeIso && localTapTimeLabel).toString()}>{summaryLocationTime}</span></p>
                   <p>Este resultado corresponde únicamente a este tag y esta lectura.</p>
                 </div>
               </details>
+              </SunLocationSummary>
             </div>
+              </div>
+            </details>
 
-            <div data-testid="sun-summary-actions" className="sun-summary-actions grid grid-cols-2 gap-2">
-              <a
-                href="#product-info"
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl bg-white px-2.5 text-center text-[11px] font-black leading-tight text-slate-950 shadow-[0_8px_24px_rgba(255,255,255,0.08)] transition hover:bg-cyan-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-              >
-                Ver producto
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-              </a>
-              <a
-                href={!isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
-                  ? "#sun-condition"
-                  : "#sun-origin"}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-cyan-300/25 bg-cyan-500/10 px-2 text-center text-[10px] font-black leading-tight text-cyan-100 transition hover:bg-cyan-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-              >
-                {!isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
-                  ? "Entender apertura"
-                  : "Ver origen y mapa"}
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-              </a>
-            </div>
+            {!isDemoPreview && <ConsumerPassportLink href={isFreshCommercialTap && freshToken ? withTapQuery("/me/products","products") : "/me/products"} eventId={eventId} freshToken={isFreshCommercialTap ? freshToken : ""} />}
           </div>
         </section>
+        ) : null}
 
-        {/* 2. Premium Product Profile Card */}
-        <section id="product-info" className="rounded-3xl border border-white/5 bg-slate-950 p-5 shadow-xl relative overflow-hidden">
+        {isDemoPreview && (valleDemo || syngentaDemo || (isDemoLabHandoff && ["agrochem", "fragrance", "perfume"].includes(readParam(params, "profile")))) ? (
+          <SunDemoScenarioSelector profile={valleDemo ? "valle-secreto" : syngentaDemo ? "syngenta" : readParam(params, "profile") as "agrochem" | "fragrance" | "perfume"} scenario={demoScenario} />
+        ) : null}
+
+        {!isAgroDpp ? <>
+        {/* 2. Product photo and producer content, followed by optional reading data. */}
+        <section id="product-info" aria-labelledby="sun-product-title" className={`${passportStyles.productProfile} rounded-3xl border border-white/5 bg-slate-950 p-5 shadow-xl relative overflow-hidden`}>
           <div className="flex flex-col items-center">
 
-            {/* Floating Premium Image */}
-            <div className="w-full h-64 relative mb-4 rounded-2xl overflow-hidden bg-slate-900/30 flex items-center justify-center">
+            {!syngentaDemo ? <div className={passportStyles.productMedia}>
               {productHeroImageUrl ? (
-                <img
+                <SunProductImage
                   src={productHeroImageUrl}
                   alt={productDisplayName}
-                  decoding="async"
-                  fetchPriority="high"
+                  zoomable
                 />
               ) : (
                 <Package aria-hidden="true" />
               )}
-              <span>{isDemoPreview ? "Perfil de muestra" : "Perfil oficial del piloto"}</span>
-            </div>
+              <span>{isDemoPreview ? "Perfil de muestra" : productHeroImageUrl ? "Imagen informada por la marca" : "Imagen no informada"}</span>
+            </div> : null}
+
+            {demoPhotography ? <a data-testid="sun-demo-photo-source" href={demoPhotography.sourceUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={passportStyles.photoCredit}>
+              {syngentaCopy?.photoCredit || translateSunUiText(`${demoPhotography.sourceLabel} · Referencia visual`, locale)}
+            </a> : null}
 
             <div className="text-center w-full">
               <span data-sun-server-evidence="true" className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-400">
                 {tenantDisplayName}
               </span>
-              <h2 data-sun-server-evidence="true" className="text-2xl font-black text-white leading-tight mt-1 tracking-tight">
-                {productDisplayName}
+              <h2 id="sun-product-title" data-sun-server-evidence="true" className={`${syngentaDemo ? passportStyles.syngentaProfileTitle : passportStyles.productTitle} mt-1`}>
+                {syngentaCopy?.productStatusTitle || productDisplayName}
               </h2>
               <p data-sun-server-evidence="true" className="text-xs text-slate-400 mt-1 leading-normal">
                 {productLine || verticalLabel}
               </p>
             </div>
 
+          </div>
+
+          {/* Wine content uses producer data, or explicitly labelled Demo Lab fixtures. */}
+          {isWineProduct && !demoPhotography && (
+            <div
+              className="bg-slate-950/40 rounded-2xl border border-white/5 p-4 text-xs v3-space-y-4"
+              data-sun-experience-impression={dynamicTastingNotes ? "TECHNICAL_SHEET_VIEWED" : undefined}
+              data-sun-experience-placement="producer_product_sheet"
+              data-sun-experience-interaction="sensory_sheet_visible"
+            >
+              <div className="v3-space-y-1">
+                <span className="block text-[8px] leading-4 uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Ficha sensorial del productor</span>
+                {dynamicTastingNotes ? (
+                  <p data-sun-server-evidence="true" className="text-slate-300 italic">“{dynamicTastingNotes}”</p>
+                ) : (
+                  <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">La marca todavía no cargó una ficha sensorial para este producto.</p>
+                )}
+                {dynamicMaridaje && (
+                  <p className="pt-1 text-[10px] font-medium text-amber-300">Maridaje sugerido: <span data-sun-server-evidence="true">{dynamicMaridaje}</span></p>
+                )}
+              </div>
+
+              {isDemoPreview && (
+                <div className="v3-space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+                  <p className="text-[10px] font-semibold leading-relaxed text-amber-200">
+                    Datos simulados del Demo Lab. El perfil y las distinciones siguientes ilustran el formato; no son certificaciones reales.
+                  </p>
+                  <div className="v3-space-y-2.5 border-t border-amber-500/10 pt-3">
+                    <span className="block text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Perfil sensorial simulado</span>
+                    {[
+                      { label: "Cuerpo / Intensidad", val: 85, desc: "Intenso y estructurado" },
+                      { label: "Taninos", val: 70, desc: "Sedosos y redondos" },
+                      { label: "Acidez", val: 60, desc: "Fresca y equilibrada" },
+                      { label: "Roble", val: 75, desc: "Crianza de ejemplo" },
+                      { label: "Fruta negra", val: 90, desc: "Mora y ciruela madura" },
+                    ].map((attr) => (
+                      <div key={attr.label} className="v3-space-y-1">
+                        <div className="flex justify-between gap-3 text-[10px] font-medium text-slate-300">
+                          <span>{attr.label}</span>
+                          <span className="text-right text-[9px] text-slate-600 dark:text-slate-300">{attr.desc}</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full border border-white/5 bg-slate-950">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-amber-600 to-amber-400"
+                            style={{ width: `${attr.val}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="border-t border-amber-500/10 pt-3">
+                    <span className="block text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Distinciones ilustrativas</span>
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                      {["Puntaje demo", "Premio simulado", "Origen de ejemplo"].map((label) => (
+                        <span key={label} className="rounded-xl border border-amber-500/20 bg-slate-950/40 p-2 text-[8px] font-bold uppercase tracking-wide text-amber-200">
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <details className={passportStyles.profileDetails} data-testid="sun-product-reading-details">
+            <summary>Ficha y datos de esta lectura<ChevronDown className="h-4 w-4" aria-hidden="true"/></summary>
             {/* Spec grid for fast reading */}
-            <div className="w-full mt-5 bg-slate-900/40 rounded-2xl border border-white/5 p-4 grid grid-cols-2 gap-3 text-left">
+            <div className={`${passportStyles.productSpecs} w-full mt-5 bg-slate-900/40 rounded-2xl border border-white/5 p-4 grid grid-cols-2 gap-3 text-left`}>
               <div>
-                <span className="text-[9px] uppercase text-slate-500 block">Lote comercial</span>
+                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Lote comercial</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{batchDisplay || "No informado"}</span>
               </div>
               <div>
-                <span className="text-[9px] uppercase text-slate-500 block">UID del Tag</span>
+                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">UID del Tag</span>
                 <span data-sun-server-evidence="true" className="text-xs font-mono text-slate-200 mt-0.5 block">{visibleUid}</span>
               </div>
               <div className="border-t border-white/5 pt-2.5">
-                <span className="text-[9px] uppercase text-slate-500 block">Origen declarado</span>
+                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Origen declarado</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{originDisplay}</span>
               </div>
               <div className="border-t border-white/5 pt-2.5">
-                <span className="text-[9px] uppercase text-slate-500 block">Lectura</span>
+                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Lectura</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{tapDisplay}</span>
               </div>
             </div>
-          </div>
-
           <div className="sun-result-card__intro">
             <div className="sun-result-card__icon" aria-hidden="true">
-              {isReplay ? <RotateCcw /> : isRiskBlocked || isOpenedAttentionState ? <AlertTriangle /> : <ShieldCheck />}
+              {!hasSourceResult ? <Info /> : isReplay ? <RotateCcw /> : isRiskBlocked || isOpenedAttentionState ? <AlertTriangle /> : <ShieldCheck />}
             </div>
             <div>
               {isDemoPreview && (
                 <span className="sun-result-card__demo">{SUN_DEMO_BADGE}</span>
               )}
               <span className="sun-result-card__eyebrow">{consumerSignalLabel}</span>
-              <h1 id="sun-result-title" className="brand-editorial-gradient">{friendlyStageTitle}</h1>
+              <h2 id="sun-result-title" className={passportStyles.resultTitle}>{friendlyStageTitle}</h2>
               <p>{friendlyStageBody}</p>
             </div>
           </div>
@@ -1946,18 +2139,20 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             </li>
             <li>
               <span>03</span>
-              <div><small>Lectura</small><strong data-sun-datetime={localTapTimeIso || undefined} data-sun-time-zone={result.tapContext?.timezone || undefined} data-sun-server-evidence={(!localTapTimeIso).toString()}>{localTapTimeLabel || "Registrada ahora"}</strong></div>
+              <div><small>Lectura</small><strong data-sun-datetime={localTapTimeIso || undefined} data-sun-time-zone={result.tapContext?.timezone || undefined} data-sun-server-evidence={Boolean(!localTapTimeIso && localTapTimeLabel).toString()}>{localTapTimeLabel || "Hora no registrada"}</strong></div>
             </li>
           </ol>
 
-          <a className="sun-result-card__primary" href={primaryPostTapAction.href}>
-            {primaryPostTapAction.label}
-            {primaryPostTapAction.href === reportProblemHref
+          </details>
+
+          <a className="sun-result-card__primary" href={isDemoPreview ? "#sun-services" : primaryPostTapAction.href}>
+            {isDemoPreview ? "Ver opciones de muestra" : primaryPostTapAction.label}
+            {primaryPostTapAction.href === "#report-problem"
               ? <MessageCircle aria-hidden="true" />
               : <ArrowDown aria-hidden="true" />}
           </a>
 
-          <details className="sun-result-card__details">
+          {hasSourceResult ? <details className="sun-result-card__details">
             <summary>Ver controles de esta lectura</summary>
             <div className="sun-result-card__controls">
               <div><span>Etiqueta</span><strong>{consumerSignalLabel}</strong></div>
@@ -1978,33 +2173,41 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             </p>
             <p>{replayDecisionText}</p>
             <small>{consumerStatus.headline} · {consumerStatus.label}</small>
-          </details>
+          </details> : null}
         </section>
+
+        <SunSectionNav variant="default" />
+
+        {evidenceResources}
 
         </> : null}
 
         {/* 3. A real geographic map: declared origin and this tap, without inferred routes. */}
         <section
           id="sun-origin"
-          className="scroll-mt-24 v3-space-y-4 rounded-3xl border border-white/5 bg-slate-900/30 p-4 shadow-lg backdrop-blur-md sm:p-5 md:relative md:left-1/2 md:w-[min(1100px,calc(100vw-3rem))] md:-translate-x-1/2 md:p-6"
-          aria-labelledby="sun-origin-title"
+          className={syngentaDemo ? "scroll-mt-24" : "scroll-mt-24 v3-space-y-4 rounded-3xl border border-white/5 bg-slate-900/30 p-4 shadow-lg backdrop-blur-md sm:p-5 md:relative md:left-1/2 md:w-[min(1100px,calc(100vw-3rem))] md:-translate-x-1/2 md:p-6"}
+          aria-labelledby={syngentaDemo ? undefined : "sun-origin-title"}
+          aria-label={syngentaCopy?.originLabel}
         >
+          {syngentaDemo ? <SyngentaDemoOrigin locale={locale} /> : <>
+          <SunLocationOriginHeading titleClassName={passportStyles.originTitle}>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="max-w-2xl">
               <span className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-400">Mapa del pasaporte</span>
-              <h3 id="sun-origin-title" className="mt-1 text-lg font-black text-white sm:text-xl">{locationSectionTitle}</h3>
+              <h2 id="sun-origin-title" className={`${passportStyles.originTitle} mt-1 text-white`}>{locationSectionTitle}</h2>
               <p className="mt-1 text-xs leading-5 text-slate-400">{locationSectionDescription}</p>
             </div>
             <div className="flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[0.08em]">
               <span className="rounded-full border border-emerald-300/15 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">Origen informado</span>
               <span className="rounded-full border border-cyan-300/15 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">{summaryLocationSourceBadge}</span>
               {hasConsumerComparableDistance
-                ? <span className="rounded-full border border-white/10 bg-slate-950/60 px-3 py-1.5 text-slate-300">{distanceDisplay} lineales</span>
+                ? <span className="rounded-full border border-white/10 bg-slate-950/60 px-3 py-1.5 text-slate-300">{`${distanceDisplay} lineales`}</span>
                 : null}
             </div>
           </div>
+          </SunLocationOriginHeading>
 
-          <SunLocationExperience
+          {valleDemo ? <ValleSecretoDemoMap /> : <SunLocationExperience
             origin={wineryPoint[0] ? {
                 id: `origin-${uid || eventId || bid || "public"}`,
                 lat: wineryPoint[0].lat,
@@ -2047,9 +2250,15 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               readCounter: telemetryReadCounter,
               contextStatus: result.status?.code || null,
             }}
-          />
+          />}
+          </>}
         </section>
 
+          {syngentaCopy ? <section id="sun-condition" aria-labelledby="syngenta-demo-condition-title" className={`${passportStyles.productProfile} scroll-mt-24 rounded-2xl p-4`}>
+            <h2 id="syngenta-demo-condition-title" className="text-lg font-bold text-white">{syngentaCopy.conditionTitle}</h2>
+            <p className="mt-2 text-sm font-semibold text-slate-200">{syngentaCopy.state}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-300">{syngentaCopy.conditionBody}</p>
+          </section> : (
           <section id="sun-condition" className="scroll-mt-24 v3-space-y-3 rounded-2xl border border-white/5 bg-slate-950/35 p-4" aria-labelledby="sun-condition-title">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -2066,23 +2275,23 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             <div className="bg-gradient-to-br from-slate-950 to-slate-900/90 rounded-2xl border border-white/5 p-4 v3-space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <span className="block text-[8px] uppercase tracking-wider text-amber-300 font-bold">Datos ambientales del producto</span>
+                  <span className="block text-xs uppercase tracking-wider text-amber-300 font-bold">Condiciones de conservación</span>
                   <span className="text-xs font-bold text-slate-200 mt-0.5 block">
                     {hasReportedSensorEvidence ? "Ultima lectura reportada" : hasDeclaredSensorEvidence ? "Ficha del lote · no es lectura en vivo" : "Muestra demo · no es lectura en vivo"}
                   </span>
-                  <span className="mt-1 block text-[9px] text-slate-500">{sensorEvidenceLabel}</span>
+                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{sensorEvidenceLabel}</span>
                 </div>
-                <span className={`rounded-full border px-2 py-0.5 text-[9px] font-bold ${usesDemoSensorEvidence ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : hasDeclaredSensorEvidence ? "border-violet-500/30 bg-violet-500/10 text-violet-200" : "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"}`}>
+                <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${usesDemoSensorEvidence ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : hasDeclaredSensorEvidence ? "border-violet-500/30 bg-violet-500/10 text-violet-200" : "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"}`}>
                   {sensorEvidenceBadge}
                 </span>
               </div>
-              <dl className="grid gap-2 rounded-xl border border-white/5 bg-slate-950/45 p-3 text-[9px] sm:grid-cols-3">
+              <dl className="grid gap-2 rounded-xl border border-white/5 bg-slate-950/45 p-3 text-xs sm:grid-cols-3">
                 <div className="min-w-0">
-                  <dt className="font-bold uppercase tracking-wider text-slate-500">Fuente</dt>
+                  <dt className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Fuente</dt>
                   <dd data-sun-server-evidence="true" className="mt-1 break-words font-semibold text-slate-200">{sensorSource || "No informada"}</dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="font-bold uppercase tracking-wider text-slate-500">Observada</dt>
+                  <dt className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Observada</dt>
                   <dd
                     data-sun-datetime={sensorObservedAt || undefined}
                     data-sun-time-zone={result.tapContext?.timezone || undefined}
@@ -2092,7 +2301,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="font-bold uppercase tracking-wider text-slate-500">Modo</dt>
+                  <dt className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Modo</dt>
                   <dd data-sun-server-evidence={(!usesDemoSensorEvidence).toString()} className="mt-1 break-words font-semibold text-slate-200">{sensorMode}</dd>
                 </div>
               </dl>
@@ -2104,23 +2313,23 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   { label: "Impacto", value: dynamicShock },
                 ].map((metric) => (
                   <div key={metric.label} className="rounded-xl border border-white/5 bg-slate-950/60 p-3">
-                    <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-500">{metric.label}</span>
-                    <span data-sun-server-evidence={(!usesDemoSensorEvidence).toString()} className="mt-1 block text-[11px] font-semibold text-slate-200">{metric.value}</span>
+                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{metric.label}</span>
+                    <span data-sun-server-evidence={(!usesDemoSensorEvidence).toString()} className="mt-1 block text-xs font-semibold text-slate-200">{metric.value}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-[9px] leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {hasReportedSensorEvidence
                   ? "Un evento recibido identifica fuente y fecha cuando la integración las aporta. No asumimos conexión directa con hardware, tiempo real ni medición del chip NFC pasivo."
                   : "Este bloque proviene de datos configurados, no de un sensor en vivo. Un historial solo aparece cuando llegan eventos con fuente y fecha."}
               </p>
               <details className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                <summary className="cursor-pointer text-[10px] font-black uppercase tracking-wider text-violet-100">Ver JSON normalizado</summary>
-                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words text-[9px] leading-4 text-slate-400">{JSON.stringify(sensorJsonPreview, null, 2)}</pre>
+                <summary className="cursor-pointer text-xs font-black uppercase tracking-wider text-violet-100">Ver JSON normalizado</summary>
+                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words text-xs leading-4 text-slate-400">{JSON.stringify(sensorJsonPreview, null, 2)}</pre>
               </details>
               {sensorHistory.length ? (
                 <details className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                  <summary className="cursor-pointer text-[10px] font-black uppercase tracking-wider text-cyan-100">
+                  <summary className="cursor-pointer text-xs font-black uppercase tracking-wider text-cyan-100">
                     {hasReportedSensorEvidence
                       ? `Ver lecturas recibidas (${sensorHistory.length})`
                       : hasDeclaredSensorEvidence
@@ -2129,13 +2338,13 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   </summary>
                   <ol className="mt-3 v3-space-y-2">
                     {sensorHistory.map((reading, index) => (
-                      <li key={`${reading.at || "sensor"}-${index}`} className="rounded-lg border border-white/5 bg-slate-900/70 p-2 text-[10px] text-slate-300">
+                      <li key={`${reading.at || "sensor"}-${index}`} className="rounded-lg border border-white/5 bg-slate-900/70 p-2 text-xs text-slate-300">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <strong data-sun-server-evidence="true" className="text-white">{reading.source || "Fuente no informada"}</strong>
                           <span
                             data-sun-datetime={reading.at || undefined}
                             data-sun-time-zone={result.tapContext?.timezone || undefined}
-                            className="text-slate-500"
+                            className="text-slate-600 dark:text-slate-300"
                           >
                             {reading.at ? fmtDate(reading.at, result.tapContext?.timezone, locale) : "Fecha no informada"}
                           </span>
@@ -2148,7 +2357,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                             reading.transitShock || null,
                           ].filter(Boolean).join(" · ") || (hasDeclaredSensorEvidence ? "Ficha sin metricas publicas" : "Evento sin metricas publicas")}
                         </p>
-                        {reading.deviceId ? <span className="mt-1 block font-mono text-[9px] text-slate-500">device: {reading.deviceId}</span> : null}
+                        {reading.deviceId ? <span className="mt-1 block font-mono text-xs text-slate-600 dark:text-slate-300">device: {reading.deviceId}</span> : null}
                       </li>
                     ))}
                   </ol>
@@ -2157,87 +2366,25 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             </div>
           ) : (
             <div role="status" className="rounded-2xl border border-dashed border-white/10 bg-slate-950/40 p-4">
-              <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-500">Monitoreo IoT</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Monitoreo IoT</span>
               <p className="mt-1 text-xs font-semibold text-slate-300">Sin telemetría IoT asociada a este lote.</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 La identidad NFC y la bitácora de eventos siguen disponibles; no inferimos temperatura, humedad ni golpes sin evidencia.
               </p>
             </div>
           )}
           </section>
-
-          {/* Wine content uses producer data, or explicitly labelled Demo Lab fixtures. */}
-          {isWineProduct && (
-            <div
-              className="bg-slate-950/40 rounded-2xl border border-white/5 p-4 text-xs v3-space-y-4"
-              data-sun-experience-impression={dynamicTastingNotes ? "TECHNICAL_SHEET_VIEWED" : undefined}
-              data-sun-experience-placement="producer_product_sheet"
-              data-sun-experience-interaction="sensory_sheet_visible"
-            >
-              <div className="v3-space-y-1">
-                <span className="block text-[8px] leading-4 uppercase tracking-wider text-slate-500 font-bold">Ficha sensorial del productor</span>
-                {dynamicTastingNotes ? (
-                  <p data-sun-server-evidence="true" className="text-slate-300 italic">“{dynamicTastingNotes}”</p>
-                ) : (
-                  <p className="text-[11px] leading-relaxed text-slate-500">La marca todavía no cargó una ficha sensorial para este producto.</p>
-                )}
-                {dynamicMaridaje && (
-                  <p className="pt-1 text-[10px] font-medium text-amber-300">Maridaje sugerido: <span data-sun-server-evidence="true">{dynamicMaridaje}</span></p>
-                )}
-              </div>
-
-              {isDemoPreview && (
-                <div className="v3-space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-                  <p className="text-[10px] font-semibold leading-relaxed text-amber-200">
-                    Datos simulados del Demo Lab. El perfil y las distinciones siguientes ilustran el formato; no son certificaciones reales.
-                  </p>
-                  <div className="v3-space-y-2.5 border-t border-amber-500/10 pt-3">
-                    <span className="block text-[8px] uppercase tracking-wider text-slate-500 font-bold">Perfil sensorial simulado</span>
-                    {[
-                      { label: "Cuerpo / Intensidad", val: 85, desc: "Intenso y estructurado" },
-                      { label: "Taninos", val: 70, desc: "Sedosos y redondos" },
-                      { label: "Acidez", val: 60, desc: "Fresca y equilibrada" },
-                      { label: "Roble", val: 75, desc: "Crianza de ejemplo" },
-                      { label: "Fruta negra", val: 90, desc: "Mora y ciruela madura" },
-                    ].map((attr) => (
-                      <div key={attr.label} className="v3-space-y-1">
-                        <div className="flex justify-between gap-3 text-[10px] font-medium text-slate-300">
-                          <span>{attr.label}</span>
-                          <span className="text-right text-[9px] text-slate-500">{attr.desc}</span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full border border-white/5 bg-slate-950">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-amber-600 to-amber-400"
-                            style={{ width: `${attr.val}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="border-t border-amber-500/10 pt-3">
-                    <span className="block text-[8px] uppercase tracking-wider text-slate-500 font-bold">Distinciones ilustrativas</span>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-                      {["Puntaje demo", "Premio simulado", "Origen de ejemplo"].map((label) => (
-                        <span key={label} className="rounded-xl border border-amber-500/20 bg-slate-950/40 p-2 text-[8px] font-bold uppercase tracking-wide text-amber-200">
-                          {label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
           )}
 
           {/* Timeline points list */}
           <div className="v3-space-y-3 pt-2">
-            <span className="block text-[9px] uppercase tracking-wider text-slate-500 font-bold">Bitácora de Eventos</span>
+            <span className="block text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Cómo leer este pasaporte</span>
             <div className="relative pl-4 v3-space-y-4 before:absolute before:inset-y-0 before:left-[5px] before:w-[2px] before:bg-slate-800">
               {passportStorySteps.map((step, idx) => (
                 <div key={`${step.label}-${step.title}`} className="relative text-xs">
                   <div className={`absolute -left-[14px] top-1 w-2.5 h-2.5 rounded-full border-2 border-slate-950 ${idx === 3 ? pulseClass : "bg-slate-700"}`} />
-                  <span className="block text-[9px] leading-4 font-mono text-slate-500">{step.label}</span>
-                  <span className="block font-bold text-slate-200 mt-0.5">{step.title}</span>
+                  <span className="block text-xs leading-5 font-medium text-slate-600 dark:text-slate-300">{step.label}</span>
+                  <span data-sun-server-evidence={hasSourceResult && idx === 0 ? "true" : undefined} className="block font-bold text-slate-200 mt-0.5">{step.title}</span>
                   <p className="text-slate-400 mt-0.5 leading-normal text-[11px]">{step.body}</p>
                 </div>
               ))}
@@ -2245,9 +2392,19 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </div>
 
         {/* 4. Services: one clear menu, with protected flows disclosed on demand. */}
+        {valleDemo ? <ValleSecretoExperience key={locale} locale={locale} /> : null}
+        {syngentaDemo ? <SyngentaDemoExperience key={locale} locale={locale} scenario={demoScenario} /> : null}
+
         <section id="sun-services" className="scroll-mt-24 v3-space-y-3" aria-label="Servicios y beneficios del producto">
+            {!valleDemo && !syngentaDemo ? <ReportProblemForm
+              {...reportContext}
+              productName={productDisplayName}
+              locale={locale}
+            /> : null}
             <div id="consumer-choice" className="scroll-mt-24">
-              <SunServicesHub
+              {valleDemo ? <ValleSecretoDemoServices locale={locale} /> : syngentaDemo ? <SyngentaDemoServices locale={locale} scenario={demoScenario} /> : hasSourceResult ? <SunServicesHub
+                eventId={eventId}
+                freshToken={isFreshCommercialTap && !isQrScan && !isSnapshotView && !isRiskBlocked ? freshToken : ""}
                 promotion={publishedPromotion}
                 purchaseHref={tapMarketplaceHref}
                 subscribeHref={canSubscribeToBrand ? (showEngagementSuite ? "#qr-engagement" : "#sun-updates-opt-in") : null}
@@ -2256,13 +2413,22 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 riskState={servicesRiskState}
                 freshnessState={servicesFreshnessState}
                 policyAvailability={servicePolicyAvailability}
+                configuration={result.engagement?.configuration}
+                verifiedTenant={Boolean(tenantSlug)}
                 locale={locale}
                 demoIntent={demoLabAction}
-              />
+              /> : <section id="sun-availability-help" data-testid="sun-availability-help" className="scroll-mt-24 rounded-2xl border border-cyan-300/20 bg-cyan-500/5 p-4" aria-labelledby="sun-availability-help-title">
+                <h2 id="sun-availability-help-title" className="text-sm font-black text-white">Qué puedo hacer</h2>
+                <p className="mt-2 text-xs leading-5 text-slate-300">{consumerStatus.copy}</p>
+                {availability === "empty" || availability === "incomplete" ? <p className="mt-2 text-xs leading-5 text-slate-300">Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace que aparezca. Una lectura nueva debe venir de la etiqueta.</p> : null}
+                {availability === "inaccessible" || availability === "unavailable" ? <p className="mt-2 text-xs leading-5 text-slate-300">No recargues una URL de lectura NFC para intentar validarla otra vez. Esta consulta no habilita acciones protegidas.</p> : null}
+              </section>}
             </div>
 
             {canSubscribeToBrand && !showEngagementSuite ? (
               <SunUpdatesOptIn
+                configuration={result.engagement?.configuration}
+                canEngage={engagementBaseEligible}
                 brandName={consumerBrandName}
                 productName={productDisplayName}
                 tenantSlug={tenantSlug || null}
@@ -2271,20 +2437,20 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               />
             ) : null}
 
-            {isRiskBlocked ? (
-              <Link
-                href={reportProblemHref}
-                data-sun-experience-event="PROBLEM_REPORTED"
-                data-sun-experience-placement="risk_notice"
-                data-sun-experience-interaction="report_started"
+            {hasSourceResult && isRiskBlocked && !isDemoPreview ? (
+              <a
+                href={reportNavigation.href}
+                data-sun-experience-event={reportNavigation.canReport ? "PROBLEM_REPORTED" : undefined}
+                data-sun-experience-placement={reportNavigation.canReport ? "risk_notice" : undefined}
+                data-sun-experience-interaction={reportNavigation.canReport ? "report_started" : undefined}
                 className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-rose-300/30 bg-rose-500/10 px-4 text-sm font-black text-rose-100 transition hover:bg-rose-500/15"
               >
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                Reportar esta lectura a la marca
-              </Link>
+                {reportNavigation.label}
+              </a>
             ) : null}
 
-            {!isDemoPreview ? <details className="group rounded-2xl border border-white/10 bg-slate-950/45 p-3">
+            {!isDemoPreview && hasSourceResult ? <details className="group rounded-2xl border border-white/10 bg-slate-950/45 p-3">
               <summary className="cursor-pointer list-none text-xs font-black text-slate-200 marker:hidden">
                 <span className="flex min-h-11 items-center justify-between gap-3">
                   Como se protege cada accion
@@ -2293,6 +2459,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               </summary>
               <div className="pt-2">
                 <PostTapNextStep
+                  eventId={eventId}
+                  freshToken={isFreshCommercialTap && !isQrScan && !isSnapshotView && !isRiskBlocked ? freshToken : ""}
                   vertical={`${verticalLabel} ${result.product?.vertical || ""} ${result.product?.category || ""}`}
                   productName={productDisplayName}
                   isFreshTap={isFreshCommercialTap}
@@ -2304,27 +2472,32 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   marketplaceHref={tapMarketplaceHref}
                   certificateHref={certificateHref}
                   walletHref={walletHref}
-                  reportProblemHref={reportProblemHref}
+                  reportNavigation={reportNavigation}
                   allowedActions={allowedActions}
                   blockedActions={blockedActions}
+                  configuration={result.engagement?.configuration}
+                  verifiedTenant={Boolean(tenantSlug)}
                 />
               </div>
             </details> : null}
 
-            {isSnapshotView || isQrScan ? (
-              <section id="fresh-tap-required" className="scroll-mt-24 rounded-2xl border border-amber-300/25 bg-amber-500/10 p-4" aria-labelledby="fresh-tap-required-title">
+            {showTapInstructions ? (
+              <section id="fresh-tap-required" className={`${needsFreshTap ? "" : "hidden target:block"} scroll-mt-24 rounded-2xl border border-amber-300/25 bg-amber-500/10 p-4`} aria-labelledby="fresh-tap-required-title">
                 <h2 id="fresh-tap-required-title" className="text-sm font-black text-amber-100">{isQrScan ? "Toca el chip NFC para acciones protegidas" : "Hace un nuevo tap desde la etiqueta fisica"}</h2>
                 <p className="mt-1 text-xs leading-5 text-amber-50/80">
                   {isQrScan
                     ? "El QR abre contenido y CRM, pero no prueba posesion ni autenticidad criptografica. Acerca el telefono al chip NFC para reclamar, registrar garantia o solicitar tokenizacion."
-                    : "Desbloquea el telefono, acerca la zona NFC a la etiqueta y abri el enlace que aparezca. Esta vista historica conserva la evidencia, pero no puede fabricar la frescura criptografica de otro tap."}
+                    : isSnapshotView
+                      ? "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace que aparezca. Esta vista histórica conserva la evidencia, pero las acciones protegidas necesitan una lectura nueva."
+                      : "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace nuevo. No recargues este enlace: una lectura nueva debe venir de la etiqueta. Si el aviso continúa, contactá a la marca."}
                 </p>
               </section>
             ) : null}
 
-            {!isDemoPreview && bid && (uid || eventId) ? (
+            {hasProtectedTools ? (
               <div id="protected-actions" className="scroll-mt-24 pt-1">
-                <CtaActions
+                <DeferredCtaActions
+                  reportNavigation={reportNavigation}
                   bid={bid}
                   uid={uid}
                   eventId={eventId}
@@ -2341,22 +2514,27 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
 
             {showEngagementSuite ? (
               <div id="qr-engagement" className="scroll-mt-24">
-                <QREngagementSuite
+                <DeferredQREngagementSuite
                   wineryName={engagementWineryName}
                   productName={productDisplayName}
                   tenantSlug={engagementTenantSlug}
                   eventId={eventId || null}
+                  freshToken={isFreshCommercialTap && !isQrScan && !isSnapshotView && !isRiskBlocked ? freshToken : ""}
+                  isDemoPreview={isDemoPreview}
+                  demoWineProfile={valleDemo}
                   bid={bid || null}
                   allowedActions={allowedActions}
                   blockedActions={blockedActions}
-                  initialTab="contact"
+                  configuration={result.engagement?.configuration}
+                  canEngage={engagementBaseEligible || isDemoPreview}
+                  initialTab={valleDemo ? "sommelier" : "contact"}
                 />
               </div>
             ) : null}
         </section>
 
         {/* 5. Technical Specifications (Accordion) */}
-        <section>
+        {hasSourceResult ? <section>
           <details className="group border border-white/5 rounded-3xl bg-slate-900/20 backdrop-blur-md overflow-hidden transition-all duration-300">
             <summary className="flex items-center justify-between p-5 cursor-pointer font-bold text-xs text-slate-400 uppercase tracking-widest hover:text-slate-200 select-none">
               <span>Información técnica de la etiqueta</span>
@@ -2367,28 +2545,28 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               
               <div className="v3-space-y-3 mt-4">
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-500">Identificador del chip</span>
+                  <span className="text-slate-600 dark:text-slate-300">Identificador del chip</span>
                   <span data-sun-server-evidence="true" className="font-mono text-slate-200">{result.identity?.uid || "Oculto / No disponible"}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-500">Lote (Batch ID)</span>
+                  <span className="text-slate-600 dark:text-slate-300">Lote (Batch ID)</span>
                   <span data-sun-server-evidence="true" className="font-mono text-slate-200">{technicalBid}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-500">Número de lectura</span>
+                  <span className="text-slate-600 dark:text-slate-300">Número de lectura</span>
                   <span className="font-mono text-slate-200">{result.identity?.readCounter ?? "N/A"}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-500">Evidencia CMAC</span>
+                  <span className="text-slate-600 dark:text-slate-300">Evidencia CMAC</span>
                   <span data-sun-server-evidence="true" className="font-mono text-slate-200">{result.technical?.raw?.cmacPrefix || "No disponible"}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-500">Registro público opcional</span>
+                  <span className="text-slate-600 dark:text-slate-300">Registro público opcional</span>
                   <span className="font-semibold text-slate-200">{tokenEvidenceLabel}</span>
                 </div>
                 {hasOnChainTx && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Hash de Transacción</span>
+                    <span className="text-slate-600 dark:text-slate-300">Hash de Transacción</span>
                     <a 
                       href={tokenExplorerHref} 
                       target="_blank" 
@@ -2434,7 +2612,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                       {ttEvidence.bytes.map((byte) => (
                         <div key={byte.role} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Byte {byte.index}</span>
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Byte {byte.index}</span>
                             <code className="rounded-md bg-white/5 px-2 py-0.5 text-xs font-bold text-cyan-200">0x{byte.hex}</code>
                           </div>
                           <span className="mt-2 block text-[10px] text-slate-400">{byte.title}</span>
@@ -2452,12 +2630,12 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                     </div>
                   )}
 
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] text-slate-500">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] text-slate-600 dark:text-slate-300">
                     {ttEvidence.source && <span>fuente: {ttEvidence.source}</span>}
                     {ttEvidence.offset !== null && <span>offset: {ttEvidence.offset}</span>}
                     {ttEvidence.length !== null && <span>longitud: {ttEvidence.length} bytes</span>}
                   </div>
-                  <p className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-500">
+                  <p className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
                     Este detalle describe la señal electrónica TT reportada por la etiqueta. Por sí solo no prueba el contenido, la custodia ni la integridad física del producto.
                   </p>
                 </div>
@@ -2470,10 +2648,12 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               )}
             </div>
           </details>
-        </section>
+        </section> : null}
 
       </div>
     </main>
+    </ProductNoticeProvider>
+    </SunLocationProvider>
     </SunLocaleProvider>
   );
 }

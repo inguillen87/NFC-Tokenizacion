@@ -67,8 +67,12 @@ test("rail index model clamps direct navigation, wraps keyboard movement and fol
 test("journey cards keep ordered-list semantics while one rail index drives cards, swipe and controls", () => {
   assert.match(motion, /<ol/);
   assert.doesNotMatch(motion, /role="radiogroup"|role: "radio"|"aria-checked"/);
-  assert.match(motion, /"aria-current": isActive \? "step" : undefined/);
-  assert.match(motion, /tabIndex: isActive \? 0 : -1/);
+  assert.match(motion, /<button/);
+  assert.match(motion, /type="button"/);
+  assert.match(motion, /className="simple-trust-flow-step-trigger"/);
+  assert.match(motion, /aria-current=\{isActive \? "step" : undefined\}/);
+  assert.match(motion, /tabIndex=\{isActive \? 0 : -1\}/);
+  assert.match(motion, /querySelector<HTMLButtonElement>\("\.simple-trust-flow-step-trigger"\)/);
   assert.match(motion, /"data-step-state": stepState/);
   assert.match(motion, /const stepState = isActive \? "active" : "idle"/);
   assert.doesNotMatch(motion, /"complete"|"upcoming"/);
@@ -107,7 +111,7 @@ test("journey focus indicators clear 3:1 in light and dark themes", () => {
 
 test("the one-shot journey motion stays passive and exposes no stale playback control", () => {
   assert.match(motion, /export type SimpleTrustFlowMotionProps/);
-  assert.doesNotMatch(motion, /<button|aria-pressed|userPaused|pauseLabel|resumeLabel|motionOffLabel/);
+  assert.doesNotMatch(motion, /aria-pressed|userPaused|pauseLabel|resumeLabel|motionOffLabel/);
   assert.match(motion, /const motionAllowed = mounted && pageVisible && !reducedMotion/);
   assert.match(motion, /export function SimpleTrustFlowIntroMotion/);
   assert.match(motion, /data-motion-active=\{motionAllowed && introVisible \? "true" : "false"\}/);
@@ -116,27 +120,18 @@ test("the one-shot journey motion stays passive and exposes no stale playback co
   assert.doesNotMatch(motion, /dangerouslySetInnerHTML|aria-live|split\(""\)/);
 });
 
-test("three phases keep the default Reserva Andina story with deterministic photographic frames", async () => {
+test("three phases keep the default Reserva Andina story with the shared illustrated scene", async () => {
   for (const kind of ["discover", "signal", "aftercare"]) {
     assert.match(visuals, new RegExp(`kind === "${kind}"|SimpleTrustVisualKind = [^\\n]*"${kind}"`));
   }
-  assert.match(visuals, /import Image from "next\/image"/);
-  assert.match(visuals, /const PHOTO_BY_KIND: Record<SimpleTrustVisualKind, string>/);
-  assert.match(visuals, /const PHOTO_BY_INDUSTRY: Record<SimpleTrustIndustry, Record<SimpleTrustVisualKind, string>>/);
-  assert.match(visuals, /src=\{photoByKind\[kind\]\}/);
+  assert.match(visuals, /import \{ DemoLabScene \} from "\.\/illustrated-product-scene"/);
+  assert.doesNotMatch(visuals, /next\/image|\.webp|PHOTO_BY_/, "the journey uses illustrations, not hand-held product photos");
+  assert.match(visuals, /bottles: \{ productId: "reserva-andina", sceneProfile: "wine"/);
+  assert.match(visuals, /<DemoLabScene profile=\{visualMeta\.sceneProfile\} step=\{SCENE_STEP\[kind\]\} locale=\{normalizedLocale\} \/>/);
+  assert.match(visuals, /data-trust-illustration=\{visualMeta\.productId\}/);
   assert.doesNotMatch(visuals, /nfc-parcel-result|nfc-pouch-actions/);
-  for (const asset of ["wine-journey-01.webp", "wine-journey-02.webp", "wine-journey-03.webp"]) {
-    assert.match(visuals, new RegExp(asset.replace(".", "\\.")));
-    const details = await stat(new URL(`../public/landing/connected-journey/${asset}`, import.meta.url));
-    assert.ok(details.size > 20_000, `${asset} must contain a photographic scene`);
-    assert.ok(details.size < 100_000, `${asset} must remain lightweight`);
-  }
   assert.match(visuals, /aria-hidden="true"/);
-  assert.match(visuals, /alt=""/);
-  assert.match(visuals, /quality=\{75\}/);
-  assert.match(visuals, /sizes="\(max-width:/);
   assert.match(visuals, /focusable="false"/);
-  assert.match(visuals, /<svg/g);
   assert.match(visuals, /EJEMPLO ILUSTRATIVO/);
   assert.match(visuals, /Reserva Andina/);
   assert.match(visuals, /RA-2407/);
@@ -147,22 +142,12 @@ test("three phases keep the default Reserva Andina story with deterministic phot
   assert.match(visuals, /Cómo disfrutarlo/);
   assert.match(visuals, /Contactar a la bodega/);
   assert.doesNotMatch(visuals, /Paquete identificado|Pacote identificado|Identified parcel|parcel:|pouch:/i);
-  assert.match(visuals, /bottles: \{[\s\S]{0,220}productId: "reserva-andina",[\s\S]{0,120}photoBase: "reserva-andina-wine"/);
-  assert.match(visuals, /tag: \{ x: 31\.2, y: 22\.7 \}/);
-  assert.match(visuals, /style=\{sceneStyle\(visualMeta\)\}/);
-  assert.match(visuals, /signalRoute\(meta, "to-tag"\)/);
-  assert.match(visuals, /signalRoute\(meta, "to-phone"/);
   assert.match(visuals, /data-trust-product=\{visualMeta\.productId\}/);
-  assert.match(visuals, /data-trust-photo-base=\{visualMeta\.photoBase\}/);
-  assert.match(visuals, /data-trust-anchor=\{`\$\{productId\}-nfc-label`\}/);
-  assert.match(visuals, /data-trust-motion="phone-approach"/);
-  assert.match(visuals, /data-trust-exchange="read-and-response"/);
   assert.match(visuals, /data-trust-state="response-ready"/);
   assert.match(visuals, /data-trust-state="actions-ready"/);
   for (const action of ["origin-and-batch", "serving-guidance", "winery-contact"]) {
     assert.match(visuals, new RegExp(`"${action}"`));
   }
-  assert.match(visuals, /trust-photo__image/);
   assert.match(visuals, /trust-photo__info-card--discover/);
   assert.match(visuals, /trust-photo__info-card--result/);
   assert.match(visuals, /trust-photo__actions/);
@@ -178,19 +163,12 @@ test("three phases keep the default Reserva Andina story with deterministic phot
   assert.match(visuals, /<TrustCallout kind=\{kind\} copy=\{copy\} product=\{product\} meta=\{visualMeta\} \/>/);
   assert.ok(
     visuals.indexOf("<TrustCallout") < visuals.indexOf("<div className={`simple-trust-flow-visual"),
-    "readable information must precede the unobstructed photographic scene",
+    "readable information must precede the illustrated scene",
   );
   assert.match(visuals, /product\.actions\.map/);
   assert.match(visuals, /<span>\{action\}<\/span>/);
   assert.doesNotMatch(visuals, /actionHints/);
-  assert.match(visuals, /trust-visual__device[^"\n]*trust-visual__animated/);
-  assert.match(visuals, /trust-visual__tag-group trust-visual__animated/);
-  assert.match(visuals, /trust-visual__nfc-ring trust-visual__animated/);
   assert.match(visuals, /trust-visual__check trust-visual__animated/);
-  assert.match(visuals, /trust-visual__phone-approach trust-visual__animated/);
-  assert.match(visuals, /trust-visual__read-request trust-visual__animated/);
-  assert.match(visuals, /trust-visual__response-return trust-visual__animated/);
-  assert.match(visuals, /trust-visual__action-packet trust-visual__animated/);
   assert.match(visuals, /pathLength="1"/);
   assert.doesNotMatch(visuals, /<video|\.gif|https?:\/\/|onClick|tabIndex/i);
 });
@@ -238,8 +216,8 @@ test("trust visuals reserve layout, pause offscreen and become static with reduc
   assert.doesNotMatch(css, /@keyframes (?:trust-flow|trust-visual)[\s\S]{0,1200}(?:filter|box-shadow):/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.simple-trust-flow-visual \*/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.simple-trust-flow-step-progress > span \{[\s\S]{0,120}transition:\s*none !important/);
-  assert.match(css, /li\[data-journey-interactive="true"\]:focus-visible[\s\S]{0,180}#ffffff/);
-  assert.match(css, /html:is\(\.theme-light, \[data-theme="light"\]\) \.simple-trust-flow-steps > li\[data-journey-interactive="true"\]:focus-visible[\s\S]{0,140}var\(--trust-step-tone-strong\)/);
+  assert.match(css, /li\[data-journey-interactive="true"\] \.simple-trust-flow-step-trigger:focus-visible[\s\S]{0,180}#ffffff/);
+  assert.match(css, /html:is\(\.theme-light, \[data-theme="light"\]\) \.simple-trust-flow-steps > li\[data-journey-interactive="true"\] \.simple-trust-flow-step-trigger:focus-visible[\s\S]{0,140}var\(--trust-step-tone-strong\)/);
   assert.match(css, /\.simple-trust-flow-visual \.trust-visual__animated[\s\S]{0,220}opacity:\s*1 !important/);
   assert.match(css, /\.simple-trust-flow-intro :is\([\s\S]{0,420}opacity:\s*1 !important/);
   assert.match(css, /\.simple-trust-flow-ambient,[\s\S]{0,320}display:\s*none !important/);

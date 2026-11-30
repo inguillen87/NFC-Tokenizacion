@@ -1,190 +1,65 @@
 import Link from "next/link";
-import { CalendarDays, MessageSquareText, ShieldCheck, Sparkles, Star, Store, TicketCheck, WalletCards } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { asArray, buildConsumerNextPath, fetchConsumerPath, requireConsumerSession } from "../_components/consumer-api";
+import { ArrowRight, MessageSquareText, Sparkles, Star, Store, TicketCheck } from "lucide-react";
+import { buildConsumerNextPath, fetchConsumerPath, readConsumerSession } from "../_components/consumer-api";
+import { ConsumerPortalUnavailable } from "../_components/consumer-portal-recovery";
+import { ConsumerDataRetryButton } from "../_components/me-portal-interactive-client";
 import { PortalShell } from "../_components/portal-shell";
 import { VerifiedExperienceForm } from "./verified-experience-form";
-
-type VerifiedExperience = {
-  id?: string;
-  product_name?: string;
-  tenant_slug?: string;
-  rating?: number;
-  title?: string | null;
-  body?: string | null;
-  city?: string | null;
-  country?: string | null;
-  trust_score?: number | null;
-  trust_score_status?: string;
-  moderation_status?: string;
-  visibility?: string;
-  verification_badges?: string[];
-  created_at?: string;
-};
-
-function statusCopy(status?: string) {
-  if (status === "approved") return "Publicada";
-  if (status === "needs_brand_response") return "Respuesta de marca";
-  if (status === "rejected") return "No publicada";
-  return "En revisión";
-}
-
-function badgeCopy(value: string) {
-  const map: Record<string, string> = {
-    tap_fisico_confirmado: "Evento NFC asociado",
-    contacto_validado: "Contacto validado",
-    dueno_verificado: "Ownership registrado",
-    producto_guardado: "Producto guardado",
-    foto_de_uso_real: "Foto aportada",
-  };
-  return map[value] || value.replace(/_/g, " ");
-}
+import { buildExperienceModel, experienceBrandName, experienceEventId, experienceReadingContext, experienceTenant } from "./experience-model";
+import styles from "./experiences.module.css";
 
 export default async function ConsumerExperiencesPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const params = (await searchParams) || {};
-  await requireConsumerSession(buildConsumerNextPath("/me/experiences", params));
-  const tenant = typeof params.tenant === "string" ? params.tenant : "";
-  const eventId = typeof params.eventId === "string" ? params.eventId : "";
-  const productName = typeof params.product === "string" ? params.product : "";
-  const payload = (await fetchConsumerPath("experiences")) as { verifiedExperiences?: unknown } | null;
-  const verifiedExperiences = asArray<VerifiedExperience>(payload?.verifiedExperiences);
+  const session = await readConsumerSession(buildConsumerNextPath("/me/experiences", params));
+  if (session.status === "unavailable") return <ConsumerPortalUnavailable />;
+  const eventId = experienceEventId(params.eventId);
+  const [experiencesPayload, brandsPayload, readingPayload] = await Promise.all([
+    fetchConsumerPath("experiences"), fetchConsumerPath("brands"),
+    eventId ? fetchConsumerPath(`taps/${encodeURIComponent(eventId)}`) : Promise.resolve(null),
+  ]);
+  const model = buildExperienceModel(experiencesPayload);
+  const brandName = (slug: unknown) => experienceBrandName(brandsPayload, slug);
+  const context = experienceReadingContext(readingPayload, eventId);
+  const tenant = eventId ? experienceTenant(context?.tenantSlug) : experienceTenant(params.tenant);
+  const companyName = context?.tenantName || (context ? brandName(context.tenantSlug) : null);
+  const productName = context ? context.productName || "Producto no informado en esta lectura" : "";
+  return <PortalShell title="Tus experiencias" subtitle="Compartí tu opinión, leé la respuesta de la marca y descubrí sus propuestas.">
+    <div className={styles.page} data-testid="consumer-experiences">
+      {eventId ? <>
+        {!context ? <p className={styles.description} role="status">No pudimos consultar esta lectura en tu cuenta. La marca y el producto están por confirmar.</p> : null}
+        <VerifiedExperienceForm initialEventId={eventId} initialProductName={productName} tenant={tenant || ""} brandName={companyName || undefined} />
+      </>
+        : <section className={styles.startCard} aria-labelledby="experience-start-title">
+          <span className={styles.startIcon}><MessageSquareText aria-hidden="true" /></span>
+          <div><h2 id="experience-start-title" className={styles.heading}>¿Cómo fue tu experiencia?</h2><p className={styles.description}>Elegí un producto guardado para contarle a la marca qué te gustó o qué puede mejorar.</p></div>
+          <Link className={styles.actionLink} href="/me/products" prefetch={false}>Elegir un producto<ArrowRight className={styles.icon} aria-hidden="true" /></Link>
+        </section>}
 
-  return (
-    <PortalShell
-      title="Mis Experiencias & Reseñas"
-      subtitle="Opiniones, check-ins y feedback con evidencia de interacción y moderación. No prueban uso, procedencia ni autenticidad física del producto."
-    >
-      <div className="v3-space-y-6">
-        
-        {/* Review Form Container */}
-        <VerifiedExperienceForm initialEventId={eventId} initialProductName={productName} tenant={tenant} />
+      <section aria-labelledby="experience-reviews-title">
+        <div className={styles.sectionHeader}><div><h2 id="experience-reviews-title" className={styles.sectionTitle}>Tus opiniones y respuestas</h2><p className={styles.description}>El estado de cada comentario, sin perder de vista el producto.</p></div></div>
+        {model.reviews.status === "unavailable" ? <section className={styles.unavailable} role="status"><h3>No pudimos cargar tus comentarios</h3><p className={styles.description}>Reintentá para consultar sus estados y las respuestas de la marca.</p><ConsumerDataRetryButton /></section>
+          : model.reviews.items.length === 0 ? <div className={styles.empty}><MessageSquareText className={styles.emptyIcon} aria-hidden="true" /><p className={styles.cardTitle}>Todavía no hay comentarios en tu cuenta</p><p className={styles.description}>Tu primera opinión empieza desde la ficha de un producto.</p></div>
+            : <div className={styles.reviewGrid}>{model.reviews.items.map(review => <article key={review.id} className={styles.reviewCard}>
+              <header className={styles.reviewHeader}><div><span className={styles.brand}>{brandName(review.tenant) || "Marca no informada"}</span><h3 className={styles.productTitle}>{review.product}</h3></div>
+                {review.rating !== null ? <span className={styles.rating} aria-label={`${review.rating} de 5 estrellas`}><Star className={styles.starIcon} aria-hidden="true" />{review.rating}/5</span> : <span className={styles.badge}>Puntaje no informado</span>}</header>
+              {review.title && <p className={styles.reviewTitle}>{review.title}</p>}<p className={styles.reviewBody}>{review.body || "Comentario no informado"}</p>
+              <div className={styles.badges}><span className={styles.badge}>{review.moderation}</span><span className={styles.badge}>{review.visibility}</span></div>
+              {review.response && <section className={styles.brandResponse} aria-label="Respuesta de la marca"><h4>Respuesta de la marca</h4><p>{review.response}</p></section>}
+              {(review.badges.length > 0 || review.trust !== null) && <details className={styles.recordDetails}><summary>Ver registros asociados</summary><div className={styles.badges}>{review.badges.map((badge, index) => <span key={`${badge}-${index}`} className={styles.badge}>{badge}</span>)}{review.trust !== null && <span className={styles.badge}>Puntaje de confianza reportado: {review.trust}/100</span>}</div></details>}
+            </article>)}</div>}
+      </section>
 
-        {/* Proof-of-Tap explanation card */}
-        <section className="rounded-3xl border border-emerald-500/20 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.18),transparent_32%),linear-gradient(135deg,#0a0a0c,#131316)] p-6 shadow-2xl">
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300">Reseñas con Evidencia de Interacción</p>
-              <h2 className="mt-3 text-xl font-black text-white tracking-tight leading-none">Tu opinión queda ligada a una interacción registrada</h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                Cada opinión publicada exige una referencia de evento NFC, contacto validado o un registro de ownership en el Passport. Esa evidencia reduce anonimato, pero no demuestra uso, procedencia ni condición física.
-              </p>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {[
-                { title: "Evidencia de Interacción", detail: "Evento NFC, contacto o ownership registrado.", Icon: ShieldCheck },
-                { title: "Comunidad Moderada", detail: "Opiniones asociadas a producto y lote declarados.", Icon: Sparkles },
-              ].map(({ title, detail, Icon }) => (
-                <div key={title} className="rounded-2xl border border-white/5 bg-slate-950/60 p-4">
-                  <Icon className="h-4.5 w-4.5 text-emerald-300" aria-hidden="true" />
-                  <p className="mt-2 text-xs font-black text-white">{title}</p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{detail}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      <section aria-labelledby="experience-offers-title">
+        <div className={styles.sectionHeader}><div><h2 id="experience-offers-title" className={styles.sectionTitle}>Propuestas de tus marcas</h2><p className={styles.description}>Revisá sus condiciones en Beneficios antes de planificar una visita o un canje.</p></div></div>
+        {model.offers.status === "unavailable" ? <section className={styles.unavailable} role="status"><h3>No pudimos consultar las propuestas</h3><p className={styles.description}>La disponibilidad está pendiente de consulta.</p><ConsumerDataRetryButton /></section>
+          : model.offers.items.length === 0 ? <div className={styles.empty}><Sparkles className={styles.emptyIcon} aria-hidden="true" /><p className={styles.cardTitle}>No hay propuestas para mostrar en esta cuenta</p><p className={styles.description}>Las experiencias que publiquen tus marcas aparecerán acá.</p></div>
+            : <div className={styles.reviewGrid}>{model.offers.items.map(offer => <article className={styles.infoCard} key={offer.id}><span className={styles.brand}>{brandName(offer.tenant) || "Marca no informada"}</span><h3 className={styles.productTitle}>{offer.title}</h3>{offer.href && <Link className={styles.actionLink} href={offer.href} prefetch={false}>Consultar beneficios<ArrowRight className={styles.icon} aria-hidden="true" /></Link>}</article>)}</div>}
+      </section>
 
-        {/* My reviews list */}
-        <section>
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">Mis Opiniones Publicadas</h3>
-              <p className="text-[10px] text-slate-500 mt-0.5">Moderadas bajo los estándares de calidad de cada bodega.</p>
-            </div>
-            <Link href={tenant ? `/me/products?tenant=${encodeURIComponent(tenant)}` : "/me/products"} className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/20 transition">
-              Ver Vinos a Opinar
-            </Link>
-          </div>
-          
-          {verifiedExperiences.length ? (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {verifiedExperiences.map((experience) => {
-                const hasTrustScore = experience.trust_score_status !== "not_computed"
-                  && typeof experience.trust_score === "number"
-                  && Number.isFinite(experience.trust_score);
-                return (
-                <article key={experience.id || `${experience.product_name}-${experience.created_at}`} className="rounded-2xl border border-white/5 bg-slate-950/60 p-5 transition duration-300 hover:border-white/10 hover:shadow-lg">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <span className="text-[8px] font-black uppercase tracking-wider text-cyan-300 font-mono">{experience.tenant_slug || "tenant"}</span>
-                      <h4 className="mt-1 text-sm font-black text-white truncate leading-snug">{experience.product_name || "Producto asociado"}</h4>
-                      <p className="mt-1 text-[10px] text-slate-400 flex items-center gap-1">
-                        {[experience.city, experience.country].filter(Boolean).join(", ") || "Ubicación privada"}
-                      </p>
-                    </div>
-                    
-                    {/* Star Rating */}
-                    <div className="flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-500/10 px-2.5 py-1 text-xs font-black text-amber-200 shadow-inner">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                      {Number(experience.rating || 0).toFixed(1)}
-                    </div>
-                  </div>
-                  
-                  <p className="mt-3.5 text-xs font-black text-white">{experience.title || "Experiencia de Producto"}</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{experience.body || "Opinión pendiente de completar."}</p>
-                  
-                  {/* Badges block */}
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    <span className="rounded-full border border-cyan-400/20 bg-cyan-400/5 px-2 py-0.5 text-[9px] font-medium text-cyan-300">
-                      {hasTrustScore ? `Trust Score ${experience.trust_score}/100` : "Trust Score no calculado"}
-                    </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-medium text-slate-300">{statusCopy(experience.moderation_status)}</span>
-                    {(experience.verification_badges || []).slice(0, 4).map((badge) => (
-                      <span key={badge} className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-2 py-0.5 text-[9px] font-medium text-emerald-300">{badgeCopy(badge)}</span>
-                    ))}
-                  </div>
-                </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-cyan-500/20 bg-cyan-500/5 p-6 text-center">
-              <MessageSquareText className="mx-auto h-8 w-8 text-slate-600 animate-pulse" aria-hidden="true" />
-              <p className="mt-3 text-xs font-black text-white">Todavía no dejaste experiencias con evidencia</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-slate-500 max-w-sm mx-auto">
-                Asociá una interacción elegible, validá tu contacto y dejá una opinión sujeta a moderación.
-              </p>
-            </div>
-          )}
-        </section>
-
-        {/* Bottom Quick Links Navigation */}
-        <section className="grid gap-3 md:grid-cols-3">
-          {[
-            { title: "Marketplace", detail: "Explora drops y beneficios del club.", href: tenant ? `/me/marketplace?tenant=${encodeURIComponent(tenant)}` : "/me/marketplace", Icon: Store },
-            { title: "Wallet/NFT", detail: "Confirma propiedad antes de pedir accesos.", href: tenant ? `/me/wallet?tenant=${encodeURIComponent(tenant)}` : "/me/wallet", Icon: WalletCards },
-            { title: "Rewards", detail: "Puntos y eventos ligados a tu Pasaporte.", href: tenant ? `/me/rewards?tenant=${encodeURIComponent(tenant)}` : "/me/rewards", Icon: TicketCheck },
-          ].map(({ title, detail, href, Icon }) => (
-            <Link key={title} href={href} className="rounded-2xl border border-white/5 bg-slate-950/60 p-4 transition-all duration-300 hover:border-cyan-500/20 hover:bg-slate-950/80">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-black text-white">{title}</p>
-                <Icon className="h-4.5 w-4.5 text-cyan-300" aria-hidden="true" />
-              </div>
-              <p className="mt-1.5 text-[9px] leading-normal text-slate-400">{detail}</p>
-            </Link>
-          ))}
-        </section>
-
-        {/* Upcoming Experiences Block */}
-        <section>
-          <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-500">Próximas Reservas & Visitas</h3>
-          <div className="rounded-2xl border border-white/5 bg-slate-950/40 p-5">
-            <CalendarDays className="h-6 w-6 text-slate-600 animate-pulse" aria-hidden="true" />
-            <p className="mt-3 text-xs font-semibold text-white leading-none">Sin reservas activas por el momento.</p>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">
-              Cuando la bodega confirme tu reserva para degustación o cena exclusiva, se detallará el ticket QR y la locación aquí.
-            </p>
-          </div>
-        </section>
-
-        {/* Check-ins History block */}
-        <section>
-          <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-500">Historial de Visitas</h3>
-          <div className="rounded-2xl border border-white/5 bg-slate-950/40 p-5 text-[10px] leading-relaxed text-slate-500">
-            Todavía no posees asistencias registradas. Realiza check-in al ingresar a los viñedos para acumular puntos adicionales de fidelización.
-          </div>
-        </section>
-      </div>
-    </PortalShell>
-  );
+      <section data-testid="experience-explainer" className={styles.explainer}><h2 className={styles.heading}>Tu opinión, con contexto</h2><p className={styles.description}>El comentario se asocia a tu cuenta y a un registro del producto. La marca lo revisa antes de publicarlo. Esos registros no demuestran uso, procedencia ni condición física del producto.</p></section>
+      <nav className={styles.quickLinks} aria-label="Seguir explorando">
+        {[{ title: "Catálogo", detail: "Productos y propuestas de la marca.", href: tenant ? `/me/marketplace?tenant=${encodeURIComponent(tenant)}` : "/me/marketplace", Icon: Store }, { title: "Beneficios", detail: "Condiciones, puntos y vouchers de tus marcas.", href: tenant ? `/me/rewards?tenant=${encodeURIComponent(tenant)}` : "/me/rewards", Icon: TicketCheck }].map(({ title, detail, href, Icon }) => <Link key={title} href={href} className={styles.quickLink}><div className={styles.quickLinkHeader}><span className={styles.cardTitle}>{title}</span><Icon className={styles.icon} aria-hidden="true" /></div><p className={styles.description}>{detail}</p></Link>)}
+      </nav>
+    </div>
+  </PortalShell>;
 }

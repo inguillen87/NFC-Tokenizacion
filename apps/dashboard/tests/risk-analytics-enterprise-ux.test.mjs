@@ -106,7 +106,7 @@ test("IoT tracker filter preserves its contract while bounding declared evidence
 
 test("risk analytics fails closed and is discoverable in the dashboard", () => {
   assert.match(page, /No se muestran ceros falsos/);
-  assert.match(page, /Risk Analytics no está disponible/);
+  assert.match(page, /Riesgo no está disponible/);
   assert.match(shell, /destination: "riskAnalytics"[\s\S]*DASHBOARD_DESTINATIONS\.riskAnalytics\.href/);
   assert.match(destinations, /riskAnalytics:\s*\{[\s\S]*href: "\/risk-analytics"[\s\S]*requiredPermissions: \["reports\.export"\][\s\S]*highImpactCapability: "events\.read_sensitive"/);
   assert.match(proxy, /normalizedPath === "risk-analytics"[\s\S]*dashboardCanReadSensitiveRiskAnalytics\(/);

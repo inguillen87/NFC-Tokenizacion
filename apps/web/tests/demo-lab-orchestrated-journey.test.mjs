@@ -22,7 +22,7 @@ test("Demo Lab leads with one guided product journey and progressively discloses
   ]);
 
   assert.match(journey, /^"use client";/);
-  assert.match(journey, /import Image from "next\/image"/);
+  assert.match(journey, /import \{ DemoLabScene \} from "\.\/demo-lab-scene"/);
   assert.match(journey, /data-demo-featured-journey/);
   assert.match(journey, /role="progressbar"/);
   assert.match(journey, /aria-current=\{isCurrent \? "step"/);
@@ -106,11 +106,18 @@ test("Packaging is the public Demo Lab taxonomy while the legacy perfume key rem
 });
 
 test("the guided journey is keyboard-visible, responsive and motion-safe", async () => {
-  const css = await readFile(journeyCssUrl, "utf8");
+  const [css, journey] = await Promise.all([
+    readFile(journeyCssUrl, "utf8"),
+    readFile(journeyUrl, "utf8"),
+  ]);
 
   assert.match(css, /\.journey button:focus-visible,[\s\S]*\.journey a:focus-visible/);
   assert.match(css, /@media \(max-width: 640px\)/);
-  assert.match(css, /\.productSelector > div:last-child\s*\{[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(journey, /<label className=\{styles\.productSelect\}>[\s\S]*<select value=\{productKey\}/);
+  assert.match(journey, /isDemoProductProfileKey\(event\.target\.value\)\) chooseProduct\(event\.target\.value\)/);
+  assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.productChoices\s*\{\s*display: none/);
+  assert.match(css, /\.productSelect select\s*\{[^}]*min-height:\s*3rem;[^}]*font-size:\s*1rem/);
+  assert.match(css, /\.journey select:focus-visible/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /animation-duration:\s*0\.01ms !important/);
   assert.match(css, /:global\(\.demo-lab-hub-root--light\) \.journey/);
@@ -164,11 +171,13 @@ test("SUN reuses its existing demo preview for Demo Lab product handoffs", async
   assert.match(sun, /handoffProfile\.brand/);
   assert.match(sun, /handoffProfile\.lot/);
   assert.match(sun, /const isDemoPreview = !isQrScan && query\.toString\(\)\.length === 0 && !snapshotId/);
-  assert.match(sun, /const requestedBrandDisplay = isDemoPreview\s*\? ""\s*:\s*readParam\(params, "winery"\) \|\| readParam\(params, "brand"\)/);
+  assert.match(sun, /resolveSunTenantIdentity\(result\)/);
+  assert.doesNotMatch(sun, /const requestedBrandDisplay|const engagementTenantSlug = readParam/);
   assert.match(sun, /const engagementBaseEligible = !isDemoPreview/);
-  assert.match(sun, /const primaryPostTapAction = isDemoPreview\s*\? \{ label: "Ver opciones de muestra", href: "#sun-services"/);
-  assert.match(sun, /\{!isDemoPreview \? <details className="group rounded-2xl/);
-  assert.match(sun, /\{!isDemoPreview && bid && \(uid \|\| eventId\) \? \(/);
+  assert.match(sun, /const primaryPostTapAction = isDemoPreview\s*\? syngentaCopy\s*\? \{ label: syngentaCopy\.assistantAction, href: "#syngenta-assistant"[\s\S]*?: isDemoLabHandoff\s*\? \{ label: "Ver opciones de muestra", href: "#sun-services"[\s\S]*?: \{ label: "Conocer el producto", href: "#product-info"/);
+  assert.match(sun, /\{!isDemoPreview && hasSourceResult \? <details className="group rounded-2xl/);
+  assert.match(sun, /const hasProtectedTools = Boolean\(!isDemoPreview && bid && \(uid \|\| eventId\)\)/);
+  assert.match(sun, /\{hasProtectedTools \? \(\s*<div id="protected-actions"/);
   assert.match(sun, /const canRequestBrowserLocation = !isQrScan\s*&& !isDemoPreview/);
   assert.match(sun, /const demoLabReturnHref = demoLabProfile/);
   assert.match(sun, /const requestedDemoLocale = readParam\(params, "locale"\)/);

@@ -1,13 +1,17 @@
 "use client";
 
-import { HelpBot } from "@product/ui";
+import dynamic from "next/dynamic";
 import type { AppLocale } from "@product/config";
 import { usePathname } from "next/navigation";
+
+const HelpBot = dynamic(() => import("./contextual-helpbot-content"), { ssr: true });
 
 export function ContextualHelpBot({ locale }: { locale: AppLocale }) {
   const pathname = usePathname() || "";
 
   if (
+    pathname === "/offline" ||
+    pathname.startsWith("/offline/") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/sun") ||
     pathname.startsWith("/me") ||
@@ -16,6 +20,8 @@ export function ContextualHelpBot({ locale }: { locale: AppLocale }) {
     pathname.startsWith("/docs") ||
     pathname.startsWith("/sdk") ||
     pathname.startsWith("/pricing") ||
+    pathname === "/privacy" ||
+    pathname === "/data-deletion" ||
     pathname.startsWith("/r")
   ) {
     return null;

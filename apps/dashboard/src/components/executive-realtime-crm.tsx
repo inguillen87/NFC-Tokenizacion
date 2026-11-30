@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import room from "./control-room.module.css";
+import { useControlRoom } from "./use-control-room";
+import { MapSourceControls } from "./map-source-controls";
+import { filterMapLocations, summarizeMapLocations, mapLocationDescription, type MapSourceFilter } from "../lib/map-location-evidence";
+import { ThemeToggle } from "@product/ui";
 import {
   Activity,
   BadgeCheck,
@@ -11,7 +16,6 @@ import {
   Crosshair,
   Download,
   Expand,
-  Gift,
   Globe,
   Layers,
   MapPin,
@@ -21,11 +25,7 @@ import {
   RotateCcw,
   ScanLine,
   Settings,
-  Send,
-  ShieldAlert,
   ShieldCheck,
-  Sparkles,
-  Tags,
   Target,
   Truck,
   Users,
@@ -35,12 +35,16 @@ import { RealtimeMapLibreMap, type BaseMapLayer } from "./realtime-maplibre-map"
 import { TenantAccountMenu } from "./tenant-account-menu";
 import { EnterpriseOpsState } from "./enterprise-ops-state";
 import { IncidentEventDrawer } from "./incident-event-drawer";
+import { CrmWindowActivityPanel } from "./crm-window-activity-panel";
+import { incidentEventNavigationKey, moveIncidentEventSelection, snapshotIncidentEventSelection, type IncidentEventSelection } from "../lib/incident-event-navigation";
+import { formatReadingDateTime, parseOperationalTimestamp, resolveOperationalTimeZone } from "../lib/operational-reading-time";
 import { PhysicalTapsCommandCenter } from "./physical-taps-command-center";
 import { useDashboardRealtime } from "./dashboard-realtime-provider";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
 import { exportToCsv } from "../lib/export-utils";
 import { strictCoordinatePair } from "../lib/geo-coordinates";
 import { classifyLocationProvenance } from "../lib/location-provenance";
+import { realtimeTapArrivalIsVisible, type RealtimeTapArrival } from "../lib/realtime-tap-arrival";
 import type { PhysicalTapsResult } from "../lib/physical-taps-contract";
 import {
   classifyRealtimeVerdict,
@@ -57,10 +61,12 @@ import {
   dashboardPermissionDenied,
   dashboardPermissionMatches,
 } from "../lib/permission-policy";
+import { DASHBOARD_DESTINATIONS } from "../lib/dashboard-destination-policy";
 import { dashboardCanOpenDestination } from "../lib/dashboard-destination-policy";
 import { dashboardRealtimeConsumerFellBehind, unreadDashboardRealtimeFrames } from "../lib/dashboard-realtime-buffer";
 import {
   incidentByEvent,
+  incidentStatusLabel,
   isIncidentRealtimeWireEvent,
   type DashboardIncident,
 } from "../lib/incident-workflow";
@@ -94,28 +100,11 @@ type CrmRailItem = {
   disabledReason?: string;
 };
 
-type MarketOpportunity = {
-  key: string;
-  city: string;
-  country: string;
-  taps: number;
-  authenticationRate: number;
-  gpsRate: number;
-  riskRate: number;
-  geoCommercialSignals: number;
-  score: number;
-  channel: string;
-  offer: string;
-  playbook: string;
-  reason: string;
-  campaignName: string;
-};
-
 const tooltipStyle = {
-  backgroundColor: "rgba(5, 12, 25, 0.96)",
-  border: "1px solid rgba(34, 211, 238, 0.2)",
+  backgroundColor: "var(--dashboard-chart-tooltip-bg)",
+  border: "1px solid var(--dashboard-chart-tooltip-border)",
   borderRadius: "10px",
-  color: "#f8fafc",
+  color: "var(--dashboard-chart-tooltip-text)",
   fontSize: "12px",
 };
 
@@ -156,115 +145,9 @@ const MAP_VIEW_OPTIONS: Array<{ value: MapView; label: string; title: string; de
   },
 ];
 
-type CommercialContext = {
-  key: "wine" | "agro" | "general";
-  panelTitle: string;
-  panelSubtitle: string;
-  headline: string;
-  noData: string;
-  playbooks: Array<{ eyebrow: string; title: string; body: string }>;
-};
-
 function isClientReportedGps(value?: string | null) {
   return classifyLocationProvenance(value) === "consented_gps";
 }
-
-const COMMERCIAL_CONTEXTS: Record<CommercialContext["key"], CommercialContext> = {
-  wine: {
-    key: "wine",
-    panelTitle: "IA de cercanía comercial",
-    panelSubtitle: "reglas sobre lecturas visibles para priorizar ciudad, club, stock y canje",
-    headline: "Próxima acción comercial",
-    noData: "Cuando entren productos reconocidos, actores conocidos y consentimientos por canal, la consola prioriza ciudad, club, voucher, stock y punto de canje.",
-    playbooks: [
-      {
-        eyebrow: "Señal",
-        title: "Mensaje NFC validado",
-        body: "nexID separa el producto QR/NFC estático reconocido de la autenticación SUN verificada. La ciudad, coordenada y hora son datos reportados por el evento; no prueban la ubicación física de la unidad.",
-      },
-      {
-        eyebrow: "Zona",
-        title: "Actividad por ciudad",
-        body: "El CRM muestra actividad, producto reconocido, autenticación verificada, actor conocido y consentimiento por canal como métricas independientes.",
-      },
-      {
-        eyebrow: "Acción",
-        title: "Club y recompra",
-        body: "Activa voucher, cata, visita guiada, WhatsApp/email y recompra desde el mismo evento.",
-      },
-    ],
-  },
-  agro: {
-    key: "agro",
-    panelTitle: "IA de cercanía comercial",
-    panelSubtitle: "reglas sobre lecturas visibles para priorizar canal, territorio, stock y soporte",
-    headline: "Zona agro accionable",
-    noData: "Cuando entren productos reconocidos, actores conocidos y consentimientos por canal, la consola prioriza lote, canal, región, uso responsable y soporte técnico.",
-    playbooks: [
-      {
-        eyebrow: "Señal",
-        title: "Producto NFC reconocido",
-        body: "nexID distingue producto registrado de autenticación criptográfica SUN. La ubicación mostrada fue reportada por el evento y no certifica el recorrido físico de la unidad.",
-      },
-      {
-        eyebrow: "Zona",
-        title: "Canal y territorio",
-        body: "El CRM muestra actividad por zona, GPS bajo, riesgo e interacciones elegibles por canal para soporte o campaña.",
-      },
-      {
-        eyebrow: "Acción",
-        title: "Post-venta accionable",
-        body: "Activa capacitación, uso responsable, reclamos, garantía, recompra y logística desde el mismo evento.",
-      },
-    ],
-  },
-  general: {
-    key: "general",
-    panelTitle: "IA de cercanía comercial",
-    panelSubtitle: "reglas sobre lecturas visibles para priorizar zona, segmento, canal y acción",
-    headline: "Dónde actuar ahora",
-    noData: "Cuando entren productos reconocidos, actores conocidos y consentimientos por canal, la consola prioriza ciudad, segmento, canal y acción comercial.",
-    playbooks: [
-      {
-        eyebrow: "Señal",
-        title: "Lectura asociada al producto",
-        body: "El evento vincula NFC/QR, lote y producto con el contexto reportado. La ubicación es una señal del dispositivo o una estimación declarada, no una prueba física del producto.",
-      },
-      {
-        eyebrow: "Zona",
-        title: "Actividad por zona",
-        body: "El CRM muestra ciudades con actividad, riesgo, producto reconocido e interacciones consentidas accionables.",
-      },
-      {
-        eyebrow: "Acción",
-        title: "Accion post-tap",
-        body: "Activa beneficio, soporte, encuesta, ticket, recompra o campaña desde el mismo tap.",
-      },
-    ],
-  },
-};
-
-const DEFAULT_CONSOLE_TIMEZONE = "America/Argentina/Buenos_Aires";
-
-const TENANT_TIMEZONE_HINTS: Record<string, string> = {
-  demobodega: DEFAULT_CONSOLE_TIMEZONE,
-  bodegabalmec: DEFAULT_CONSOLE_TIMEZONE,
-  "bodega-balmec": DEFAULT_CONSOLE_TIMEZONE,
-};
-
-const COUNTRY_TIMEZONE_HINTS: Record<string, string> = {
-  AR: DEFAULT_CONSOLE_TIMEZONE,
-  UY: "America/Montevideo",
-  CL: "America/Santiago",
-  BR: "America/Sao_Paulo",
-  PY: "America/Asuncion",
-  BO: "America/La_Paz",
-  PE: "America/Lima",
-  CO: "America/Bogota",
-  MX: "America/Mexico_City",
-  US: "America/New_York",
-  ES: "Europe/Madrid",
-};
 
 function timeRangeLabel(value: TimeRange) {
   return TIME_RANGE_OPTIONS.find((item) => item.value === value)?.label || "Últimas 24h";
@@ -296,19 +179,9 @@ function safeDate(value: unknown) {
   return Number.isFinite(ms) ? ms : 0;
 }
 
-function validTimeZone(value: unknown) {
-  const candidate = String(value || "").trim();
-  if (!candidate) return "";
-  try {
-    new Intl.DateTimeFormat("es-AR", { timeZone: candidate }).format(new Date());
-    return candidate;
-  } catch {
-    return "";
-  }
-}
-
 function formatInTimeZone(value: unknown, timeZone: string, options: Intl.DateTimeFormatOptions) {
-  const ms = safeDate(value) || Date.now();
+  const ms = parseOperationalTimestamp(value);
+  if (ms === null) return "Fecha y hora no informadas";
   return new Intl.DateTimeFormat("es-AR", { ...options, timeZone }).format(new Date(ms));
 }
 
@@ -337,25 +210,6 @@ function tenantDisplayName(value?: string | null) {
   if (!value || normalized === "all") return "Todos los tenants";
   if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") return "Bodega Balmec";
   return String(value);
-}
-
-function resolveConsoleTimezone(rows: TenantTapRealtimeEvent[], selectedTenant: string, tenantScope: string) {
-  const selectedSlug = selectedTenant !== "all" ? selectedTenant : tenantScope;
-  const tenantHint = TENANT_TIMEZONE_HINTS[String(selectedSlug || "").toLowerCase()];
-  if (tenantHint) return tenantHint;
-
-  for (const row of rows) {
-    const zone = validTimeZone(row.timezone);
-    if (zone) return zone;
-  }
-
-  for (const row of rows) {
-    const country = String(row.country || "").toUpperCase();
-    const zone = validTimeZone(COUNTRY_TIMEZONE_HINTS[country]);
-    if (zone) return zone;
-  }
-
-  return DEFAULT_CONSOLE_TIMEZONE;
 }
 
 function timeAgo(value: unknown) {
@@ -406,6 +260,31 @@ function realtimeSourcePresentation(
     label: "Fuente no identificada",
     detail: detail || "El origen del dato no pudo clasificarse.",
     badge: "border-slate-500/40 bg-slate-700/30 text-slate-200",
+  };
+}
+
+function mapEvidencePresentation(source: RealtimeDataSource, unconfirmed: boolean) {
+  if (unconfirmed || source === "unavailable" || source === "mixed") {
+    return {
+      state: "unavailable" as const,
+      label: source === "mixed" ? "Fuente mixta · no confirmada" : "Datos del mapa sin confirmar",
+      detail: "La cartografía base sigue disponible. La capa de eventos no debe interpretarse como actividad actual hasta confirmar fuente, tenant y ventana.",
+      badge: "border-amber-300/30 bg-amber-400/12 text-amber-100",
+    };
+  }
+  if (source === "demo" || source === "seed") {
+    return {
+      state: "demo" as const,
+      label: "Mapa demo · datos ilustrativos",
+      detail: "La cartografía es real; los eventos pertenecen al recorrido demo aislado y no representan actividad productiva.",
+      badge: "border-violet-300/30 bg-violet-400/12 text-violet-100",
+    };
+  }
+  return {
+    state: "real" as const,
+    label: "Mapa operativo · eventos confirmados",
+    detail: "La capa muestra únicamente eventos confirmados para el tenant y la ventana activos.",
+    badge: "border-emerald-300/25 bg-emerald-400/12 text-emerald-100",
   };
 }
 
@@ -493,106 +372,6 @@ function buildHotspots(rows: TenantTapRealtimeEvent[]) {
   return [...buckets.values()].sort((a, b) => b.taps - a.taps || b.lastSeenMs - a.lastSeenMs).slice(0, 5);
 }
 
-function buildMarketOpportunities(
-  hotspots: ReturnType<typeof buildHotspots>,
-  rows: TenantTapRealtimeEvent[],
-): MarketOpportunity[] {
-  return hotspots.map((hotspot, index) => {
-    const cityRows = rows.filter((row) => {
-      const city = String(row.city || "Unknown");
-      const country = String(row.country || "--");
-      return city === hotspot.city && country === hotspot.country;
-    });
-    const authenticationRate = hotspot.taps ? (hotspot.valid / hotspot.taps) * 100 : 0;
-    const gpsRate = hotspot.taps ? (hotspot.gps / hotspot.taps) * 100 : 0;
-    const riskRate = hotspot.taps ? (hotspot.risk / hotspot.taps) * 100 : 0;
-    const geoCommercialSignals = cityRows.filter(isGeoOpportunitySignal).length;
-    const consentChannels = [...new Set(cityRows
-      .filter(isGeoOpportunitySignal)
-      .flatMap((row) => row.commercialConsentChannels))];
-    const channel = consentChannels
-      .map((value) => value === "whatsapp" ? "WhatsApp" : value === "phone" ? "Teléfono" : value === "email" ? "Email" : value)
-      .join(" + ") || "Sin canal consentido";
-
-    let offer = "15% club post-tap";
-    let playbook = "Enviar beneficio sólo por canales con consentimiento vigente y medir canje por ciudad.";
-    let reason = "Hay interacciones asociadas a producto, actor conocido y canal consentido para evaluar fidelización.";
-
-    if (riskRate > 12) {
-      offer = "Beneficio con validación";
-      playbook = "Separar lecturas sospechosas y resolver cualquier destinatario mediante el endpoint server-side de audiencia, alcance y permisos.";
-      reason = "La zona tiene actividad, pero necesita control antifraude antes de escalar.";
-    } else if (gpsRate < 60) {
-      offer = "Bono por activar GPS";
-      playbook = "Pedir opt-in de portal y mejorar precision antes de pauta paga.";
-      reason = "Hay actividad, pero falta ubicación fina para cercanía comercial.";
-    } else if (hotspot.taps >= 10) {
-      offer = "Drop local 2x1";
-      playbook = "Activar pauta local, historias con QR/NFC y cupo limitado por barrio.";
-      reason = "Volumen suficiente para campaña geolocalizada.";
-    } else if (authenticationRate >= 90) {
-      offer = "Early access club";
-      playbook = "Premiar primeros compradores y pedir referido en portal de usuario.";
-      reason = "Pocas lecturas, pero de alta calidad comercial.";
-    }
-
-    const score = Math.max(
-      0,
-      Math.min(99, Math.round(authenticationRate * 0.42 + gpsRate * 0.22 + Math.min(hotspot.taps * 7, 28) + geoCommercialSignals * 2 - riskRate * 0.45)),
-    );
-
-    return {
-      key: hotspot.key,
-      city: hotspot.city,
-      country: hotspot.country,
-      taps: hotspot.taps,
-      authenticationRate,
-      gpsRate,
-      riskRate,
-      geoCommercialSignals,
-      score,
-      channel,
-      offer,
-      playbook,
-      reason,
-      campaignName: `Campaña CRM ${index + 1}: ${hotspot.city}`,
-    };
-  })
-    .filter((opportunity) => opportunity.geoCommercialSignals > 0)
-    .sort((a, b) => b.score - a.score || b.taps - a.taps)
-    .slice(0, 5);
-}
-
-function resolveCommercialContext(
-  rows: TenantTapRealtimeEvent[],
-  tenantScope: string,
-  selectedTenant: string,
-): CommercialContext {
-  const haystack = [
-    tenantScope,
-    selectedTenant,
-    ...rows.flatMap((row) => [row.tenantSlug, row.productName, row.batchId, row.city, row.country]),
-  ].filter(Boolean).join(" ").toLowerCase();
-
-  if (/(syngenta|agro|semilla|seed|campo|bidon|bidón|fertiliz|crop|soja|maiz|maíz)/.test(haystack)) {
-    return COMMERCIAL_CONTEXTS.agro;
-  }
-  if (/(bodega|balmec|vino|wine|malbec|cabernet|chardonnay|pinot|cata|viñedo|vinedo)/.test(haystack)) {
-    return COMMERCIAL_CONTEXTS.wine;
-  }
-  return COMMERCIAL_CONTEXTS.general;
-}
-
-function commercialRecommendation(context: CommercialContext, opportunity: MarketOpportunity) {
-  if (context.key === "wine") {
-    return `Activar ${opportunity.offer} en ${opportunity.city}: cata, visita o beneficio sólo por canales con consentimiento vigente. Reponer producto, habilitar QR/NFC de canje y pauta local donde ya hay ${opportunity.taps} interacciones.`;
-  }
-  if (context.key === "agro") {
-    return `Priorizar ${opportunity.city}: revisar canal, disponibilidad de lote, soporte técnico y uso responsable. Activar comunicación por ${opportunity.channel} donde ya hay ${opportunity.taps} lecturas.`;
-  }
-  return `Activar ${opportunity.offer} en ${opportunity.city} por ${opportunity.channel}. Priorizar stock, QR/NFC activos, puntos de canje y pauta local donde ya hay ${opportunity.taps} lecturas.`;
-}
-
 function MiniSparkline({ data, color, dataKey = "taps" }: { data: Array<Record<string, number | string>>; color: string; dataKey?: string }) {
   if (!data.length) return <div className="h-6 w-full rounded border border-dashed border-white/8 bg-slate-950/25" aria-hidden="true" />;
   return (
@@ -625,24 +404,28 @@ function MetricCard({
   data: Array<Record<string, number | string>>;
   dataKey?: string;
 }) {
-  const color = tone === "red" ? "#ef4444" : tone === "green" ? "#22c55e" : tone === "blue" ? "#60a5fa" : "#22d3ee";
+  const color = `var(--crm-chart-${tone})`;
   return (
-    <div className="rounded-xl border border-slate-700/70 bg-[linear-gradient(180deg,rgba(17,31,52,.92),rgba(7,15,29,.94))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase leading-4 tracking-[0.055em] text-slate-300">
-          <span style={{ color }}>{icon}</span>
-          {label}
+    <div data-testid="crm-metric-card" className="min-w-0 rounded-xl border border-slate-700/70 bg-[linear-gradient(180deg,rgba(17,31,52,.92),rgba(7,15,29,.94))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <div data-testid="crm-metric-label" className="flex min-w-0 items-start gap-2 text-[11px] font-bold uppercase leading-4 tracking-[0.055em] text-slate-300">
+          <span className="shrink-0" style={{ color }}>{icon}</span>
+          <span className="min-w-0 break-words">{label}</span>
         </div>
-        <span className={tone === "red" ? "rounded-full bg-red-400/10 px-2 py-0.5 text-[10px] font-bold text-red-300" : "rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300"}>{delta}</span>
+        <span data-testid="crm-metric-delta" className={`max-w-full break-words rounded-full px-2 py-0.5 text-[10px] font-bold ${tone === "red" ? "bg-red-400/10 text-red-300" : "bg-emerald-400/10 text-emerald-300"}`}>{delta}</span>
       </div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <p className="text-[26px] font-black leading-none tracking-[-0.035em] text-white">{value}</p>
-        <p className="pb-0.5 text-[10px] font-medium text-slate-500">ventana activa</p>
+      <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" title="Valor de la ventana activa">
+        <p className="nexid-crm-metric-value text-[30px] font-black leading-none tracking-[-0.04em] text-white tabular-nums">{value}</p>
+        <div className="min-w-0 opacity-90">
+          <MiniSparkline data={data} color={color} dataKey={dataKey} />
+        </div>
       </div>
-      <p className="mt-1.5 min-h-[32px] text-[10.5px] leading-4 text-slate-400">{help}</p>
-      <div className="mt-1">
-        <MiniSparkline data={data} color={color} dataKey={dataKey} />
-      </div>
+      <details className="nexid-crm-metric-help mt-2 text-[10.5px] leading-4 text-slate-400">
+        <summary className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 rounded-md px-1 font-bold text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-full border border-current text-[9px]">i</span>¿Qué mide?
+        </summary>
+        <p className="mt-1">{help}</p>
+      </details>
     </div>
   );
 }
@@ -714,7 +497,7 @@ export function ExecutiveRealtimeCrm({
   initialView: ExecutiveCrmView;
   physicalTapsResult: PhysicalTapsResult;
   physicalTapsTenantDisplayName: string;
-  onSectionChange?: (section: CrmSection) => void;
+  onSectionChange: (section: CrmSection) => void;
 }) {
   const canReadSensitiveEvents = dashboardHighImpactPermissionMatches(
     account.role,
@@ -722,13 +505,12 @@ export function ExecutiveRealtimeCrm({
     "events.read_sensitive",
     account.deniedPermissions,
   );
-  const canOpenCampaigns = dashboardCanOpenDestination("campaigns", {
-    role: account.role,
-    permissions: account.permissions,
-    deniedPermissions: account.deniedPermissions,
-    isDemo: Boolean(account.isDemo),
-  });
+  const eventsUnavailableReason = "Auditoría no habilitada: esta sesión no tiene events.read_sensitive.";
+  const controlRoom=useControlRoom();
+  const [locationFilter,setLocationFilter]=useState<MapSourceFilter>("all");
   const [activeView, setActiveView] = useState<ExecutiveCrmView>(initialView);
+  const [activityPanelRequested, setActivityPanelRequested] = useState(false);
+  const [mapPanelRequested, setMapPanelRequested] = useState(false);
   const [events, setEvents] = useState(() => canReadSensitiveEvents ? sortRealtimeEvents(initialEvents, EXECUTIVE_REALTIME_EVENT_LIMIT) : []);
   const [connected, setConnected] = useState(false);
   const [connectionAttempted, setConnectionAttempted] = useState(false);
@@ -744,12 +526,14 @@ export function ExecutiveRealtimeCrm({
   const [selectedTenant, setSelectedTenant] = useState(() => tenantSession ? lockedTenantScope : "all");
   const [mapView, setMapView] = useState<MapView>("heat");
   const [baseMap, setBaseMap] = useState<BaseMapLayer>("light");
+  const baseMapFollowsTheme = useRef(true);
   const [mapZoom, setMapZoom] = useState(1);
+  const [mapArrival, setMapArrival] = useState<RealtimeTapArrival | null>(null);
   const [isMapFullscreen, setIsMapFullscreen] = useState(false);
   const [timeRange, setTimeRange] = useState<TimeRange>("24h");
   const [clock, setClock] = useState("");
-  const [campaignDraft, setCampaignDraft] = useState<string | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState<TenantTapRealtimeEvent | null>(null);
+  const [incidentSelection, setIncidentSelection] = useState<IncidentEventSelection<TenantTapRealtimeEvent> | null>(null);
+  const selectedEvent = incidentSelection?.events[incidentSelection.index] || null;
   const [incidentsByEventId, setIncidentsByEventId] = useState<Record<string, DashboardIncident>>({});
   const [incidentAvailability, setIncidentAvailability] = useState<"loading" | "ready" | "unavailable">("loading");
   const canReadIncidents = account.role === "super-admin"
@@ -769,18 +553,35 @@ export function ExecutiveRealtimeCrm({
   const valuesUnavailable = requestTransitionPending || !streamConfirmed;
 
   useEffect(() => {
+    // Changing a view or recovering a snapshot is never a new physical read.
+    setMapArrival(null);
+  }, [queryTenant, timeRange, activeView, realtime.activeScopeKey, realtime.snapshot]);
+
+  useEffect(() => {
     if (tenantSession) setSelectedTenant(lockedTenantScope);
   }, [lockedTenantScope, tenantSession]);
 
   useEffect(() => {
-    const syncBaseMapWithTheme = () => {
-      setBaseMap((current) => current === "light" || current === "dark" ? preferredDashboardBaseMap() : current);
-    };
+    function syncBaseMapWithTheme() {
+      if (baseMapFollowsTheme.current) setBaseMap(preferredDashboardBaseMap());
+    }
     syncBaseMapWithTheme();
     const observer = new MutationObserver(syncBaseMapWithTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
     return () => observer.disconnect();
   }, []);
+
+  function selectBaseMap(nextBaseMap: BaseMapLayer) {
+    baseMapFollowsTheme.current = false;
+    setBaseMap(nextBaseMap);
+  }
+
+  function resetMapPresentation() {
+    baseMapFollowsTheme.current = true;
+    setMapView("heat");
+    setMapZoom(1);
+    setBaseMap(preferredDashboardBaseMap());
+  }
 
   const handleIncident = useCallback((incident: DashboardIncident) => {
     setIncidentsByEventId((current) => ({ ...current, [String(incident.eventId)]: incident }));
@@ -828,12 +629,45 @@ export function ExecutiveRealtimeCrm({
   const selectActiveView = useCallback((nextView: ExecutiveCrmView) => {
     setActiveView(nextView);
     const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.delete("section");
     if (nextView === "physical-taps") nextUrl.searchParams.set("view", "physical-taps");
     else nextUrl.searchParams.delete("view");
     const nextHref = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
     const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextHref !== currentHref) window.history.pushState(null, "", nextHref);
   }, []);
+
+  const openWindowActivity = () => {
+    selectActiveView("overview");
+    setActivityPanelRequested(true);
+  };
+
+  const openMapPanel = () => {
+    selectActiveView("overview");
+    setMapPanelRequested(true);
+  };
+
+  useEffect(() => {
+    if (!mapPanelRequested) return;
+    setMapPanelRequested(false);
+    if (activeView !== "overview") return;
+    const panel = document.getElementById("live-tap-map");
+    if (!panel) return;
+    panel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    panel.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }, [mapPanelRequested, activeView]);
+
+  useEffect(() => {
+    if (!activityPanelRequested) return;
+    // Consume once, including when another navigation interrupted this request.
+    setActivityPanelRequested(false);
+    if (activeView !== "overview") return;
+    const panel = document.getElementById("window-activity-panel");
+    const heading = document.getElementById("window-activity-title");
+    if (!panel || !heading) return;
+    panel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    heading.focus({ preventScroll: true });
+  }, [activityPanelRequested, activeView]);
 
   useEffect(() => {
     setActiveView(initialView);
@@ -897,7 +731,7 @@ export function ExecutiveRealtimeCrm({
       return;
     }
     setEvents(sortRealtimeEvents(initialEvents, EXECUTIVE_REALTIME_EVENT_LIMIT));
-    setSelectedEvent(null);
+    setIncidentSelection(null);
     setLastUpdateAt(initialEvents[0]?.occurredAt || null);
     setStreamConfirmed(initialAvailability === "ready" && initialEvents.length > 0);
     setStreamWarning(null);
@@ -971,6 +805,7 @@ export function ExecutiveRealtimeCrm({
     let incidentChanged = false;
     let contractMismatch = false;
     const accepted: Array<{ payload: TenantTapRealtimeEvent; receivedAt: string }> = [];
+    const arrivalIds: string[] = [];
     for (const frame of frames) {
       const payload = frame.data;
       if (isIncidentRealtimeWireEvent(payload)) {
@@ -986,6 +821,16 @@ export function ExecutiveRealtimeCrm({
       }
       if (!executiveRealtimeRowsMatchTenant([payload], realtime.activeScope.tenant)) continue;
       accepted.push({ payload, receivedAt: frame.receivedAt });
+      if (realtimeTapArrivalIsVisible(frame, payload, {
+        connected: realtime.status === "connected",
+        active: activeView === "overview",
+        snapshotSequence: realtime.snapshot?.sequence || 0,
+        tenant: queryTenant,
+        windowStart: Date.now() - timeRangeMs(timeRange),
+        now: Date.now(),
+      })) {
+        arrivalIds.push(payload.eventId);
+      }
     }
 
     if (contractMismatch) {
@@ -1001,12 +846,19 @@ export function ExecutiveRealtimeCrm({
       setActiveDataSource(realtime.activeScope.source === "all" ? "mixed" : realtime.activeScope.source);
       setLastUpdateAt(accepted[accepted.length - 1].receivedAt);
     }
+    if (arrivalIds.length && !fellBehind) {
+      setMapArrival({
+        key: `${realtime.activeScopeKey}:${consumedEventSequenceRef.current}`,
+        eventIds: arrivalIds.slice(-8),
+        expiresAt: Date.now() + 1_500,
+      });
+    }
     if (incidentChanged) void refreshIncidents();
     if (fellBehind) {
       setStreamWarning("Una ráfaga superó el buffer local; se solicita una reconciliación durable sin polling.");
       router.refresh();
     }
-  }, [queryTenant, realtime.activeScope.source, realtime.activeScope.tenant, realtime.activeScopeKey, realtime.droppedThroughSequence, realtime.events, refreshIncidents, router]);
+  }, [activeView, queryTenant, realtime.activeScope.source, realtime.activeScope.tenant, realtime.activeScopeKey, realtime.droppedThroughSequence, realtime.events, realtime.snapshot, realtime.status, refreshIncidents, router, timeRange]);
 
   useEffect(() => {
     const frame = realtime.heartbeat;
@@ -1063,11 +915,12 @@ export function ExecutiveRealtimeCrm({
     [visibleEvents],
   );
 
-  const consoleTimezone = useMemo(
-    () => resolveConsoleTimezone(visibleEvents, effectiveSelectedTenant, tenantScope),
+  const operationalTimeZone = useMemo(
+    () => resolveOperationalTimeZone(visibleEvents, effectiveSelectedTenant, tenantScope),
     [effectiveSelectedTenant, tenantScope, visibleEvents],
   );
-  const consoleTimezoneLabel = useMemo(() => timezoneLabel(consoleTimezone), [consoleTimezone]);
+  const consoleTimezone = operationalTimeZone.timeZone;
+  const consoleTimezoneLabel = operationalTimeZone.isFallback ? "UTC · zona no confirmada" : timezoneLabel(consoleTimezone);
 
   useEffect(() => {
     const updateClock = () => setClock(formatTimeInZone(Date.now(), consoleTimezone));
@@ -1078,8 +931,7 @@ export function ExecutiveRealtimeCrm({
 
   const selectTenant = (nextTenant: string) => {
     if (tenantSession || nextTenant === selectedTenant) return;
-    setSelectedEvent(null);
-    setCampaignDraft(null);
+    setIncidentSelection(null);
     setIncidentsByEventId({});
     setIncidentAvailability(canReadIncidents ? "loading" : "unavailable");
     setSelectedTenant(nextTenant);
@@ -1087,14 +939,12 @@ export function ExecutiveRealtimeCrm({
 
   const selectTimeRange = (nextTimeRange: TimeRange) => {
     if (nextTimeRange === timeRange) return;
-    setSelectedEvent(null);
-    setCampaignDraft(null);
+    setIncidentSelection(null);
     setTimeRange(nextTimeRange);
   };
 
   const cycleTimeRange = () => {
-    setSelectedEvent(null);
-    setCampaignDraft(null);
+    setIncidentSelection(null);
     setTimeRange((current) => current === "5m" ? "1h" : current === "1h" ? "24h" : "5m");
   };
 
@@ -1111,7 +961,6 @@ export function ExecutiveRealtimeCrm({
     const gps = visibleEvents.filter((event) => isClientReportedGps(event.locationSource) && strictCoordinatePair(event.lat, event.lng) != null).length;
     const commercialSignals = commercialActivityEvents.length;
     const geoCommercialSignals = geoOpportunityEvents.length;
-    const offerReady = buildMarketOpportunities(buildHotspots(visibleEvents), visibleEvents).filter((item) => item.geoCommercialSignals > 0).length;
     return {
       total,
       productRecognized,
@@ -1123,7 +972,6 @@ export function ExecutiveRealtimeCrm({
       gps,
       commercialSignals,
       geoCommercialSignals,
-      offerReady,
       productRecognizedRate: total ? (productRecognized / total) * 100 : 0,
       authenticationRate: total ? (authenticated / total) * 100 : 0,
       knownActorRate: total ? (knownActors / total) * 100 : 0,
@@ -1167,13 +1015,9 @@ export function ExecutiveRealtimeCrm({
     return buckets;
   }, [consoleTimezone, visibleEvents]);
 
-  const hotspots = useMemo(() => buildHotspots(visibleEvents), [visibleEvents]);
-  const marketOpportunities = useMemo(() => buildMarketOpportunities(hotspots, visibleEvents), [hotspots, visibleEvents]);
-  const topOpportunity = marketOpportunities[0] || null;
-  const commercialContext = useMemo(
-    () => resolveCommercialContext(visibleEvents, tenantScope, effectiveSelectedTenant),
-    [effectiveSelectedTenant, tenantScope, visibleEvents],
-  );
+  const mapLocations=useMemo(()=>filterMapLocations(visibleEvents,locationFilter),[visibleEvents,locationFilter]);
+  const mapLocationCounts=useMemo(()=>summarizeMapLocations(visibleEvents),[visibleEvents]);
+  const hotspots = useMemo(() => buildHotspots(mapLocations), [mapLocations]);
   const latestEvent = visibleEvents[0] || null;
   const todayLabel = useMemo(() => formatDateInZone(Date.now(), consoleTimezone), [consoleTimezone]);
   const lastUpdateMs = safeDate(lastUpdateAt);
@@ -1189,28 +1033,9 @@ export function ExecutiveRealtimeCrm({
         ? { label: "Sincronizando", detail: "Conexión abierta; esperando la primera confirmación de datos.", dot: "bg-cyan-300", badge: "border-cyan-300/30 bg-cyan-400/10 text-cyan-100" }
         : streamIsStale
           ? { label: "Desactualizado", detail: "No se recibió heartbeat ni snapshot en los últimos 20 segundos.", dot: "bg-rose-300", badge: "border-rose-300/30 bg-rose-400/10 text-rose-100" }
-          : { label: activeDataSource === "demo" ? "En vivo - demo" : activeDataSource === "mixed" ? "En vivo - fuente mixta" : "En vivo - produccion", detail: `Stream event-driven confirmado, sin polling. ${sourcePresentation.detail}`, dot: "bg-emerald-400", badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" };
+          : { label: activeDataSource === "demo" ? "En vivo · demo" : activeDataSource === "mixed" ? "En vivo · fuente mixta" : "En vivo · producción", detail: `Stream event-driven confirmado, sin polling. ${sourcePresentation.detail}`, dot: "bg-emerald-400", badge: "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" };
   const streamDataUnconfirmed = Boolean(dataAvailability !== "ready" || !streamConfirmed || streamIsStale);
-  const alerts = useMemo(() => {
-    const rows: Array<{ id: string; tone: "red" | "amber" | "blue"; title: string; detail: string; time: string }> = [];
-    if (metrics.explicitRiskRate > 10) {
-      rows.push({ id: `risk-${hotspots[0]?.key || "operation"}`, tone: "red", title: `Riesgo elevado en ${hotspots[0]?.city || "la operación"}`, detail: `Riesgo explícito ${formatPercent(metrics.explicitRiskRate)}: solo replay, tamper o INVALID`, time: formatShortTimeInZone(Date.now(), consoleTimezone) });
-    }
-    if (metrics.gpsCoverage < 60 && metrics.total > 0) {
-      rows.push({ id: `gps-${metrics.total}-${Math.round(metrics.gpsCoverage)}`, tone: "amber", title: "Cobertura GPS baja", detail: `Solo ${formatPercent(metrics.gpsCoverage)} de lecturas con GPS útil`, time: formatShortTimeInZone(Date.now(), consoleTimezone) });
-    }
-    visibleEvents.filter((event) => isRealtimeRisk(event.verdict, event.reason)).slice(0, 3).forEach((event, index) => {
-      rows.push({ id: `exception-${String(event.eventId || event.uidMasked || "uid")}-${index}`, tone: "amber", title: `UID con excepción ${event.uidMasked}`, detail: `${event.city || "sin ciudad"} · ${deviceSummary(event)}`, time: timeAgo(event.occurredAt) });
-    });
-    if (metrics.unknown > 0) {
-      rows.push({ id: `unknown-${metrics.unknown}`, tone: "blue", title: "Eventos sin clasificar", detail: `${metrics.unknown} eventos UNKNOWN, NOT_REGISTERED, NOT_ACTIVE o no reconocidos; no se cuentan como riesgo.`, time: formatShortTimeInZone(Date.now(), consoleTimezone) });
-    }
-    if (metrics.commercialSignals > 0) {
-      rows.push({ id: `commercial-${String(latestEvent?.eventId || metrics.commercialSignals)}`, tone: "blue", title: "Actividad con señal comercial", detail: `${metrics.commercialSignals} interacciones tienen producto reconocido, actor asociado, tipo elegible y canal consentido; ${metrics.geoCommercialSignals} además tienen ubicación útil. No son destinatarios ni audiencia.`, time: timeAgo(latestEvent?.occurredAt) });
-    }
-    return rows.slice(0, 4);
-  }, [consoleTimezone, hotspots, latestEvent, metrics, visibleEvents]);
-
+  const mapEvidence = mapEvidencePresentation(activeDataSource, requestTransitionPending || streamDataUnconfirmed);
   const handleExport = () => {
     if (commercialActivityEvents.length === 0) return;
     exportToCsv(
@@ -1265,79 +1090,6 @@ export function ExecutiveRealtimeCrm({
   );
   const streetViewDisabledReason = "No hay coordenadas reportadas utilizables en la ventana actual.";
 
-  const rowsForOpportunity = (opportunity: MarketOpportunity) => {
-    return visibleEvents.filter((event) => {
-      const city = String(event.city || "Unknown");
-      const country = String(event.country || "--");
-      return city === opportunity.city && country === opportunity.country && isGeoOpportunitySignal(event);
-    });
-  };
-
-  const handleCampaignExport = (opportunity: MarketOpportunity) => {
-    const rows = rowsForOpportunity(opportunity);
-    exportToCsv(
-      `nexid-geo-opportunity-activity-${opportunity.city.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}`,
-      rows.map((event) => ({
-        campaign: opportunity.campaignName,
-        city: opportunity.city,
-        country: opportunity.country,
-        channel: opportunity.channel,
-        offer: opportunity.offer,
-        tenant: event.tenantSlug || "",
-        uid: event.uidMasked,
-        verdict: event.verdict,
-        eventType: event.eventType,
-        interactionClass: event.interactionClass,
-        productRecognized: event.productIdentityRecognized,
-        authenticationVerified: event.authenticationVerified,
-        knownActor: event.knownActor,
-        commercialConsent: event.commercialConsentGranted,
-        occurredAt: event.occurredAt,
-        occurredAtTenant: formatDateTimeInZone(event.occurredAt, consoleTimezone),
-        timezone: consoleTimezone,
-        product: event.productName || "",
-        device: deviceSummary(event),
-        location: locationSourceLabel(event),
-      })),
-      [
-        { key: "campaign", label: "Campaña" },
-        { key: "city", label: "Ciudad" },
-        { key: "country", label: "País" },
-        { key: "channel", label: "Canal sugerido" },
-        { key: "offer", label: "Promo sugerida" },
-        { key: "tenant", label: "Tenant" },
-        { key: "uid", label: "UID producto" },
-        { key: "verdict", label: "Veredicto" },
-        { key: "eventType", label: "Tipo de evento" },
-        { key: "interactionClass", label: "Clase de interacción" },
-        { key: "productRecognized", label: "Producto reconocido" },
-        { key: "authenticationVerified", label: "Autenticación verificada" },
-        { key: "knownActor", label: "Actor conocido" },
-        { key: "commercialConsent", label: "Consentimiento comercial asociado" },
-        { key: "occurredAtTenant", label: "Fecha tenant" },
-        { key: "timezone", label: "Zona horaria" },
-        { key: "occurredAt", label: "Fecha UTC/origen" },
-        { key: "product", label: "Producto" },
-        { key: "device", label: "Dispositivo" },
-        { key: "location", label: "Ubicacion" },
-      ],
-    );
-    setCampaignDraft(`${opportunity.campaignName}: actividad geográfica ${opportunity.channel} exportada (${rows.length} interacciones; no destinatarios).`);
-  };
-
-  const openCampaignStudio = (opportunity: MarketOpportunity) => {
-    const params = new URLSearchParams({
-      city: opportunity.city,
-      country: opportunity.country,
-      channel: opportunity.channel,
-      offer: opportunity.offer,
-      activity_count: String(opportunity.geoCommercialSignals),
-      audience_ready: "false",
-      audience_source: "server_actor_scope_required",
-    });
-    window.location.href = `/loyalty/campaigns?${params.toString()}`;
-  };
-
   const toggleMapFullscreen = async () => {
     const panel = mapPanelRef.current;
     if (!panel) return;
@@ -1364,48 +1116,54 @@ export function ExecutiveRealtimeCrm({
   const railItems: CrmRailItem[] = [
     { icon: <Activity className="h-5 w-5" />, active: activeView === "overview", label: "Resumen operativo", short: "Vista", title: "Ver KPIs explicados, funnel post-tap y estado de la ventana activa.", action: () => selectActiveView("overview") },
     { icon: <ScanLine className="h-5 w-5" />, active: activeView === "physical-taps", label: "TAP físicos", short: "TAP", title: "Abrir evidencia NFC física, estados reportados, mapa e inbox del tenant.", action: () => selectActiveView("physical-taps") },
-    { icon: <Globe className="h-5 w-5" />, active: false, label: "Mapa por capas", short: "Capas", title: "Centrar el mapa y conservar la capa seleccionada.", action: () => { setMapZoom(1); document.getElementById("live-tap-map")?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
-    { icon: <Megaphone className="h-5 w-5" />, active: false, label: "IA de cercanía", short: "IA", title: "Ver priorización comercial por zona basada en eventos visibles.", action: () => document.getElementById("commercial-ai-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" }) },
-    { icon: <Users className="h-5 w-5" />, active: false, label: "Clientes & campañas", short: "Clientes", title: "Abrir segmentos, beneficios, vouchers y campañas post-tap.", action: () => onSectionChange?.("loyalty") },
-    ...(canReadSensitiveEvents ? [{ icon: <ShieldCheck className="h-5 w-5" />, active: false, label: "Riesgos", short: "Riesgo", title: "Abrir eventos para auditar replay, tamper, GPS bajo y dispositivos.", action: () => { window.location.href = "/events?filter=risk"; } }] : []),
+    { icon: <Globe className="h-5 w-5" />, active: false, label: "Mapa por capas", short: "Capas", title: "Abrir el mapa y conservar la capa seleccionada.", action: openMapPanel },
+    { icon: <Activity className="h-5 w-5" />, active: false, label: "Actividad", short: "DATOS", title: "Ver zonas, productos y eventos observados en esta ventana.", action: openWindowActivity },
+    { icon: <Users className="h-5 w-5" />, active: false, label: "Clientes & campañas", short: "Clientes", title: "Abrir segmentos, beneficios, vouchers y campañas post-tap.", action: () => onSectionChange("loyalty") },
+    ...(canReadSensitiveEvents ? [{ icon: <ShieldCheck className="h-5 w-5" />, active: false, label: "Riesgos", short: "Riesgo", title: "Abrir eventos para auditar replay, tamper, GPS bajo y dispositivos.", action: () => { router.push(`${DASHBOARD_DESTINATIONS.events.href}?filter=risk`); } }] : []),
     { icon: <BarChart3 className="h-5 w-5" />, active: false, label: "Exportar actividad", short: "CSV", title: "Exportar sólo interacciones con señal comercial; no exporta audiencia ni destinatarios.", action: handleExport, disabled: valuesUnavailable || commercialActivityEvents.length === 0, disabledReason: valuesUnavailable ? "Esperando la confirmación del tenant y la ventana seleccionados." : exportDisabledReason },
-    { icon: <Settings className="h-5 w-5" />, active: false, label: "Limpiar filtros", short: "Reset", title: "Restablecer tenant, densidad, zoom y capa base.", action: () => { if (!tenantSession && selectedTenant !== "all") selectTenant("all"); setMapView("heat"); setMapZoom(1); setBaseMap(preferredDashboardBaseMap()); } },
+    { icon: <Settings className="h-5 w-5" />, active: false, label: "Limpiar filtros", short: "Reset", title: "Restablecer tenant, densidad, zoom y capa base.", action: () => { if (!tenantSession && selectedTenant !== "all") selectTenant("all"); resetMapPresentation(); } },
   ];
 
   return (
-    <div className="nexid-crm-shell fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden bg-[#030a16] text-slate-100 lg:overflow-hidden">
+    <div ref={controlRoom.rootRef} data-display-mode={controlRoom.enabled ? "room" : "workspace"} className={`${room.roomShell} nexid-crm-shell fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden bg-[#030a16] text-slate-100 lg:overflow-hidden`}>
       <div className="nexid-crm-backdrop pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_72%_10%,rgba(14,165,233,.16),transparent_32%),linear-gradient(180deg,#05101f,#030713_55%,#030713)]" />
-      <header data-testid="crm-responsive-header" className="relative z-[640] flex min-h-[70px] flex-wrap items-center gap-3 border-b border-cyan-200/10 bg-[#06101d]/90 px-3 py-3 shadow-[0_1px_0_rgba(255,255,255,.04)] lg:h-[144px] lg:min-h-[144px] lg:px-4 lg:py-3 2xl:h-[70px] 2xl:min-h-[70px] 2xl:flex-nowrap 2xl:py-0">
-        <div className="order-1 flex min-w-0 flex-1 items-center gap-4 lg:gap-5 2xl:order-none 2xl:w-[440px] 2xl:flex-none">
+      <header data-testid="crm-responsive-header" className="nexid-crm-header relative z-[640] flex min-h-[70px] flex-wrap items-center gap-3 border-b border-cyan-200/10 bg-[#06101d]/90 px-3 py-3 shadow-[0_1px_0_rgba(255,255,255,.04)] lg:px-4">
+        <div className="nexid-crm-identity order-1 flex min-w-0 flex-1 items-center gap-4 lg:gap-5">
           <div className="pr-4 text-[24px] font-black tracking-[-0.04em] text-white lg:pr-6 lg:text-[28px]">
             nex<span className="text-cyan-300">ID</span>
           </div>
-          <div className="border-l border-white/10 pl-4 lg:pl-5">
+          <div className="min-w-0 border-l border-white/10 pl-4 lg:pl-5">
             <p className="text-xs text-slate-400">Admin enterprise</p>
-            <h1 className="text-[1.4rem] font-black leading-tight tracking-[-0.035em] text-white lg:text-[1.65rem]">CRM Semántica Operativa</h1>
+            <h1 className="text-[1.4rem] font-black leading-tight tracking-[-0.035em] text-white lg:text-[1.65rem]">{controlRoom.enabled ? "Centro en Vivo" : "CRM y trazabilidad"}</h1>
           </div>
         </div>
 
-        <nav className="order-3 grid min-h-12 w-full grid-cols-2 overflow-hidden rounded-2xl border border-white/8 bg-slate-950/45 text-xs font-bold text-slate-300 sm:grid-cols-4 sm:text-sm 2xl:order-none 2xl:mx-auto 2xl:w-[590px]">
-          <button type="button" aria-label="Volver al mapa y CRM" title="Volver a métricas, mapa y funnel del CRM en vivo" onClick={() => selectActiveView("overview")} className={`flex min-h-12 items-center justify-center gap-2 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300 ${activeView === "overview" ? "border-b-2 border-cyan-300 bg-cyan-400/10 text-cyan-200" : "hover:bg-white/5"}`}>
+        <nav className="nexid-crm-nav order-3 flex min-h-10 w-full overflow-x-auto rounded-xl border border-white/8 bg-slate-950/45 text-xs font-bold text-slate-300">
+          <button type="button" aria-label="Volver al mapa y CRM" aria-pressed={activeView === "overview"} title="Volver a métricas, mapa y funnel del CRM en vivo" onClick={() => selectActiveView("overview")} className={`flex min-h-12 items-center justify-center gap-2 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300 ${activeView === "overview" ? "border-b-2 border-cyan-300 bg-cyan-400/10 text-cyan-200" : "hover:bg-white/5"}`}>
             <Activity className="h-4 w-4" /> CRM en vivo
           </button>
-          <button type="button" aria-label="Abrir TAP físicos" title="Abrir evidencia NFC física, estados reportados, mapa e inbox del tenant" onClick={() => selectActiveView("physical-taps")} className={`flex min-h-12 items-center justify-center gap-2 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300 ${activeView === "physical-taps" ? "border-b-2 border-cyan-300 bg-cyan-400/10 text-cyan-200" : "hover:bg-white/5"}`}>
+          <button type="button" aria-label="Abrir TAP físicos" aria-pressed={activeView === "physical-taps"} title="Abrir evidencia NFC física, estados reportados, mapa e inbox del tenant" onClick={() => selectActiveView("physical-taps")} className={`flex min-h-12 items-center justify-center gap-2 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300 ${activeView === "physical-taps" ? "border-b-2 border-cyan-300 bg-cyan-400/10 text-cyan-200" : "hover:bg-white/5"}`}>
             <ScanLine className="h-4 w-4" /> TAP físicos
           </button>
-          <button type="button" title="Abrir operación NFC: lotes, tags, QA, anclaje y publicación" onClick={() => onSectionChange?.("infra")} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300">
+          <button type="button" title="Abrir operación NFC: lotes, tags, QA, anclaje y publicación" onClick={() => onSectionChange("infra")} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300">
             <Truck className="h-4 w-4" /> Operación NFC
           </button>
-          <button type="button" title="Abrir segmentos, beneficios y campañas post-tap" onClick={() => onSectionChange?.("loyalty")} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300">
+          <button type="button" title="Abrir segmentos, beneficios y campañas post-tap" onClick={() => onSectionChange("loyalty")} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-cyan-300">
             <Users className="h-4 w-4" /> Clientes & campañas
           </button>
+          {dashboardCanOpenDestination("map", account) && <button type="button" onClick={() => router.push(`/analytics/map${tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`)} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5" data-testid="crm-professional-map-link"><Globe className="h-4 w-4"/>Mapa profesional</button>}
+          {dashboardCanOpenDestination("batches", account) && <button type="button" onClick={() => router.push(DASHBOARD_DESTINATIONS.batches.href)} className="flex min-h-12 items-center justify-center gap-2 px-2 hover:bg-white/5" data-testid="crm-rolls-link"><Layers className="h-4 w-4"/>Rollos y productos</button>}
         </nav>
 
-        <div className="order-2 ml-auto flex w-auto flex-wrap items-center justify-end gap-3 text-xs text-slate-300 lg:flex-nowrap 2xl:order-none 2xl:justify-start 2xl:gap-5">
+        <div className="nexid-crm-header-status order-2 ml-auto flex min-w-0 w-auto flex-wrap items-center justify-end gap-3 text-xs text-slate-300">
           <span className="flex items-center gap-2" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> Stream: {streamHealth.label}</span>
           <span data-testid="crm-source-badge" className={`rounded-full border px-2.5 py-1 font-semibold ${sourcePresentation.badge}`} title={sourcePresentation.detail}>Fuente: {sourcePresentation.label}</span>
-          <span className="hidden items-center gap-2 2xl:flex" title={`Horario operativo del tenant: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[10px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
+          <span className="hidden items-center gap-2 2xl:flex" title={operationalTimeZone.isFallback ? "Zona no confirmada: horario mostrado en UTC" : `Zona informada para la operación: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[10px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
           <span className="hidden items-center gap-2 2xl:flex"><CalendarDays className="h-4 w-4 text-slate-500" /> {todayLabel}</span>
+          <button ref={controlRoom.buttonRef} type="button" data-testid="control-room-toggle" aria-pressed={controlRoom.enabled} onClick={()=>void controlRoom.toggle()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 text-xs font-bold"><Expand className="h-4 w-4"/>{controlRoom.enabled ? "Salir de modo sala" : "Modo sala"}</button>
+          <div className="nexid-crm-theme-control shrink-0" data-testid="crm-theme-control">
+            <ThemeToggle locale="es-AR" />
+          </div>
           <TenantAccountMenu
             className="nexid-crm-account-menu w-full sm:w-auto"
             email={account.email}
@@ -1424,8 +1182,9 @@ export function ExecutiveRealtimeCrm({
         </div>
       </header>
 
-      <aside className="absolute bottom-0 left-0 top-[70px] z-10 hidden w-24 flex-col items-center border-r border-cyan-200/10 bg-[#07111e]/92 py-4 lg:top-[144px] lg:flex 2xl:top-[70px]">
-        <div className="v3-space-y-3">
+      {controlRoom.notice && <p className={room.roomNotice} role="status">{controlRoom.notice}</p>}
+      <aside className="nexid-crm-rail relative z-10 hidden w-24 flex-col items-center border-r border-cyan-200/10 bg-[#07111e]/92 py-4 lg:flex">
+        <div className="space-y-3">
           {railItems.map((item) => (
             <button
               key={item.label}
@@ -1439,9 +1198,6 @@ export function ExecutiveRealtimeCrm({
             >
               {item.icon}
               <span className="max-w-full truncate">{item.short}</span>
-              <span className="pointer-events-none absolute left-14 top-1/2 z-50 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-slate-950 px-2 py-1 text-xs font-semibold text-slate-100 opacity-0 shadow-xl transition group-hover:opacity-100 lg:block">
-                {item.label}
-              </span>
             </button>
           ))}
         </div>
@@ -1457,8 +1213,8 @@ export function ExecutiveRealtimeCrm({
       </aside>
 
       {activeView === "physical-taps" ? (
-        <main data-testid="crm-physical-taps-view" className="relative z-10 min-h-[calc(100vh-70px)] overflow-visible px-3 py-3 pb-14 lg:ml-24 lg:h-[calc(100vh-176px)] lg:min-h-0 lg:overflow-y-auto lg:p-4 2xl:h-[calc(100vh-102px)] 2xl:p-5">
-          <section className="mx-auto w-full max-w-[1600px] v3-space-y-4">
+        <main data-testid="crm-physical-taps-view" className="nexid-crm-main relative z-10 overflow-visible px-3 py-3 pb-14 lg:overflow-y-auto lg:p-4 2xl:p-5">
+          <section className="mx-auto w-full max-w-[1600px] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-300/15 bg-slate-950/55 px-4 py-3">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">CRM · evidencia física del tenant</p>
@@ -1477,17 +1233,21 @@ export function ExecutiveRealtimeCrm({
           </section>
         </main>
       ) : (
-      <main className="relative z-10 flex min-h-[calc(100vh-70px)] flex-col gap-3 overflow-visible px-3 py-3 pb-14 lg:ml-24 lg:h-[calc(100vh-176px)] lg:flex-row lg:gap-3 lg:overflow-hidden lg:p-3 2xl:h-[calc(100vh-102px)] 2xl:gap-4 2xl:p-4">
-        <section className="nexid-crm-kpi-column order-2 min-h-0 v3-space-y-2 overflow-hidden lg:order-1 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 xl:w-96">
-          <div className="flex items-start justify-between gap-3">
-            <span>
-              <h2 className="text-xl font-extrabold tracking-[-0.025em] text-white">Lectura operativa</h2>
-              <p className="mt-0.5 text-xs font-medium leading-5 text-slate-500">Qué pasó, qué es confiable y qué se puede activar ahora.</p>
-            </span>
-            <span className="flex items-center gap-2 text-xs text-slate-400" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> {streamHealth.label}</span>
+      <main className="nexid-crm-main relative z-10 flex flex-col gap-3 overflow-visible px-3 py-3 pb-14 lg:flex-row lg:gap-3 lg:overflow-hidden lg:p-3 2xl:gap-4 2xl:p-4">
+        {controlRoom.enabled ? <section className={room.roomMetrics} aria-label="Indicadores de sala de control">
+          {[["Lecturas visibles",valuesUnavailable ? "—" : metrics.total],["Autenticaciones",valuesUnavailable ? "—" : metrics.authenticated],["Zona del teléfono",valuesUnavailable ? "—" : mapLocationCounts.phone],["Estimación Red/IP",valuesUnavailable ? "—" : mapLocationCounts.network],["Señales de riesgo",valuesUnavailable ? "—" : metrics.risk]].map(([label,value])=><div key={String(label)}><span>{label}</span><strong>{value}</strong></div>)}
+          <p>{queryTenantDisplayName} · {TIME_RANGE_OPTIONS.find(option=>option.value===timeRange)?.label} · muestra de hasta 50 eventos · {sourcePresentation.label}. Ubicaciones de lecturas, no seguimiento continuo de activos.</p>
+        </section> : (
+        <section aria-label="Indicadores operativos de la ventana" className="nexid-crm-kpi-column order-2 min-h-0 space-y-2 overflow-hidden lg:order-1 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 xl:w-96">
+          <div>
+            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-[-0.025em] text-white">Lectura operativa</h2>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-medium leading-5 text-slate-500">
+              <span>Qué pasó, qué es confiable y qué se puede activar.</span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-400" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> {streamHealth.label}</span>
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="nexid-crm-metric-grid grid grid-cols-1 gap-2 sm:grid-cols-2">
             <MetricCard icon={<Radio className="h-5 w-5" />} label="Eventos recientes visibles" value={valuesUnavailable ? "—" : recentEventSample.value} delta={valuesUnavailable ? "sin confirmar" : recentEventSample.detail} help={activeDataSource === "demo" ? "Muestra de hasta 50 eventos del recorrido demo aislado; no representa actividad productiva ni un total histórico." : "Muestra de hasta 50 eventos persistidos para el tenant y la ventana activos; no representa un total histórico."} tone="cyan" data={valuesUnavailable ? [] : velocitySeries} />
             <MetricCard icon={<BadgeCheck className="h-5 w-5" />} label="Producto reconocido" value={valuesUnavailable ? "—" : formatPercent(metrics.productRecognizedRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.productRecognized} interacciones`} help="Producto, lote o unidad resuelto contra registros NexID. No identifica a una persona ni equivale a autenticación física." tone="blue" data={valuesUnavailable ? [] : velocitySeries} dataKey="productRecognized" />
             <MetricCard icon={<ShieldCheck className="h-5 w-5" />} label="Autenticación verificada" value={valuesUnavailable ? "—" : formatPercent(metrics.authenticationRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.authenticated} eventos`} help="Sólo mensajes SUN con verdict válido, CMAC correcto y UID allowlisted." tone="green" data={valuesUnavailable ? [] : velocitySeries} dataKey="authenticated" />
@@ -1511,15 +1271,15 @@ export function ExecutiveRealtimeCrm({
                 <AreaChart data={velocitySeries} margin={{ top: 8, right: 12, left: -22, bottom: 0 }}>
                   <defs>
                     <linearGradient id="execTaps" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.03} />
+                      <stop offset="0%" stopColor="var(--crm-chart-cyan)" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="var(--crm-chart-cyan)" stopOpacity={0.03} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="rgba(148,163,184,.1)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="label" stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Area type="monotone" dataKey="taps" stroke="#22d3ee" strokeWidth={2} fill="url(#execTaps)" dot={{ r: 2, fill: "#22d3ee" }} />
+                  <Area type="monotone" dataKey="taps" stroke="var(--crm-chart-cyan)" strokeWidth={2} fill="url(#execTaps)" dot={{ r: 2, fill: "var(--crm-chart-cyan)" }} />
                 </AreaChart>
               </ResponsiveContainer>}
             </div>
@@ -1542,19 +1302,21 @@ export function ExecutiveRealtimeCrm({
               <span className="mt-4 text-xl text-slate-600">-&gt;</span>
               <FunnelNode icon={<Megaphone className="h-5 w-5" />} label="Señal comercial" value={valuesUnavailable ? "—" : metrics.commercialSignals} pct={metrics.commercialSignalRate} tone="#a855f7" detail="actividad, no audiencia" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
               <span className="mt-4 text-xl text-slate-600">-&gt;</span>
-              <FunnelNode icon={<Tags className="h-5 w-5" />} label="Campaña" value={valuesUnavailable ? "—" : metrics.offerReady} pct={metrics.offerReady ? 100 : 0} tone="#38bdf8" detail="zonas con señal" pctLabel={valuesUnavailable ? "sin confirmar" : metrics.offerReady ? "zonas listas" : "sin zona"} />
+              <FunnelNode icon={<MapPin className="h-5 w-5" />} label="Con GPS" value={valuesUnavailable ? "—" : metrics.geoCommercialSignals} pct={metrics.total ? metrics.geoCommercialSignals / metrics.total * 100 : 0} tone="#38bdf8" detail="actividad elegible con GPS" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
             </div>
           </div>
         </section>
 
+        )}
+
         <section className="nexid-crm-workspace order-1 flex min-h-0 flex-col gap-4 lg:order-2 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <div className="nexid-crm-map-stack flex min-h-0 shrink-0 flex-col">
-            <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="nexid-crm-scope-toolbar mb-3 flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-extrabold tracking-[-0.025em] text-white">Mapa de eventos por capas</h2>
-                <span className={`rounded-full border px-3 py-1.5 text-xs font-bold ${streamHealth.badge}`} title={streamHealth.detail}>{streamHealth.label}</span>
+                <h2 className="whitespace-nowrap text-xl font-extrabold tracking-[-0.025em] text-white">Mapa de eventos por capas</h2>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${streamHealth.badge}`} title={streamHealth.detail}>{streamHealth.label}</span>
               </div>
-              <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
+              <div className="nexid-crm-filters grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 <select size={1} aria-label="Filtrar lecturas por tenant" title={tenantSession ? "Alcance fijado por la sesión tenant" : "Consultar lecturas del tenant seleccionado"} value={effectiveSelectedTenant} disabled={tenantSession} onChange={(event) => selectTenant(event.target.value)} className="col-span-2 h-12 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20 disabled:cursor-not-allowed disabled:text-slate-400 sm:col-span-1 sm:w-auto sm:min-w-[160px]">
                   {tenantSession ? (
                     <option value={lockedTenantScope}>{lockedTenantScope ? tenantDisplayName(lockedTenantScope) : "Tenant no disponible"}</option>
@@ -1568,7 +1330,7 @@ export function ExecutiveRealtimeCrm({
                 <select size={1} aria-label="Cambiar ventana temporal del mapa y KPIs" title="Cambiar ventana temporal del mapa y KPIs" value={timeRange} onChange={(event) => selectTimeRange(event.target.value as TimeRange)} className="h-12 min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20">
                   {TIME_RANGE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
-                <select size={1} aria-label="Cambiar capa base del mapa" title="Cambiar capa base del mapa" value={baseMap} onChange={(event) => setBaseMap(event.target.value as BaseMapLayer)} className="h-12 min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20 2xl:hidden">
+                <select size={1} aria-label="Cambiar capa base del mapa" title="Cambiar capa base del mapa" value={baseMap} onChange={(event) => selectBaseMap(event.target.value as BaseMapLayer)} className="h-12 min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 px-3 text-sm font-semibold text-white focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20 2xl:hidden">
                   {BASEMAP_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
                 <button type="button" title={valuesUnavailable ? "Esperando la confirmación del tenant y la ventana seleccionados." : commercialActivityEvents.length === 0 ? exportDisabledReason : "Exportar actividad con señal comercial a CSV"} onClick={handleExport} disabled={valuesUnavailable || commercialActivityEvents.length === 0} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950/80 px-4 text-sm font-bold text-white transition hover:border-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500"><Download className="h-4 w-4" /> {valuesUnavailable ? "Sin confirmar" : commercialActivityEvents.length === 0 ? "Sin señales" : "Exportar"}</button>
@@ -1577,7 +1339,7 @@ export function ExecutiveRealtimeCrm({
 
             {(requestTransitionPending || streamDataUnconfirmed || !visibleEvents.length) ? (
               <div className="mb-3">
-                <EnterpriseOpsState
+                {controlRoom.enabled ? <details className={room.roomWarning}><summary>{requestTransitionPending ? "Sincronizando empresa" : streamDataUnconfirmed ? "Actividad sin confirmar · ver estado" : "Sin eventos en la ventana"}</summary><p>{streamHealth.detail} Última actualización: {timeAgo(lastUpdateAt)}. Una falla de la fuente no representa cero eventos.</p></details> : <EnterpriseOpsState
                   compact
                   variant={requestTransitionPending || streamDataUnconfirmed ? "warning" : "empty"}
                   title={requestTransitionPending ? "Sincronizando tenant…" : streamDataUnconfirmed ? "Actividad todavía no confirmada" : "Sin eventos en los filtros activos"}
@@ -1590,74 +1352,84 @@ export function ExecutiveRealtimeCrm({
                     ? ["Esperar la respuesta del scope seleccionado", "No usar los indicadores hasta completar la sincronización"]
                     : streamDataUnconfirmed
                       ? ["Esperar reconexión o revisar la fuente antes de decidir", `Última actualización: ${timeAgo(lastUpdateAt)}`]
-                      : ["Ampliar el rango temporal", "Cambiar tenant o realizar un tap NFC de control"]}
+                      : [timeRange === "24h" ? "Revisar el historial completo de lecturas" : "Ampliar el rango temporal", "Cambiar tenant o realizar un tap NFC de control"]}
+                  action={!requestTransitionPending && !streamDataUnconfirmed ? (
+                    <button type="button" data-testid="crm-empty-history-action" title="Abrir el historial completo de eventos del tenant" onClick={() => { if (timeRange !== "24h") { selectTimeRange("24h"); return; } router.push(DASHBOARD_DESTINATIONS.events.href); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                      {timeRange === "24h" ? "Ver historial de lecturas" : "Ver últimas 24h"}
+                    </button>
+                  ) : undefined}
                   testId="crm-realtime-data-state"
-                />
+                />}
               </div>
             ) : null}
 
-            <div id="live-tap-map" ref={mapPanelRef} data-map-fullscreen={isMapFullscreen ? "true" : "false"} className={`nexid-crm-map-panel relative shrink-0 overflow-hidden border border-cyan-100/10 bg-[#061426] shadow-[inset_0_1px_0_rgba(255,255,255,.05)] ${isMapFullscreen ? "fixed inset-0 z-[260] h-screen min-h-screen rounded-none border-cyan-300/25 bg-[#020713] p-2" : "rounded-2xl"}`}>
-              <div role="group" aria-label="Acciones del mapa" className="nexid-crm-map-actions absolute left-3 top-3 z-30 grid gap-2 sm:left-4 sm:top-4">
-                <button type="button" title="Acercar mapa sin agrandar artificialmente los eventos" onClick={() => setMapZoom((value) => Math.min(1.22, Number((value + 0.08).toFixed(2))))} className="nexid-crm-map-control grid h-12 w-12 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-xl font-bold text-white shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Acercar mapa">+</button>
-                <button type="button" title="Alejar mapa para ver más territorio" onClick={() => setMapZoom((value) => Math.max(0.9, Number((value - 0.08).toFixed(2))))} className="nexid-crm-map-control grid h-12 w-12 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-xl font-bold text-white shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Alejar mapa">−</button>
-                <button type="button" title="Restablecer densidad, zoom y capa base según el tema activo" onClick={() => { setMapView("heat"); setMapZoom(1); setBaseMap(preferredDashboardBaseMap()); }} className="nexid-crm-map-control grid h-12 w-12 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-slate-200 shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Restablecer mapa"><RotateCcw className="h-5 w-5" /></button>
-                <button type="button" title={isMapFullscreen ? "Salir de pantalla completa" : "Pantalla completa real para monitor de control"} onClick={() => void toggleMapFullscreen()} className="nexid-crm-map-control grid h-12 w-12 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-slate-200 shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label={isMapFullscreen ? "Salir de pantalla completa" : "Abrir pantalla completa"}><Expand className="h-5 w-5" /></button>
+            <MapSourceControls value={locationFilter} onChange={setLocationFilter} counts={mapLocationCounts} />
+            <div id="live-tap-map" ref={mapPanelRef} data-map-fullscreen={isMapFullscreen ? "true" : "false"} data-map-evidence-state={mapEvidence.state} className={`nexid-crm-map-panel relative flex shrink-0 flex-col overflow-hidden border border-cyan-100/10 bg-[#061426] shadow-[inset_0_1px_0_rgba(255,255,255,.05)] ${isMapFullscreen ? "fixed inset-0 z-[260] h-screen min-h-screen rounded-none border-cyan-300/25 bg-[#020713] p-2" : "rounded-2xl"}`}>
+              <div className="nexid-crm-map-control-deck relative z-30 grid shrink-0 gap-3 border-b border-white/8 bg-slate-950/72 p-3 backdrop-blur-xl lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
+                <div role="group" aria-label="Acciones del mapa" className="nexid-crm-map-actions flex min-w-0 items-center gap-2 overflow-x-auto">
+                  <button type="button" title="Acercar mapa sin agrandar artificialmente los eventos" onClick={() => setMapZoom((value) => Math.min(1.22, Number((value + 0.08).toFixed(2))))} className="nexid-crm-map-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-xl font-bold text-white shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Acercar mapa">+</button>
+                  <button type="button" title="Alejar mapa para ver más territorio" onClick={() => setMapZoom((value) => Math.max(0.9, Number((value - 0.08).toFixed(2))))} className="nexid-crm-map-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-xl font-bold text-white shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Alejar mapa">−</button>
+                  <button type="button" title="Restablecer densidad, zoom y capa base según el tema activo" onClick={resetMapPresentation} className="nexid-crm-map-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-slate-200 shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label="Restablecer mapa"><RotateCcw className="h-5 w-5" /></button>
+                  <button type="button" title={isMapFullscreen ? "Salir de pantalla completa" : "Pantalla completa real para monitor de control"} onClick={() => void toggleMapFullscreen()} className="nexid-crm-map-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/12 bg-slate-950/78 text-slate-200 shadow-lg transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" aria-label={isMapFullscreen ? "Salir de pantalla completa" : "Abrir pantalla completa"}><Expand className="h-5 w-5" /></button>
+                </div>
+
+                <div className="nexid-crm-map-toolbar flex min-w-0 items-start justify-end gap-2">
+                  <div role="group" aria-label="Visualización de eventos" className="nexid-crm-map-view-controls flex min-w-0 flex-1 items-center justify-start gap-2 overflow-x-auto lg:justify-end">
+                    {MAP_VIEW_OPTIONS.map((option) => (
+                      <button key={option.value} type="button" aria-pressed={mapView === option.value} title={option.title} onClick={() => setMapView(option.value)} className={`nexid-crm-map-view-button flex h-11 min-w-[4.5rem] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-bold shadow-lg transition sm:min-w-0 sm:flex-none sm:gap-2 sm:px-3 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${mapView === option.value ? "border-cyan-300 bg-cyan-400/16 text-cyan-100 shadow-[0_0_22px_rgba(34,211,238,.2)]" : "border-white/10 bg-slate-950/72 text-slate-300 hover:border-cyan-300/35 hover:text-white"}`}>
+                        {option.icon}<span>{option.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div role="group" aria-label="Capa base del mapa" className="nexid-crm-map-base-controls hidden shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-slate-950/72 p-1 2xl:flex" title="Cambiar capa base del mapa">
+                    {BASEMAP_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        title={option.title}
+                        aria-pressed={baseMap === option.value}
+                        onClick={() => selectBaseMap(option.value)}
+                        className={`min-h-10 rounded-lg px-3 text-[11px] font-black uppercase tracking-[0.06em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${baseMap === option.value ? "bg-cyan-300 text-slate-950 shadow-[0_6px_18px_rgba(34,211,238,.2)]" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" title={valuesUnavailable ? "Esperando la confirmación del tenant y la ventana seleccionados." : streetViewTarget ? "Abrir Google Maps Street View en una coordenada reportada de la ventana actual" : streetViewDisabledReason} onClick={openStreetView} disabled={valuesUnavailable || !streetViewTarget} className="nexid-crm-map-street hidden h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/72 px-3 text-sm font-bold text-slate-300 transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:border-white/5 disabled:text-slate-600 2xl:flex"><Globe className="h-4 w-4" /> {valuesUnavailable ? "Sin confirmar" : streetViewTarget ? "Street" : "Sin GPS"}</button>
+                </div>
               </div>
 
-              <div className="nexid-crm-map-toolbar absolute left-[4.5rem] right-3 top-3 z-30 flex min-w-0 items-start justify-end gap-2 sm:left-[5rem] sm:top-4 lg:left-auto lg:right-5">
-                <div role="group" aria-label="Visualización de eventos" className="nexid-crm-map-view-controls flex min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto pb-1 lg:flex-none lg:overflow-visible lg:pb-0">
-                  {MAP_VIEW_OPTIONS.map((option) => (
-                    <button key={option.value} type="button" aria-pressed={mapView === option.value} title={option.title} onClick={() => setMapView(option.value)} className={`nexid-crm-map-view-button flex h-12 min-w-[4.5rem] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-bold shadow-lg transition sm:min-w-0 sm:flex-none sm:gap-2 sm:px-3 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${mapView === option.value ? "border-cyan-300 bg-cyan-400/16 text-cyan-100 shadow-[0_0_22px_rgba(34,211,238,.2)]" : "border-white/10 bg-slate-950/72 text-slate-300 hover:border-cyan-300/35 hover:text-white"}`}>
-                      {option.icon}<span>{option.label}</span>
-                    </button>
-                  ))}
-                </div>
-                <div role="group" aria-label="Capa base del mapa" className="nexid-crm-map-base-controls hidden shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-slate-950/72 p-1 2xl:flex" title="Cambiar capa base del mapa">
-                  {BASEMAP_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      title={option.title}
-                      aria-pressed={baseMap === option.value}
-                      onClick={() => setBaseMap(option.value)}
-                      className={`min-h-11 rounded-lg px-3 text-[11px] font-black uppercase tracking-[0.06em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${baseMap === option.value ? "bg-cyan-300 text-slate-950 shadow-[0_6px_18px_rgba(34,211,238,.2)]" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-                <button type="button" title={valuesUnavailable ? "Esperando la confirmación del tenant y la ventana seleccionados." : streetViewTarget ? "Abrir Google Maps Street View en una coordenada reportada de la ventana actual" : streetViewDisabledReason} onClick={openStreetView} disabled={valuesUnavailable || !streetViewTarget} className="nexid-crm-map-street hidden h-12 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/72 px-3 text-sm font-bold text-slate-300 transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:border-white/5 disabled:text-slate-600 2xl:flex"><Globe className="h-4 w-4" /> {valuesUnavailable ? "Sin confirmar" : streetViewTarget ? "Street" : "Sin GPS"}</button>
-              </div>
-
-              <div className="nexid-crm-map-legend absolute bottom-[264px] left-3 z-20 rounded-xl border border-white/10 bg-slate-950/82 p-3.5 text-xs text-slate-200 shadow-xl backdrop-blur sm:left-4 2xl:bottom-20">
-                <p className="mb-1 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-100">Capa {MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.label}</p>
-                <p className="mb-2 max-w-[15rem] text-xs font-medium leading-[1.15rem] text-slate-400">{MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.description}</p>
+              <div className={`nexid-crm-map-body grid min-h-0 ${isMapFullscreen ? "flex-1" : ""} 2xl:grid-cols-[minmax(0,1fr)_282px] 2xl:grid-rows-[auto_minmax(0,1fr)]`}>
+                <details aria-label="Leyenda y fuente del mapa" className="nexid-crm-map-legend relative z-20 m-3 mb-0 min-w-0 rounded-xl border border-white/10 bg-slate-950/72 p-3 text-xs text-slate-200 shadow-xl backdrop-blur 2xl:col-start-2 2xl:row-start-1 2xl:ml-0 2xl:max-w-none">
+                  <summary>Cómo leer la capa y su evidencia</summary>
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <p className="text-[11px] font-black uppercase tracking-[0.12em] text-cyan-100">Capa {MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.label}</p>
+                    <span data-testid="crm-map-data-mode" data-state={mapEvidence.state} className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase tracking-[0.06em] ${mapEvidence.badge}`}>{mapEvidence.label}</span>
+                  </div>
+                  <p className="mb-2 text-xs font-medium leading-[1.15rem] text-slate-400">{MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.description}</p>
+                  <p className="mb-2 text-[11px] font-semibold leading-4 text-slate-300">{mapEvidence.detail}</p>
                 {mapView === "heat" ? (
                   <div aria-label="Escala relativa de volumen observado">
                     <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-600 to-violet-600" aria-hidden="true" />
                     <div className="mt-1.5 flex justify-between gap-3 text-[10px] font-semibold text-slate-300"><span>Menor volumen</span><span>Mayor volumen</span></div>
                   </div>
                 ) : mapView === "points" ? (
-                  <div className="v3-space-y-1.5 text-[11px] font-medium text-slate-300">
+                  <div className="space-y-1.5 text-[11px] font-medium text-slate-300">
                     <p className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-cyan-300" /> Lectura observada</p>
                     <p className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-rose-400" /> Evento con señal de riesgo</p>
                   </div>
                 ) : (
                   <p className="flex items-center gap-2 text-[11px] font-medium text-slate-300"><i className="h-3 w-3 rounded-full border border-cyan-300/70 bg-cyan-300/10" /> Radio visual; no es geofencing</p>
                 )}
-              </div>
+                </details>
 
-              <div className={`nexid-crm-map-canvas-region ${isMapFullscreen ? "h-full" : "h-[460px] sm:h-[520px] 2xl:h-[560px]"} w-full p-3 pt-[76px] 2xl:pr-[300px]`}>
-                {valuesUnavailable ? (
-                  <div data-testid="crm-map-pending" className="grid h-full min-h-[320px] place-items-center rounded-xl border border-dashed border-cyan-300/20 bg-[radial-gradient(circle_at_center,rgba(34,211,238,.08),transparent_55%)] px-6 text-center">
-                    <div><Radio className="mx-auto h-7 w-7 text-cyan-300" /><p className="mt-3 text-base font-bold text-white">Esperando el mapa del scope confirmado</p><p className="mt-1 max-w-md text-sm leading-6 text-slate-400">No se dibujan puntos, densidad ni ceros hasta validar el tenant y la ventana seleccionados.</p></div>
-                  </div>
-                ) : <RealtimeMapLibreMap hotspots={hotspots} events={visibleEvents} mapView={mapView} mode={mode} zoom={mapZoom} baseMap={baseMap} />}
-              </div>
+                <div className={`nexid-crm-map-canvas-region ${isMapFullscreen ? "min-h-0 h-full" : "h-[460px] sm:h-[520px]"} min-w-0 w-full p-3 2xl:col-start-1 2xl:row-span-2 2xl:row-start-1`}>
+                  <RealtimeMapLibreMap hotspots={hotspots} events={mapLocations} mapView={mapView} mode={mode} zoom={mapZoom} baseMap={baseMap} dataState={mapEvidence.state} dataStateDetail={mapEvidence.detail} arrival={mapArrival} />
+                </div>
 
-              <div className="nexid-crm-events-rail relative z-20 m-3 mt-0 max-h-[250px] overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/78 p-3.5 shadow-2xl backdrop-blur 2xl:absolute 2xl:bottom-4 2xl:right-4 2xl:top-[76px] 2xl:m-0 2xl:w-[282px] 2xl:max-h-none">
+                <div tabIndex={0} role="region" aria-label="Últimos eventos visibles" data-incident-event-list className="nexid-crm-events-rail relative z-20 m-3 mt-0 max-h-[250px] overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/78 p-3.5 shadow-2xl backdrop-blur 2xl:col-start-2 2xl:row-start-2 2xl:ml-0 2xl:mt-3 2xl:min-h-0 2xl:max-h-none">
                 <p className="text-base font-extrabold tracking-[-0.015em] text-white">Últimos eventos visibles</p>
-                <div className="mt-3 v3-space-y-2">
+                <div className="mt-3 space-y-2">
                   {valuesUnavailable ? <p data-testid="crm-events-pending" className="rounded-xl border border-dashed border-white/10 bg-slate-900/45 p-3 text-xs leading-5 text-slate-400">La actividad aparecerá cuando el tenant y la ventana queden confirmados.</p> : null}
                   {visibleEvents.slice(0, 4).map((event) => {
                     const authenticated = event.authenticationVerified === true;
@@ -1665,12 +1437,14 @@ export function ExecutiveRealtimeCrm({
                     const risk = isRealtimeRisk(event.verdict, event.reason);
                     const linkedIncident = incidentsByEventId[String(event.eventId)] || null;
                     return (
-                      <button type="button" onClick={() => setSelectedEvent(event)} key={String(event.eventId || `${event.uidMasked}-${event.occurredAt}`)} className="min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" data-testid="open-event-incident-drawer">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] text-slate-500">{formatTimeInZone(event.occurredAt || Date.now(), consoleTimezone)}</p>
-                          <span className={`rounded-full border border-white/10 px-2 py-1 text-[10px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${linkedIncident.status}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
+                      <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className="min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" data-testid="open-event-incident-drawer">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="min-w-0 text-[11px] leading-4 text-slate-500">{formatReadingDateTime(event, operationalTimeZone)}</p>
+                          <span className={`rounded-full border border-white/10 px-2 py-1 text-[10px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${incidentStatusLabel(linkedIncident.status)}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
                         </div>
-                        <p className="mt-1.5 text-[15px] font-black tracking-[-0.015em] text-white">UID: {event.uidMasked}</p>
+                        <p className="mt-1.5 text-[15px] font-black tracking-[-0.015em] text-white">{event.productName?.trim() || "Lectura NFC"}</p>
+                        {event.city && event.locationSource ? <p className="mt-0.5 text-xs text-slate-300">{event.city}{event.country ? `, ${event.country}` : ""} · {mapLocationDescription(event)}</p> : null}
+                        <p className="mt-0.5 font-mono text-[11px] text-slate-400">UID: {event.uidMasked || "no disponible"}</p>
                         <p className="text-xs text-slate-400">{deviceSummary(event)}</p>
                         <p className="mt-1.5 text-[11px] font-bold text-cyan-300">Abrir evidencia y expediente →</p>
                       </button>
@@ -1678,114 +1452,28 @@ export function ExecutiveRealtimeCrm({
                   })}
                 </div>
                 {canReadSensitiveEvents ? (
-                  <button type="button" title="Abrir la auditoría completa de eventos" onClick={() => { window.location.href = "/events"; }} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-3 text-sm font-bold text-cyan-200 transition hover:border-cyan-300/45 hover:bg-cyan-400/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">Ver todos los eventos</button>
+                  <button type="button" title="Abrir la auditoría completa de eventos" onClick={() => { router.push(DASHBOARD_DESTINATIONS.events.href); }} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-400/10 px-3 text-sm font-bold text-cyan-200 transition hover:border-cyan-300/45 hover:bg-cyan-400/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">Ver todos los eventos</button>
                 ) : (
-                  <span aria-disabled="true" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/10 bg-slate-950/45 px-3 text-center text-sm font-semibold text-slate-500" data-testid="events-audit-unavailable">Auditoría de eventos no habilitada</span>
+                  <span aria-disabled="true" title={eventsUnavailableReason} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/10 bg-slate-950/45 px-3 text-center text-sm font-semibold text-slate-500" data-testid="events-audit-unavailable">{eventsUnavailableReason}</span>
                 )}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="nexid-crm-insight-grid grid min-h-0 shrink-0 grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,1fr)_380px]">
-            <div id="commercial-ai-panel" className="nexid-crm-commercial-panel rounded-xl border border-cyan-300/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.12),transparent_36%),linear-gradient(180deg,rgba(10,24,43,.98),rgba(4,10,20,.95))] p-3 2xl:p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="flex min-w-0 flex-wrap items-center gap-2 text-base font-bold text-white">
-                  <Megaphone className="h-4 w-4 text-cyan-300" />
-                  <span className="truncate">{commercialContext.panelTitle}</span>
-                  <span className="hidden text-sm font-normal text-slate-400 sm:inline">({commercialContext.panelSubtitle})</span>
-                </p>
-                {canOpenCampaigns ? (
-                  <button type="button" title="Abrir Clientes & campañas con estas señales" onClick={() => { window.location.href = "/loyalty/campaigns"; }} className="shrink-0 text-sm font-semibold text-cyan-300">Abrir campañas</button>
-                ) : (
-                  <span aria-disabled="true" className="shrink-0 text-sm font-semibold text-slate-500" data-testid="campaigns-unavailable">Campañas no habilitadas</span>
-                )}
-              </div>
-
-              {topOpportunity ? (
-                <div className="mb-3 grid gap-3 rounded-xl border border-cyan-300/20 bg-cyan-400/8 p-3 text-xs text-slate-300 sm:grid-cols-[minmax(0,1fr)_260px]">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 font-bold uppercase tracking-[0.08em] text-cyan-200"><Sparkles className="h-3.5 w-3.5" /> {commercialContext.headline}</p>
-                    <p className="mt-1 text-sm leading-5">
-                      {commercialRecommendation(commercialContext, topOpportunity)}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <span className="rounded-lg border border-white/8 bg-slate-950/55 p-2" title="Prioridad heurística calculada con autenticación, consentimiento, GPS, volumen y riesgo."><b className="block text-base text-white">{topOpportunity.score}</b> prioridad</span>
-                    <span className="rounded-lg border border-white/8 bg-slate-950/55 p-2" title="Actividad geográfica agregada; no es audiencia ni lista de destinatarios."><b className="block text-base text-white">{topOpportunity.geoCommercialSignals}</b> señales geográficas</span>
-                    <span className="rounded-lg border border-white/8 bg-slate-950/55 p-2"><b className="block text-base text-white">{formatPercent(topOpportunity.authenticationRate)}</b> autenticado</span>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="mb-3 grid gap-2 md:grid-cols-3">
-                {commercialContext.playbooks.map((item) => (
-                  <div key={item.title} className="rounded-xl border border-emerald-300/15 bg-emerald-400/[0.06] p-3 text-xs text-slate-300">
-                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-200">{item.eyebrow}</p>
-                    <p className="mt-1 font-bold text-white">{item.title}</p>
-                    <p className="mt-1 leading-4 text-slate-400">{item.body}</p>
-                  </div>
-                ))}
-              </div>
-
-              {campaignDraft ? (
-                <div className="mb-2 flex items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-400/10 px-3 py-2 text-xs font-semibold text-emerald-200">
-                  <BadgeCheck className="h-4 w-4" /> {campaignDraft}
-                </div>
-              ) : null}
-
-              <div className="max-h-[150px] v3-space-y-2 overflow-y-auto pr-1 2xl:max-h-[210px]">
-                {marketOpportunities.length ? marketOpportunities.map((opportunity) => (
-                  <div key={opportunity.key} className="rounded-xl border border-white/8 bg-slate-950/55 p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="min-w-0">
-                        <b className="block truncate text-sm text-white">{opportunity.city}, {opportunity.country}</b>
-                        <span className="block truncate text-[11px] text-slate-400">{opportunity.reason}</span>
-                      </span>
-                      <span className="shrink-0 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2 py-0.5 text-xs font-bold text-cyan-200" title="Prioridad heurística">P{opportunity.score}</span>
-                    </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-slate-400">
-                      <span className="rounded-md border border-white/8 bg-slate-900/70 px-2 py-1" title="Actividad agregada; la audiencia debe resolverse server-side con permisos."><b className="block text-sm text-white">{opportunity.geoCommercialSignals}</b> señales geográficas</span>
-                      <span className="rounded-md border border-white/8 bg-slate-900/70 px-2 py-1"><b className="block truncate text-sm text-white">{opportunity.channel}</b> canal</span>
-                      <span className="rounded-md border border-white/8 bg-slate-900/70 px-2 py-1"><b className="block truncate text-sm text-emerald-200">{opportunity.offer}</b> beneficio</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <button type="button" title={`Exportar actividad geográfica de ${opportunity.city} con canal consentido y beneficio sugerido`} onClick={() => handleCampaignExport(opportunity)} className="rounded-md border border-white/10 bg-slate-950/60 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:border-cyan-300/50">
-                        <Download className="mr-1 inline h-3.5 w-3.5" /> CSV
-                      </button>
-                      <button type="button" title={`Abrir campaña para ${opportunity.city}: ${opportunity.playbook}`} onClick={() => openCampaignStudio(opportunity)} className="rounded-md border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:border-emerald-200/60">
-                        <Send className="mr-1 inline h-3.5 w-3.5" /> Campaña
-                      </button>
-                      <span className="min-w-0 truncate text-[11px] text-slate-500"><Gift className="mr-1 inline h-3.5 w-3.5 text-emerald-300" /> {opportunity.playbook}</span>
-                    </div>
-                  </div>
-                )) : (
-                  <div className="rounded-lg border border-white/8 bg-slate-950/48 px-3 py-5 text-sm text-slate-400">
-                    {valuesUnavailable ? "Esperando la confirmación del tenant y la ventana antes de calcular oportunidades." : commercialContext.noData}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="nexid-crm-alerts-panel rounded-xl border border-slate-700/75 bg-[linear-gradient(180deg,rgba(10,22,41,.94),rgba(4,10,20,.94))] p-3">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-base font-bold text-white">Alertas y excepciones <span className="ml-1 rounded-full bg-red-500 px-1.5 text-xs">{valuesUnavailable ? "—" : alerts.length}</span></p>
-                <button type="button" title="Abrir todas las alertas y excepciones" onClick={() => { window.location.href = "/events"; }} className="text-sm font-semibold text-cyan-300">Ver todas</button>
-              </div>
-              <div className="v3-space-y-2">
-                {alerts.map((alert) => (
-                  <div key={alert.id} className="flex items-center gap-3 rounded-lg border border-white/6 bg-slate-900/60 px-3 py-1.5">
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${alert.tone === "red" ? "bg-red-500/12 text-red-300" : alert.tone === "amber" ? "bg-amber-400/12 text-amber-300" : "bg-sky-400/12 text-sky-300"}`}>
-                      {alert.tone === "red" ? <ShieldAlert className="h-3.5 w-3.5" /> : alert.tone === "amber" ? <Target className="h-3.5 w-3.5" /> : <Activity className="h-3.5 w-3.5" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate text-xs text-white">{alert.title}</b>
-                      <span className="block truncate text-[11px] text-slate-400">{alert.detail}</span>
-                    </span>
-                    <span className="text-xs text-slate-500">{alert.time}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <CrmWindowActivityPanel
+            events={visibleEvents}
+            confirmed={!valuesUnavailable && mapEvidence.state !== "unavailable"}
+            source={activeDataSource}
+            sourceLabel={sourcePresentation.label}
+            tenantLabel={queryTenantDisplayName}
+            timeRangeLabel={timeRangeLabel(timeRange)}
+            formatEventTime={(event) => formatReadingDateTime(event, operationalTimeZone)}
+            onSelectEvent={(event, selection) => setIncidentSelection(snapshotIncidentEventSelection(event, selection))}
+            onOpenPhysicalTaps={() => selectActiveView("physical-taps")}
+            onOpenAudit={canReadSensitiveEvents ? () => router.push(DASHBOARD_DESTINATIONS.events.href) : undefined}
+            auditUnavailableReason={eventsUnavailableReason}
+          />
         </section>
       </main>
       )}
@@ -1794,16 +1482,23 @@ export function ExecutiveRealtimeCrm({
         <IncidentEventDrawer
           key={`${selectedEvent.tenantSlug || "global"}:${selectedEvent.eventId}`}
           event={selectedEvent}
+          operationalTimeZone={operationalTimeZone}
           incident={incidentsByEventId[String(selectedEvent.eventId)] || null}
           incidentAvailability={incidentAvailability}
           canRead={canReadIncidents}
-          canWrite={canWriteIncidents}
-          onClose={() => setSelectedEvent(null)}
+          canWrite={canWriteIncidents && selectedEvent.source === "production"}
+          onClose={() => setIncidentSelection(null)}
           onIncident={handleIncident}
+          navigation={incidentSelection ? {
+            position: incidentSelection.index + 1,
+            total: incidentSelection.events.length,
+            onPrevious: incidentSelection.index > 0 ? () => setIncidentSelection((current) => moveIncidentEventSelection(current, -1)) : undefined,
+            onNext: incidentSelection.index < incidentSelection.events.length - 1 ? () => setIncidentSelection((current) => moveIncidentEventSelection(current, 1)) : undefined,
+          } : undefined}
         />
       ) : null}
 
-      <footer className="fixed bottom-0 left-0 right-0 z-20 flex h-9 items-center justify-between gap-3 border-t border-white/8 bg-[#06101d]/95 px-3 text-[11px] text-slate-400 lg:absolute lg:h-8 lg:px-8 lg:text-xs">
+      <footer className="nexid-crm-footer fixed bottom-0 left-0 right-0 z-20 flex h-9 items-center justify-between gap-3 border-t border-white/8 bg-[#06101d]/95 px-3 text-[11px] text-slate-400 lg:px-8 lg:text-xs">
         <span className="flex items-center gap-2"><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> Stream: {streamHealth.label}</span>
         <span className="hidden sm:inline">Actualizado: {timeAgo(lastUpdateAt)}</span>
         <span className="hidden md:inline">Fuente: {sourcePresentation.label} · nexID Core · Precisión de ubicación: {latestEvent?.locationAccuracyM ? `±${Math.round(Number(latestEvent.locationAccuracyM))} m` : "según evento"}</span>

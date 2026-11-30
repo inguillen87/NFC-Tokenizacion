@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, SectionHeading } from "@product/ui";
 import { DataTable } from "../../../../components/data-table";
+import { dataTableCopy } from "../../../../lib/data-table-copy";
 import { requireDashboardSession } from "../../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
 
@@ -46,14 +47,14 @@ export default async function ShipmentsPage() {
   };
 
   return (
-    <main className="v3-space-y-8">
+    <main className="space-y-8">
       <SectionHeading 
         eyebrow="Secure Delivery" 
         title="Shipments" 
         description="Audit the chain of custody and tamper events for all secure deliveries." 
       />
 
-      <DataTable
+      <DataTable {...dataTableCopy.en}
         title="All Shipments"
         columns={[
           { key: "shipmentCode", label: "Shipment Code" },

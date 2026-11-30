@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { OpsPanel, StatCard, StatusChip } from "@product/ui";
 import { DemoOpsMap } from "./demo-ops-map";
 import { DeviceRiskMatrix } from "./charts/device-risk-matrix";
@@ -57,6 +58,8 @@ type CommercialSignalsPayload = {
 };
 
 type AnalyticsPanelsProps = {
+  /** Single-tenant view: hide platform-wide KPIs (tenants, reseller revenue). */
+  tenantView?: boolean;
   kpis: {
     scans: string;
     validInvalid: string;
@@ -105,12 +108,21 @@ function fmtDate(value: string | null) {
 }
 
 function DeviceBucket({ title, items }: { title: string; items: Array<{ label: string; count: number }> }) {
+  const rows = items.slice(0, 5);
+  const max = Math.max(1, ...rows.map((item) => item.count));
   return (
     <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
-      <p className="font-semibold text-slate-100">{title}</p>
-      <div className="mt-2 v3-space-y-1">
-        {(items.length ? items : [{ label: "Unknown", count: 0 }]).slice(0, 5).map((item) => <p key={item.label}>{item.label}: <b>{item.count}</b></p>)}
-      </div>
+      <p className="font-semibold text-slate-200">{title}</p>
+      {!rows.length ? <p className="mt-2 text-slate-400">Sin datos en el período</p> : (
+        <ul className="mt-2 space-y-2">
+          {rows.map((item) => (
+            <li key={item.label}>
+              <div className="flex items-baseline justify-between gap-2"><span className="truncate">{item.label}</span><b className="tabular-nums text-slate-200">{item.count.toLocaleString("es-AR")}</b></div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-700/30" aria-hidden><div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400" style={{ width: `${Math.max(3, Math.round((item.count / max) * 100))}%` }} /></div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -151,7 +163,7 @@ function SignalBucket({ title, coverage, items }: { title: string; coverage: num
           Cobertura {formatAnalyticsPercentage(coverage * 100)}
         </span>
       </div>
-      <div className="mt-3 v3-space-y-2">
+      <div className="mt-3 space-y-2">
         {(items.length ? items : [{ label: "unknown", count: 0 }]).slice(0, 5).map((item) => (
           <div key={item.label} className="flex items-center justify-between gap-3 text-xs text-slate-300">
             <span className="min-w-0 truncate">{friendlySignalLabel(item.label)}</span>
@@ -236,9 +248,9 @@ function buildAnalyticsExcel(data: AnalyticsPanelsProps["data"]) {
 function AnalyticsExportActions({ data }: { data?: AnalyticsPanelsProps["data"] }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <button suppressHydrationWarning type="button" onClick={() => downloadBlob("nexid-analytics.csv", "text/csv;charset=utf-8", buildAnalyticsCsv(data))} className="rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/20">Export CSV</button>
-      <button suppressHydrationWarning type="button" onClick={() => downloadBlob("nexid-analytics.xls", "application/vnd.ms-excel;charset=utf-8", buildAnalyticsExcel(data))} className="rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/20">Export Excel</button>
-      <button suppressHydrationWarning type="button" onClick={() => window.print()} className="rounded-xl border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/20">Export PDF</button>
+      <button suppressHydrationWarning type="button" onClick={() => downloadBlob("nexid-analytics.csv", "text/csv;charset=utf-8", buildAnalyticsCsv(data))} className="rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/20">Exportar CSV</button>
+      <button suppressHydrationWarning type="button" onClick={() => downloadBlob("nexid-analytics.xls", "application/vnd.ms-excel;charset=utf-8", buildAnalyticsExcel(data))} className="rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/20">Exportar Excel</button>
+      <button suppressHydrationWarning type="button" onClick={() => window.print()} className="rounded-xl border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/20">Exportar PDF</button>
     </div>
   );
 }
@@ -347,7 +359,7 @@ function GamificationGeoOfferStudio({
               locationNote={hasLocationProvenance ? "GPS consentido y red/IP no son equivalentes" : undefined}
             />
           </div>
-          <div className="v3-space-y-3">
+          <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 p-3 text-xs text-cyan-100">
                 <p className="uppercase tracking-[0.12em] text-cyan-200/80">Taps base</p>
@@ -362,7 +374,7 @@ function GamificationGeoOfferStudio({
                 <p className="mt-1 text-lg font-semibold">{projectedPoints}</p>
               </div>
             </div>
-            <div className="v3-space-y-2">
+            <div className="space-y-2">
               {rows.slice(0, 6).map((row) => (
                 <div key={row.key} className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-200">
                   <div className="flex items-center justify-between gap-2">
@@ -398,7 +410,13 @@ function GamificationGeoOfferStudio({
   );
 }
 
-export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail }: AnalyticsPanelsProps) {
+/** A "no comparison available" note adds noise on every card; show nothing instead. */
+function meaningfulDelta(delta?: string | null) {
+  if (!delta) return undefined;
+  return /^(?:comparativo|comparison)\s*n\/[ad]$/i.test(delta.trim()) ? undefined : delta;
+}
+
+export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail, tenantView = false }: AnalyticsPanelsProps) {
   const [selectedDay, setSelectedDay] = useState<string>("");
   const [riskCategoryFilter, setRiskCategoryFilter] = useState<string>("ALL");
   const [feedSeverityFilter, setFeedSeverityFilter] = useState<string>("all");
@@ -416,6 +434,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
   const tagJourney = data?.tagJourney || [];
   const devices = data?.devices;
   const commercialSignals = data?.commercialSignals;
+  const [showGeoExperiments,setShowGeoExperiments]=useState(false);
   const productByUid = useMemo(() => new Map(products.map((product) => [String(product.uidHex || "").toUpperCase(), product])), [products]);
   const cityLastSeenByKey = useMemo(
     () => new Map(cities.map((item) => [`${String(item.city || "").trim().toLowerCase()}|${String(item.country || "--").trim().toUpperCase()}`, item.lastSeen || ""])),
@@ -454,50 +473,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
 
   const metricText = `Taps totales: ${scansTotal}. Tasa de mensajes validos: ${validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}. Tasa de resultados INVALID explicitos: ${invalidRate == null ? "N/D" : `${invalidRate.toFixed(1)}%`}. Duplicados/replay: ${api.duplicates ?? 0}. Senales TT/tamper reportadas: ${api.tamper ?? 0}. Regiones geograficas reportadas: ${api.geoRegions ?? 0}. Score de riesgo general: ${riskScore == null ? "N/D" : `${riskScore}/100`}.`;
 
+  // Viewing historical metrics never initiates paid AI or background requests.
   useEffect(() => {
-    if (!scansTotal) {
-      setDynamicSummary("");
-      setSummaryDelivery(deterministicCognitiveSummary("not_requested"));
-      setLoadingSummary(false);
-      return;
-    }
-    let cancelled = false;
-    setLoadingSummary(true);
-    setDynamicSummary("");
-    setSummaryDelivery(deterministicCognitiveSummary("provider_request_pending"));
-    fetch("/api/cognitive-ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: metricText,
-        tone: "executive-summary",
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Status: " + res.status);
-        return res.json();
-      })
-      .then((payload) => {
-        if (cancelled) return;
-        const delivery = resolveCognitiveSummaryDelivery(payload);
-        setSummaryDelivery(delivery);
-        setDynamicSummary(delivery.mode === "live_provider" ? delivery.text : "");
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDynamicSummary("");
-          setSummaryDelivery(deterministicCognitiveSummary("provider_request_failed"));
-        }
-        console.info("[ops_copilot] provider unavailable; deterministic summary selected");
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingSummary(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [scansTotal, validRate, invalidRate, api.duplicates, api.tamper, api.geoRegions, riskScore]);
+    setDynamicSummary(""); setSummaryDelivery(deterministicCognitiveSummary("not_requested")); setLoadingSummary(false);
+  }, [scansTotal]);
 
   const riskRadar = [
     { label: "Replay / duplicates", value: Number(api.duplicates || 0), max: Math.max(scansTotal, 1) },
@@ -515,7 +494,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
   const sourceLabel = dataSource === "production" ? "Producción confirmada" : dataSource === "demo" ? "Demo identificada" : dataSource === "imported" ? "Importado identificado" : "Fuentes mixtas identificadas";
   const sourceTone = dataSource === "demo" ? "border-amber-300/30 bg-amber-500/10 text-amber-100" : "border-cyan-300/25 bg-cyan-500/10 text-cyan-100";
   const sourceBanner = (
-    <div data-analytics-source={dataSource} className={`rounded-2xl border p-4 ${sourceTone}`}>
+    <div data-analytics-source={dataSource} className={`rounded-xl border px-3 py-2 ${sourceTone}`}>
       <p className="text-xs font-black uppercase tracking-[0.14em]">{sourceLabel}</p>
       <p className="mt-1 text-xs opacity-80">{sourceDetail}</p>
     </div>
@@ -622,7 +601,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
 
   if (!hasOperationalData) {
     return (
-      <div className="v3-space-y-6">
+      <div className="space-y-6">
         {sourceBanner}
         <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -633,26 +612,26 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             <AnalyticsExportActions data={data} />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={kpis.scansDelta} tone="good" />
-          <StatCard label={kpis.validInvalid} value={validityDisplay} delta={kpis.validInvalidDelta} tone="good" />
-          <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={kpis.duplicatesDelta} tone="warn" />
-          <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={kpis.tamperDelta} tone="warn" />
-          <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={extra.activeBatchesDelta} tone="good" />
-          <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={extra.activeTenantsDelta} tone="good" />
-          <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />
-          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regions`} delta={extra.geoDistributionDelta} />
+        <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+          <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
+          <StatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
+          <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
+          <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
+          <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
+          {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
+          {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
+          <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
         </div>
 
-        <OpsPanel title="Control operativo" subtitle="KPIs del scope activo. Sin datos reales, no se inventa actividad.">
+        <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle="KPIs del scope activo. Sin datos reales, no se inventa actividad.">
           <div className="grid gap-3 md:grid-cols-4">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p><p className="mt-1 text-2xl font-semibold text-cyan-200">{api.scans ?? 0}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Mensajes válidos</p><p className="mt-1 text-2xl font-semibold text-emerald-300">{scansTotal > 0 && validRate != null ? `${validRate.toFixed(1)}%` : "N/D"}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Riesgo</p><p className="mt-1 text-2xl font-semibold text-amber-200">{riskRate}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Cobertura</p><p className="mt-1 text-2xl font-semibold text-indigo-200">{journeyCoverage == null ? "sin base" : `${journeyCoverage.toFixed(1)}%`}</p></div>
           </div>
-        </OpsPanel>
-        <OpsPanel title="Ops Copilot (AI Summary)" subtitle={summaryTruth.subtitle}>
+        </OpsPanel></details>
+        <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Síntesis calculada del período · sin consultas a IA</summary><OpsPanel title="Síntesis del período" subtitle={summaryTruth.subtitle}>
           <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
             {summaryTruth.badge}
           </p>
@@ -666,19 +645,19 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
               {dynamicSummary}
             </div>
           ) : (
-            <div className="v3-space-y-2 text-xs text-slate-300">
+            <div className="space-y-2 text-xs text-slate-300">
               {aiSummary.map((line) => <p key={line}>- {line}</p>)}
             </div>
           )}
           <button suppressHydrationWarning type="button" onClick={() => window.print()} className="mt-3 rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-xs font-medium text-cyan-100 hover:bg-cyan-500/20">
             Exportar PDF (imprimir reporte)
           </button>
-        </OpsPanel>
+        </OpsPanel></details>
 
-        <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />
+        <details className="rounded-xl border border-white/10 p-3" onToggle={event=>setShowGeoExperiments(event.currentTarget.open)}><summary className="min-h-9 cursor-pointer text-sm font-bold">Escenarios comerciales avanzados · simulación, no resultados</summary>{showGeoExperiments && <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />}</details>
 
         <OpsPanel title="Dataset vacío confirmado" subtitle={`No hay escaneos en ${sourceLabel.toLowerCase()} para el scope elegido.`}>
-          <ul className="v3-space-y-2 text-sm text-slate-300">
+          <ul className="space-y-2 text-sm text-slate-300">
             <li>- Revisar tenant, source, rango y pais en filtros.</li>
             <li>- Confirmar que existan eventos SUN reales para este tenant.</li>
             <li>- Escanear 1 NFC activo para inicializar feed, mapa y analytics.</li>
@@ -689,29 +668,29 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
   }
 
   return (
-    <div className="v3-space-y-6">
+    <div className="space-y-6">
       {sourceBanner}
       <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-white">Exportaciones</p>
-            <p className="mt-1 text-xs text-slate-400">KPIs, feed, productos y journeys del scope actual.</p>
+            <p className="mt-1 text-xs text-slate-400">KPIs y registros del período. No se inventan conversiones.</p>
           </div>
           <AnalyticsExportActions data={data} />
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={kpis.scansDelta} tone="good" />
-        <StatCard label={kpis.validInvalid} value={validityDisplay} delta={kpis.validInvalidDelta} tone="good" />
-        <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={kpis.duplicatesDelta} tone="warn" />
-        <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={kpis.tamperDelta} tone="warn" />
-        <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={extra.activeBatchesDelta} tone="good" />
-        <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={extra.activeTenantsDelta} tone="good" />
-        <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />
-        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regions`} delta={extra.geoDistributionDelta} />
+      <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+        <StatCard label={kpis.scans} value={String(api.scans ?? 0)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
+        <StatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
+        <StatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
+        <StatCard label={kpis.tamper} value={String(api.tamper ?? 0)} delta={meaningfulDelta(kpis.tamperDelta)} tone="warn" />
+        <StatCard label={extra.activeBatches} value={String(api.activeBatches ?? 0)} delta={meaningfulDelta(extra.activeBatchesDelta)} tone="good" />
+        {tenantView ? null : <StatCard label={extra.activeTenants} value={String(api.activeTenants ?? 0)} delta={meaningfulDelta(extra.activeTenantsDelta)} tone="good" />}
+        {tenantView ? null : <StatCard label={extra.resellerPerformance} value={resellerRevenueDisplay} delta={resellerRevenueDetail} />}
+        <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta)} />
       </div>
 
-      <OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>
+      <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>
         <div className="grid gap-3 md:grid-cols-4">
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p>
@@ -734,8 +713,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             <p className="text-xs text-slate-400">UIDs con puntos inicial y final reportados; no implica una ruta.</p>
           </div>
         </div>
-      </OpsPanel>
-      <OpsPanel title="Ops Copilot (AI Summary)" subtitle={summaryTruth.subtitle}>
+      </OpsPanel></details>
+      <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Síntesis calculada del período · sin consultas a IA</summary><OpsPanel title="Síntesis del período" subtitle={summaryTruth.subtitle}>
         <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
           {summaryTruth.badge}
         </p>
@@ -749,14 +728,14 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             {dynamicSummary}
           </div>
         ) : (
-          <div className="v3-space-y-2 text-xs text-slate-300">
+          <div className="space-y-2 text-xs text-slate-300">
             {aiSummary.map((line) => <p key={line}>- {line}</p>)}
           </div>
         )}
         <button suppressHydrationWarning type="button" onClick={() => window.print()} className="mt-3 rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-xs font-medium text-cyan-100 hover:bg-cyan-500/20">
           Exportar PDF (imprimir reporte)
         </button>
-      </OpsPanel>
+      </OpsPanel></details>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <OpsPanel title={kpis.trendTitle} subtitle="Volumen y señales de riesgo en el rango seleccionado. Click en un punto para filtrar feed.">
@@ -769,17 +748,17 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y tasa válida del API. Claim, garantía y marketplace quedan N/D hasta tener eventos propios.">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <p className="text-xs text-slate-400">Valid rate</p>
+              <p className="text-xs text-slate-400">Lecturas válidas</p>
               <p className="text-2xl font-semibold text-emerald-300">{validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <p className="text-xs text-slate-400">Risk signals</p>
+              <p className="text-xs text-slate-400">Señales de riesgo</p>
               <p className="text-2xl font-semibold text-amber-200">{(api.duplicates ?? 0) + (api.tamper ?? 0)}</p>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            <StatusChip label={`Duplicates ${api.duplicates ?? 0}`} tone="warn" />
-            <StatusChip label={`Tamper ${api.tamper ?? 0}`} tone="risk" />
+            <StatusChip label={`Duplicadas ${api.duplicates ?? 0}`} tone="warn" />
+            <StatusChip label={`Manipulación ${api.tamper ?? 0}`} tone="risk" />
           </div>
           <div className="mt-4">
             <TrustFunnelChart data={trustFunnel} />
@@ -788,10 +767,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Geographic hotspots" subtitle="Países y ciudades con mayor actividad y riesgo.">
+        <OpsPanel title="Distribución geográfica declarada" subtitle="Agregados por red/IP o teléfono: no prueban presencia física en cada ciudad.">
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
-              {(countries.length ? countries : [{ country: "--", scans: 0, risk: 0 }]).slice(0, 6).map((c) => <p key={c.country}>{c.country}: <b>{c.scans}</b> · risk <b>{c.risk}</b></p>)}
+              {(countries.length ? countries : [{ country: "--", scans: 0, risk: 0 }]).slice(0, 6).map((c) => <p key={c.country}>{c.country}: <b>{c.scans}</b> · riesgo <b>{c.risk}</b></p>)}
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-300">
               {(cities.length ? cities : [{ city: "Unknown", country: "--", scans: 0, risk: 0, lastSeen: null }]).slice(0, 6).map((c) => <p key={`${c.city}-${c.country}`}>{c.city}, {c.country}: <b>{c.scans}</b> · {fmtDate(c.lastSeen)}</p>)}
@@ -799,12 +778,12 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           </div>
         </OpsPanel>
 
-        <OpsPanel title="Device breakdown" subtitle={`OS, browser, dispositivo y timezone sobre ${sourceLabel.toLowerCase()}.`}>
+        <OpsPanel title="Dispositivos" subtitle={`Sistema, navegador, equipo y zona horaria sobre ${sourceLabel.toLowerCase()}.`}>
           <div className="grid gap-3 md:grid-cols-2">
-            <DeviceBucket title="OS" items={devices?.os || []} />
-            <DeviceBucket title="Browser" items={devices?.browser || []} />
-            <DeviceBucket title="Device type" items={devices?.deviceType || []} />
-            <DeviceBucket title="Timezone" items={devices?.timezones || []} />
+            <DeviceBucket title="Sistema" items={devices?.os || []} />
+            <DeviceBucket title="Navegador" items={devices?.browser || []} />
+            <DeviceBucket title="Tipo de equipo" items={devices?.deviceType || []} />
+            <DeviceBucket title="Zona horaria" items={devices?.timezones || []} />
           </div>
           <p className="mt-2 text-xs text-slate-300">Mobile share: <b>{formatAnalyticsPercentage(mobileSharePercent)}</b></p>
           <div className="mt-3">
@@ -817,7 +796,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         title="Señales comerciales agregadas"
         subtitle="Lectura por tenant para segmentación y experiencia. Mide cobertura de señales reportadas; no identifica personas ni estima ingresos."
       >
-        <div data-commercial-signals-aggregate-only="true" className="v3-space-y-4">
+        <div data-commercial-signals-aggregate-only="true" className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Muestra del filtro</p>
@@ -825,16 +804,16 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
               <p className="mt-1 text-xs text-slate-400">taps persistidos</p>
             </div>
             <div className="rounded-2xl border border-emerald-300/15 bg-emerald-500/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/70">Contexto ampliado</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Contexto ampliado</p>
               <p className="mt-1 text-2xl font-black text-emerald-100">
                 {formatAnalyticsPercentage((commercialSignals?.coverage.extendedConsent.share || 0) * 100)}
               </p>
-              <p className="mt-1 text-xs text-emerald-50/65">con aceptación explícita</p>
+              <p className="mt-1 text-xs text-slate-400">con aceptación explícita</p>
             </div>
             <div className="rounded-2xl border border-cyan-300/15 bg-cyan-500/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-100/70">Confianza de cobertura</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Confianza de cobertura</p>
               <p className="mt-1 text-2xl font-black text-cyan-100">{friendlyConfidence(commercialSignals?.confidence || "none")}</p>
-              <p className="mt-1 text-xs text-cyan-50/65">depende de la muestra, no valida el modelo informado</p>
+              <p className="mt-1 text-xs text-slate-400">depende de la muestra, no valida el modelo informado</p>
             </div>
           </div>
 
@@ -857,35 +836,12 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         </div>
       </OpsPanel>
 
-      <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />
+      <details className="rounded-xl border border-white/10 p-3" onToggle={event=>setShowGeoExperiments(event.currentTarget.open)}><summary className="min-h-9 cursor-pointer text-sm font-bold">Escenarios comerciales avanzados · simulación, no resultados</summary>{showGeoExperiments && <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />}</details>
 
-      <DemoOpsMap mode={mapMode} points={(data?.geoPoints || []).map((point) => ({
-        city: point.city,
-        country: point.country || "--",
-        lat: point.lat,
-        lng: point.lng,
-        scans: point.scans ?? 0,
-        risk: point.risk || 0,
-        lastSeen: cityLastSeenByKey.get(`${String(point.city || "").trim().toLowerCase()}|${String(point.country || "--").trim().toUpperCase()}`) || undefined,
-        locationSource: point.coordinateSource,
-        locationAccuracyM: point.coordinateAccuracyMeters,
-      }))} />
-      <OpsPanel title="Journey map (tenant premium taps)" subtitle="Referencia inicial y ultimo tap reportado. Solo se dibuja un conector cuando originSource=product_passport_declared; first_observed_event no se presenta como ruta logistica.">
-        {journeyMapPoints.length ? (
-          <GlobalOpsMap
-            title="Conectores de eventos por UID"
-            subtitle="Origen declarado o primer tap reportado vs ultimo tap. Un conector requiere origen declarado; el conector visual no representa un recorrido físico."
-            mode={mapMode === "global" ? "global" : "tenant"}
-            points={journeyMapPoints}
-            routes={journeyRoutes}
-            playbackEnabled={false}
-            riskOnly={false}
-          />
-        ) : <p className="text-sm text-slate-400">Sin coordenadas suficientes para dibujar journeys todavía.</p>}
-      </OpsPanel>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm"><span>La exploración espacial tiene su propio centro geográfico.</span><Link prefetch={false} href="/analytics/map" className="font-bold text-cyan-300">Abrir mapa y fuentes →</Link></div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Live tap feed" subtitle={`Actividad reciente del dataset ${sourceLabel.toLowerCase()}.`}>
+        <OpsPanel title="Muestra de eventos del período" subtitle={`Actividad reciente del dataset ${sourceLabel.toLowerCase()}.`}>
           <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
             <p>Eventos recientes del tenant.</p>
             <label>
@@ -899,7 +855,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
               </select>
             </label>
           </div>
-          <div className="v3-space-y-2">
+          <div className="space-y-2">
             {(filteredFeed.length ? filteredFeed : []).slice(0, 10).map((item) => {
               const severity = classifyEventAlertSeverity(item.result);
               const tone = severity === "critical" ? "risk" : severity === "high" ? "warn" : severity === "medium" ? "neutral" : "good";
@@ -914,19 +870,19 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           </div>
         </OpsPanel>
 
-        <OpsPanel title="Top tags / products" subtitle="Activos con más lecturas, última ubicación reportada y tokenización.">
+        <OpsPanel title="Productos más leídos" subtitle="Activos con más lecturas, última ubicación reportada y tokenización.">
           <TopProductsTable items={products} />
         </OpsPanel>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Risk radar (operational)" subtitle="Semáforo rápido por dimensión crítica del tenant.">
+        <OpsPanel title="Radar de riesgo" subtitle="Semáforo rápido por dimensión crítica del tenant.">
           <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
           <p className="mt-2 text-xs text-cyan-200">Drill-down risk: {riskCategoryFilter}</p>
         </OpsPanel>
 
-        <OpsPanel title="Device intelligence" subtitle="Modelos y combinaciones con mayor riesgo relativo.">
-          <div className="v3-space-y-2">
+        <OpsPanel title="Modelos con más riesgo" subtitle="Modelos y combinaciones con mayor riesgo relativo.">
+          <div className="space-y-2">
             {deviceSignals.map((device) => (
               <div key={device.device} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
                 <div className="flex items-center justify-between gap-2"><p className="font-semibold text-white">{device.device}</p><p>{device.scans} taps</p></div>
@@ -937,8 +893,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           </div>
         </OpsPanel>
 
-        <OpsPanel title="Tag journey" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido fisico.">
-          <div className="v3-space-y-2">
+        <OpsPanel title="Recorrido del tag" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido fisico.">
+          <div className="space-y-2">
             {tagJourney.map((item) => {
               const product = productByUid.get(String(item.uid || "").toUpperCase());
               const declaredOrigin = isDeclaredProductOrigin(item.originSource);
@@ -966,8 +922,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         </OpsPanel>
       </div>
 
-      <OpsPanel title="Traceability lane by UID" subtitle="Comparacion de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
-        <div className="v3-space-y-3">
+      <OpsPanel title="Puntos reportados por UID" subtitle="Comparacion de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
+        <div className="space-y-3">
           {tagJourney.slice(0, 8).map((item) => {
             const declaredOrigin = isDeclaredProductOrigin(item.originSource);
             return <div key={`lane-${item.uid}`} className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-200">

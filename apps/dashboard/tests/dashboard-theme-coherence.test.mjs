@@ -48,13 +48,19 @@ test("all public authentication entry points share one semantic theme shell", ()
   assert.doesNotMatch(loginPanel, /linear-gradient\(145deg,rgba\(8,47,73/);
 });
 
-test("Clerk surfaces inherit live dashboard theme variables", () => {
-  for (const source of [signInPage, signUpPage]) {
-    assert.match(source, /colorBackground: "var\(--auth-clerk-bg\)"/);
-    assert.match(source, /colorForeground: "var\(--auth-text\)"/);
-    assert.match(source, /colorInput: "var\(--auth-input-bg\)"/);
-    assert.doesNotMatch(source, /colorBackground: "#020617"/);
-  }
+test("Clerk registration and Google-only Super Admin access inherit live dashboard theme variables", () => {
+  assert.match(signUpPage, /colorBackground: "var\(--auth-clerk-bg\)"/);
+  assert.match(signUpPage, /colorForeground: "var\(--auth-text\)"/);
+  assert.match(signUpPage, /colorInput: "var\(--auth-input-bg\)"/);
+  assert.doesNotMatch(signUpPage, /colorBackground: "#020617"/);
+
+  assert.match(signInPage, /ClerkGoogleSuperAdminButton/);
+  assert.match(signInPage, /dashboard-auth-oauth-button dashboard-auth-oauth-button--solid/);
+  assert.match(signInPage, /sign-in-google-only-boundary/);
+  assert.doesNotMatch(signInPage, /<SignIn\b/);
+  assert.match(globals, /\.dashboard-auth-oauth-button \{[\s\S]*var\(--auth-accent\)[\s\S]*var\(--auth-panel-bg\)/);
+  assert.match(globals, /\.dashboard-auth-oauth-button \{[\s\S]*border-color: var\(--auth-border-strong\)/);
+  assert.match(globals, /\.dashboard-auth-oauth-button \{[\s\S]*color: var\(--auth-accent-strong\)/);
 });
 
 test("auth tokens define complete dark and light surfaces instead of recoloring text over dark panels", () => {
@@ -77,7 +83,9 @@ test("auth tokens define complete dark and light surfaces instead of recoloring 
 test("manual login is password-manager friendly in both themes", () => {
   assert.match(loginPanel, /<form[\s\S]*onSubmit=/);
   assert.match(loginPanel, /type="email"[\s\S]*name="email"[\s\S]*autoComplete="username"/);
-  assert.match(loginPanel, /type="password"[\s\S]*name="password"[\s\S]*autoComplete="current-password"/);
+  assert.match(loginPanel, /const \[showPassword, setShowPassword\] = useState\(false\)/);
+  assert.match(loginPanel, /type=\{showPassword \? "text" : "password"\}[\s\S]*name="password"[\s\S]*autoComplete="current-password"/);
+  assert.match(loginPanel, /aria-controls="tenant-password"/);
   assert.match(loginPanel, /<Button type="submit"/);
 });
 
@@ -88,10 +96,12 @@ test("auth brand lockup remains fully visible on 294px-class viewports", () => {
   );
 });
 
-test("unavailable profiles stay legible while communicating that they cannot be selected", () => {
-  assert.match(loginPanel, /data-availability=\{profile\.available \? "available" : "unavailable"\}/);
-  assert.match(loginPanel, /profile\.available \? "Disponible" : "No configurado"/);
-  assert.match(loginPanel, /dashboard-auth-profile-availability/);
+test("unavailable profiles cannot be selected and visible shortcuts never assert an active account", () => {
+  assert.match(loginPanel, /profiles\.filter\(\(profile\) => profile\.available\)\.map/);
+  assert.match(loginPanel, /data-availability="available"[\s\S]{0,120}onClick=\{\(\) => useProfile\(profile\)\}/);
+  assert.match(loginPanel, /Elegir uno no inicia sesión ni confirma permisos/);
+  assert.match(loginPanel, /const \[email, setEmail\] = useState\(""\)/);
+  assert.doesNotMatch(loginPanel, /Perfil activo|Credenciales activas/);
   assert.doesNotMatch(loginPanel, /disabled:opacity-50/);
   assert.match(globals, /\.dashboard-auth-profile-card:disabled \{[\s\S]*opacity:\s*1[\s\S]*border-style:\s*dashed/);
   assert.match(globals, /data-availability="unavailable"[\s\S]*\.dashboard-auth-profile-availability/);
@@ -115,10 +125,11 @@ test("tenant account drawer is light in light mode and dark in dark mode", () =>
   assert.doesNotMatch(accountMenu, /html\.theme-light \.nexid-account-layer \.tenant-account-panel \{[\s\S]{0,260}#08111f/);
 });
 
-test("maps and operational chart tooltips follow the selected theme", () => {
+test("maps follow the selected theme and operations use a scoped theme instead of mixed-unit charts", () => {
   assert.match(globals, /data-theme="light"\]\) \.maplibregl-ctrl-group/);
   assert.match(globals, /data-theme="light"\]\) \.maplibregl-ctrl button\.maplibregl-ctrl-zoom-in/);
   assert.match(globals, /--dashboard-chart-tooltip-bg: #ffffff/);
-  assert.match(opsCommandCenter, /background: "var\(--dashboard-chart-tooltip-bg\)"/);
+  assert.match(opsCommandCenter, /import styles from "\.\/ops-command-center\.module\.css"/);
+  assert.doesNotMatch(opsCommandCenter, /AreaChart|stepCompletion/);
   assert.doesNotMatch(opsCommandCenter, /contentStyle=\{\{ background: "#020617"/);
 });

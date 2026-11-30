@@ -74,8 +74,10 @@ test("mobile Agro DPP implements the ten ordered surfaces and all structured eve
   for (const eventType of [
     "PRODUCT_VIEWED", "TECHNICAL_SHEET_VIEWED", "SAFETY_SHEET_VIEWED", "PPE_CONTENT_VIEWED",
     "STEWARDSHIP_CONFIRMED", "CROPWISE_CTA_CLICKED", "ADVISOR_CONTACT_REQUESTED",
-    "LOYALTY_OFFER_VIEWED", "TRAINING_STARTED", "PROBLEM_REPORTED",
+    "LOYALTY_OFFER_VIEWED", "TRAINING_STARTED",
   ]) assert.match(component, new RegExp(eventType));
+  assert.match(component, /href=\{props\.reportNavigation\.href\}/);
+  assert.doesNotMatch(component, /eventType: "PROBLEM_REPORTED"|Se registró el pedido de revisión/);
   assert.deepEqual(AGRO_EXPERIENCE_EVENT_TYPES, [
     "PRODUCT_VIEWED", "TECHNICAL_SHEET_VIEWED", "SAFETY_SHEET_VIEWED", "PPE_CONTENT_VIEWED",
     "STEWARDSHIP_CONFIRMED", "CROPWISE_CTA_CLICKED", "ADVISOR_CONTACT_REQUESTED", "LOYALTY_OFFER_VIEWED", "LOYALTY_JOINED",
@@ -91,6 +93,6 @@ test("mobile Agro DPP implements the ten ordered surfaces and all structured eve
   assert.match(eventWriter, /idempotency-key/);
   assert.match(page, /<AgroDppExperience/);
   assert.match(bff, /"experience-event"/);
-  assert.match(offline, /VERIFICATION_PENDING/);
-  assert.match(offline, /Sin conexión\. La información pública está disponible\. La autenticidad criptográfica se confirmará al recuperar conexión\./);
+  assert.match(offline, /PENDING_BACKEND_VERIFICATION/);
+  assert.doesNotMatch(offline, /<code[^>]*>VERIFICATION_PENDING|<code[^>]*>\{record\.status\}/);
 });

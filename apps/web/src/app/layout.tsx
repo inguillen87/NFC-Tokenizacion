@@ -1,9 +1,11 @@
+import { SiteMotionConfig } from "../components/site-motion-config";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { ClerkProvider } from "@clerk/nextjs";
 import "maplibre-gl/dist/maplibre-gl.css";
-import "./globals.css";
+import "../styles/tokens.css";
+import "./generated/root-base.css";
+import { nexidFontVariables } from "../styles/fonts";
 import { siteConfig } from "@product/config";
 import { ContextualHelpBot } from "../components/contextual-helpbot";
 import { PwaInstallPrompt } from "../components/pwa-install-prompt";
@@ -11,7 +13,6 @@ import { PwaSetup } from "../components/pwa-setup";
 import { MisconfigurationBanner } from "../components/misconfiguration-banner";
 import { WalletExtensionGuard } from "../components/wallet-extension-guard";
 import { StructuredData } from "../components/structured-data";
-import { getClerkPublishableKey } from "../lib/clerk-env";
 import { getWebI18n } from "../lib/locale";
 import { resolveThemePreference, THEME_PREFERENCE_VERSION_COOKIE } from "@product/ui/theme-preference";
 
@@ -192,7 +193,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = resolveThemePreference(themeCookie, themeVersionCookie);
   const socialCopy = getSocialCopy(locale);
   const facebookAppId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID?.trim();
-  const clerkKey = getClerkPublishableKey();
   const content = (
     <>
       <MisconfigurationBanner />
@@ -205,7 +205,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   );
 
   return (
-    <html lang={locale} suppressHydrationWarning className={theme === "light" ? "theme-light" : undefined} data-theme={theme}>
+    <html lang={locale} suppressHydrationWarning className={`${nexidFontVariables}${theme === "light" ? " theme-light" : ""}`} data-theme={theme}>
       <head>
         <meta property="og:image:alt" content={socialCopy.imageAlt} />
         <meta name="twitter:image:alt" content={socialCopy.imageAlt} />
@@ -214,13 +214,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         {process.env.NODE_ENV !== "production" ? <script dangerouslySetInnerHTML={{ __html: extensionConsoleShieldScript }} /> : null}
-        {clerkKey ? (
-          <ClerkProvider publishableKey={clerkKey}>
-            {content}
-          </ClerkProvider>
-        ) : (
-          content
-        )}
+        <SiteMotionConfig>{content}</SiteMotionConfig>
       </body>
     </html>
   );

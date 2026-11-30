@@ -88,10 +88,11 @@ test("runtime rates and visual scores withhold values without a denominator", ()
 
   assert.match(assetBank, /"Sin score"/);
   assert.doesNotMatch(assetBank, /profile\.assetScore \?\? 0/);
-  assert.match(batches, /assetsReady && assetScores\.length/);
-  assert.match(pilot, /snapshot\.assetsAvailable && snapshot\.scoredAssetProfiles > 0/);
+  assert.doesNotMatch(batches, /assetScores|averageAssetScore/);
+  assert.doesNotMatch(pilot, /averageAssetScore|scoredAssetProfiles|progressbar/);
   assert.match(superadmin, /assetScores\.length \? [`'"]/);
-  assert.match(opsCenter, /tenant\.scans > 0 \? `\$\{tenant\.riskScore\}\/100` : "sin base"/);
+  assert.match(opsCenter, /Number\.isFinite\(tenant\.scans\) && tenant\.scans > 0 && Number\.isFinite\(tenant\.riskScore\)/);
+  assert.match(opsCenter, /hasRiskBase \? `\$\{tenant\.riskScore\}\/100` : "Sin base"/);
 });
 
 test("experience policy describes digital evidence instead of physical owner or product proof", () => {
@@ -99,8 +100,8 @@ test("experience policy describes digital evidence instead of physical owner or 
   assert.match(experiences, /Titularidad digital confirmada/);
   assert.match(experiences, /Evento NFC registrado/);
   assert.doesNotMatch(experiences, /La persona toca el producto real|Dueño verificado|Tap físico confirmado/);
-  assert.match(marketplace, /Ejemplo: titularidad digital confirmada/);
-  assert.doesNotMatch(marketplace, /Ejemplo: dueño verificado/);
+  assert.match(marketplace, /parseTenantCatalog/);
+  assert.doesNotMatch(marketplace, /Ejemplo: dueño verificado|producto físico confirmado|propiedad física confirmada/);
 });
 
 test("Polygon and hash-only proof stay digital and do not assert physical custody", () => {
@@ -119,15 +120,16 @@ test("directory playbooks and operational copy do not invent live tenant evidenc
   assert.doesNotMatch(tenantDetail, /240\/30d|680\/30d|1\.2k\/30d|3 clones|1 replay aislado/);
 
   assert.match(homePage, /no certifica el producto físico/);
-  assert.match(opsCenter, /validar el mensaje NFC y aplicar la policy; no prueban el producto físico/);
+  assert.match(opsCenter, /Los eventos aportan evidencia digital; no certifican el producto físico/);
   assert.match(customerGrowth, /No autentica el producto físico/);
   assert.match(dashboardHome, /no representa autenticidad física/);
   assert.match(demoMobile, /no prueba recorrido, contenido ni apertura física/);
 });
 
 test("events and dashboard descriptions describe NFC evidence instead of physical authenticity", () => {
-  assert.match(eventsPage, /eventos reportados y alertas derivadas de la validación NFC/);
-  assert.match(eventsPage, /evidencia técnica por evento/);
+  assert.match(eventsPage, /Eventos y evidencia/);
+  assert.match(eventsPage, /Autenticación del mensaje/);
+  assert.match(eventsPage, /El filtro de actividad se aplica a esa muestra, no al historial completo/);
   assert.doesNotMatch(eventsPage, /actividad real y alertas de autenticidad|evidencia real por tap|revisar autenticaciones/);
   assert.match(dashboardCopy, /KPIs críticos de validación de mensajes NFC/);
   assert.match(dashboardCopy, /standardizes digital evidence for NFC events/);
@@ -172,7 +174,7 @@ test("realtime, growth and onboarding copy require source-backed NFC events", ()
   assert.doesNotMatch(customerGrowth, /UIDs con eventos reportados|segmento para evaluar club|UIDs con evidencia real|tap físico listos/);
 
   assert.match(loyaltyExperiences, /Mensaje NFC fresco con veredicto válido/);
-  assert.match(onboardingPage, /recorrido operativo con fuente visible/);
+  assert.match(onboardingPage, /readPilotSource/); assert.doesNotMatch(onboardingPage, /qaPassed|confirmedAnchors|tokenizedAssets/);
   assert.match(salesPlaybook, /mensaje criptográfico NFC fresco/);
   assert.doesNotMatch(`${loyaltyExperiences}\n${salesPlaybook}`, /Tap físico fresco|tap físico fresco/);
 });

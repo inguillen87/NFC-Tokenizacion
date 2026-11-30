@@ -59,8 +59,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@nexid/zod3-security-backport": "file:vendor/zod3-security",
-    "postcss": "8.5.23"
+    "postcss": "8.5.23",
+    "braces": "file:vendor/braces-security",
+    "@nexid/zod3-security-backport": "file:vendor/zod3-security"
   },
   "optionalDependencies": {
     "sharp": "0.35.5"
@@ -72,7 +73,7 @@
     "sharp": "$sharp",
     "three": "0.184.0",
     "next": {
-      ".": "16.4.3",
+      ".": "16.4.6",
       "postcss": "$postcss",
       "sharp": "$sharp"
     },
@@ -83,6 +84,8 @@
       ".": "3.0.5",
       "zod": "file:vendor/zod3-security"
     },
+    "qs": "6.16.0",
+    "braces": "$braces",
     "hardhat": {
       "zod": "file:vendor/zod3-security"
     },
@@ -91,8 +94,7 @@
     },
     "@nomicfoundation/hardhat-verify": {
       "zod": "file:vendor/zod3-security"
-    },
-    "qs": "6.16.0"
+    }
   },
   "engines": {
     "node": ">=20.11.1"

@@ -149,11 +149,14 @@ test("a scope transition is explicit before an empty result and capped samples a
   assert.match(crmSource, /label="Eventos recientes visibles"/);
   assert.match(crmSource, /Indicadores calculados sobre hasta 50 eventos recientes visibles/);
   assert.match(crmSource, /La muestra alcanzó el límite; puede haber más eventos en la ventana/);
-  assert.match(crmSource, /setCampaignDraft\(null\)/);
+  assert.match(crmSource, /selectTenant = [\s\S]*?setIncidentSelection\(null\)/);
+  assert.match(crmSource, /<CrmWindowActivityPanel[\s\S]*?events=\{visibleEvents\}[\s\S]*?confirmed=\{!valuesUnavailable && mapEvidence\.state !== "unavailable"\}/);
   assert.match(crmSource, /const valuesUnavailable = requestTransitionPending \|\| !streamConfirmed/);
   assert.match(crmSource, /if \(valuesUnavailable\) return \[\]/);
   assert.match(crmSource, /data-testid="crm-velocity-pending"/);
-  assert.match(crmSource, /data-testid="crm-map-pending"/);
+  assert.doesNotMatch(crmSource, /data-testid="crm-map-pending"/);
+  assert.match(crmSource, /<RealtimeMapLibreMap[\s\S]*?dataState=\{mapEvidence\.state\}/);
+  assert.match(crmSource, /data-testid="crm-map-data-mode"/);
   assert.match(crmSource, /selectTenant\("all"\)/);
   assert.match(crmSource, /const cutoff = freshnessNow - timeRangeMs\(timeRange\)/);
   assert.doesNotMatch(crmSource, /label="Actividad total"|Todas las interacciones persistidas/);

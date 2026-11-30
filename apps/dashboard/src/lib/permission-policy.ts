@@ -5,6 +5,9 @@ import {
 } from "./enterprise-runtime-rbac";
 
 export const ENTERPRISE_PERMISSION_ALIASES = Object.freeze({
+  "supplier_request.assigned.read": ["supplier_requests:assigned_read"],
+  "supplier_request.assigned.review": ["supplier_requests:assigned_review"],
+  "supplier_request.assign": ["supplier_requests:assign"],
   "supplier_order.create": ["supplier_orders:write"],
   "batch.keys.generate": ["supplier:batch_keys_generate"],
   "supplier_pack.export": ["supplier:pack_export"],
@@ -103,14 +106,20 @@ export function dashboardPermissionMatches(
   granted: unknown,
   requested?: string | null,
   denied: unknown = [],
-) {
+): boolean {
   const current = String(requested || "").trim().toLowerCase();
   if (!current) return true;
   if (dashboardPermissionDenied(denied, current)) return false;
   const canonical = canonicalPermission(current);
+  if(current==='recalls.write')return !dashboardPermissionDenied(denied,'incidents:write')&&['incidents:write','batch.lifecycle'].some(action=>dashboardPermissionMatches(granted,action,denied));
+  if(current==='recalls.read')return !dashboardPermissionDenied(denied,'incidents:read')&&['incidents:read','incidents:write','batch.lifecycle'].some(action=>dashboardPermissionMatches(granted,action,denied));
+  if(current==='supplier_reception.read')return ['supplier_orders:read','supplier_order.create','manifest.import','packaging_lab.manage','qa.approve','qa.plan.approve','batch.activate'].some(action=>dashboardPermissionMatches(granted,action,denied));
 
   const grants = (Array.isArray(granted) ? granted : []).flatMap(expandedPermissions);
   if (grants.some((grant) => matchesOne(grant, current) || matchesOne(grant, canonical))) return true;
+
+  if(current==='recall_tasks:read')return ['recall_tasks:respond','recalls.read'].some(p=>dashboardPermissionMatches(granted,p,denied));
+  if(current==='recall_tasks:respond')return dashboardPermissionMatches(granted,'recalls.write',denied);
 
   const requestedAliases = aliasesFor(canonical);
   if (requestedAliases.length > 0) {
@@ -170,12 +179,19 @@ export function dashboardCanReadSensitiveAlerts(
 
 export function requiredPermissionForAdminResource(method: string, normalizedPath: string) {
   const normalizedMethod = String(method || "").toUpperCase();
+  if ((normalizedMethod === "GET" && /^tickets\/[^/]+(?:\/history)?$/.test(normalizedPath))
+    || (normalizedMethod === "PATCH" && /^tickets\/[^/]+$/.test(normalizedPath))) return "leads.manage";
+  if (/^campaigns\/launch(?:\/[^/]+){0,2}$/.test(normalizedPath)) return normalizedMethod==='GET'?'campaigns:read':'campaigns:write';
   if (normalizedMethod === "GET" && normalizedPath === "engagement") {
     return "crm:read";
   }
   if (normalizedMethod === "GET" && normalizedPath === "loyalty/overview") {
     return "crm:read";
   }
+  if (normalizedPath === "loyalty/configuration") {
+    return normalizedMethod === "GET" ? "rewards:read" : normalizedMethod === "POST" ? "rewards:write" : null;
+  }
+  if (normalizedMethod === "POST" && normalizedPath === "loyalty/rewards/create") return "rewards:write";
   if (normalizedPath === "loyalty/rewards") {
     return normalizedMethod === "GET" ? "rewards:read" : "rewards:write";
   }
@@ -204,6 +220,9 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   if (normalizedMethod === "GET" && normalizedPath === "campaigns/audience") {
     return "campaigns:read";
   }
+  if (normalizedPath === "campaigns/drafts" || /^campaigns\/drafts\/[^/]+$/.test(normalizedPath)) {
+    return normalizedMethod === "GET" ? "campaigns:read" : "campaigns:write";
+  }
   if (normalizedPath === "consumer-network/offers") {
     return normalizedMethod === "GET" ? "marketplace:read" : "marketplace:write";
   }
@@ -224,6 +243,13 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   }
   if (normalizedMethod === "POST" && normalizedPath === "tags/mark-opened") {
     return "tag.tamper.override";
+  }
+  if (/^batches\/[^/]+\/passport-editorial(?:\/[^/]+)?$/.test(normalizedPath)) {
+    if(normalizedMethod==="GET")return "batches:read";
+    const action=normalizedPath.split("/").at(-1);
+    if(action==="publish")return "batch.product.publish";
+    if(action==="approve"||action==="request_changes")return "batch.product.review";
+    return "batch.product.configure";
   }
   if (normalizedMethod === "PATCH" && /^batches\/[^/]+\/product-config$/.test(normalizedPath)) {
     return "batch.product.configure";
@@ -293,6 +319,20 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
     // authenticated principal.  The proxy only establishes that this operator
     // may open the tenant-scoped supplier-order surface.
     return "supplier_orders:read";
+  }
+  if (/^batches\/[^/]+\/production\/(preview|commit|print|history)$/.test(normalizedPath)) return normalizedPath.endsWith('/commit')?'batch.product.configure':'batches:read';
+  if (/^batches\/[^/]+\/channels(?:\/qr)?$/.test(normalizedPath)) return normalizedMethod==='GET'?'batches:read':'batch.product.configure';
+  if (normalizedPath === 'pilot-report'||normalizedPath === 'pilot-report/options') return 'reports.export';
+  if (/^batches\/[^/]+\/notice-reviews\/[^/]+(?:\/[^/]+)?$/.test(normalizedPath)) return normalizedMethod==='GET'?'recalls.read':'recalls.write';
+  if (/^batches\/[^/]+\/recalls(?:\/[^/]+)?$/.test(normalizedPath)) return normalizedMethod==='GET'?'recalls.read':'recalls.write';
+  if(normalizedPath==='recall-tasks'||normalizedPath.startsWith('recall-tasks/'))return normalizedMethod==='GET'?'recall_tasks:read':'recall_tasks:respond';
+  if (/^batches\/[^/]+\/traceability(?:\/page)?$/.test(normalizedPath)) return "batches:read";
+  if (/^batches\/[^/]+\/epcis-intake(?:\/(preview|commit|identities))?$/.test(normalizedPath))return normalizedPath.endsWith('/commit')?'logistics:write':'logistics:read';
+  if (normalizedPath === 'passport-editorial/queue') return normalizedMethod==='GET'?'batches:read':null;
+  if (/^batches\/[^/]+\/passport-library$/.test(normalizedPath)) return normalizedMethod==='GET'?'batch.product.configure':null;
+  if (normalizedPath === "supplier-reception") return "supplier_reception.read";
+  if (normalizedPath === "logistics" || normalizedPath.startsWith("logistics/")) {
+    return normalizedMethod === "GET" ? "logistics:read" : "logistics:write";
   }
   if (normalizedPath === "observability/service-levels") {
     return "analytics:read";

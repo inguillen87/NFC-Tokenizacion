@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useId, useMemo, useState, useEffect, useRef } from "react";
 import { Sparkles, HelpCircle, Star, Send, Gift, CheckCircle2, Bot, ArrowRight, Brain, Trophy } from "lucide-react";
 import Link from "next/link";
-import { isPostTapPolicyActionAllowed } from "./post-tap-policy";
+import { parseTenantActionConfiguration, resolveTenantActionAvailability, TENANT_ACTION_COPY } from "./tenant-action-availability";
 import {
   classifySommelierResponse,
   safeSommelierGuidance,
@@ -11,6 +11,88 @@ import {
   type SommelierProvenance,
 } from "../../lib/sommelier-guidance";
 import { useSunLocale } from "./sun-locale-provider";
+import { SOMMELIER_QUESTION_MAX_CHARS } from "../../lib/sommelier-conversation";
+import { consumerSommelierFailureKind, requestManagedSommelierAnswer, sommelierHistory, MANAGED_SOMMELIER_QUESTION_MAX_CHARS, type SommelierSource } from "../../lib/managed-sommelier";
+import { demoSommelierAnswer, demoSommelierCopy, demoSommelierPrompts, type DemoSommelierContext, type DemoSommelierFollowUp } from "./sun-demo-sommelier";
+import { demoWineTrivia } from "./sun-demo-wine-quiz";
+import type { DemoWineProfile } from "./valle-secreto-demo";
+import styles from "./qr-engagement-suite.module.css";
+import { configuredTriviaQuiz, confirmedPreviousTrivia, confirmedTriviaResult, triviaContextAvailable, triviaRecoveryCopy, triviaRecoveryDescription, triviaSubmissionBody, type ClientTriviaQuestion, type TriviaResult } from "./sun-trivia-model";
+
+const CONSUMER_CHAT_COPY = {
+  "es-AR": {
+    local: "Esta es una guía local; no se recibió una respuesta de IA.",
+    session: "No pudimos confirmar tu sesión. Conservamos la pregunta para que puedas revisar tu cuenta.",
+    access: "No pudimos habilitar el asistente para esta lectura. La lectura debe estar vinculada a tu cuenta y la marca debe habilitar esta opción.",
+    unavailable: "No recibimos una respuesta del asistente. Podés volver a enviar la pregunta; mientras tanto, mostramos una guía local.",
+    fallback: "El servicio devolvió orientación general, sin una respuesta de IA confirmada. Podés volver a enviar la pregunta.",
+    account: "Ver las opciones de mi cuenta",
+    latestAnswer: "Ver última respuesta",
+  },
+  en: {
+    local: "I can help you plan a gift, pairing or serving. Confirm this wine's details in the brand's published technical sheet. This is a local guide; no AI response was received.",
+    session: "We could not confirm your session. Your question is kept so you can review your account.",
+    access: "We could not enable the assistant for this reading. It must be linked to your account and the brand must enable this option.",
+    unavailable: "No assistant response was received. You can send the question again; meanwhile, we show a local guide.",
+    fallback: "The service returned general guidance without a confirmed AI response. You can send the question again.",
+    account: "View my account options",
+    latestAnswer: "View latest answer",
+  },
+  "pt-BR": {
+    local: "Posso ajudar a planejar um presente, uma harmonização ou o serviço. Confirme os dados deste vinho na ficha técnica publicada pela marca. Este é um guia local; nenhuma resposta de IA foi recebida.",
+    session: "Não conseguimos confirmar sua sessão. Sua pergunta foi mantida para você consultar sua conta.",
+    access: "Não conseguimos habilitar o assistente para esta leitura. Ela precisa estar vinculada à sua conta e a marca deve habilitar esta opção.",
+    unavailable: "Nenhuma resposta do assistente foi recebida. Você pode enviar a pergunta novamente; enquanto isso, mostramos um guia local.",
+    fallback: "O serviço retornou orientação geral, sem uma resposta de IA confirmada. Você pode enviar a pergunta novamente.",
+    account: "Consultar as opções da minha conta",
+    latestAnswer: "Ver a última resposta",
+  },
+} as const;
+
+const FEEDBACK_COPY = {
+  "es-AR": { explanation: "Tu opinión se envía a la marca junto con esta lectura.", rating: (star: number) => `Calificar con ${star} estrella${star > 1 ? "s" : ""}`, comment: "Comentario corto", commentHint: "Comentario opcional para la marca", send: "Enviar opinión", saving: "Guardando..." },
+  en: { explanation: "Your opinion is sent to the brand with this reading.", rating: (star: number) => `Rate ${star} star${star > 1 ? "s" : ""}`, comment: "Short comment", commentHint: "Optional comment for the brand", send: "Send opinion", saving: "Saving..." },
+  "pt-BR": { explanation: "Sua opinião é enviada à marca junto com esta leitura.", rating: (star: number) => `Avaliar com ${star} estrela${star > 1 ? "s" : ""}`, comment: "Comentário curto", commentHint: "Comentário opcional para a marca", send: "Enviar opinião", saving: "Salvando..." },
+} as const;
+
+const QUIZ_COPY = {
+  "es-AR": {
+    demoTitle: "Descubrí este vino", title: "Trivia de la marca", loading: "Cargando pregunta...",
+    question: (step: number, total: number) => `Pregunta ${step} de ${total}`,
+    demo: "Tres preguntas para conocer el vino. Las respuestas quedan en este navegador; no otorgan puntos ni premios.",
+    answer: (index: number) => `Elegir respuesta ${index}`, next: "Siguiente pregunta", finish: "Finalizar trivia", saving: "Guardando...",
+    result: "Trivia completada", localTitle: "Lo que aprendiste",
+    score: (score: number, total: number, product: string) => `Acertaste ${score} de ${total} preguntas sobre ${product}.`,
+    localResult: "Resultado educativo local: no se otorgaron puntos ni premios.", already: "Este tap ya tenía la trivia registrada.",
+    points: (points: number) => `Se confirmaron ${points} puntos.`, localHelp: "Podés repasar las respuestas y consultar la información de la viña.",
+    realHelp: "Resultado confirmado del programa de la marca.", save: "Guardar puntos en mi Pasaporte", saved: "Puntos guardados en tu Pasaporte nexID.", resultSaved: "Resultado de la trivia guardado.", account: "Ver mi cuenta",
+    correct: "Respuesta correcta", learn: "Para recordar", restart: "Intentar de nuevo", source: "Consultar la ficha de la viña",
+  },
+  en: {
+    demoTitle: "Discover this wine", title: "Brand quiz", loading: "Loading question...",
+    question: (step: number, total: number) => `Question ${step} of ${total}`,
+    demo: "Three questions to discover the wine. Answers stay in this browser and award no points or prizes.",
+    answer: (index: number) => `Choose answer ${index}`, next: "Next question", finish: "Finish quiz", saving: "Saving...",
+    result: "Quiz completed", localTitle: "What you learned",
+    score: (score: number, total: number, product: string) => `You answered ${score} of ${total} questions about ${product} correctly.`,
+    localResult: "Local educational result: no points or prizes awarded.", already: "This tap already had a recorded quiz.",
+    points: (points: number) => `${points} points confirmed.`, localHelp: "Review your answers and explore the producer's information.",
+    realHelp: "Confirmed result from the brand's program.", save: "Save points to my Passport", saved: "Points saved to your nexID Passport.", resultSaved: "Quiz result saved.", account: "View my account",
+    correct: "Correct answer", learn: "Something to remember", restart: "Try again", source: "View the producer's technical sheet",
+  },
+  "pt-BR": {
+    demoTitle: "Descubra este vinho", title: "Quiz da marca", loading: "Carregando pergunta...",
+    question: (step: number, total: number) => `Pergunta ${step} de ${total}`,
+    demo: "Três perguntas para conhecer o vinho. As respostas ficam neste navegador e não dão pontos nem prêmios.",
+    answer: (index: number) => `Escolher resposta ${index}`, next: "Próxima pergunta", finish: "Finalizar quiz", saving: "Salvando...",
+    result: "Quiz concluído", localTitle: "O que você aprendeu",
+    score: (score: number, total: number, product: string) => `Você acertou ${score} de ${total} perguntas sobre ${product}.`,
+    localResult: "Resultado educativo local: sem pontos nem prêmios.", already: "Este tap já tinha um quiz registrado.",
+    points: (points: number) => `${points} pontos confirmados.`, localHelp: "Revise as respostas e consulte as informações da vinícola.",
+    realHelp: "Resultado confirmado do programa da marca.", save: "Guardar pontos no meu Passaporte", saved: "Pontos guardados no seu Passaporte nexID.", resultSaved: "Resultado do quiz salvo.", account: "Consultar minha conta",
+    correct: "Resposta correta", learn: "Para lembrar", restart: "Tentar novamente", source: "Consultar a ficha da vinícola",
+  },
+} as const;
 
 type EngagementTab = "sommelier" | "trivia" | "feedback" | "contact";
 
@@ -19,66 +101,28 @@ interface ChatMessage {
   sender: "sommelier" | "user";
   text: string;
   provenance?: SommelierProvenance;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  sample?: boolean;
+  followUps?: DemoSommelierFollowUp[];
+  sources?: SommelierSource[];
 }
-
-type ClientTriviaQuestion = {
-  id: string;
-  prompt: string;
-  options: string[];
-  explanation?: string;
-  insightTag?: string;
-  correctIndex?: number;
-};
-
-type TriviaResult = {
-  score: number;
-  total: number;
-  pointsAwarded: number;
-  isLocal?: boolean;
-  requiresLogin?: boolean;
-  alreadyCompleted?: boolean;
-  explanations?: Array<ClientTriviaQuestion & { correct?: boolean; answerIndex?: number; correctIndex?: number }>;
-};
 
 type QREngagementSuiteProps = {
   wineryName: string;
   productName: string;
   tenantSlug?: string | null;
   eventId?: string | null;
+  freshToken?: string;
+  isDemoPreview?: boolean;
+  demoWineProfile?: DemoWineProfile | null;
   bid?: string | null;
   allowedActions?: string[];
   blockedActions?: string[];
   initialTab?: EngagementTab;
+  configuration?: unknown;
+  canEngage?: boolean;
 };
-
-function localTrivia(productName: string, wineryName: string): ClientTriviaQuestion[] {
-  return [
-    {
-      id: "local-origin",
-      prompt: `¿Qué evidencia digital frena mejor el replay de ${productName}?`,
-      options: ["Un mensaje SUN fresco validado contra el batch", "Una captura reenviada", "Un comentario anónimo", "Un precio escrito a mano"],
-      correctIndex: 0,
-      explanation: "Un SUN fresco permite validar el mensaje dinámico asociado al tag y al batch. Por sí solo no certifica contenido físico, origen, compra ni propiedad.",
-      insightTag: "origin-literacy",
-    },
-    {
-      id: "local-experience",
-      prompt: `¿Qué beneficio tiene más sentido activar para clientes interesados en ${wineryName}?`,
-      options: ["Cata, visita o voucher del club", "Un formulario largo", "Un mensaje sin contexto", "Un bloqueo sin explicación"],
-      correctIndex: 0,
-      explanation: "El mejor momento para fidelizar es justo después del interés real: el cliente tocó el producto.",
-      insightTag: "experience-fit",
-    },
-    {
-      id: "local-market",
-      prompt: "¿Qué dato ayuda más a crear campañas útiles sin invadir al cliente?",
-      options: ["Ciudad y producto consultado", "Contraseña del usuario", "Variables internas de la base", "Historial privado completo"],
-      correctIndex: 0,
-      explanation: "Ciudad y producto permiten campañas por cercanía, preferencias y contexto sin exponer información sensible.",
-      insightTag: "market-research",
-    },
-  ];
-}
 
 function asResultFromLocal(questions: ClientTriviaQuestion[], answers: Record<string, number>): TriviaResult {
   const score = questions.reduce((sum, question) => sum + (answers[question.id] === question.correctIndex ? 1 : 0), 0);
@@ -100,29 +144,95 @@ function asResultFromLocal(questions: ClientTriviaQuestion[], answers: Record<st
 export function QREngagementSuite({
   wineryName,
   productName,
-  tenantSlug = "demobodega",
+  tenantSlug = null,
   eventId = null,
+  freshToken = "",
+  isDemoPreview = false,
+  demoWineProfile = null,
   bid = null,
   allowedActions = [],
   blockedActions = [],
   initialTab = "sommelier",
+  configuration,
+  canEngage = true,
 }: QREngagementSuiteProps) {
   const { locale } = useSunLocale();
-  const [activeTab, setActiveTab] = useState<EngagementTab>(initialTab);
+  const feedbackCopy = FEEDBACK_COPY[locale];
+  const triviaCopy = triviaRecoveryCopy[locale];
+  const quizCopy = QUIZ_COPY[locale];
+  const chatCopy = demoSommelierCopy(locale);
+  const consumerChatCopy = CONSUMER_CHAT_COPY[locale];
+  const activeDemoWineProfile = isDemoPreview ? demoWineProfile : null;
+  const commentId = useId();
+  const [activeTab, setActiveTab] = useState<EngagementTab | null>(initialTab);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [chatRecoveryNotice, setChatRecoveryNotice] = useState<string | null>(null);
+  const chatRequest = useRef<AbortController | null>(null);
+  const chatSendLock = useRef(false);
+  const chatSequence = useRef(0);
+  const latestChatReplyId = useId();
+  const latestChatReplyRef = useRef<HTMLDivElement | null>(null);
+  const demoChatContext = useRef<DemoSommelierContext>({});
+  const chatScope = JSON.stringify([productName, wineryName, locale, eventId, tenantSlug, isDemoPreview, activeDemoWineProfile?.key]);
+  const currentChatScope = useRef(chatScope);
+  currentChatScope.current = chatScope;
+  const [configurationOverride, setConfigurationOverride] = useState<{ base: unknown; value: unknown } | null>(null);
+  const effectiveConfiguration = configurationOverride && configurationOverride.base === configuration ? configurationOverride.value : configuration;
+  const availability = resolveTenantActionAvailability({ configuration: effectiveConfiguration,
+    verifiedTenant: Boolean(tenantSlug && /^[a-z0-9][a-z0-9._-]{0,119}$/.test(tenantSlug)), canEngage,
+    isDemoPreview, allowedActions, blockedActions });
+  const currentAvailability = useRef(availability);
+  currentAvailability.current = availability;
+  const chatPrompts = isDemoPreview ? demoSommelierPrompts(locale, activeDemoWineProfile) : chatCopy.prompts;
+  const latestChatReply = [...messages].reverse().find(message => message.sender === "sommelier" && message.id !== "welcome");
+  const showLatestChatReply = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const reply = latestChatReplyRef.current;
+    if (!reply) return;
+    event.preventDefault();
+    reply.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    reply.focus({ preventScroll: true });
+  };
+  const chatQuestionMaxChars = !isDemoPreview || activeDemoWineProfile?.key === "valle-secreto" ? MANAGED_SOMMELIER_QUESTION_MAX_CHARS : SOMMELIER_QUESTION_MAX_CHARS;
+  const chatFollowUps = !isDemoPreview || activeDemoWineProfile?.key === "valle-secreto"
+    ? [...messages].reverse().find(message => message.sender === "sommelier")?.followUps ?? [] : [];
 
-  const fallbackTrivia = useMemo(() => localTrivia(productName, wineryName), [locale, productName, wineryName]);
+  useEffect(() => {
+    if (activeDemoWineProfile?.key !== "valle-secreto" || !availability.sommelier) return;
+    const openGuide = () => setActiveTab("sommelier");
+    window.addEventListener("sun:demo-wine-guide", openGuide);
+    return () => window.removeEventListener("sun:demo-wine-guide", openGuide);
+  }, [activeDemoWineProfile?.key, availability.sommelier]);
+
+  const fallbackTrivia = useMemo(() => isDemoPreview ? demoWineTrivia({ productName, wineryName, locale,
+    facts: activeDemoWineProfile ? { region: activeDemoWineProfile.region, vintage: activeDemoWineProfile.vintage, barrelMonths: activeDemoWineProfile.barrelMonths } : undefined }) : [], [isDemoPreview, productName, wineryName, locale, activeDemoWineProfile]);
   const [triviaQuestions, setTriviaQuestions] = useState<ClientTriviaQuestion[]>(fallbackTrivia);
+  const triviaScope = JSON.stringify([eventId, tenantSlug]);
+  const [configuredTriviaScope, setConfiguredTriviaScope] = useState<string | null>(null);
+  const [loadedQuiz, setLoadedQuiz] = useState<{ id: string; revision: string } | null>(null);
+  const [previousTriviaDraft, setPreviousTriviaDraft] = useState<{ prompt: string; answer: string }[]>([]);
+  const currentScope = useRef(triviaScope);
+  currentScope.current = triviaScope;
   const [triviaStep, setTriviaStep] = useState(0);
   const [triviaAnswers, setTriviaAnswers] = useState<Record<string, number>>({});
   const [triviaDone, setTriviaDone] = useState(false);
   const [triviaLoading, setTriviaLoading] = useState(false);
   const [triviaSubmitting, setTriviaSubmitting] = useState(false);
+  const [triviaSubmissionLocked, setTriviaSubmissionLocked] = useState(false);
+  const triviaSendLock = useRef(false);
+  const confirmedTriviaScope = useRef<string | null>(null);
   const [triviaError, setTriviaError] = useState<string | null>(null);
   const [triviaResult, setTriviaResult] = useState<TriviaResult | null>(null);
+  const canSubmitTrivia = triviaContextAvailable(eventId, tenantSlug, freshToken);
+  const quizChanged = Boolean(loadedQuiz && (!availability.trivia || loadedQuiz.id !== availability.quiz?.id || loadedQuiz.revision !== availability.quiz?.revision));
+  const hasDraft = configuredTriviaScope === triviaScope && Object.keys(triviaAnswers).length > 0;
+  const canPlayTrivia = isDemoPreview || availability.trivia && !quizChanged && canSubmitTrivia && !triviaSubmissionLocked && configuredTriviaScope === triviaScope && triviaQuestions.length > 0 && !triviaError;
+  const showTriviaResult = triviaDone && (isDemoPreview || configuredTriviaScope === triviaScope);
+  const showReadOnlyReloadedTrivia = !isDemoPreview && availability.trivia && triviaSubmissionLocked && !triviaLoading && !quizChanged
+    && triviaError === "trivia_submission_locked" && configuredTriviaScope === triviaScope && triviaQuestions.length > 0;
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -133,30 +243,29 @@ export function QREngagementSuite({
   const [occasion, setOccasion] = useState("regalo");
   const [gender, setGender] = useState("prefiero_no_decir");
   const [optInSubmitted, setOptInSubmitted] = useState(false);
+  const [brandContactConsent, setBrandContactConsent] = useState(false);
   const [submittingLead, setSubmittingLead] = useState(false);
   const [leadError, setLeadError] = useState<string | null>(null);
   const [shareApproximateLocation, setShareApproximateLocation] = useState(false);
+  useEffect(() => {
+    setFeedbackSubmitted(false); setOptInSubmitted(false); setBrandContactConsent(false);
+    setShareApproximateLocation(false); setLeadError(null); setChatError(null); setChatRecoveryNotice(null);
+    setIsTyping(false); setSubmittingLead(false);
+  }, [triviaScope]);
 
   const currentQuestion = triviaQuestions[triviaStep] || triviaQuestions[0];
   const selectedAnswer = currentQuestion ? triviaAnswers[currentQuestion.id] ?? null : null;
-  const normalizedAllowedActions = allowedActions.map((action) => String(action).trim().toLowerCase());
-  const normalizedBlockedActions = blockedActions.map((action) => String(action).trim().toLowerCase());
-  const hasEngagementAllowList = normalizedAllowedActions.some((action) => ["lead", "feedback", "sommelier"].includes(action));
-  const engagementActionAllowed = (action: "lead" | "feedback" | "sommelier") => (
-    !normalizedBlockedActions.includes(action)
-    && (!hasEngagementAllowList || normalizedAllowedActions.includes(action))
-  );
-  const canUseRewards = isPostTapPolicyActionAllowed("rewards", allowedActions, blockedActions);
   const engagementTabs = useMemo(() => [
-    ...(engagementActionAllowed("sommelier") ? [{ id: "sommelier" as const, label: "Sommelier", Icon: Bot, title: "Consultar maridajes, cata, temperatura y recomendaciones" }] : []),
-    ...(canUseRewards ? [{ id: "trivia" as const, label: "Trivia", Icon: HelpCircle, title: "Responder preguntas del producto; los puntos dependen de la política del tenant" }] : []),
-    ...(engagementActionAllowed("feedback") ? [{ id: "feedback" as const, label: "Calificar", Icon: Star, title: "Enviar opinión breve del producto o experiencia" }] : []),
-    ...(engagementActionAllowed("lead") || canUseRewards ? [{ id: "contact" as const, label: "Novedades", Icon: Gift, title: "Autorizar contacto para novedades reales publicadas por la marca" }] : []),
-  ], [canUseRewards, hasEngagementAllowList, normalizedAllowedActions.join("|"), normalizedBlockedActions.join("|")]);
+    ...(availability.sommelier ? [{ id: "sommelier" as const, label: "Sommelier", Icon: Bot, title: "Consultar maridajes, cata, temperatura y recomendaciones" }] : []),
+    ...(availability.trivia || hasDraft || previousTriviaDraft.length || showTriviaResult ? [{ id: "trivia" as const, label: availability.trivia ? "Trivia" : triviaCopy.savedAnswers, Icon: HelpCircle, title: triviaCopy.savedAnswers }] : []),
+    ...(availability.feedback && !activeDemoWineProfile ? [{ id: "feedback" as const, label: "Calificar", Icon: Star, title: "Enviar opinión breve del producto o experiencia" }] : []),
+    ...(availability.lead && !activeDemoWineProfile ? [{ id: "contact" as const, label: "Novedades", Icon: Gift, title: "Autorizar contacto para novedades reales publicadas por la marca" }] : []),
+  ], [availability.sommelier, availability.trivia, availability.feedback, availability.lead, hasDraft, previousTriviaDraft.length, showTriviaResult, triviaCopy.savedAnswers, activeDemoWineProfile]);
+  const visibleTab = engagementTabs.some(tab => tab.id === activeTab) ? activeTab : engagementTabs[0]?.id ?? null;
 
   useEffect(() => {
     if (!engagementTabs.some((tab) => tab.id === activeTab)) {
-      setActiveTab(engagementTabs[0]?.id || "sommelier");
+      setActiveTab(engagementTabs[0]?.id ?? null);
     }
   }, [activeTab, engagementTabs]);
 
@@ -194,13 +303,19 @@ export function QREngagementSuite({
     roleInterest?: string;
     rating?: number;
     extra?: Record<string, unknown>;
-  }, quiet = false) => {
-    if (!quiet) {
-      setSubmittingLead(true);
-      setLeadError(null);
+  }) => {
+    const actionAllowed = payload.source === "qr_feedback" ? availability.feedback : payload.source === "qr_brand_opt_in" && availability.lead && brandContactConsent;
+    if (!actionAllowed || !eventId || !tenantSlug || !/^[a-z0-9][a-z0-9._-]{0,119}$/.test(tenantSlug)) {
+      setLeadError(TENANT_ACTION_COPY[locale].empty);
+      return false;
     }
+    // An explicit demo never writes customer or company records.
+    if (isDemoPreview) { setLeadError(TENANT_ACTION_COPY[locale].empty); return false; }
+    setSubmittingLead(true);
+    setLeadError(null);
     try {
       const gps = await getGps();
+      if (currentScope.current !== triviaScope || !(payload.source === "qr_feedback" ? currentAvailability.current.feedback : currentAvailability.current.lead)) return false;
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -232,37 +347,75 @@ export function QREngagementSuite({
       if (!response.ok || result?.ok !== true) {
         throw new Error(String(result?.error || result?.reason || "lead_save_failed"));
       }
-      return true;
+      return currentScope.current === triviaScope;
     } catch {
-      if (!quiet) setLeadError("No pudimos guardar la información. Reintentá en unos segundos.");
+      if (currentScope.current === triviaScope) setLeadError(triviaCopy.uncertain);
       return false;
     } finally {
-      if (!quiet) setSubmittingLead(false);
+      if (currentScope.current === triviaScope) setSubmittingLead(false);
     }
   };
 
   useEffect(() => {
+    chatRequest.current?.abort();
+    chatRequest.current = null;
+    chatSendLock.current = false;
+    setIsTyping(false);
+    setChatError(null);
+    setChatRecoveryNotice(null);
+    setChatInput("");
+    demoChatContext.current = {};
     setMessages([
       {
         id: "welcome",
         sender: "sommelier",
-        text: `Hola. Puedo darte orientación general sobre "${productName}" de ${wineryName}. Estos datos identifican la pantalla actual, pero no reemplazan una ficha técnica validada por la marca.`,
+        text: chatCopy.welcome,
         provenance: { mode: "context" },
+        sample: isDemoPreview,
       },
     ]);
-  }, [productName, wineryName]);
+    return () => {
+      chatRequest.current?.abort();
+      chatRequest.current = null;
+      chatSendLock.current = false;
+    };
+  }, [chatScope, chatCopy.welcome, isDemoPreview]);
 
   useEffect(() => {
+    if (!availability.sommelier) {
+      chatRequest.current?.abort();
+      chatRequest.current = null;
+      chatSendLock.current = false;
+      setIsTyping(false);
+    }
+  }, [availability.sommelier]);
+
+
+  // Only another event/tenant scope opens a new send attempt. Locale or published copy cannot renew a tap.
+  useEffect(() => {
+    setTriviaSubmissionLocked(false);
+    triviaSendLock.current = false;
+    confirmedTriviaScope.current = null;
+    setTriviaSubmitting(false);
+  }, [triviaScope]);
+
+  useEffect(() => {
+    // Preserve pending/confirmed receipts and drafts for an already attempted real scope.
+    if (!isDemoPreview && (triviaSendLock.current || confirmedTriviaScope.current === triviaScope)) return;
     setTriviaQuestions(fallbackTrivia);
+    setConfiguredTriviaScope(null);
+    setLoadedQuiz(null);
+    setPreviousTriviaDraft([]);
     setTriviaStep(0);
     setTriviaAnswers({});
     setTriviaDone(false);
     setTriviaResult(null);
     setTriviaError(null);
-  }, [fallbackTrivia, eventId]);
+    setTriviaLoading(false);
+  }, [fallbackTrivia, triviaScope, isDemoPreview]);
 
   useEffect(() => {
-    if (activeTab !== "trivia" || !eventId) return;
+    if (visibleTab !== "trivia" || isDemoPreview || !availability.trivia || triviaSubmissionLocked || !canSubmitTrivia || !eventId || loadedQuiz) return;
     const triviaEventId = eventId;
     let cancelled = false;
     async function loadTrivia() {
@@ -272,29 +425,29 @@ export function QREngagementSuite({
         const triviaParams = new URLSearchParams({
           locale,
           tenant: tenantSlug || "",
-          product: productName,
-          winery: wineryName,
         });
         const response = await fetch(`/api/mobile/passport/${encodeURIComponent(triviaEventId)}/loyalty/trivia?${triviaParams.toString()}`, { cache: "no-store" });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok || payload?.ok === false || !Array.isArray(payload?.quiz?.questions)) {
+        const quiz = configuredTriviaQuiz(payload);
+        if (!response.ok || !quiz) {
           throw new Error(payload?.error || "trivia_unavailable");
         }
+        if (quiz.id !== availability.quiz?.id || quiz.revision !== availability.quiz?.revision) throw new Error("quiz_configuration_changed");
         if (cancelled) return;
-        setTriviaQuestions(payload.quiz.questions as ClientTriviaQuestion[]);
+        setTriviaQuestions(quiz.questions);
+        setLoadedQuiz({ id: quiz.id, revision: quiz.revision });
+        setConfiguredTriviaScope(triviaScope);
         if (payload.previousAttempt) {
-          setTriviaResult({
-            score: Number(payload.previousAttempt.score || 0),
-            total: Number(payload.previousAttempt.total_questions || payload.quiz.questions.length || 0),
-            pointsAwarded: Number(payload.previousAttempt.points_awarded || 0),
-            alreadyCompleted: true,
-            requiresLogin: !payload.member?.consumerLinked,
-          });
+          const previous = confirmedPreviousTrivia(payload.previousAttempt, quiz.questions.length, payload.member?.consumerLinked);
+          if (!previous) throw new Error("trivia_result_unconfirmed");
+          confirmedTriviaScope.current = triviaScope;
+          setTriviaResult(previous);
           setTriviaDone(true);
         }
       } catch (error) {
         if (!cancelled) {
-          setTriviaQuestions(fallbackTrivia);
+          setTriviaQuestions([]);
+          setConfiguredTriviaScope(null);
           setTriviaError(error instanceof Error ? error.message : "trivia_unavailable");
         }
       } finally {
@@ -305,73 +458,154 @@ export function QREngagementSuite({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, eventId, fallbackTrivia, locale, productName, tenantSlug, wineryName]);
+  }, [visibleTab, eventId, freshToken, isDemoPreview, triviaSubmissionLocked, canSubmitTrivia, locale, tenantSlug, triviaScope, availability.trivia, availability.quiz?.id, availability.quiz?.revision, loadedQuiz]);
+
+  const handleReloadTrivia = async () => {
+    if (isDemoPreview || triviaLoading || triviaSubmitting || !canSubmitTrivia || !eventId || !canEngage
+      || confirmedTriviaScope.current === triviaScope) return;
+    const capturedScope = triviaScope;
+    setTriviaLoading(true);
+    setTriviaError(null);
+    try {
+      const configResponse = await fetch(`/api/public/passport/${encodeURIComponent(eventId)}/configuration`, { cache: "no-store" });
+      const configPayload = await configResponse.json().catch(() => ({}));
+      const updated = configPayload?.ok === true ? parseTenantActionConfiguration(configPayload.configuration) : null;
+      if (currentScope.current !== capturedScope) return;
+      if (!configResponse.ok || !updated) throw new Error("trivia_unavailable");
+      setConfigurationOverride({ base: configuration, value: updated });
+      const updatedAvailability = resolveTenantActionAvailability({ configuration: updated, verifiedTenant: true, canEngage, allowedActions, blockedActions });
+      if (!updatedAvailability.trivia || !updatedAvailability.quiz) throw new Error("quiz_not_configured");
+      const params = new URLSearchParams({ locale, tenant: tenantSlug || "" });
+      const response = await fetch(`/api/mobile/passport/${encodeURIComponent(eventId)}/loyalty/trivia?${params}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      const quiz = configuredTriviaQuiz(payload);
+      if (!response.ok || !quiz) throw new Error(payload?.error || "trivia_unavailable");
+      if (quiz.id !== updatedAvailability.quiz.id || quiz.revision !== updatedAvailability.quiz.revision) throw new Error("quiz_configuration_changed");
+      if (currentScope.current !== capturedScope) return;
+      const hasPreviousAttempt = payload.previousAttempt !== undefined && payload.previousAttempt !== null;
+      const previous = hasPreviousAttempt ? confirmedPreviousTrivia(payload.previousAttempt, quiz.questions.length, payload.member?.consumerLinked) : null;
+      if (hasPreviousAttempt && !previous) throw new Error("trivia_result_unconfirmed");
+      const draft = triviaQuestions.filter(question => triviaAnswers[question.id] !== undefined)
+        .map(question => ({ prompt: question.prompt, answer: question.options[triviaAnswers[question.id]] }));
+      if (draft.length) setPreviousTriviaDraft(draft);
+      setTriviaQuestions(quiz.questions);
+      setLoadedQuiz({ id: quiz.id, revision: quiz.revision });
+      setConfiguredTriviaScope(triviaScope);
+      setTriviaAnswers({});
+      setTriviaStep(0);
+      if (previous) {
+        // The private event-scoped read confirmed an already completed receipt; it does not send again.
+        confirmedTriviaScope.current = capturedScope;
+        setTriviaError(null);
+        setTriviaResult(previous);
+        setTriviaDone(true);
+      } else {
+        // A read-only configuration refresh cannot renew a previously attempted action.
+        setTriviaError(triviaSendLock.current ? "trivia_submission_locked" : null);
+        setTriviaResult(null);
+        setTriviaDone(false);
+      }
+    } catch (error) {
+      if (currentScope.current === capturedScope) setTriviaError(error instanceof Error ? error.message : "trivia_unavailable");
+    } finally {
+      if (currentScope.current === capturedScope) setTriviaLoading(false);
+    }
+  };
 
   const handleSendChat = async (textToSend: string) => {
-    if (!textToSend.trim()) return;
+    const question = textToSend.trim().slice(0, chatQuestionMaxChars);
+    if (!currentAvailability.current.sommelier || chatSendLock.current || !question) return;
+    chatSendLock.current = true;
+    const controller = new AbortController();
+    chatRequest.current = controller;
 
     const userMsg: ChatMessage = {
-      id: Date.now().toString(),
+      id: `chat-${++chatSequence.current}`,
       sender: "user",
-      text: textToSend,
+      text: question,
     };
 
     setMessages((prev) => [...prev, userMsg]);
+    setChatInput("");
     setIsTyping(true);
-    void submitLead({
-      source: "qr_sommelier",
-      contact: "anonymous_qr_sommelier",
-      message: textToSend,
-      roleInterest: "sommelier_ai_question",
-      extra: { question: textToSend },
-    }, true);
+    setChatError(null);
+    setChatRecoveryNotice(null);
+    const capturedScope = chatScope;
 
     try {
-      const res = await fetch("/api/cognitive-ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: textToSend,
-          tone: "sommelier-chat",
-          productContext: { productName, brandName: wineryName },
-        }),
-      });
-
-      if (!res.ok) throw new Error("AI failed");
-      const data = await res.json();
-      if (!data?.optimizedText) throw new Error("Empty AI response");
+      if (isDemoPreview) {
+        const answer = demoSommelierAnswer(question, locale, activeDemoWineProfile, demoChatContext.current);
+        if (activeDemoWineProfile?.key === "valle-secreto") {
+          const result = await requestManagedSommelierAnswer(question, { locale, history: sommelierHistory(messages), demoProfile: "valle-secreto", signal: controller.signal });
+          if (currentChatScope.current !== capturedScope || controller.signal.aborted || !currentAvailability.current.sommelier) return;
+          if (result.status === "received" && !result.data.fallback) {
+            const data = result.data;
+            demoChatContext.current = answer.topic ? { topic: answer.topic } : {};
+            setMessages(prev => [...prev, { id: `chat-${++chatSequence.current}`, sender: "sommelier", text: data.optimizedText,
+              provenance: classifySommelierResponse(data), sample: true, sources: data.sources,
+              followUps: data.suggestedQuestions.length ? data.suggestedQuestions.map(question => ({ label: question, question })) : answer.followUps }]);
+            return;
+          }
+          setChatRecoveryNotice(result.status === "received" ? consumerChatCopy.fallback : consumerChatCopy.unavailable);
+          setChatInput(previous => previous || question);
+        }
+        demoChatContext.current = answer.topic ? { topic: answer.topic } : {};
+        setMessages(prev => [...prev, { id: `chat-${++chatSequence.current}`, sender: "sommelier", ...answer, sample: true, provenance: { mode: "local-fallback" } }]);
+        return;
+      }
+      const appendLocalGuide = () => setMessages(prev => [...prev, {
+        id: `chat-${++chatSequence.current}`, sender: "sommelier", provenance: { mode: "local-fallback" },
+        text: locale === "es-AR" ? `${safeSommelierGuidance(question, { productName, brandName: wineryName })} ${consumerChatCopy.local}` : consumerChatCopy.local,
+      }]);
+      // A missing event never becomes an unrestricted consumer or demo request.
+      if (!eventId) {
+        appendLocalGuide();
+        return;
+      }
+      const result = await requestManagedSommelierAnswer(question, { locale, history: sommelierHistory(messages), eventId, signal: controller.signal });
+      if (currentChatScope.current !== capturedScope || controller.signal.aborted || !currentAvailability.current.sommelier) return;
+      if (result.status !== "received") {
+        const failure = consumerSommelierFailureKind(result);
+        appendLocalGuide();
+        setChatError(failure === "session" ? consumerChatCopy.session : failure === "access" ? consumerChatCopy.access : consumerChatCopy.unavailable);
+        setChatInput(previous => previous || question);
+        return;
+      }
+      const data = result.data;
       const provenance = classifySommelierResponse(data);
 
       setMessages((prev) => [...prev, {
-        id: Date.now().toString(),
+        id: `chat-${++chatSequence.current}`,
         sender: "sommelier",
         text: data.optimizedText,
         provenance,
+        sources: data.sources,
+        followUps: data.suggestedQuestions.map(question => ({ label: question, question })),
       }]);
+      if (data.fallback) {
+        setChatError(consumerChatCopy.fallback);
+        setChatInput(previous => previous || question);
+      }
     } catch {
-      const replyText = safeSommelierGuidance(textToSend, { productName, brandName: wineryName });
-
-      setMessages((prev) => [...prev, {
-        id: Date.now().toString(),
-        sender: "sommelier",
-        text: replyText,
-        provenance: { mode: "local-fallback" },
-      }]);
+      if (currentChatScope.current !== capturedScope || controller.signal.aborted || !currentAvailability.current.sommelier) return;
+      setChatError(TENANT_ACTION_COPY[locale].unavailable);
+      setChatInput(previous => previous || question);
     } finally {
-      setIsTyping(false);
+      if (chatRequest.current === controller) {
+        chatRequest.current = null;
+        chatSendLock.current = false;
+        if (currentChatScope.current === capturedScope) setIsTyping(false);
+      }
     }
   };
 
   const onChatSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatInput.trim()) return;
-    const text = chatInput;
-    setChatInput("");
-    void handleSendChat(text);
+    void handleSendChat(chatInput);
   };
 
   const handleNextQuestion = async () => {
-    if (!currentQuestion || selectedAnswer === null) return;
+    if (!canPlayTrivia || triviaSubmitting || triviaSendLock.current || !currentQuestion || selectedAnswer === null) return;
     if (triviaStep < triviaQuestions.length - 1) {
       setTriviaStep((prev) => prev + 1);
       return;
@@ -379,45 +613,49 @@ export function QREngagementSuite({
 
     setTriviaSubmitting(true);
     setTriviaError(null);
+    const capturedScope = triviaScope;
     try {
       const answers = triviaQuestions.map((question) => ({
         questionId: question.id,
         answerIndex: triviaAnswers[question.id] ?? -1,
       }));
       const triviaEventId = eventId;
-      if (!triviaEventId) {
+      if (isDemoPreview) {
         setTriviaResult(asResultFromLocal(triviaQuestions, triviaAnswers));
         setTriviaDone(true);
         return;
       }
+      const submission = triviaSubmissionBody({ eventId: triviaEventId, tenantSlug, freshToken, locale, answers, expectedQuizId: loadedQuiz?.id, expectedQuizRevision: loadedQuiz?.revision });
+      if (!triviaEventId || !submission) throw new Error("fresh_tap_capability_required");
+      triviaSendLock.current = true;
+      setTriviaSubmissionLocked(true);
       const response = await fetch(`/api/mobile/passport/${encodeURIComponent(triviaEventId)}/loyalty/trivia`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, tenantSlug, productName, brandName: wineryName, answers }),
+        body: JSON.stringify(submission),
       });
       const payload = await response.json().catch(() => ({}));
+      if (currentScope.current !== capturedScope) return;
       if (!response.ok || payload?.ok === false) {
         throw new Error(payload?.error || "trivia_submit_failed");
       }
-      setTriviaResult({
-        score: Number(payload.score || 0),
-        total: Number(payload.total || triviaQuestions.length),
-        pointsAwarded: Number(payload.pointsAwarded || 0),
-        requiresLogin: Boolean(payload.requiresLogin),
-        alreadyCompleted: Boolean(payload.alreadyCompleted),
-        explanations: Array.isArray(payload.explanations) ? payload.explanations : [],
-      });
+      const confirmed = confirmedTriviaResult(payload, triviaQuestions.length);
+      if (!confirmed) throw new Error("trivia_result_unconfirmed");
+      confirmedTriviaScope.current = capturedScope;
+      setTriviaResult(confirmed);
       setTriviaDone(true);
     } catch (error) {
-      setTriviaError(error instanceof Error ? error.message : "trivia_submit_failed");
-      setTriviaResult(asResultFromLocal(triviaQuestions, triviaAnswers));
-      setTriviaDone(true);
+      if (currentScope.current !== capturedScope) return;
+      const reason = error instanceof Error ? error.message : "";
+      setTriviaError(["fresh_tap_capability_required", "quiz_configuration_changed", "unauthorized", "consumer_not_enrolled"].includes(reason) ? reason : "trivia_submit_failed");
+      setTriviaResult(null);
     } finally {
-      setTriviaSubmitting(false);
+      if (currentScope.current === capturedScope) setTriviaSubmitting(false);
     }
   };
 
   const handleRestartTrivia = () => {
+    if (!isDemoPreview) return;
     setTriviaStep(0);
     setTriviaAnswers({});
     setTriviaResult(null);
@@ -426,32 +664,35 @@ export function QREngagementSuite({
   };
 
   return (
-    <div className="sun-engagement-suite mt-4 w-full overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-950/70 shadow-xl backdrop-blur-md" data-sun-dock-avoid>
-      <div className="sun-engagement-tabs flex border-b border-white/5 bg-black/40 text-[11px] md:text-xs">
+    <div className={`${styles.surface} sun-engagement-suite mt-4 w-full overflow-hidden rounded-2xl border border-amber-500/20 bg-slate-950/70 shadow-xl backdrop-blur-md`} data-sun-dock-avoid>
+      {engagementTabs.length === 0 ? <p role="status" data-testid="sun-actions-unavailable" className="p-5 text-sm leading-relaxed text-slate-300">{TENANT_ACTION_COPY[locale][availability.state === "unavailable" ? "unavailable" : availability.state === "unpublished" ? "unpublished" : "empty"]}</p> : <>
+      <div className={`${styles.tabs} sun-engagement-tabs border-b border-white/5 bg-black/40 text-[11px] md:text-xs`}
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, engagementTabs.length)}, minmax(0, 1fr))` }}>
         {engagementTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             title={tab.title}
+            aria-pressed={visibleTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
             data-sun-experience-event={tab.id === "trivia" ? "TRAINING_STARTED" : undefined}
             data-sun-experience-placement={tab.id === "trivia" ? "wine_education" : undefined}
             data-sun-experience-interaction={tab.id === "trivia" ? "trivia_opened" : undefined}
             className={`flex-1 border-b-2 py-3.5 font-bold uppercase tracking-wider transition ${
-              activeTab === tab.id
+              visibleTab === tab.id
                 ? "border-amber-500 bg-amber-500/5 text-amber-300"
                 : "border-transparent text-slate-400 hover:text-white"
             }`}
           >
             <span className="flex items-center justify-center gap-1">
-              <tab.Icon className="h-3.5 w-3.5" /> {tab.label}
+              <tab.Icon aria-hidden="true" className="h-3.5 w-3.5" /> {tab.label}
             </span>
           </button>
         ))}
       </div>
 
       <div className="p-5">
-        {(activeTab === "feedback" || activeTab === "contact") ? (
+        {(visibleTab === "feedback" || visibleTab === "contact") ? (
           <label className="mb-4 flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/70 p-3 text-[11px] leading-relaxed text-slate-300">
             <input
               type="checkbox"
@@ -464,25 +705,35 @@ export function QREngagementSuite({
             </span>
           </label>
         ) : null}
-        {activeTab === "sommelier" && (
+        {visibleTab === "sommelier" && availability.sommelier && (
           <div className="v3-space-y-4">
             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              <span>Asistente de orientación enológica</span>
-              <span className="flex items-center gap-1 text-amber-400"><Sparkles className="h-3 w-3" /> Fuente visible por respuesta</span>
+              <span>{chatCopy.label}</span>
+              <span className="flex items-center gap-1 text-amber-400"><Sparkles className="h-3 w-3" aria-hidden="true" /> {chatCopy.general}</span>
             </div>
 
-            <div className="h-[200px] v3-space-y-3.5 overflow-y-auto rounded-xl border border-white/5 bg-black/45 p-3 text-xs">
+            {isDemoPreview ? <p data-testid="sun-sommelier-demo-notice" className="text-xs leading-relaxed text-slate-300">{activeDemoWineProfile?.key === "valle-secreto" ? chatCopy.managedDemo : chatCopy.demo}</p> : null}
+
+            <div className="flex flex-wrap gap-2" data-testid="sun-sommelier-prompts">
+              {chatPrompts.map(prompt => <button key={prompt} type="button" disabled={isTyping} onClick={() => { void handleSendChat(prompt); }} className={`${styles.chatPrompt} min-h-11 rounded-xl border px-3 py-2 text-sm leading-snug`}>{prompt}</button>)}
+            </div>
+
+            {latestChatReply ? <a href={`#${latestChatReplyId}`} aria-controls={latestChatReplyId} onClick={showLatestChatReply} data-testid="sun-sommelier-latest-answer-link" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/25 px-3 py-2 text-sm font-semibold text-cyan-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400">{consumerChatCopy.latestAnswer}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a> : null}
+
+            <div role="log" aria-label={chatCopy.log} aria-live="polite" aria-relevant="additions text" aria-busy={isTyping} tabIndex={0}
+              className={`${styles.chatLog} v3-space-y-3.5 rounded-xl border border-white/5 bg-black/45 p-3 focus-visible:outline-2 focus-visible:outline-amber-400`}>
               {messages.map((msg) => (
-                <div key={msg.id} className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] rounded-xl px-3.5 py-2.5 leading-relaxed ${
+                <div key={msg.id} id={msg.id === latestChatReply?.id ? latestChatReplyId : undefined} ref={msg.id === latestChatReply?.id ? latestChatReplyRef : undefined} tabIndex={msg.id === latestChatReply?.id ? -1 : undefined} data-testid={msg.id === latestChatReply?.id ? "sun-sommelier-latest-answer" : undefined} className={`${styles.chatReplyAnchor} flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`min-w-0 max-w-[90%] break-words rounded-xl px-3.5 py-2.5 leading-relaxed ${
                     msg.sender === "user" ? "bg-amber-500 font-semibold text-slate-950" : "border border-white/5 bg-slate-900 text-slate-200"
                   }`}>
                     {msg.sender === "sommelier" ? (
-                      <span className="mb-1 block text-[9px] font-black uppercase tracking-wide text-cyan-300">
-                        {sommelierProvenanceLabel(msg.provenance)}
-                      </span>
+                      msg.sample ? <><span className="mb-1 block text-xs font-semibold text-cyan-300">{msg.provenance?.mode === "live" ? `${chatCopy.live} · ${chatCopy.sample}` : msg.sourceLabel || chatCopy.sample}</span>{msg.provenance ? <details className="mb-2 text-xs text-cyan-300"><summary className="min-h-11 cursor-pointer font-semibold">{chatCopy.responseOrigin}</summary><p className="mt-1 leading-relaxed text-slate-400">{sommelierProvenanceLabel(msg.provenance, locale)}</p></details> : null}</> :
+                        <details className="mb-2 text-xs text-cyan-300"><summary className="min-h-11 cursor-pointer font-semibold">{msg.provenance?.mode === "live" ? chatCopy.label : chatCopy.general}</summary><p className="mt-1 leading-relaxed text-slate-400">{sommelierProvenanceLabel(msg.provenance, locale)}</p></details>
                     ) : null}
                     {msg.text}
+                    {msg.sourceUrl ? <a href={msg.sourceUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="mt-2 flex min-h-11 items-center text-xs font-semibold text-cyan-300 underline">{msg.sourceLabel} ↗</a> : null}
+                    {msg.sources?.map(source => source.url ? <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="mt-2 flex min-h-11 items-center text-xs font-semibold text-cyan-300 underline">{source.label} ↗</a> : <span key={source.id} className="mt-2 block text-xs text-cyan-300">{source.label}</span>)}
                   </div>
                 </div>
               ))}
@@ -497,44 +748,68 @@ export function QREngagementSuite({
               )}
             </div>
 
+            {chatFollowUps.length ? <div data-testid="sun-sommelier-follow-ups" className="space-y-2">
+              <p className="text-xs font-semibold text-slate-300">{chatCopy.continue}</p>
+              <div className="flex flex-wrap gap-2">{chatFollowUps.map(prompt => <button key={prompt.question} type="button" disabled={isTyping} onClick={() => { void handleSendChat(prompt.question); }} className={`${styles.chatPrompt} min-h-11 rounded-xl border px-3 py-2 text-sm leading-snug`}>{prompt.label}</button>)}</div>
+            </div> : null}
+
             <form onSubmit={onChatSubmit} className="flex gap-2">
               <input
                 type="text"
-                title="Escribí una pregunta para el sommelier virtual"
-                placeholder="Preguntale al sommelier, por ejemplo: ¿con qué comida marida?"
+                title={chatCopy.placeholder}
+                aria-label={chatCopy.placeholder}
+                placeholder={chatCopy.placeholder}
+                maxLength={chatQuestionMaxChars}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                className="flex-1 rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 transition focus:border-amber-500 focus:outline-hidden"
+                className={`${styles.chatInput} min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-slate-100 placeholder:text-slate-500 transition focus:border-amber-500 focus:outline-hidden`}
               />
               <button
                 type="submit"
-                title="Enviar pregunta"
+                title={chatCopy.send}
+                aria-label={chatCopy.send}
                 disabled={!chatInput.trim() || isTyping}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500 text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-500 text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
+            {chatRecoveryNotice ? <p role="status" data-testid="sun-sommelier-recovery-notice" className="text-xs leading-relaxed text-slate-300">{chatRecoveryNotice}</p> : null}
+            {chatError ? <p role="alert" className="text-xs leading-relaxed text-rose-300">{chatError}</p> : null}
+            {!isDemoPreview && chatError ? <Link href="/me/products" prefetch={false} className="flex min-h-11 items-center text-xs font-semibold text-cyan-300 underline">{consumerChatCopy.account}</Link> : null}
           </div>
         )}
 
-        {activeTab === "trivia" && (
+        {visibleTab === "trivia" && (
           <div className="v3-space-y-4">
-            {!triviaDone ? (
+            {!canPlayTrivia && !showTriviaResult && !showReadOnlyReloadedTrivia ? <div role="status" data-testid="sun-trivia-unavailable" className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-4 text-xs leading-relaxed text-slate-200">
+              <strong>{triviaSubmitting ? triviaCopy.submittingTitle : triviaLoading ? triviaCopy.loadingTitle : triviaCopy.unavailableTitle}</strong>
+              <p className="mt-2">{triviaSubmitting ? triviaCopy.submittingHelp : triviaLoading ? triviaCopy.loadingHelp : triviaRecoveryDescription(quizChanged ? "quiz_configuration_changed" : triviaError, canSubmitTrivia, locale)}</p>
+              {(quizChanged || triviaError === "quiz_configuration_changed") && canSubmitTrivia ? <button type="button" onClick={handleReloadTrivia} disabled={triviaLoading || triviaSubmitting} className="mt-3 block min-h-11 rounded-lg border border-amber-400/40 px-3 text-amber-200">{triviaCopy.reload}</button> : null}
+              <Link href="/me/rewards" className="mt-3 inline-flex min-h-11 items-center underline">{triviaCopy.benefits}</Link>
+            </div> : !showTriviaResult ? (
               <div className="v3-space-y-4">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                  <span className="flex items-center gap-1 text-cyan-200"><Brain className="h-3.5 w-3.5" /> Market quiz</span>
-                  <span>{triviaLoading ? "Cargando" : `Pregunta ${triviaStep + 1} de ${triviaQuestions.length}`}</span>
+                  <span className="flex items-center gap-1 text-cyan-200"><Brain className="h-3.5 w-3.5" aria-hidden="true" /> {isDemoPreview ? quizCopy.demoTitle : quizCopy.title}</span>
+                  <span>{triviaLoading ? quizCopy.loading : showReadOnlyReloadedTrivia ? triviaCopy.currentQuestions : quizCopy.question(triviaStep + 1, triviaQuestions.length)}</span>
                 </div>
 
-                {triviaError ? (
-                  <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-[11px] leading-relaxed text-amber-100">
-                    Trivia funcionando en modo local por falta de conexión con API. El flujo real guarda intentos y puntos cuando el tap tiene evento válido.
-                  </div>
-                ) : null}
+                {isDemoPreview ? <p data-testid="sun-trivia-demo-notice" className="text-xs text-slate-300">{quizCopy.demo}</p> : null}
+                {showReadOnlyReloadedTrivia ? <div role="status" aria-atomic="true" data-testid="sun-trivia-new-tap-required" className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-4 text-xs leading-relaxed text-slate-200">
+                  <strong>{triviaCopy.newTapTitle}</strong><p className="mt-2">{triviaCopy.afterSubmissionReload}</p>
+                  <Link href="/me/rewards" prefetch={false} className="mt-3 inline-flex min-h-11 items-center underline">{triviaCopy.benefits}</Link>
+                </div> : null}
 
+                {showReadOnlyReloadedTrivia ? <ol className="v3-space-y-4" aria-label={triviaCopy.currentQuestions}>
+                  {triviaQuestions.map(question => <li key={question.id}>
+                    <h4 className="text-sm font-bold leading-normal text-white">{question.prompt}</h4>
+                    <div className="mt-3 grid gap-2">{question.options.map((option, index) => <button
+                      key={question.id + "-" + index} type="button" data-testid="sun-trivia-answer" title={quizCopy.answer(index + 1)} aria-pressed={false} disabled
+                      className={styles.triviaButton + " w-full rounded-xl border border-white/5 bg-black/30 p-3.5 text-left text-xs text-slate-300"}>{option}</button>)}</div>
+                  </li>)}
+                </ol> : <>
                 <h4 className="text-sm font-bold leading-normal text-white">
-                  {currentQuestion?.prompt || "Cargando pregunta del producto..."}
+                  {currentQuestion?.prompt || quizCopy.loading}
                 </h4>
 
                 <div className="grid gap-2">
@@ -542,9 +817,12 @@ export function QREngagementSuite({
                     <button
                       key={`${currentQuestion.id}-${idx}`}
                       type="button"
-                      title={`Elegir respuesta ${idx + 1}`}
-                      onClick={() => setTriviaAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))}
-                      className={`w-full rounded-xl border p-3.5 text-left text-xs transition-all ${
+                      data-testid="sun-trivia-answer"
+                      title={quizCopy.answer(idx + 1)}
+                      aria-pressed={selectedAnswer === idx}
+                      disabled={!canPlayTrivia || triviaSubmitting || triviaLoading}
+                      onClick={() => { if (canPlayTrivia && !triviaSubmitting && !triviaLoading) setTriviaAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx })); }}
+                      className={`${styles.triviaButton} w-full rounded-xl border p-3.5 text-left text-xs transition-all ${
                         selectedAnswer === idx
                           ? "border-amber-500 bg-amber-500/10 font-bold text-white"
                           : "border-white/5 bg-black/30 text-slate-300 hover:bg-white/5"
@@ -554,15 +832,17 @@ export function QREngagementSuite({
                     </button>
                   ))}
                 </div>
+                </>}
 
                 <button
                   type="button"
-                  title={triviaStep === triviaQuestions.length - 1 ? "Enviar respuestas y calcular puntos" : "Pasar a la siguiente pregunta"}
-                  disabled={selectedAnswer === null || triviaSubmitting || triviaLoading}
+                  data-testid="sun-trivia-next"
+                  title={triviaStep === triviaQuestions.length - 1 ? quizCopy.finish : quizCopy.next}
+                  disabled={!canPlayTrivia || selectedAnswer === null || triviaSubmitting || triviaLoading}
                   onClick={handleNextQuestion}
-                  className="w-full rounded-xl bg-amber-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                  className={`${styles.triviaButton} w-full rounded-xl bg-amber-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-amber-400 disabled:opacity-50`}
                 >
-                  {triviaSubmitting ? "Guardando..." : triviaStep === triviaQuestions.length - 1 ? "Finalizar trivia" : "Siguiente pregunta"}
+                  {triviaSubmitting ? quizCopy.saving : triviaStep === triviaQuestions.length - 1 ? quizCopy.finish : quizCopy.next}
                 </button>
               </div>
             ) : (
@@ -571,33 +851,34 @@ export function QREngagementSuite({
                   <Trophy className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white">Trivia completada</h4>
+                  <h4 data-testid="sun-trivia-result-title" className="text-base font-black text-white">{triviaResult?.isLocal ? quizCopy.localTitle : quizCopy.result}</h4>
                   <p className="mt-1 text-xs text-slate-400">
-                    Acertaste {triviaResult?.score ?? 0} de {triviaResult?.total ?? triviaQuestions.length} preguntas sobre {productName}.
+                    {quizCopy.score(triviaResult?.score ?? 0, triviaResult?.total ?? triviaQuestions.length, productName)}
                   </p>
                 </div>
 
                 <div className="mx-auto max-w-sm v3-space-y-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs">
                   <p className="font-bold leading-relaxed text-slate-200">
                     {triviaResult?.isLocal
-                      ? "Resultado educativo local: no se otorgaron puntos ni premios."
+                      ? quizCopy.localResult
                       : triviaResult?.alreadyCompleted
-                        ? "Este tap ya tenía la trivia registrada."
-                        : `El backend confirmó ${triviaResult?.pointsAwarded || 0} puntos de conocimiento.`}
+                        ? quizCopy.already
+                        : quizCopy.points(triviaResult?.pointsAwarded ?? 0)}
                   </p>
                   <p className="text-[11px] leading-normal text-slate-400">
-                    Tus respuestas ayudan a {wineryName} a entender interés por ciudad, producto y experiencia sin mostrar datos privados.
+                    {triviaResult?.isLocal ? quizCopy.localHelp : quizCopy.realHelp}
                   </p>
-                  {!triviaResult?.isLocal && triviaResult?.requiresLogin ? (
+                  {triviaResult?.isLocal && activeDemoWineProfile ? <a href={activeDemoWineProfile.technicalSheet} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center text-cyan-300 underline">{quizCopy.source} ↗</a> : null}
+                  {!triviaResult?.isLocal && triviaResult?.requiresLogin === true ? (
                     <Link
                       href="/login?next=/me"
                       className="block w-full rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 py-2.5 text-center text-[11px] font-black uppercase tracking-wider text-slate-950"
                     >
-                      Guardar puntos en mi Pasaporte
+                      {triviaResult.pointsAwarded === 0 ? quizCopy.account : quizCopy.save}
                     </Link>
-                  ) : !triviaResult?.isLocal ? (
+                  ) : !triviaResult?.isLocal && triviaResult?.requiresLogin === false ? (
                     <div className="rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-[11px] font-bold text-emerald-200">
-                      Puntos guardados en tu Pasaporte nexID.
+                      {triviaResult.pointsAwarded === 0 ? quizCopy.resultSaved : quizCopy.saved}
                     </div>
                   ) : null}
                 </div>
@@ -607,7 +888,7 @@ export function QREngagementSuite({
                     {triviaResult.explanations.slice(0, 3).map((item) => (
                       <div key={item.id} className="rounded-xl border border-white/10 bg-slate-950/70 p-3">
                         <div className="text-[10px] font-black uppercase tracking-wider text-cyan-200">
-                          {item.correct ? "Respuesta correcta" : "Insight para mejorar"}
+                          {item.correct ? quizCopy.correct : quizCopy.learn}
                         </div>
                         <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{item.explanation}</p>
                       </div>
@@ -615,26 +896,30 @@ export function QREngagementSuite({
                   </div>
                 ) : null}
 
-                <button
+                {isDemoPreview ? <button
                   type="button"
-                  title="Reiniciar la trivia en este navegador"
+                  title={quizCopy.restart}
                   onClick={handleRestartTrivia}
-                  className="mx-auto block text-xs font-bold text-slate-400 underline transition hover:text-white"
+                  className="mx-auto block min-h-11 text-xs font-bold text-slate-400 underline transition hover:text-white"
                 >
-                  Intentar de nuevo
-                </button>
+                  {quizCopy.restart}
+                </button> : null}
               </div>
             )}
+            {((hasDraft && !canPlayTrivia && !showTriviaResult) || previousTriviaDraft.length > 0) ? <section data-testid="sun-trivia-saved-answers" className="rounded-xl border border-white/10 p-3 text-xs text-slate-300" aria-label={triviaCopy.savedAnswers}>
+              <h4 className="font-bold">{triviaCopy.savedAnswers}</h4><p className="mt-1 leading-relaxed">{triviaCopy.previous}</p>
+              <ol className="mt-3 grid gap-3">{(previousTriviaDraft.length ? previousTriviaDraft : triviaQuestions.filter(question => triviaAnswers[question.id] !== undefined).map(question => ({ prompt: question.prompt, answer: question.options[triviaAnswers[question.id]] }))).map((answer, index) => <li key={index}><p>{answer.prompt}</p><p className="mt-1 font-semibold">{answer.answer}</p></li>)}</ol>
+            </section> : null}
           </div>
         )}
 
-        {activeTab === "feedback" && (
+        {visibleTab === "feedback" && availability.feedback && (
           <div className="v3-space-y-4">
             {!feedbackSubmitted ? (
               <div className="v3-space-y-4">
                 <div>
                   <h4 className="text-sm font-bold text-white">¿Qué te parece este {productName}?</h4>
-                  <p className="mt-0.5 text-[11px] text-slate-400">Tu opinión queda asociada al contexto del tap para analítica del tenant.</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">{feedbackCopy.explanation}</p>
                 </div>
 
                 <div className="flex justify-center gap-1.5 py-2">
@@ -642,30 +927,33 @@ export function QREngagementSuite({
                     <button
                       key={star}
                       type="button"
-                      title={`Calificar con ${star} estrella${star > 1 ? "s" : ""}`}
+                      title={feedbackCopy.rating(star)}
+                      aria-label={feedbackCopy.rating(star)}
+                      aria-pressed={rating === star}
                       onClick={() => setRating(star)}
-                      className="transition active:scale-95 hover:scale-110"
+                      className={`${styles.ratingButton} transition active:scale-95 hover:scale-110`}
                     >
-                      <Star className={`h-8 w-8 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-600 hover:text-slate-400"}`} />
+                      <Star aria-hidden="true" className={`h-8 w-8 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-600 hover:text-slate-400"}`} />
                     </button>
                   ))}
                 </div>
 
                 <div className="v3-space-y-2">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Comentario corto</label>
+                  <label htmlFor={commentId} className="block text-[10px] font-black uppercase tracking-wider text-slate-400">{feedbackCopy.comment}</label>
                   <textarea
+                    id={commentId}
                     rows={3}
-                    title="Comentario opcional para la bodega"
+                    title={feedbackCopy.commentHint}
                     placeholder="Contanos qué te pareció en boca, temperatura, aroma o presentación."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    className="block w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 transition focus:border-amber-500 focus:outline-hidden"
+                    className={`${styles.comment} block w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 transition focus:border-amber-500 focus:outline-hidden`}
                   />
                 </div>
 
                 <button
                   type="button"
-                  title="Enviar feedback al CRM"
+                  title={feedbackCopy.send}
                   disabled={rating === 0 || submittingLead}
                   onClick={async () => {
                     const saved = await submitLead({
@@ -678,9 +966,9 @@ export function QREngagementSuite({
                     });
                     if (saved) setFeedbackSubmitted(true);
                   }}
-                  className="w-full rounded-xl bg-amber-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                  className="min-h-11 w-full rounded-xl bg-amber-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
                 >
-                  {submittingLead ? "Guardando..." : "Enviar feedback"}
+                  {submittingLead ? feedbackCopy.saving : feedbackCopy.send}
                 </button>
                 {leadError ? <p role="alert" className="text-center text-[11px] text-rose-300">{leadError}</p> : null}
               </div>
@@ -702,7 +990,7 @@ export function QREngagementSuite({
                     setComment("");
                     setFeedbackSubmitted(false);
                   }}
-                  className="text-xs font-bold text-amber-400 transition hover:text-amber-300"
+                  className="min-h-11 text-xs font-bold text-amber-400 transition hover:text-amber-300"
                 >
                   Enviar otra opinión
                 </button>
@@ -711,7 +999,7 @@ export function QREngagementSuite({
           </div>
         )}
 
-        {activeTab === "contact" && (
+        {visibleTab === "contact" && availability.lead && (
           <div className="v3-space-y-4">
             {!optInSubmitted ? (
               <div className="v3-space-y-4">
@@ -780,10 +1068,14 @@ export function QREngagementSuite({
                   </div>
                 </div>
 
+                <label className="flex min-h-11 items-start gap-2 text-xs leading-relaxed text-slate-300">
+                  <input type="checkbox" checked={brandContactConsent} onChange={event => setBrandContactConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-indigo-400" />
+                  <span>Autorizo a la marca a contactarme por este canal para sus novedades. Puedo pedir la baja.</span>
+                </label>
                 <button
                   type="button"
                   title="Registrar contacto para novedades de la marca"
-                  disabled={!name.trim() || !contact.trim() || submittingLead}
+                  disabled={!brandContactConsent || !name.trim() || !contact.trim() || submittingLead}
                   onClick={async () => {
                     const saved = await submitLead({
                       source: "qr_brand_opt_in",
@@ -795,7 +1087,7 @@ export function QREngagementSuite({
                     });
                     if (saved) setOptInSubmitted(true);
                   }}
-                  className="w-full rounded-xl bg-indigo-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-indigo-400 disabled:opacity-50"
+                  className="min-h-11 w-full rounded-xl bg-amber-500 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
                 >
                   {submittingLead ? "Registrando..." : "Registrarme"}
                 </button>
@@ -817,9 +1109,10 @@ export function QREngagementSuite({
                   onClick={() => {
                     setContact("");
                     setName("");
+                    setBrandContactConsent(false);
                     setOptInSubmitted(false);
                   }}
-                  className="text-xs font-bold text-indigo-400 transition hover:text-indigo-300"
+                  className="min-h-11 text-xs font-bold text-violet-300 transition hover:text-violet-200"
                 >
                   Registrar otro contacto
                 </button>
@@ -828,6 +1121,7 @@ export function QREngagementSuite({
           </div>
         )}
       </div>
+      </>}
     </div>
   );
 }

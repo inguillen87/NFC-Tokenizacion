@@ -1,3 +1,4 @@
+import {SDK_INTEGRATION_PROFILES} from "../../../lib/sdk-developer-experience";
 import { Card, SectionHeading } from "@product/ui";
 import { SdkAdminConsole } from "../../../components/sdk-admin-console";
 import { dashboardContent } from "../../../lib/dashboard-content";
@@ -6,11 +7,13 @@ import { requireDashboardSession } from "../../../lib/session";
 import { requireDashboardTenantScope } from "../../../lib/admin-page-access";
 import { dashboardHighImpactPermissionMatches } from "../../../lib/permission-policy";
 
-export default async function ApiKeysPage() {
+export default async function ApiKeysPage({searchParams}:{searchParams?:Promise<Record<string,string|string[]|undefined>>}) {
   const { locale } = await getDashboardI18n();
   const copy = dashboardContent[locale];
   const session = await requireDashboardSession();
-  const tenantSlug = requireDashboardTenantScope(session).tenantSlug;
+  const query=searchParams?await searchParams:{};
+  const tenantSlug = requireDashboardTenantScope(session,query.tenant).tenantSlug;
+  const initialProfile=SDK_INTEGRATION_PROFILES.find(p=>p.id===query.profile)||SDK_INTEGRATION_PROFILES[0];
   const canReadApiKeys = dashboardHighImpactPermissionMatches(
     session.role,
     session.permissions,
@@ -32,10 +35,10 @@ export default async function ApiKeysPage() {
 
   if (!canReadApiKeys) {
     return (
-      <main className="v3-space-y-8" data-api-keys-availability="access_denied">
+      <main className="space-y-8" data-api-keys-availability="access_denied">
         <SectionHeading
           eyebrow={copy.nav.apiKeys}
-          title="Developer Hub no disponible"
+          title="Integraciones no disponibles"
           description="Tu rol o sus denegaciones explícitas no permiten consultar credenciales de este tenant. Solicitá api_keys.read a un administrador autorizado."
         />
         <Card className="border-amber-300/25 bg-amber-500/10 p-5 text-sm text-amber-50">
@@ -46,10 +49,10 @@ export default async function ApiKeysPage() {
   }
 
   return (
-    <main className="v3-space-y-8">
+    <main className="space-y-8">
       <SectionHeading
         eyebrow={copy.nav.apiKeys}
-        title="Developer Hub: API keys, quickstart y webhooks"
+        title="Integraciones: claves de API, guía rápida y webhooks"
         description="Llevá una integración desde cero hasta su primera llamada verificable. Empezá con un perfil de mínimo privilegio, guardá la credencial en tu backend y observá cada entrega hacia tu stack."
       />
       <Card className="p-5 text-sm text-slate-300">
@@ -61,6 +64,8 @@ export default async function ApiKeysPage() {
         </div>
       </Card>
       <SdkAdminConsole
+        key={`${tenantSlug}:${initialProfile.id}`}
+        initialProfileId={initialProfile.id}
         tenantSlug={tenantSlug}
         canManageApiKeys={canManageApiKeys}
         canManageClaimPolicy={canManageClaimPolicy}

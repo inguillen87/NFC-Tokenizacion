@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-const [page, telemetry, tapLocationModel, locationExperience] = await Promise.all([
+const [page, telemetry, tapLocationModel, locationExperience, locationController] = await Promise.all([
   readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/sun/tap-precision-telemetry.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/sun/tap-location-model.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/app/sun/sun-location-experience.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/app/sun/sun-location-controller.tsx", import.meta.url), "utf8"),
 ]);
 
 test("complete dynamic SUN payload reaches the API from the browser, not an SSR BFF", () => {
@@ -16,8 +17,8 @@ test("complete dynamic SUN payload reaches the API from the browser, not an SSR 
 
   assert.notEqual(completePayload, -1);
   assert.notEqual(browserRedirect, -1);
-  assert.notEqual(serverFetch, -1);
-  assert.ok(browserRedirect < serverFetch);
+  assert.equal(serverFetch, -1, "the server never consumes a dynamic scan, including incomplete input");
+  assert.match(page, /if \(!hasSnapshotReference && !snapshotResult && hasCompleteDynamicSunPayload\)/);
   assert.match(page, /\["bid", "picc_data", "enc", "cmac"\]/);
   assert.match(page, /const localOverrideEnabled = process\.env\.NODE_ENV === "development" && !process\.env\.VERCEL_ENV/);
   assert.match(page, /if \(override && localOverrideEnabled\)/);
@@ -108,15 +109,28 @@ test("SUN summary exposes truthful location evidence before the origin map", () 
   assert.notEqual(summaryEnd, -1);
   assert.ok(summaryStart < originStart);
   assert.match(page, /const summaryLocationLabel = isDemoPreview[\s\S]*?"Zona aproximada confirmada"[\s\S]*?"Zona de red · no es GPS"[\s\S]*?"Ubicación de esta lectura"/);
-  assert.match(page, /const summaryLocationDisplay = hasCurrentTapCoords \? tapDisplay : "Sin ubicación registrada"/);
+  assert.match(page, /const valleDemo = selectedValleSecretoDemo\(isDemoPreview, resolveSunDemoProfile\(isDemoPreview, params\)\)/);
+  assert.match(page, /const summaryLocationDisplay = valleDemo \? translateSunUiText\("Mendoza, Argentina · ejemplo", locale\) : hasCurrentTapCoords \? tapDisplay : "Sin ubicación registrada"/);
   assert.match(summary, /!isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic[\s\S]*?\? "#sun-condition"/);
   assert.match(summary, /Fuente \/ precisión/);
   assert.match(summary, /Hora del tap/);
   assert.match(summary, /canRequestBrowserLocation && !hasConfirmedBrowserLocation/);
-  assert.match(summary, /data-testid="sun-location-consent-cta"/);
-  assert.match(summary, /Compartir ubicación aproximada del teléfono/);
+  assert.match(summary, /<SunLocationQuickAction/);
+  assert.match(locationController, /data-testid="sun-location-consent-cta"/);
+  assert.match(summary, /href="#share-phone-location"/);
   assert.match(page, /No es tu posición:[\s\S]*?puede ubicarte en otra ciudad/);
   assert.match(summary, /Este resultado corresponde únicamente a este tag y esta lectura/);
+});
+
+test("both location entry points share a user-triggered request for the current tap", () => {
+  assert.match(page, /<SunLocationProvider key=\{`\$\{bid\}:\$\{eventId\}:\$\{telemetryReadCounter\}`\}/);
+  assert.match(locationController, /onClick=\{\(\) => control\?\.request\(\)\}/);
+  assert.match(locationController, /disabled=\{!control\?\.ready \|\| busy \|\| state === "updated"\}/);
+  assert.match(telemetry, /registerLocationRequest\(\(\) => \{ void locationRequestRef\.current\(\); \}\)/);
+  assert.match(telemetry, /\|\| state === "updated"/);
+  assert.match(telemetry, /\|\| requestInFlightRef\.current/);
+  assert.match(locationController, /control\?\.state === "updated" \? control\.receipt : null/);
+  assert.match(page, /<SunLocationSummary>/);
 });
 
 test("a historical location is never relabelled as the current tap", () => {
@@ -153,7 +167,7 @@ test("city-only network and historical hints never become a physical tap locatio
 
 test("SUN headings and distance claims follow the current location evidence", () => {
   assert.match(page, /const locationSectionTitle = isDemoPreview[\s\S]*?"Origen declarado"[\s\S]*?"Origen y zona estimada por red"[\s\S]*?"Origen y zona compartida"/);
-  assert.match(page, /const locationSectionDescription = isDemoPreview[\s\S]*?Esta lectura no informó coordenadas[\s\S]*?no es GPS, no ubica el producto y no prueba dónde ocurrió el tap/);
+  assert.match(page, /const locationSectionDescription = valleDemo\s*\? "La viña en Chile y una lectura de ejemplo en Mendoza\. Probá tu zona aproximada con permiso, sin crear una lectura real\."\s*: !hasSourceResult[\s\S]*?Las ciudades del historial o de la red no se atribuyen a este tap[\s\S]*?isDemoPreview[\s\S]*?Esta lectura no informó coordenadas[\s\S]*?no es GPS, no ubica el producto y no prueba dónde ocurrió el tap/);
   assert.match(page, /\.\.\.\(hasConsumerComparableDistance \? \[\{ label: "Separación lineal", value: distanceDisplay \}\] : \[\]\)/);
   assert.match(page, /detail: wineryPoint\.length \? "Disponible" : "Pendiente"/);
   assert.match(page, /\{locationSectionTitle\}/);

@@ -1,44 +1,106 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { shouldRedirectToConsumerAuth } from "./consumer-portal-model";
+import { stripConsumerTapCapabilityCookies } from "../../api/_lib/consumer-tap-handoff";
+import { consumerSessionState, fetchConsumerJson } from "./consumer-bounded-fetch";
+import { productUrls } from "@product/config";
+import { fetchRuntimeApi } from "../../api/_lib/server-api-transport";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.nexid.lat";
+const API_BASE = productUrls.api;
 
 type JsonMap = Record<string, unknown>;
+type ConsumerContact = JsonMap & { id: string; email?: string | null; phone?: string | null; status?: string };
 
-async function fetchJson(path: string) {
+function jsonRecord(value: unknown): JsonMap | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as JsonMap : null;
+}
+
+async function readJson(path: string) {
   const incomingHeaders = await headers();
-  const cookie = incomingHeaders.get("cookie") || "";
-  const res = await fetch(`${API_BASE}${path}`, {
+  const cookie = stripConsumerTapCapabilityCookies(incomingHeaders.get("cookie"));
+  return fetchConsumerJson(`${API_BASE}${path}`, {
     cache: "no-store",
     headers: {
       cookie,
       "x-forwarded-for": incomingHeaders.get("x-forwarded-for") || "",
       "user-agent": incomingHeaders.get("user-agent") || "nexid-web-portal",
     },
-  }).catch(() => null);
-  if (!res || !res.ok) return null;
-  return res.json().catch(() => null);
+  }, { fetchImpl: fetchRuntimeApi });
 }
 
-export async function fetchConsumerMe() {
-  return fetchJson("/consumer/me");
+async function fetchJson(path: string): Promise<JsonMap | null> {
+  const result = await readJson(path);
+  return result.status === "ready" ? jsonRecord(result.data) : null;
+}
+
+export async function fetchConsumerMe(): Promise<(JsonMap & { consumer: ConsumerContact | null; stats: JsonMap | null }) | null> {
+  const payload = await fetchJson("/consumer/me");
+  if (!payload) return null;
+  const source = jsonRecord(payload.consumer);
+  const consumer: ConsumerContact | null = source && typeof source.id === "string" && source.id.trim()
+    ? {
+      ...source, id: source.id,
+      email: typeof source.email === "string" ? source.email : null,
+      phone: typeof source.phone === "string" ? source.phone : null,
+      status: typeof source.status === "string" ? source.status : undefined,
+    } : null;
+  return { ...payload, consumer, stats: jsonRecord(payload.stats) };
 }
 
 export async function fetchConsumerSession() {
   return fetchJson("/consumer/session");
 }
 
-export async function requireConsumerSession(nextPath = "/me") {
-  const session = (await fetchConsumerSession()) as { ok?: boolean; authenticated?: boolean } | null;
-  if (shouldRedirectToConsumerAuth(session)) {
+export type ConsumerSessionRead = { status: "ready" } | { status: "unavailable" };
+export type ConsumerHomeSessionRead = ConsumerSessionRead;
+
+/** Expected lookup failures are recoverable; only confirmed sessions open private pages. */
+export async function readConsumerSession(nextPath = "/me"): Promise<ConsumerSessionRead> {
+  const result = await readJson("/consumer/session");
+  const state = consumerSessionState(result);
+  if (state === "unauthenticated") {
     redirect(`/login?consumer=1&next=${encodeURIComponent(nextPath)}`);
   }
-  return session;
+  return { status: state === "authenticated" ? "ready" : "unavailable" };
 }
 
-export async function fetchConsumerPath(path: string) {
-  return fetchJson(`/consumer/${path}`);
+/** Retain the home reader's public contract for independently maintained callers. */
+export async function readConsumerHomeSession(nextPath = "/me"): Promise<ConsumerHomeSessionRead> {
+  return readConsumerSession(nextPath);
+}
+
+export async function requireConsumerSession(nextPath = "/me") {
+  const result = await readJson("/consumer/session");
+  const state = consumerSessionState(result);
+  if (state === "unauthenticated") {
+    redirect(`/login?consumer=1&next=${encodeURIComponent(nextPath)}`);
+  }
+  if (state !== "authenticated" || result.status !== "ready") {
+    // A failed lookup is not proof that a private session has expired.
+    throw new Error("consumer_session_unavailable");
+  }
+  return result.data as { ok: true; authenticated: true };
+}
+
+export async function fetchConsumerPath(path: string): Promise<(JsonMap & { item?: JsonMap | null }) | null> {
+  const payload = await fetchJson(`/consumer/${path}`);
+  if (!payload) return null;
+  return Object.hasOwn(payload, "item") ? { ...payload, item: jsonRecord(payload.item) } : payload;
+}
+
+
+export type ConsumerPrivacyPathRead =
+  | { status: "ready"; data: Record<string, unknown> }
+  | { status: "unauthenticated" | "forbidden" | "unavailable" };
+
+/** Preserve denied access separately from unavailable data in the permissions view. */
+export async function readConsumerPrivacyPath(path: "privacy" | "brands"): Promise<ConsumerPrivacyPathRead> {
+  const result = await readJson(`/consumer/${path}`);
+  if (result.status === "http-error") {
+    return { status: result.httpStatus === 401 ? "unauthenticated" : result.httpStatus === 403 ? "forbidden" : "unavailable" };
+  }
+  if (result.status !== "ready") return { status: "unavailable" };
+  const data = jsonRecord(result.data);
+  return data?.ok === true ? { status: "ready", data } : { status: "unavailable" };
 }
 
 export async function fetchMarketplacePath(path: string) {

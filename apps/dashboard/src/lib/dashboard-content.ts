@@ -1,9 +1,11 @@
 import type { AppLocale } from "@product/config";
 import type { DashboardEnterpriseRole } from "./enterprise-runtime-rbac";
+import { dataTableCopy, type DataTableCopy } from "./data-table-copy";
 
 export type UserRole = DashboardEnterpriseRole;
 
 type DashboardContent = {
+  tableFeedback: DataTableCopy;
   shell: {
     subtitle: string;
     search: string;
@@ -111,6 +113,7 @@ export const roleAccess: Record<UserRole, Array<keyof DashboardContent["nav"]>> 
   "marketing-manager": ["overview", "analytics", "leadsTickets", "loyalty", "experiences", "campaigns", "sdkVision"],
   "reseller-admin": ["overview", "batches", "analytics", "leadsTickets", "loyalty", "subscriptions", "sdkVision"],
   "api-integration": [],
+  "supplier-operator": [],
   "security-operator": ["overview", "tags", "analytics", "events", "sdkVision"],
   reseller: ["overview", "batches", "analytics", "loyalty", "subscriptions", "sdkVision"],
   viewer: ["overview", "analytics", "sdkVision"],
@@ -118,8 +121,9 @@ export const roleAccess: Record<UserRole, Array<keyof DashboardContent["nav"]>> 
 
 export const dashboardContent: Record<AppLocale, DashboardContent> = {
   "es-AR": {
+    tableFeedback: dataTableCopy["es-AR"],
     shell: { subtitle: "Control multi-tenant enterprise", search: "Buscar...", role: "Rol", logout: "Salir", apiConnected: "Estado de datos: ver cada módulo", loading: "Cargando...", empty: "Sin resultados", all: "Todos", refresh: "Actualizar", openModule: "Abrir módulo", ready: "Listo." },
-    nav: { overview: "Resumen", tenants: "Tenants", batches: "Lotes", tags: "Tags", analytics: "Analítica", events: "Eventos", resellers: "Resellers", leadsTickets: "Leads & Tickets", loyalty: "Fidelización", experiences: "Experiencias", campaigns: "Campañas", subscriptions: "Suscripciones", apiKeys: "API Keys", sdkVision: "Ecosistema SDK", logistics: "Logistics Hub", proof: "Trust Layers", supplierBatches: "Pedidos proveedor" },
+    nav: { overview: "Resumen", tenants: "Tenants", batches: "Lotes", tags: "Tags", analytics: "Analítica", events: "Eventos", resellers: "Resellers", leadsTickets: "Leads & Tickets", loyalty: "Fidelización", experiences: "Experiencias", campaigns: "Campañas", subscriptions: "Suscripciones", apiKeys: "API Keys", sdkVision: "Ecosistema SDK", logistics: "Envíos y precintos", proof: "Trust Layers", supplierBatches: "Recepción de fábrica" },
     pages: {
       overview: { title: "Overview operativo", description: "KPIs críticos de validación de mensajes NFC, señales de fraude y operación de lotes." },
       tenants: { title: "Gestión de tenants", description: "Clientes, planes y estado operativo por tenant." },
@@ -181,12 +185,13 @@ export const dashboardContent: Record<AppLocale, DashboardContent> = {
       category: "Categoria",
       noQueries: "No hay consultas registradas",
     },
-    roles: { "tenant-owner": "Propietario del tenant", "tenant-admin": "Admin del tenant", "security-analyst": "Analista de seguridad", "operations-manager": "Responsable de operaciones", "packaging-operator": "Operador de packaging", "marketing-manager": "Responsable de marketing", viewer: "Viewer", "reseller-admin": "Admin reseller", "api-integration": "Integración API", "super-admin": "Super Admin", "security-operator": "Operador de seguridad", reseller: "Reseller" },
+    roles: { "tenant-owner": "Propietario del tenant", "tenant-admin": "Admin del tenant", "security-analyst": "Analista de seguridad", "operations-manager": "Responsable de operaciones", "packaging-operator": "Operador de packaging", "marketing-manager": "Responsable de marketing", viewer: "Viewer", "reseller-admin": "Admin reseller", "api-integration": "Integración API", "super-admin": "Super Admin", "supplier-operator": "Operador de solicitudes NexID", "security-operator": "Operador de seguridad", reseller: "Reseller" },
     statuses: { active: "Activo", pending: "Pendiente", revoked: "Revocado", healthy: "Sano", risk: "Riesgo", draft: "Borrador", valid: "Válido", duplicate: "Duplicado", tamper: "Tamper", INVALID: "Inválido", NOT_REGISTERED: "No registrado", NOT_ACTIVE: "No activo", REPLAY_SUSPECT: "Replay sospechoso", VALID: "Válido" },
   },
   "pt-BR": {
+    tableFeedback: dataTableCopy["pt-BR"],
     shell: { subtitle: "Controle multi-tenant enterprise", search: "Buscar...", role: "Papel", logout: "Sair", apiConnected: "Estado dos dados: ver cada módulo", loading: "Carregando...", empty: "Sem resultados", all: "Todos", refresh: "Atualizar", openModule: "Abrir módulo", ready: "Pronto." },
-    nav: { overview: "Visão geral", tenants: "Tenants", batches: "Lotes", tags: "Tags", analytics: "Analytics", events: "Eventos", resellers: "Revendedores", leadsTickets: "Leads & Tickets", loyalty: "Fidelidade", experiences: "Experiências", campaigns: "Campanhas", subscriptions: "Assinaturas", apiKeys: "API Keys", sdkVision: "Ecossistema SDK", logistics: "Logistics Hub", proof: "Trust Layers", supplierBatches: "Pedidos fornecedor" },
+    nav: { overview: "Visão geral", tenants: "Tenants", batches: "Lotes", tags: "Tags", analytics: "Analytics", events: "Eventos", resellers: "Revendedores", leadsTickets: "Leads & Tickets", loyalty: "Fidelidade", experiences: "Experiências", campaigns: "Campanhas", subscriptions: "Assinaturas", apiKeys: "API Keys", sdkVision: "Ecossistema SDK", logistics: "Envios e lacres", proof: "Trust Layers", supplierBatches: "Recebimento de fábrica" },
     pages: {
       overview: { title: "Overview operacional", description: "KPIs críticos de autenticação, fraude e lotes." },
       tenants: { title: "Gestão de tenants", description: "Clientes, planos e estado operacional por tenant." },
@@ -248,12 +253,13 @@ export const dashboardContent: Record<AppLocale, DashboardContent> = {
       category: "Categoria",
       noQueries: "Nao ha consultas registradas",
     },
-    roles: { "tenant-owner": "Proprietário do tenant", "tenant-admin": "Admin do tenant", "security-analyst": "Analista de segurança", "operations-manager": "Gerente de operações", "packaging-operator": "Operador de embalagem", "marketing-manager": "Gerente de marketing", viewer: "Viewer", "reseller-admin": "Admin revendedor", "api-integration": "Integração API", "super-admin": "Super Admin", "security-operator": "Operador de segurança", reseller: "Revendedor" },
+    roles: { "tenant-owner": "Proprietário do tenant", "tenant-admin": "Admin do tenant", "security-analyst": "Analista de segurança", "operations-manager": "Gerente de operações", "packaging-operator": "Operador de embalagem", "marketing-manager": "Gerente de marketing", viewer: "Viewer", "reseller-admin": "Admin revendedor", "api-integration": "Integração API", "super-admin": "Super Admin", "supplier-operator": "Operador de solicitudes NexID", "security-operator": "Operador de segurança", reseller: "Revendedor" },
     statuses: { active: "Ativo", pending: "Pendente", revoked: "Revogado", healthy: "Saudável", risk: "Risco", draft: "Rascunho", valid: "Válido", duplicate: "Duplicado", tamper: "Tamper", INVALID: "Inválido", NOT_REGISTERED: "Não registrado", NOT_ACTIVE: "Não ativo", REPLAY_SUSPECT: "Replay suspeito", VALID: "Válido" },
   },
   en: {
+    tableFeedback: dataTableCopy.en,
     shell: { subtitle: "Enterprise multi-tenant control", search: "Search...", role: "Role", logout: "Logout", apiConnected: "Data status: check each module", loading: "Loading...", empty: "No results", all: "All", refresh: "Refresh", openModule: "Open module", ready: "Ready." },
-    nav: { overview: "Overview", tenants: "Tenants", batches: "Batches", tags: "Tags", analytics: "Analytics", events: "Events", resellers: "Resellers", leadsTickets: "Leads & Tickets", loyalty: "Loyalty Studio", experiences: "Experiences", campaigns: "Campaigns", subscriptions: "Subscriptions", apiKeys: "API Keys", sdkVision: "SDK Developer Hub", logistics: "Logistics Hub", proof: "Trust Layers", supplierBatches: "Supplier Orders" },
+    nav: { overview: "Overview", tenants: "Tenants", batches: "Batches", tags: "Tags", analytics: "Analytics", events: "Events", resellers: "Resellers", leadsTickets: "Leads & Tickets", loyalty: "Loyalty Studio", experiences: "Experiences", campaigns: "Campaigns", subscriptions: "Subscriptions", apiKeys: "API Keys", sdkVision: "SDK Developer Hub", logistics: "Shipments and seals", proof: "Trust Layers", supplierBatches: "Factory reception" },
     pages: {
       overview: { title: "Operational overview", description: "Critical NFC-message validation, fraud-signal and batch KPIs." },
       tenants: { title: "Tenant management", description: "Customers, plans and operating health by tenant." },
@@ -315,7 +321,7 @@ export const dashboardContent: Record<AppLocale, DashboardContent> = {
       category: "Category",
       noQueries: "No AI queries registered",
     },
-    roles: { "tenant-owner": "Tenant Owner", "tenant-admin": "Tenant Admin", "security-analyst": "Security Analyst", "operations-manager": "Operations Manager", "packaging-operator": "Packaging Operator", "marketing-manager": "Marketing Manager", viewer: "Viewer", "reseller-admin": "Reseller Admin", "api-integration": "API Integration", "super-admin": "Super Admin", "security-operator": "Security Operator", reseller: "Reseller" },
+    roles: { "tenant-owner": "Tenant Owner", "tenant-admin": "Tenant Admin", "security-analyst": "Security Analyst", "operations-manager": "Operations Manager", "packaging-operator": "Packaging Operator", "marketing-manager": "Marketing Manager", viewer: "Viewer", "reseller-admin": "Reseller Admin", "api-integration": "API Integration", "super-admin": "Super Admin", "supplier-operator": "Operador de solicitudes NexID", "security-operator": "Security Operator", reseller: "Reseller" },
     statuses: { active: "Active", pending: "Pending", revoked: "Revoked", healthy: "Healthy", risk: "Risk", draft: "Draft", valid: "Valid", duplicate: "Duplicate", tamper: "Tamper", INVALID: "Invalid", NOT_REGISTERED: "Not registered", NOT_ACTIVE: "Not active", REPLAY_SUSPECT: "Replay suspect", VALID: "Valid" },
   },
 };

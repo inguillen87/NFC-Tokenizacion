@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,10 +11,14 @@ import {
   Wrench,
 } from "lucide-react";
 import { DppRoleExplorer } from "./dpp-role-explorer";
+import { PassportFragmentTarget } from "./passport-fragment-target";
 import { HeroImmersiveSignal } from "./hero-immersive-signal";
 import { SimpleTrustFlowIntroMotion } from "./simple-trust-flow-motion";
 import { SimpleTrustIndustryJourney } from "./simple-trust-industry-journey";
 import nexIdDppHero from "../../public/landing/nexid-dpp-hero-v3.webp";
+import { HeroTapDemo } from "./hero-tap-demo";
+import styles from "./home-sections.module.css";
+import fx from "./home-enhancements.module.css";
 
 type Content = {
   hero: {
@@ -36,61 +41,37 @@ export function HeroSection({ content, locale }: { content: Content; locale: str
       : ["Identidad por modelo, lote o unidad", "Información e historia disponibles", "NFC + QR, sin app"];
 
   return (
-    <section className="landing-hero-section relative overflow-hidden border-b pb-6 pt-8 lg:pb-8 lg:pt-12">
-      <div className="hero-immersive-media pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true">
-        <Image
-          src={nexIdDppHero}
-          alt=""
-          fill
-          priority
-          placeholder="blur"
-          sizes="100vw"
-          className="hero-immersive-image"
-        />
+    <section className={`landing-hero-section ${styles.hero}`} data-hero-presentation="immersive" aria-labelledby="home-title">
+      <div className={fx.aurora} aria-hidden="true"><span /><span /><span /></div>
+      <div className={`hero-immersive-media ${styles.media} ${fx.depth}`} aria-hidden="true">
+        <Image src={nexIdDppHero} alt="" fill priority placeholder="blur" sizes="100vw" className="hero-immersive-image" />
         <div className="hero-immersive-veil" />
         <HeroImmersiveSignal locale={locale} />
       </div>
       <div className="hero-signal-field pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
-
-      <div className="container-shell relative z-10">
-        <div className="hero-story-grid grid min-w-0 items-center">
-          <div className="hero-main-copy min-w-0 max-w-[47rem] text-left">
-            <div className="hero-eyebrow-chip inline-flex items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur-md">
-              <span className="hero-eyebrow-dot flex h-2 w-2 rounded-full" aria-hidden="true" />
-              <span className="hero-eyebrow-copy text-xs font-medium uppercase tracking-widest">{hero.badge}</span>
-            </div>
-
-            <h1 className="brand-editorial-gradient mt-6 max-w-4xl pb-2 text-[2.65rem] font-extrabold leading-[1.03] tracking-[-0.045em] sm:text-[3.5rem] lg:text-[4.25rem]">
-              {hero.title}
-            </h1>
-            <p className="hero-subtitle mt-5 max-w-2xl text-base leading-7 md:text-lg md:leading-8">
-              {hero.body}
-            </p>
-
-            <div className="hero-post-video-actions mt-7" role="group" aria-label={isEn ? "Main actions" : isBr ? "Ações principais" : "Acciones principales"}>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Link href="#como-funciona" className="inline-flex min-h-12 hero-primary-action items-center justify-center rounded-xl px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
-                  {hero.primary}
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+      <div className={`container-shell hero-story-grid ${styles.grid}`}>
+          <div className={styles.copy}>
+            <p className={styles.eyebrow}>{hero.badge}</p>
+            <h1 id="home-title" className={styles.title}>{hero.title}</h1>
+            <p className={styles.body}>{hero.body}</p>
+            <div className={styles.actions} role="group" aria-label={isEn ? "Main actions" : isBr ? "Ações principais" : "Acciones principales"}>
+                <Link href="/demo-lab" prefetch={false} className={styles.primary} data-demo-entry="demo-lab">
+                  {isEn ? "Try the demo" : isBr ? "Testar a demo" : "Probar demo"}<ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <Link href="/?contact=demo#contact-modal" className="inline-flex min-h-12 hero-secondary-action items-center justify-center rounded-xl border px-6 py-3 text-sm font-semibold transition hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
-                  {hero.secondary}
-                </Link>
-              </div>
+                <Link href="/?contact=demo#contact-modal" prefetch={false} className={styles.secondary}>{hero.secondary}</Link>
             </div>
-
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label={isEn ? "Experience highlights" : isBr ? "Destaques da experiência" : "Claves de la experiencia"}>
+            <ul className={styles.proof} aria-label={isEn ? "Experience highlights" : isBr ? "Destaques da experiência" : "Claves de la experiencia"}>
               {proofPoints.map((point) => (
-                <li key={point} className="hero-proof-chip inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-xs font-semibold">
-                  <span className="hero-proof-dot h-1.5 w-1.5 rounded-full" aria-hidden="true" />
-                  {point}
-                </li>
+                <li key={point}>{point}</li>
               ))}
             </ul>
+            <p className={styles.caption}>
+              <span>{isEn ? "The product is the starting point" : isBr ? "O produto é o ponto de partida" : "El producto es el punto de partida"}</span>
+              <small>{isEn ? "Illustrative NFC experience" : isBr ? "Experiência NFC ilustrativa" : "Experiencia NFC ilustrativa"}</small>
+            </p>
           </div>
-
-        </div>
       </div>
+      <HeroTapDemo locale={locale} />
     </section>
   );
 }
@@ -121,7 +102,7 @@ export function SimpleTrustFlowSection({ locale }: { locale: string }) {
 
   return (
     <section id="como-funciona" className="simple-trust-flow-section container-shell py-8 md:py-12">
-      <div className="simple-trust-flow-shell">
+      <div className={`simple-trust-flow-shell ${fx.reveal}`} data-reveal>
         <SimpleTrustFlowIntroMotion eyebrow={copy.eyebrow} title={copy.title} body={copy.body} />
         <SimpleTrustIndustryJourney locale={locale} ctaLabel={copy.primary} />
       </div>
@@ -182,8 +163,10 @@ export function CommercialValueSection({ locale }: { locale: string }) {
         serviceBody: "Receives only the product context needed to resolve the task when the company enables it.",
         circularityTitle: "Circularity / authority",
         circularityBody: "Reviews applicable information, its source and responsible party according to the available access.",
-        boundary:
-          "nexID organizes records and digital evidence. It does not identify a person from a tag and does not certify the physical product by itself.",
+        boundaryPrefix: "",
+        boundaryBrand: "nexID",
+        boundaryBody:
+          "organizes records and digital evidence. It does not identify a person from a tag and does not certify the physical product by itself.",
         detailEyebrow: "EXPLORE THE DETAIL",
         detailBody: "Choose a role below to inspect fields, sources, responsible parties, record level and visibility.",
       }
@@ -237,8 +220,10 @@ export function CommercialValueSection({ locale }: { locale: string }) {
           serviceBody: "Recebe somente o contexto necessário do produto quando a empresa habilita esse atendimento.",
           circularityTitle: "Circularidade / autoridade",
           circularityBody: "Consulta a informação aplicável, sua fonte e responsável conforme o acesso disponível.",
-          boundary:
-            "A nexID organiza registros e evidência digital. Não identifica uma pessoa por uma etiqueta nem certifica, sozinha, o produto físico.",
+          boundaryPrefix: "A ",
+          boundaryBrand: "nexID",
+          boundaryBody:
+            "organiza registros e evidência digital. Não identifica uma pessoa por uma etiqueta nem certifica, sozinha, o produto físico.",
           detailEyebrow: "EXPLORE O DETALHE",
           detailBody: "Escolha um papel abaixo para ver campos, fontes, responsáveis, nível do registro e visibilidade.",
         }
@@ -291,8 +276,10 @@ export function CommercialValueSection({ locale }: { locale: string }) {
           serviceBody: "Recibe sólo el contexto necesario del producto cuando la empresa habilita esa atención.",
           circularityTitle: "Circularidad / autoridad",
           circularityBody: "Consulta la información aplicable, su fuente y responsable según el acceso disponible.",
-          boundary:
-            "nexID organiza registros y evidencia digital. No identifica a una persona desde una etiqueta ni certifica por sí sola el producto físico.",
+          boundaryPrefix: "",
+          boundaryBrand: "nexID",
+          boundaryBody:
+            "organiza registros y evidencia digital. No identifica a una persona desde una etiqueta ni certifica por sí sola el producto físico.",
           detailEyebrow: "EXPLORÁ EL DETALLE",
           detailBody: "Elegí un rol abajo para revisar campos, fuentes, responsables, nivel de registro y visibilidad.",
         };
@@ -300,10 +287,11 @@ export function CommercialValueSection({ locale }: { locale: string }) {
   const stageIcons = [UserRound, Package, Building2, BarChart3] as const;
 
   return (
-    <section className="commercial-value-section container-shell" aria-label={copy.label}>
+    <section id="pasaporte-digital" className="commercial-value-section container-shell scroll-mt-24" aria-label={copy.label}>
+      <PassportFragmentTarget />
       <div className="commercial-value-shell">
         <div className="dpp-participant-map">
-          <header className="dpp-participant-map__intro">
+          <header className={`dpp-participant-map__intro ${fx.reveal}`} data-reveal>
             <p>{copy.eyebrow}</p>
             <h2>{copy.title}</h2>
             <span>{copy.intro}</span>
@@ -319,7 +307,7 @@ export function CommercialValueSection({ locale }: { locale: string }) {
               const Icon = stageIcons[index] ?? Package;
 
               return (
-                <li key={stage.key} data-participant={stage.key}>
+                <li key={stage.key} data-participant={stage.key} className={fx.reveal} data-reveal style={{ "--reveal-i": index } as CSSProperties}>
                   <article className="dpp-participant-card">
                     <div className="dpp-participant-card__topline">
                       <span className="dpp-participant-card__icon" aria-hidden="true">
@@ -366,7 +354,9 @@ export function CommercialValueSection({ locale }: { locale: string }) {
             </article>
           </aside>
 
-          <p className="dpp-participant-map__boundary">{copy.boundary}</p>
+          <p className="dpp-participant-map__boundary">
+            {copy.boundaryPrefix}<strong>{copy.boundaryBrand}</strong>{" "}{copy.boundaryBody}
+          </p>
         </div>
 
         <div className="dpp-participant-detail-bridge">

@@ -93,10 +93,10 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
   const iotTrackerEvidenceSelected = isIotTrackerEvidenceCarrier(filters.carrier);
 
   return (
-    <main className="v3-space-y-6">
+    <main className="space-y-6">
       <SectionHeading
-        eyebrow="Enterprise Risk Operations"
-        title="Risk Analytics explicable"
+        eyebrow="Riesgo operativo"
+        title="Riesgo explicable"
         description="Señales multi-tenant con filtros reproducibles, reglas auditables y límites de evidencia visibles. Un tap válido prueba el mensaje NFC; no certifica por sí solo el producto físico."
       />
 
@@ -105,7 +105,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
           {context.canSelectTenant ? <Filter name="tenant" label="Tenant" value={safeFilter(query.tenant)} placeholder="slug o UUID" /> : null}
           <Filter name="sku" label="SKU" value={filters.sku} />
           <Filter name="product" label="Producto" value={filters.product} />
-          <Filter name="batch" label="Batch / BID" value={filters.batch} />
+          <Filter name="batch" label="Lote (BID)" value={filters.batch} />
           <Filter name="lot" label="Lote" value={filters.lot} />
           <Filter name="region" label="Región" value={filters.region} />
           <Filter name="distributor" label="Distribuidor" value={filters.distributor} />
@@ -123,7 +123,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
           <Filter name="from" label="Desde (UTC)" value={filters.from} type="datetime-local" />
           <Filter name="to" label="Hasta (UTC)" value={filters.to} type="datetime-local" />
           <label className="grid gap-1.5 text-xs font-bold text-slate-300">
-            Carrier
+            Transporte
             <select name="carrier" defaultValue={filters.carrier} className="min-h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm text-white">
               <option value="">Todos</option>
               <option value="ntag424_dna">NTAG 424 DNA</option>
@@ -168,7 +168,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
       {!confirmedPayload ? (
         <EnterpriseOpsState
           variant="error"
-          title="Risk Analytics no está disponible"
+          title="Riesgo no está disponible"
           description={`El upstream no confirmó un dataset válido (${reason || (status ? `HTTP ${status}` : "sin conexión")}). No se muestran ceros falsos.`}
           checklist={["Confirmar reports.export, events.read_sensitive y scope del tenant.", "Aplicar la migración enterprise 0096 en el entorno destino.", "Reintentar sin ampliar permisos desde el navegador."]}
           action={<Link href="/risk-analytics" className="rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-white">Reintentar</Link>}

@@ -30,9 +30,11 @@ test("CRM uses a tenant-scoped event stream without browser polling", () => {
 
 test("demo access is unmistakably isolated from a real tenant session", () => {
   assert.match(login, /data-testid="login-real-tenant-entry"/);
-  assert.match(login, /Consultar TAP físicos y actividad reportada/);
-  assert.match(login, /No muestra lecturas NFC físicas/);
-  assert.match(login, /Abrir demo simulada/);
+  assert.match(login, /Consultá tus TAP físicos, productos y CRM con la cuenta que te asignó tu empresa/);
+  assert.match(login, /No muestra tus TAP físicos ni datos de tu empresa/);
+  assert.match(login, /Abrir demo interactiva/);
+  assert.match(login, /Los TAP físicos de Bodega Balmec se consultan con una cuenta asignada a esa empresa, no desde la demo interactiva/);
+  assert.match(login, /Sin cuenta · Datos ilustrativos/);
   assert.match(shell, /data-testid="dashboard-demo-session-warning"/);
   assert.match(shell, /Sandbox ilustrativo: no muestra taps físicos\./);
   assert.match(shell, /Cambiar a cuenta piloto/);
@@ -45,6 +47,6 @@ test("demo access is unmistakably isolated from a real tenant session", () => {
 test("fallback streams rotate before the platform timeout and the map expression uses one zoom operator", () => {
   assert.match(fallbackStream, /lifetime = setTimeout\(close, 55_000\)/);
   assert.match(fallbackStream, /enqueue\("retry: 3000/);
-  const radiusBlock = map.match(/id: "tap-nearby-radius"[\s\S]*?"circle-radius": \[([\s\S]*?)\n\s*\],\n\s*"circle-color"/u)?.[1] || "";
+  const radiusBlock = map.match(/id: "tap-nearby-radius"[\s\S]*?"circle-radius": \[([\s\S]*?)\r?\n\s*\],\r?\n\s*"circle-color"/u)?.[1] || "";
   assert.equal((radiusBlock.match(/"zoom"/g) || []).length, 1);
 });

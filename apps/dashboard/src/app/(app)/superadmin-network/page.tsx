@@ -7,6 +7,7 @@ import { requireDashboardSession } from "../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../lib/admin-page-access";
 import { readDemoDataMetaFromResponse } from "../../../lib/demo-data-mode";
 import { resolveCanonicalTenantRisk } from "../../../lib/tenant-risk";
+import { resolveOpsDestinationAccess } from "../../../lib/ops-destination-access";
 
 type TenantRow = Record<string, unknown>;
 type BatchRow = Record<string, unknown>;
@@ -71,7 +72,7 @@ export default async function SuperadminConsumerNetworkPage() {
   const session = await requireDashboardSession();
   if (session.role !== "super-admin") {
     return (
-      <main className="v3-space-y-6" data-testid="superadmin-network-access-denied">
+      <main className="space-y-6" data-testid="superadmin-network-access-denied">
         <SectionHeading
           eyebrow="Superadmin network"
           title="Acceso global protegido"
@@ -227,7 +228,7 @@ export default async function SuperadminConsumerNetworkPage() {
   ];
 
   return (
-    <main className="v3-space-y-8">
+    <main className="space-y-8">
       <SectionHeading
         eyebrow="Superadmin network"
         title="Consola global para operar tenants, resellers, auditores y clubes"
@@ -249,6 +250,7 @@ export default async function SuperadminConsumerNetworkPage() {
 
       {allSourcesReady ? <OpsCommandCenter
         mode="global"
+        allowedDestinations={resolveOpsDestinationAccess(session)}
         metrics={[
           { label: "Tenants", value: String(scopedTenants.length), detail: "Marcas conectadas a la red", tone: scopedTenants.length ? "good" : "warn" },
           { label: "Tags activos", value: activeTags.toLocaleString("es-AR"), detail: `${totalTags.toLocaleString("es-AR")} tags en inventario`, tone: activeTags > 0 ? "good" : "warn" },
@@ -330,7 +332,7 @@ export default async function SuperadminConsumerNetworkPage() {
             </div>
             <StatusChip label="operativo" tone="good" />
           </div>
-          <div className="mt-4 v3-space-y-3">
+          <div className="mt-4 space-y-3">
             {[
               "1. Recibi la caja de tags y el remito del proveedor.",
               "2. Subi manifest CSV/TXT con UID, lote, SKU, producto y fotos.",

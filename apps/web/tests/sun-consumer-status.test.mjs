@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 
 import { resolveSunConsumerStatus } from "../src/app/sun/sun-consumer-status.ts";
+import { translateSunUiText } from "../src/app/sun/sun-locale.ts";
 
 const base = {
   isDemoPreview: false,
@@ -16,6 +17,42 @@ const base = {
   isSunProfileMismatch: false,
   isSnapshotView: false,
 };
+
+test("demo scenarios show the selected seal without claiming real verification", () => {
+  for (const demoSealState of ["closed", "opened"]) {
+    const status = resolveSunConsumerStatus({ ...base, isDemoPreview: true, demoSealState });
+    assert.equal(status.tone, demoSealState);
+    assert.equal(status.identityLabel, "Simulada");
+    assert.equal(status.sealLabel, demoSealState === "closed" ? "Cerrado (demo)" : "Abierto (demo)");
+    assert.match(status.copy, /sin tap físico.*sin crear evidencia real/);
+    for (const locale of ["en", "pt-BR"]) {
+      const localized = resolveSunConsumerStatus({ ...base, isDemoPreview: true, demoSealState }, value => translateSunUiText(value, locale));
+      for (const field of ["headline", "copy", "sealLabel"]) assert.notEqual(localized[field], status[field]);
+    }
+  }
+  assert.equal(resolveSunConsumerStatus({ ...base, isDemoPreview: true }).tone, "opened");
+});
+
+test("a demo seal hint cannot change a real reading", () => {
+  for (const demoSealState of ["closed", "opened", "invalid"]) {
+    for (const actual of [{ isReplay: true }, { isVerifiedClosedState: true }, { isVerifiedOpenedState: true }, { isInvalidSealState: true }, { isTechnicallyAuthentic: false }, { isQrScan: true }, { availability: "incomplete" }]) {
+      assert.deepEqual(resolveSunConsumerStatus({ ...base, ...actual, demoSealState }), resolveSunConsumerStatus({ ...base, ...actual }));
+    }
+  }
+});
+
+test("invalid demo is a red simulated read without inferring a seal or counterfeit product", () => {
+  const status = resolveSunConsumerStatus({ ...base, isDemoPreview: true, demoSealState: "invalid" });
+  assert.equal(status.tone, "risk");
+  assert.equal(status.headline, "La lectura de muestra no es válida");
+  assert.equal(status.sealLabel, "No informado (demo)");
+  assert.match(status.copy, /sin tap físico.*acciones protegidas permanecen bloqueadas/);
+  assert.doesNotMatch(`${status.headline} ${status.copy}`, /falsificad|sello abierto|sello cerrado/i);
+  for (const locale of ["en", "pt-BR"]) {
+    const localized = resolveSunConsumerStatus({ ...base, isDemoPreview: true, demoSealState: "invalid" }, value => translateSunUiText(value, locale));
+    for (const field of ["label", "headline", "copy", "identityLabel", "sealLabel"]) assert.notEqual(localized[field], status[field]);
+  }
+});
 
 test("a verified closed tag is green and never becomes a security alert", () => {
   const status = resolveSunConsumerStatus({ ...base, isVerifiedClosedState: true });

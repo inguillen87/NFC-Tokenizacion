@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Card, Badge, Button, SectionHeading } from "@product/ui";
 import { 
   AlertTriangle,
@@ -38,6 +39,19 @@ import {
   type CampaignMeasurement,
 } from "./loyalty-campaign-truth";
 import { buildLoyaltyAdminUrl } from "./loyalty-campaign-scope";
+import {
+  CampaignAudienceIdentity,
+  CampaignConsentAudiencePanel,
+  campaignAudienceRequestKey,
+  campaignAudienceRowKey,
+  loadCampaignConsentAudience,
+  type AudienceMember,
+  type CampaignAudienceChannel,
+  type CampaignAudienceRequest,
+  type CampaignConsentAudience,
+} from "./loyalty-campaign-audience";
+import { campaignDraftContent, campaignDraftErrorCopy, CampaignDraftError, type CampaignDraft } from "./loyalty-campaign-drafts";
+import { CampaignDraftListPanel, CampaignDraftSaveFeedback, useCampaignDraftWorkspace } from "./loyalty-campaign-draft-workspace";
 
 // Types
 interface Campaign {
@@ -81,28 +95,6 @@ interface ImprovementApplied {
   to: string;
 }
 
-interface AudienceMember {
-  consumer_id: string;
-  display_name?: string | null;
-  email_masked?: string | null;
-  phone_masked?: string | null;
-  city?: string | null;
-  country?: string | null;
-  tenant_slug?: string | null;
-  status?: string | null;
-  points_balance?: number | string | null;
-  lifetime_points?: number | string | null;
-  tap_count?: number | string | null;
-  valid_taps?: number | string | null;
-  risk_taps?: number | string | null;
-  saved_products?: number | string | null;
-  last_product?: string | null;
-  marketing_opt_in?: boolean | null;
-  whatsapp_opt_in?: boolean | null;
-  segment?: string | null;
-  last_tap_at?: string | null;
-}
-
 interface TriviaInsight {
   summary: {
     attempts: number;
@@ -125,7 +117,6 @@ interface CampaignTemplate {
   category: "MARKETING" | "UTILITY" | "LOYALTY";
   segment: string;
   offer: string;
-  modeledOutcome: string;
   body: string;
   requirements: string[];
 }
@@ -158,6 +149,7 @@ interface RedemptionValidation {
 type LoyaltyCampaignsClientProps = {
   tenantScope: string;
   allowDemoData: boolean;
+  canWriteDrafts?: boolean;
 };
 
 const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
@@ -168,7 +160,6 @@ const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     category: "MARKETING",
     segment: "Perfiles demo con ciudad declarada cerca de Mendoza",
     offer: "2x1 en copa de bienvenida + upgrade de visita",
-    modeledOutcome: "Escenario modelado: +14% visitas al portal",
     body:
       "Hola {{name}}, vimos una lectura NFC registrada en {{city}} para {{product}}. {{brand}} te reserva {{offer}} por 48h. Toca Quiero y nexID emite tu código de canje con respaldo por WhatsApp y email si lo tenés cargado. Stop para salir.",
     requirements: ["phone_verified", "whatsapp_opt_in", "city_match"],
@@ -180,7 +171,6 @@ const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     category: "UTILITY",
     segment: "Primer tap validado",
     offer: "club digital con puntos iniciales",
-    modeledOutcome: "Escenario modelado: +22% registros completados",
     body:
       "Hola {{name}}, la lectura NFC de {{product}} fue aceptada según la política de {{brand}}. Ya tenés {{points}} puntos y podés guardar el pasaporte, solicitar beneficios y recibir novedades. La lectura no certifica por sí sola el contenido físico ni el origen. Stop para salir.",
     requirements: ["tap_valid", "consumer_session"],
@@ -192,7 +182,6 @@ const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     category: "UTILITY",
     segment: "Usuarios con señales de riesgo",
     offer: "validación asistida y beneficio compensatorio",
-    modeledOutcome: "Escenario modelado: -18% abandono post-alerta",
     body:
       "Hola {{name}}, detectamos una lectura NFC que requiere revisión para {{product}}. El equipo de {{brand}} puede revisar el mensaje y la política aplicable antes de activar un beneficio desde tu Pasaporte nexID. Stop para salir.",
     requirements: ["risk_case", "support_ready"],
@@ -204,7 +193,6 @@ const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     category: "LOYALTY",
     segment: "Clientes con 2+ taps o puntos",
     offer: "bonus de 300 puntos + badge Vendimia Insider",
-    modeledOutcome: "Escenario modelado: +9% recompra; no medida",
     body:
       "Hola {{name}}, por tus lecturas NFC registradas en {{city}} desbloqueaste el reto Vendimia Insider. Lee otra etiqueta de {{brand}} esta semana y gana {{offer}} según las bases del portal nexID. Stop para salir.",
     requirements: ["loyalty_member", "marketing_opt_in"],
@@ -299,14 +287,14 @@ function firstName(name: string | null | undefined) {
 }
 
 function renderTemplateBody(template: CampaignTemplate, member: AudienceMember | undefined) {
-  const selected: AudienceMember = member || { consumer_id: "unselected" };
+  const selected: AudienceMember = member || {};
   const replacements: Record<string, string> = {
-    name: firstName(selected.display_name),
-    city: selected.city || "tu ciudad",
-    product: selected.last_product || "tu producto registrado",
-    brand: selected.tenant_slug === "demobodega" ? "Bodega Balmec" : selected.tenant_slug || "tu marca",
+    name: selected.display_name ? firstName(selected.display_name) : "{{name}}",
+    city: selected.city || "{{city}}",
+    product: selected.last_product || "{{product}}",
+    brand: selected.tenant_slug === "demobodega" ? "Bodega Balmec" : selected.tenant_slug || "{{brand}}",
     offer: template.offer,
-    points: String(asNumber(selected.points_balance)),
+    points: selected.points_balance == null ? "{{points}}" : String(asNumber(selected.points_balance)),
   };
   return template.body.replace(/\{\{(name|city|product|brand|offer|points)\}\}/g, (_, key: string) => replacements[key] || "");
 }
@@ -337,44 +325,63 @@ const INITIAL_CAMPAIGNS: Campaign[] = [
   }
 ];
 
-export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: LoyaltyCampaignsClientProps) {
+export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, canWriteDrafts = false }: LoyaltyCampaignsClientProps) {
   const [activeTab, setActiveTab] = useState<"campaigns" | "ai-optimizer">("campaigns");
   const [campaigns, setCampaigns] = useState<Campaign[]>(() => allowDemoData ? INITIAL_CAMPAIGNS : []);
   
   // Draft / AI Optimizer states
   const [draftTitle, setDraftTitle] = useState("");
   const [draftText, setDraftText] = useState("");
+  const [draftChannel, setDraftChannel] = useState<CampaignAudienceChannel>("whatsapp");
+  const [draftFormError, setDraftFormError] = useState<CampaignDraftError | null>(null);
+  const draftWorkspace = useCampaignDraftWorkspace({ tenant: tenantScope, enabled: !allowDemoData, canWrite: canWriteDrafts });
   const [optimizedText, setOptimizedText] = useState("");
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [showOptimizedResult, setShowOptimizedResult] = useState(false);
+  const editorValue = { id: draftWorkspace.selected?.id || "new", title: draftTitle, message: showOptimizedResult ? optimizedText : draftText, channel: draftChannel };
+  const editorValueRef = useRef(editorValue);
+  editorValueRef.current = editorValue;
+  const draftDirty = draftWorkspace.selected
+    ? draftWorkspace.selected.title !== editorValue.title.trim() || draftWorkspace.selected.message !== editorValue.message.trim() || draftWorkspace.selected.channel !== draftChannel
+    : Boolean(editorValue.title.trim() || editorValue.message.trim());
+  useEffect(() => {
+    if (!draftDirty && !draftWorkspace.write.pending && !draftWorkspace.hasUnresolved) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    const confirmLinkExit = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const destination = new URL(link.href, window.location.href);
+      if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      if (!window.confirm("Hay texto sin guardar o un guardado sin confirmar. ¿Querés salir de esta página? El texto no guardado y la clave de reintento de esta sesión se perderán.")) {
+        event.preventDefault(); event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    document.addEventListener("click", confirmLinkExit, true);
+    return () => { window.removeEventListener("beforeunload", warnBeforeLeaving); document.removeEventListener("click", confirmLinkExit, true); };
+  }, [draftDirty, draftWorkspace.write.pending, draftWorkspace.hasUnresolved]);
   const [selectedTone, setSelectedTone] = useState<"sommelier" | "vip-club" | "modern-web3">("sommelier");
   const [appliedImprovements, setAppliedImprovements] = useState<ImprovementApplied[]>([]);
-  const [selectedModel, setSelectedModel] = useState("Qwen/Qwen2.5-7B-Instruct");
   const [optimizerMode, setOptimizerMode] = useState<LoyaltyOptimizerMode>("idle");
   const [serverAiConfigured, setServerAiConfigured] = useState<boolean | null>(null);
+  const [serverAiUnavailable, setServerAiUnavailable] = useState(false);
   const [serverAiModel, setServerAiModel] = useState("");
   const [lastOptimizerModel, setLastOptimizerModel] = useState("");
   const [lastOptimizerProvider, setLastOptimizerProvider] = useState("");
+  const optimizerGeneration = useRef(0);
+  const optimizerRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    optimizerGeneration.current += 1;
+    optimizerRequest.current?.abort();
+    setIsOptimizing(false);
+    return () => { optimizerGeneration.current += 1; optimizerRequest.current?.abort(); };
+  }, [draftWorkspace.selected?.id, draftTitle, draftText, draftChannel, selectedTone]);
 
-  // Custom Hugging Face Token state loaded from localStorage
-  const [hfTokenInput, setHfTokenInput] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("hf_api_token") || "";
-    }
-    return "";
-  });
-
-  const handleSaveToken = (val: string) => {
-    const cleanValue = val.trim();
-    setHfTokenInput(cleanValue);
-    if (typeof window !== "undefined") {
-      if (cleanValue) {
-        localStorage.setItem("hf_api_token", cleanValue);
-      } else {
-        localStorage.removeItem("hf_api_token");
-      }
-    }
-  };
+  useEffect(() => {
+    // Retire only this editor's obsolete key, without reading or transmitting its value.
+    try { window.localStorage.removeItem("hf_api_token"); } catch { /* Storage may be disabled. */ }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -382,11 +389,12 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
       try {
         const response = await fetch("/api/cognitive-ai", { cache: "no-store" });
         const payload = await response.json().catch(() => null);
+        if (!response.ok || payload?.ok !== true || typeof payload?.configured !== "boolean") throw new Error("ai_status_unavailable");
         if (cancelled) return;
-        setServerAiConfigured(Boolean(payload?.configured));
+        setServerAiConfigured(payload.configured);
         setServerAiModel(String(payload?.defaultModel || ""));
       } catch {
-        if (!cancelled) setServerAiConfigured(false);
+        if (!cancelled) setServerAiUnavailable(true);
       }
     }
     void loadAiStatus();
@@ -418,9 +426,13 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
   ]);
   const [chatInput, setChatInput] = useState("");
   const [isBotTyping, setIsBotTyping] = useState(false);
-  const [audienceMembers, setAudienceMembers] = useState<AudienceMember[]>([]);
-  const [audienceLoading, setAudienceLoading] = useState(Boolean(tenantScope));
-  const [audienceError, setAudienceError] = useState<string | null>(null);
+  const [audienceChannel, setAudienceChannel] = useState<CampaignAudienceChannel>("whatsapp");
+  const [audienceRefresh, setAudienceRefresh] = useState(0);
+  const audienceRequest = useMemo<CampaignAudienceRequest>(() => ({ tenant: tenantScope, channel: audienceChannel, purpose: "marketing" }), [tenantScope, audienceChannel]);
+  const audienceKey = campaignAudienceRequestKey(audienceRequest);
+  const [audienceState, setAudienceState] = useState<{
+    key: string; loading: boolean; error: string | null; result: CampaignConsentAudience | null;
+  }>(() => ({ key: audienceKey, loading: Boolean(tenantScope), error: tenantScope ? null : "tenant_scope_required", result: null }));
   const [triviaInsight, setTriviaInsight] = useState<TriviaInsight>(EMPTY_TRIVIA);
   const [triviaLoading, setTriviaLoading] = useState(Boolean(tenantScope));
   const [triviaError, setTriviaError] = useState<string | null>(null);
@@ -437,9 +449,13 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
   const [voucherChecking, setVoucherChecking] = useState(false);
   const [voucherResult, setVoucherResult] = useState<RedemptionValidation | null>(null);
 
-  const audienceUsesDemo = allowDemoData && Boolean(audienceError);
-  const audience = audienceUsesDemo ? DEMO_AUDIENCE : audienceMembers;
-  const audienceAvailable = audienceUsesDemo || (!audienceLoading && !audienceError);
+  // Demonstration profiles never enter the consent audience or become real recipients.
+  const audienceDataIsDemo = allowDemoData;
+  const audience = audienceDataIsDemo ? DEMO_AUDIENCE : [];
+  const audienceContextMatches = audienceState.key === audienceKey;
+  const audienceLoading = !allowDemoData && (!audienceContextMatches || audienceState.loading);
+  const audienceError = audienceContextMatches ? audienceState.error : null;
+  const confirmedAudience = audienceContextMatches ? audienceState.result : null;
   const selectedTemplate = CAMPAIGN_TEMPLATES.find((item) => item.id === selectedTemplateId) || CAMPAIGN_TEMPLATES[0];
   const triviaMeasurement = describeTriviaSummary(triviaInsight.summary);
   const triviaHasMeasurements = triviaMeasurement.hasMeasurements;
@@ -472,102 +488,29 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
     const taps = audience.reduce((sum, member) => sum + asNumber(member.tap_count), 0);
     return { total, withPhone, whatsappOptIn, mendoza, taps };
   }, [audience]);
-  const flowReadiness = useMemo(() => {
-    const selectedProfiles = filteredAudience.length;
-    const optInProfiles = filteredAudience.filter((member) => member.whatsapp_opt_in || member.marketing_opt_in).length;
-    const score =
-      (audienceKpis.taps > 0 ? 20 : 0) +
-      (selectedProfiles > 0 ? 20 : 0) +
-      (optInProfiles > 0 ? 20 : 0) +
-      (selectedTemplate ? 20 : 0) +
-      (twilioOptInConfirmed ? 20 : 0);
-    return {
-      score,
-      selectedProfiles,
-      optInProfiles,
-      steps: [
-        {
-          label: "Lecturas NFC registradas",
-          value: `${audienceKpis.taps.toLocaleString("es-AR")} lecturas`,
-          detail: "Mensajes NFC asociados por backend y sujetos a la politica del tenant.",
-          ready: audienceKpis.taps > 0,
-          Icon: Gauge,
-        },
-        {
-          label: "Segmento CRM",
-          value: `${selectedProfiles.toLocaleString("es-AR")} perfiles`,
-          detail: selectedCity === "all" ? "Todos los perfiles accionables." : `Filtrado por ${selectedCity}.`,
-          ready: selectedProfiles > 0,
-          Icon: Layers,
-        },
-        {
-          label: "Consentimiento",
-          value: `${optInProfiles.toLocaleString("es-AR")} opt-in`,
-          detail: "WhatsApp o marketing habilitado antes de enviar.",
-          ready: optInProfiles > 0,
-          Icon: ShieldCheck,
-        },
-        {
-          label: "Plantilla demo",
-          value: selectedTemplate.name,
-          detail: `${selectedTemplate.offer}. Hipotesis no medida.`,
-          ready: Boolean(selectedTemplate),
-          Icon: MessageSquare,
-        },
-        {
-          label: "Canje staff",
-          value: voucherResult?.redemption?.status || "lookup/redeem",
-          detail: "Código, sello y teléfono validables desde el CRM.",
-          ready: Boolean(voucherResult?.ok),
-          Icon: BookmarkCheck,
-        },
-      ],
-    };
-  }, [audienceKpis.taps, filteredAudience, selectedCity, selectedTemplate, twilioOptInConfirmed, voucherResult]);
-
   useEffect(() => {
+    if (allowDemoData) return;
     let cancelled = false;
+    const controller = new AbortController();
     async function loadAudience() {
-      const endpoint = buildLoyaltyAdminUrl("consumer-network/members", tenantScope);
-      if (!endpoint) {
-        setAudienceMembers([]);
-        setAudienceError("tenant_scope_required");
-        setAudienceLoading(false);
-        return;
-      }
-      setAudienceMembers([]);
-      setSelectedCity("all");
-      setAudienceLoading(true);
-      setAudienceError(null);
+      setAudienceState({ key: audienceKey, loading: true, error: null, result: null });
       try {
-        const response = await fetch(endpoint, { cache: "no-store" });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || !Array.isArray(payload?.items)) {
-          throw new Error(payload?.reason || payload?.error || "audience_unavailable");
-        }
-        if (String(payload?.tenant || "").trim().toLowerCase() !== tenantScope) {
-          throw new Error("tenant_scope_mismatch");
-        }
-        if (payload.items.some((item: AudienceMember) => String(item?.tenant_slug || "").trim().toLowerCase() !== tenantScope)) {
-          throw new Error("tenant_scope_mismatch");
-        }
+        const result = await loadCampaignConsentAudience(audienceRequest, { signal: controller.signal });
         if (!cancelled) {
-          setAudienceMembers(payload.items as AudienceMember[]);
+          setAudienceState({ key: audienceKey, loading: false, error: null, result });
         }
       } catch (error) {
         if (!cancelled) {
-          setAudienceMembers([]);
-          setAudienceError(error instanceof Error ? error.message : "audience_unavailable");
+          setAudienceState({ key: audienceKey, loading: false, error: error instanceof Error ? error.message : "campaign_audience_unavailable", result: null });
         }
-      } finally {
-        if (!cancelled) setAudienceLoading(false);
       }
     }
-    loadAudience();
+    void loadAudience();
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [tenantScope]);
+  }, [allowDemoData, audienceKey, audienceRequest, audienceRefresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -837,6 +780,12 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
   // Re-writer premium (Sommelier translator using Hugging Face + Local Fallback)
   async function handleOptimizeText() {
     if (!draftText.trim()) return;
+    const generation = ++optimizerGeneration.current;
+    const initialEditor = JSON.stringify(editorValueRef.current);
+    const isCurrentEditor = () => generation === optimizerGeneration.current && initialEditor === JSON.stringify(editorValueRef.current);
+    const controller = new AbortController();
+    optimizerRequest.current?.abort();
+    optimizerRequest.current = controller;
     setIsOptimizing(true);
     setOptimizerMode("idle");
     setLastOptimizerProvider("");
@@ -845,12 +794,11 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
     try {
       const response = await fetch("/api/cognitive-ai", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           text: draftText, 
           tone: selectedTone,
-          customToken: hfTokenInput || undefined,
-          model: selectedModel
         }),
       });
 
@@ -859,6 +807,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
       }
 
       const data = await response.json();
+      if (!isCurrentEditor()) return;
       if (!data.optimizedText) {
         throw new Error("No text returned from API");
       }
@@ -883,10 +832,12 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
       setShowOptimizedResult(true);
       setIsOptimizing(false);
     } catch (err) {
+      if (!isCurrentEditor()) return;
       console.warn("Hugging Face API failed or not configured, using premium local heuristics fallback:", err);
       
       // Local Heuristic Fallback
       setTimeout(() => {
+        if (!isCurrentEditor()) return;
         const replacements = TONE_DICTIONARIES[selectedTone];
         const foundImprovements: ImprovementApplied[] = [];
 
@@ -942,10 +893,63 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
     }
   }
 
-  // Create Campaign from current draft
-  function handleCreateCampaign() {
+  function applySavedDraft(draft: CampaignDraft) {
+    if (!draftWorkspace.select(draft)) return;
+    optimizerGeneration.current += 1;
+    optimizerRequest.current?.abort();
+    setDraftTitle(draft.title);
+    setDraftText(draft.message);
+    setDraftChannel(draft.channel);
+    setOptimizedText("");
+    setShowOptimizedResult(false);
+    setAppliedImprovements([]);
+    setOptimizerMode("idle");
+    setDraftFormError(null);
+    setActiveTab("ai-optimizer");
+  }
+
+  async function handleOpenDraft(draft: CampaignDraft) {
+    if (draftDirty && !window.confirm("Hay cambios sin guardar en el editor. ¿Querés reemplazarlos por este borrador?")) return;
+    const before = JSON.stringify(editorValueRef.current);
+    const current = await draftWorkspace.readDraft(draft.id);
+    // A late read never discards text typed while it was in flight.
+    if (current && before === JSON.stringify(editorValueRef.current)) applySavedDraft(current);
+  }
+
+  function handleNewDraft() {
+    if (draftWorkspace.hasUnresolved || draftWorkspace.write.pending || draftWorkspace.reading) return;
+    if (draftDirty && !window.confirm("Hay cambios sin guardar. ¿Querés descartarlos y empezar otro borrador?")) return;
+    if (!draftWorkspace.select(null)) return;
+    optimizerGeneration.current += 1;
+    optimizerRequest.current?.abort();
+    setDraftTitle("");
+    setDraftText("");
+    setOptimizedText("");
+    setShowOptimizedResult(false);
+    setAppliedImprovements([]);
+    setDraftChannel(audienceChannel);
+    setOptimizerMode("idle");
+    setLastOptimizerProvider("");
+    setLastOptimizerModel("");
+    setDraftFormError(null);
+    setActiveTab("ai-optimizer");
+  }
+
+  async function handleCreateCampaign() {
     const textToUse = showOptimizedResult ? optimizedText : draftText;
     if (!textToUse.trim()) return;
+    if (!allowDemoData) {
+      if (!canWriteDrafts || draftWorkspace.write.pending) return;
+      setDraftFormError(null);
+      try {
+        const content = campaignDraftContent(draftTitle, textToUse, draftChannel);
+        await draftWorkspace.save(content);
+      } catch (error) {
+        setDraftFormError(error instanceof CampaignDraftError ? error : new CampaignDraftError("campaign_drafts_unavailable"));
+      }
+      // Server errors, conflicts and acknowledgements preserve the editor text.
+      return;
+    }
 
     const newCampaign: Campaign = {
       id: Date.now().toString(),
@@ -1132,8 +1136,8 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
     provider: lastOptimizerProvider,
     model: lastOptimizerModel,
     requestPending: isOptimizing,
-    customTokenPresent: Boolean(hfTokenInput),
     serverConfigured: serverAiConfigured,
+    serverUnavailable: serverAiUnavailable,
     serverModel: serverAiModel,
   });
   const optimizerModeLabel = aiProvenance.tabBadge;
@@ -1147,13 +1151,14 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
 
   return (
     <div
-      className="v3-space-y-8 pb-12"
+      className="space-y-8 pb-12"
       data-tenant-scope={tenantScope || "unavailable"}
       data-demo-data-allowed={String(allowDemoData)}
     >
+      {!allowDemoData&&<Link prefetch={false} href={"/campaigns/review?"+new URLSearchParams(tenantScope?{tenant:tenantScope}:{})} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/40 bg-cyan-950 px-5 py-3 text-sm font-bold text-cyan-100">Revisión, audiencia y presupuesto →</Link>}
       <SectionHeading 
-        eyebrow="IA Comercial" 
-        title="Clientes & campañas" 
+        eyebrow="Clientes y campañas" 
+        title="Campañas por señal" 
         description="Fidelizá a tus consumidores con campañas asistidas, reglas comerciales y un optimizador cuya procedencia se informa en cada resultado."
       />
       <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 shadow-[0_0_30px_rgba(6,182,212,0.06)]">
@@ -1161,44 +1166,47 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
           <div>
             <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">
               <MessageCircle className="h-4 w-4" />
-              {audienceUsesDemo
+              {audienceDataIsDemo
                 ? "Audiencia demo modelada"
+                : audienceLoading
+                  ? "Consultando audiencia"
                 : audienceError
                   ? "Audiencia no disponible"
-                  : "Audiencia CRM reportada"}
+                  : "Consulta de audiencia autorizada"}
             </div>
-            <h2 className="mt-1 text-xl font-black text-white">Segmentos, beneficios y WhatsApp</h2>
+            <h2 className="mt-1 text-xl font-black text-white">Audiencia y preparación de campañas</h2>
             <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
-              De mensaje NFC registrado a relación comercial: perfil, ciudad declarada o reportada, producto asociado, consentimiento, plantilla y envío controlado.
+              Consultá consentimientos por canal y prepará el contenido. {allowDemoData ? "Los borradores demo son locales y no escriben en el servidor." : "Los borradores se guardan por tenant con control de versión."} Guardar no aprueba ni envía una campaña.
             </p>
           </div>
           <div className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
             <ShieldCheck className="h-4 w-4" />
             {audienceLoading
               ? "Cargando audiencia"
-              : audienceUsesDemo
+              : audienceDataIsDemo
                 ? "Datos demo · no son audiencia real"
                 : audienceError
                   ? "Fuente no disponible"
-                  : "Datos CRM reportados"}
+                  : "Consulta protegida · sin envío"}
           </div>
         </div>
 
-        {audienceError && !audienceUsesDemo ? (
-          <div
-            role="status"
-            data-testid="loyalty-audience-unavailable"
-            className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[0.07] px-4 py-3 text-xs leading-5 text-amber-100"
-          >
-            La fuente CRM no pudo confirmar la audiencia para {tenantScope ? `tenant:${tenantScope}` : "un tenant autorizado"}.
-            No se muestran perfiles demo ni se interpreta la falla como cero clientes. Motivo: <span className="font-mono">{audienceError}</span>.
-          </div>
+        {!audienceDataIsDemo ? (
+          <CampaignConsentAudiencePanel
+            key={audienceKey}
+            audience={confirmedAudience}
+            request={audienceRequest}
+            loading={audienceLoading}
+            error={audienceError}
+            onChannelChange={setAudienceChannel}
+            onRefresh={() => setAudienceRefresh((value) => value + 1)}
+          />
         ) : null}
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {audienceDataIsDemo ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {[
             { label: "Clientes registrados", value: audienceKpis.total, hint: "con perfil CRM", icon: Phone, color: "text-cyan-300" },
-            { label: "Con teléfono", value: audienceKpis.withPhone, hint: "listos para canal", icon: MessageCircle, color: "text-sky-300" },
+            { label: "Con teléfono demo", value: audienceKpis.withPhone, hint: "no habilita envíos", icon: MessageCircle, color: "text-sky-300" },
             { label: "WhatsApp opt-in", value: audienceKpis.whatsappOptIn, hint: "consentidos", icon: ShieldCheck, color: "text-emerald-300" },
             { label: "Mendoza", value: audienceKpis.mendoza, hint: "cercanía bodega", icon: MapPin, color: "text-amber-300" },
             { label: "Lecturas acumuladas", value: audienceKpis.taps, hint: "señal comercial", icon: Gauge, color: "text-purple-300" },
@@ -1208,59 +1216,47 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">{item.label}</span>
                 <item.icon className={`h-4 w-4 ${item.color}`} />
               </div>
-              <div className="mt-2 text-2xl font-black text-white">{audienceAvailable ? item.value.toLocaleString("es-AR") : "—"}</div>
+              <div className="mt-2 text-2xl font-black text-white">{item.value.toLocaleString("es-AR")}</div>
               <div className="mt-1 text-[10px] text-slate-500">{item.hint}</div>
             </div>
           ))}
-        </div>
+        </div> : null}
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-cyan-400/20 bg-[radial-gradient(circle_at_12%_0%,rgba(34,211,238,.16),transparent_36%),linear-gradient(135deg,rgba(2,6,23,.92),rgba(8,47,73,.36))] p-4">
+        <div className="loyalty-campaign-circuit-panel mt-4 overflow-hidden rounded-2xl border border-cyan-400/20 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200">
                 <Sparkles className="h-4 w-4" />
-                Flujo comercial
+                Estado del circuito
               </div>
-              <h3 className="mt-1 text-sm font-black text-white">Circuito post-tap listo para mostrar</h3>
+              <h3 className="mt-1 text-sm font-black text-white">Qué podés hacer hoy</h3>
               <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-400">
-                De la lectura NFC al beneficio canjeable: segmento, consentimiento, plantilla, WhatsApp/email y validación staff en un solo recorrido.
+                Guardamos sólo texto, canal y finalidad: ningún contacto ni conteo de audiencia. La audiencia consultada es una referencia actual, no un listado de envío guardado.
               </p>
             </div>
-            <div className="min-w-[150px] rounded-2xl border border-cyan-300/20 bg-slate-950/60 p-3 text-right">
-              <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Readiness de configuracion</div>
-              <div className="mt-1 text-3xl font-black text-cyan-100">{audienceAvailable ? `${flowReadiness.score}%` : "—"}</div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800">
-                <div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-emerald-300 transition-all" style={{ width: audienceAvailable ? `${flowReadiness.score}%` : "0%" }} />
-              </div>
-            </div>
           </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-5">
-            {flowReadiness.steps.map((step, index) => (
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {[
+              { label: "Audiencia", value: audienceDataIsDemo ? "Ejemplos demo" : audienceLoading ? "Consultando" : audienceError ? "No disponible" : "Consulta protegida", detail: "Consentimiento por canal y finalidad. No crea destinatarios desde UIDs.", Icon: ShieldCheck },
+              { label: "Borrador", value: allowDemoData ? "Demo local" : "Guardado por versión", detail: allowDemoData ? "La simulación se pierde al recargar; nunca escribe borradores reales." : "Título, mensaje, canal y finalidad. Recuperá la versión guardada al volver a abrir la página.", Icon: FileText },
+              { label: "Aprobación y envío", value: "Pendiente de conexión", detail: "Todavía no hay revisión persistida ni envío de campañas desde esta lista.", Icon: MessageSquare },
+            ].map((step) => (
               <div key={step.label} className="relative rounded-2xl border border-white/10 bg-slate-950/55 p-3">
-                {index < flowReadiness.steps.length - 1 ? (
-                  <div className="absolute -right-2 top-1/2 hidden h-px w-4 bg-cyan-300/30 md:block" />
-                ) : null}
-                <div className="flex items-start justify-between gap-2">
-                  <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                    step.ready ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" : "border-slate-600/50 bg-slate-900 text-slate-500"
-                  }`}>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200">
                     <step.Icon className="h-4 w-4" />
-                  </div>
-                  <span className={`rounded-full px-2 py-1 text-[9px] font-black uppercase ${
-                    step.ready ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-800 text-slate-500"
-                  }`}>
-                    {step.ready ? "ready" : "pendiente"}
-                  </span>
                 </div>
                 <div className="mt-3 text-[10px] font-black uppercase tracking-[0.15em] text-slate-500">{step.label}</div>
                 <div className="mt-1 line-clamp-1 text-sm font-black text-white">{step.value}</div>
-                <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-400">{step.detail}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.detail}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-violet-400/20 bg-[radial-gradient(circle_at_0%_0%,rgba(168,85,247,.16),transparent_38%),linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.52))] p-4">
+        <details className="mt-4 rounded-2xl border border-white/10 p-3">
+          <summary className="min-h-11 cursor-pointer px-1 py-3 text-sm font-semibold text-slate-200">Herramientas de prueba y canje</summary>
+          <p className="px-1 text-xs leading-relaxed text-slate-400">Plantillas de ejemplo, trivia, prueba manual de WhatsApp y canjes. Son funciones separadas de los borradores guardados; no envían campañas a la audiencia consultada.</p>
+        <div className="loyalty-campaign-trivia-panel mt-4 overflow-hidden rounded-2xl border border-violet-400/20 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-violet-200">
@@ -1323,7 +1319,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   {triviaGuideEnabled ? `Guía demo · ${visibleTriviaQuestions.length}` : `${visibleTriviaQuestions.length} señales`}
                 </span>
               </div>
-              <div className="v3-space-y-2">
+              <div className="space-y-2">
                 {visibleTriviaQuestions.slice(0, 4).map((question, index) => (
                   <div key={`${question.prompt}-${index}`} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -1359,14 +1355,14 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 </div>
                 <MapPin className="h-5 w-5 text-violet-200" />
               </div>
-              <div className="v3-space-y-2">
+              <div className="space-y-2">
                 {measuredTriviaCities.slice(0, 4).map((city) => (
                   <button
                     key={city.city}
                     type="button"
-                    title={`Usar ${city.city} como segmento de campaña`}
+                    title={`Preparar un borrador basado en el resumen de trivia de ${city.city}; no selecciona destinatarios`}
                     onClick={() => {
-                      setSelectedCity(city.city === "Sin ciudad" ? "all" : city.city);
+                      if (audienceDataIsDemo) setSelectedCity(city.city === "Sin ciudad" ? "all" : city.city);
                       setDraftTitle(`Trivia ${city.city} - ${city.topProduct || "post tap"}`);
                       setDraftText(`Hola {{name}}, vimos tu tap y tu avance en la trivia de ${city.topProduct || "tu producto"}. Te reservamos un beneficio por 48h para completar la experiencia en ${city.city}.`);
                     }}
@@ -1399,7 +1395,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-black text-white">Plantillas demo para configurar</h3>
-                <p className="text-[11px] text-slate-400">Hipotesis de promos y fidelizacion; uplift, recompra y conversion no estan medidos.</p>
+                <p className="text-[11px] text-slate-400">Ejemplos para configurar y revisar. No describen beneficios activos ni resultados medidos.</p>
               </div>
               <Gift className="h-5 w-5 text-amber-300" />
             </div>
@@ -1428,7 +1424,6 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                       </span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2 text-[10px]">
-                      <span className="rounded-full bg-emerald-400/10 px-2 py-1 font-bold text-emerald-300">{template.modeledOutcome}</span>
                       <span className="rounded-full bg-amber-400/10 px-2 py-1 font-bold text-amber-200">{template.offer}</span>
                     </div>
                   </button>
@@ -1447,27 +1442,27 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Ciudad / segmento
+              {audienceDataIsDemo ? <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Ciudad / ejemplo demo
                 <select
-                  title="Filtra la audiencia por ciudad detectada en las lecturas"
+                  title="Filtra sólo los perfiles ficticios de demostración por ciudad"
                   value={selectedCity}
                   onChange={(event) => setSelectedCity(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-cyan-400"
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
                 >
                   <option value="all">Todas las ciudades</option>
                   {cityOptions.map((city) => (
                     <option key={city} value={city}>{city}</option>
                   ))}
                 </select>
-              </label>
+              </label> : null}
               <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Nombre preview
                 <input
                   title="Nombre que se usa en el saludo del mensaje de prueba"
                   value={sandboxRecipientName}
                   onChange={(event) => setSandboxRecipientName(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-cyan-400"
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
                 />
               </label>
               <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -1476,7 +1471,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   title="Número WhatsApp de prueba con opt-in confirmado"
                   value={twilioRecipient}
                   onChange={(event) => setTwilioRecipient(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-cyan-400"
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
                 />
               </label>
             </div>
@@ -1571,7 +1566,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 placeholder="12345678"
                 value={voucherCode}
                 onChange={(event) => setVoucherCode(event.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-emerald-400"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
               />
             </label>
             <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -1581,7 +1576,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 placeholder="opcional"
                 value={voucherSeal}
                 onChange={(event) => setVoucherSeal(event.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-emerald-400"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
               />
             </label>
             <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -1591,7 +1586,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 placeholder="8608"
                 value={voucherPhoneLast4}
                 onChange={(event) => setVoucherPhoneLast4(event.target.value.replace(/[^\d]/g, "").slice(0, 4))}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-hidden focus:border-emerald-400"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
               />
             </label>
             <div className="flex items-end gap-2">
@@ -1657,10 +1652,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
           )}
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60">
+        {audienceDataIsDemo ? <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <div>
-              <h3 className="text-sm font-black text-white">Usuarios accionables del tenant</h3>
+              <h3 className="text-sm font-black text-white">Perfiles ficticios de demostración</h3>
               <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, opt-in y segmento.</p>
             </div>
             <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-300">
@@ -1668,12 +1663,11 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
             </span>
           </div>
           <div className="grid gap-2 p-3 md:hidden">
-            {filteredAudience.slice(0, 8).map((member) => (
-              <div key={member.consumer_id} className="rounded-2xl border border-white/10 bg-slate-900/45 p-3">
+            {filteredAudience.slice(0, 8).map((member, index) => (
+              <div key={campaignAudienceRowKey(member, index)} className="rounded-2xl border border-white/10 bg-slate-900/45 p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-black text-white">{member.display_name || "Usuario registrado"}</div>
-                    <div className="truncate text-[10px] text-slate-500">{member.email_masked || member.consumer_id.slice(0, 8)}</div>
+                    <CampaignAudienceIdentity member={member} />
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-black uppercase ${
                     member.whatsapp_opt_in
@@ -1731,11 +1725,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 </tr>
               </thead>
               <tbody>
-                {filteredAudience.slice(0, 8).map((member) => (
-                  <tr key={member.consumer_id} className="border-t border-white/5 text-slate-300">
+                {filteredAudience.slice(0, 8).map((member, index) => (
+                  <tr key={campaignAudienceRowKey(member, index)} className="border-t border-white/5 text-slate-300">
                     <td className="px-4 py-3">
-                      <div className="font-bold text-white">{member.display_name || "Usuario registrado"}</div>
-                      <div className="text-[10px] text-slate-500">{member.email_masked || member.consumer_id.slice(0, 8)}</div>
+                      <CampaignAudienceIdentity member={member} />
                     </td>
                     <td className="px-4 py-3">{member.city || "Sin ciudad"}{member.country ? `, ${member.country}` : ""}</td>
                     <td className="px-4 py-3 font-mono text-cyan-200">{member.phone_masked || "no phone"}</td>
@@ -1771,14 +1764,15 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
               </tbody>
             </table>
           </div>
-        </div>
+        </div> : null}
+        </details>
       </section>
 
       {/* Tabs Menu */}
-      <div className="flex border-b border-white/10 mb-6">
+      <div className="flex flex-wrap gap-2 border-b border-white/10 mb-6">
         <button
           type="button"
-          title="Ver campañas activas, resultados y recompensas emitidas"
+          title="Ver los borradores locales de esta sesión y los ejemplos si estás en modo demo"
           onClick={() => setActiveTab("campaigns")}
           className={`pb-3 text-sm font-bold border-b-2 px-4 transition-colors flex items-center gap-2 ${
             activeTab === "campaigns" 
@@ -1787,7 +1781,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
           }`}
         >
           <Layers className="w-4 h-4 text-cyan-400" />
-          Campañas / borradores ({campaigns.length})
+          {allowDemoData ? `Borradores demo locales (${campaigns.length})` : "Borradores guardados"}
         </button>
         <button
           type="button"
@@ -1800,10 +1794,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
           }`}
         >
           <Sparkle className="w-4 h-4 text-purple-400 animate-pulse" />
-          nexID Cognitive AI Engine
+          Editor asistido
           <span
             title={aiProvenance.detail}
-            className={`absolute -top-1.5 -right-2 rounded px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
+            className={`ml-1 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
           >
             {aiProvenance.tabBadge}
           </span>
@@ -1812,12 +1806,17 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         {/* Main Column */}
-        <div className="v3-space-y-6">
-          {activeTab === "campaigns" ? (
+        <div className="space-y-6">
+          {activeTab === "campaigns" && !allowDemoData ? (
+            <div className="space-y-4">
+              <CampaignDraftSaveFeedback workspace={draftWorkspace} dirty={draftDirty} onUseServer={applySavedDraft} />
+              <CampaignDraftListPanel workspace={draftWorkspace} canWrite={canWriteDrafts} onEdit={(draft) => void handleOpenDraft(draft)} onNew={handleNewDraft} />
+            </div>
+          ) : activeTab === "campaigns" ? (
             /* Tab 1: Campaigns List */
-            <div className="v3-space-y-4">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">Listado de Campañas</h2>
+                <h2 className="text-lg font-bold text-white">Borradores de esta sesión</h2>
                 <Button 
                   type="button"
                   title="Abrir el editor IA para crear una nueva campaña"
@@ -1829,6 +1828,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   Abrir optimizador
                 </Button>
               </div>
+              <p className="text-xs leading-relaxed text-slate-400">Estos borradores sólo viven en esta página y se pierden al recargar. No se guardan en el servidor ni habilitan envíos.</p>
 
               {/* Promo Banner to AI Optimizer */}
               <div className="rounded-2xl border border-purple-500/20 bg-gradient-to-r from-purple-500/10 to-transparent p-4 flex items-center justify-between gap-4">
@@ -1862,12 +1862,12 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                       <div className="flex items-center gap-2 mb-2">
                         {camp.status === "RUNNING" && (
                           <span className="inline-flex px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-wider">
-                            {camp.measurement === "demo_model" ? "ACTIVE DEMO" : "ACTIVE"}
+                            {camp.measurement === "demo_model" ? "ACTIVA · DEMO" : "ACTIVA"}
                           </span>
                         )}
                         {camp.status === "DRAFT" && (
                           <span className="inline-flex px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-black uppercase tracking-wider">
-                            DRAFT
+                            {camp.measurement === "demo_model" ? "BORRADOR DEMO" : "BORRADOR LOCAL"}
                           </span>
                         )}
                         <span className={`inline-flex rounded border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
@@ -1891,9 +1891,9 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                     </div>
                   </div>
                   <div className="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400">
-                    <span>Enviado: <strong className="text-white">{camp.sentCount.toLocaleString()}</strong></span>
-                    <span>Clicks: <strong className="text-white">{camp.clicksCount.toLocaleString()}</strong></span>
-                    <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString()}</strong></span>
+                    <span>Enviado: <strong className="text-white">{camp.sentCount.toLocaleString("es-AR")}</strong></span>
+                    <span>Clicks: <strong className="text-white">{camp.clicksCount.toLocaleString("es-AR")}</strong></span>
+                    <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString("es-AR")}</strong></span>
                   </div>
                   {camp.measurement !== "confirmed" ? (
                     <p className="mt-2 text-[10px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas del tenant.</p>
@@ -1907,7 +1907,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   data-testid="loyalty-campaigns-empty"
                   className="rounded-2xl border border-dashed border-white/15 bg-slate-900/35 p-5 text-sm leading-6 text-slate-300"
                 >
-                  No hay campañas confirmadas para este tenant. El optimizador puede crear un borrador local, pero no se presenta como campaña enviada ni como resultado medido.
+                  Todavía no agregaste borradores demo en esta sesión. La simulación no consulta ni escribe borradores reales.
                 </div>
               ) : null}
             </div>
@@ -1915,14 +1915,14 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
             /* Tab 2: AI Optimizer Workspace */
             <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
               {/* Left Side: Text Editor */}
-              <div className="v3-space-y-4">
-                <div className="v3-space-y-1">
+              <div className="space-y-4">
+                <div className="space-y-1">
                   <h3 className="text-sm font-bold text-white">Redacción de Campaña</h3>
-                  <p className="text-xs text-slate-400">Escribí tu propuesta comercial y revisá scores estimados, reglas aplicadas y procedencia de la reescritura.</p>
+                  <p className="text-xs text-slate-400">{allowDemoData ? "Simulación local; no se guarda en el servidor." : draftWorkspace.selected ? `Borrador ${draftWorkspace.selected.status === "archived" ? "archivado" : "guardado"} · versión ${draftWorkspace.selected.revision}.` : "Nuevo borrador; guardalo para recuperarlo al recargar."} La revisión y la simulación se realizan desde «Revisar y simular». No hay envío automático.</p>
                 </div>
 
                 {/* AI provider settings */}
-                <div className="rounded-xl border border-purple-500/20 bg-purple-950/5 p-4 v3-space-y-2.5">
+                <div className="rounded-xl border border-purple-500/20 bg-purple-950/5 p-4 space-y-2.5">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] font-black text-white uppercase tracking-wider flex items-center gap-1.5">
                       Motor IA de campañas
@@ -1935,67 +1935,36 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-400 leading-normal">
-                    El editor usa el proveedor configurado en el servidor y, solo para pruebas, permite un token local opcional.
-                    Sin proveedor activo, no llama modelos externos: usa fallback seguro y scores estimados de copy.
+                    La credencial y el modelo se administran en el servidor; este editor no recibe ni guarda claves.
+                    Configurado no significa ejecutado. Cada resultado informa si respondió un proveedor o si se usaron reglas de respaldo.
                   </p>
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      title="Override opcional para pruebas del editor AI. Se guarda solo en este navegador."
-                      placeholder="hf_..."
-                      value={hfTokenInput}
-                      onChange={(e) => handleSaveToken(e.target.value)}
-                      className="flex-1 bg-slate-950/70 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white outline-hidden focus:border-purple-500 transition-colors font-mono"
-                    />
-                    {hfTokenInput && (
-                      <button
-                        onClick={() => handleSaveToken("")}
-                        title="Eliminar el token Hugging Face guardado en este navegador"
-                        className="text-[10px] px-2.5 py-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition font-bold"
-                      >
-                        Limpiar
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Model Selector below the token input */}
-                  <div className="v3-space-y-1.5 pt-1 border-t border-white/5">
-                    <label className="block text-[8px] font-bold uppercase tracking-wider text-slate-400">
-                      Modelo LLM
-                    </label>
-                    <div className="flex flex-col gap-1.5 md:flex-row md:items-center">
-                      <select
-                        value={selectedModel}
-                        title="Modelo solicitado al proveedor LLM cuando el modo IA este activo"
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        className="bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-200 outline-hidden focus:border-purple-500 transition-colors cursor-pointer w-full"
-                      >
-                        <option value="Qwen/Qwen2.5-7B-Instruct">Qwen 2.5 7B Instruct (Recomendado)</option>
-                        <option value="google/gemma-2-9b-it">Gemma 2 9B Instruct (Creativo)</option>
-                        <option value="meta-llama/Llama-3-8b-instruct">Llama 3 8B Instruct (Comercial)</option>
-                        <option value="mistralai/Mistral-7B-Instruct-v0.3">Mistral 7B Instruct (Estándar)</option>
-                      </select>
-                      
-                      <span className="text-[7.5px] text-slate-550 leading-normal font-mono uppercase bg-white/5 px-2 py-1 rounded w-fit shrink-0">
-                        {(lastOptimizerModel || serverAiModel || selectedModel).split("/")[0]} Engine
-                      </span>
-                    </div>
+                  <div className="space-y-1.5 border-t border-white/5 pt-2">
+                    <p className="break-words text-xs text-slate-300">{aiProvenance.detail}</p>
                   </div>
                 </div>
 
-                <div className="v3-space-y-3">
+                <div className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    <label htmlFor="campaign-draft-title" className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                       Nombre de la Campaña
                     </label>
                     <input
+                      id="campaign-draft-title"
+                      maxLength={160}
                       type="text"
                       placeholder="Ej. Cosecha Especial VIP o Lanzamiento Reserva"
                       value={draftTitle}
                       onChange={(e) => setDraftTitle(e.target.value)}
-                      className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-hidden focus:border-purple-500 transition-colors"
+                      className="min-h-11 w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-purple-500 transition-colors"
                     />
                   </div>
+                  {!allowDemoData ? <label className="block text-xs font-semibold text-slate-400">
+                    Canal del borrador · finalidad Marketing
+                    <select value={draftChannel} onChange={(event) => setDraftChannel(event.target.value as CampaignAudienceChannel)} className="mt-1 min-h-11 w-full rounded-xl border border-white/10 bg-slate-950 px-3 text-sm text-white">
+                      <option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="phone">Teléfono</option>
+                    </select>
+                    <span className="mt-1 block text-xs font-normal leading-relaxed">Se guarda la elección de canal, no la muestra de contactos ni su consentimiento. La audiencia actual se consulta por separado.</span>
+                  </label> : null}
 
                   {/* Profile Tone Switcher */}
                   {!showOptimizedResult && (
@@ -2033,7 +2002,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <label htmlFor="campaign-draft-message" className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Cuerpo del Mensaje (Borrador)
                       </label>
                       <span className="text-[9px] text-slate-500 font-mono">
@@ -2044,14 +2013,16 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                     <div className="relative">
                       {!showOptimizedResult ? (
                         <textarea
+                          id="campaign-draft-message"
+                          maxLength={6000}
                           placeholder="Escribí aquí tu borrador plano. Ejemplo: 'Este vino malbec es muy rico y es barato para comprar en nuestro club.'"
                           value={draftText}
                           onChange={(e) => setDraftText(e.target.value)}
                           rows={6}
-                          className="w-full bg-slate-950/70 border border-white/10 rounded-xl p-3.5 text-xs text-white outline-hidden focus:border-purple-500 transition-all placeholder:text-slate-600 resize-none font-sans leading-relaxed"
+                          className="w-full bg-slate-950/70 border border-white/10 rounded-xl p-3.5 text-xs text-white outline-none focus:border-purple-500 transition-all placeholder:text-slate-600 resize-none font-sans leading-relaxed"
                         />
                       ) : (
-                        <div className="v3-space-y-4">
+                        <div className="space-y-4">
                           {/* Side by side comparison */}
                           <div className="grid gap-3 md:grid-cols-2">
                             <div>
@@ -2071,7 +2042,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
 
                           {/* Improvements checklist */}
                           {appliedImprovements.length > 0 && (
-                            <div className="rounded-xl border border-white/5 bg-slate-950/40 p-3.5 v3-space-y-2">
+                            <div className="rounded-xl border border-white/5 bg-slate-950/40 p-3.5 space-y-2">
                               <span className="block text-[9px] uppercase tracking-wider text-slate-400 font-bold">
                                 Traducciones y Mejoras Semánticas Aplicadas:
                               </span>
@@ -2142,29 +2113,34 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   <div className="pt-2">
                     <Button
                       type="button"
-                      title="Agregar este borrador local a la lista de campañas"
+                      title={allowDemoData ? "Agregar un borrador demo local" : "Guardar el texto en el servidor con control de versión, sin enviar mensajes"}
                       onClick={handleCreateCampaign}
-                      disabled={!draftText.trim() && !optimizedText.trim()}
+                      disabled={(!draftText.trim() && !optimizedText.trim()) || (!allowDemoData && (!canWriteDrafts || draftWorkspace.write.pending || draftWorkspace.reading || draftWorkspace.hasUnresolved || draftWorkspace.selected?.status === "archived"))}
                       variant="primary"
-                      className="w-full gap-2 text-xs py-2 bg-gradient-to-r from-cyan-400 to-emerald-500 border-none text-slate-950 font-bold shadow-[0_0_20px_rgba(6,182,212,0.2)] disabled:opacity-40"
+                      className="min-h-11 w-full gap-2 text-xs py-2 bg-gradient-to-r from-cyan-400 to-emerald-500 border-none text-slate-950 font-bold shadow-[0_0_20px_rgba(6,182,212,0.2)] disabled:opacity-40"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>Agregar borrador local</span>
+                      <span>{allowDemoData ? "Agregar borrador demo local" : draftWorkspace.write.pending ? "Guardando…" : draftWorkspace.selected ? "Guardar nueva versión" : "Guardar borrador"}</span>
                     </Button>
+                    <p className="mt-2 text-xs text-slate-400">{allowDemoData ? "Sólo en esta sesión; se pierde al recargar." : !canWriteDrafts ? "Tu rol permite consultar, pero no guardar ni archivar borradores." : draftWorkspace.selected?.status === "archived" ? "Este borrador está archivado y no se puede editar desde aquí." : "Sólo se confirma el guardado al recibir y validar la versión del servidor."}</p>
+                    {!allowDemoData ? <div className="mt-3 space-y-3">
+                      {draftFormError ? <p role="alert" className="text-sm text-amber-200">{campaignDraftErrorCopy(draftFormError)}</p> : null}
+                      <CampaignDraftSaveFeedback workspace={draftWorkspace} dirty={draftDirty} onUseServer={applySavedDraft} />
+                    </div> : null}
                   </div>
                 </div>
               </div>
 
               {/* Right Side: AI Cognitive Analysis Suite */}
-              <div className="v3-space-y-4">
-                <div className="v3-space-y-1">
+              <div className="space-y-4">
+                <div className="space-y-1">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                     <Gauge className="w-4 h-4 text-purple-400" /> Heurísticas locales de copy
                   </h3>
                   <p className="text-xs text-slate-400">Scores de 0 a 100 calculados con palabras, longitud, CTA, emoji y puntuación. No son CTR, conversión, sentimiento medido ni telemetría de campaña.</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-slate-900/30 p-5 v3-space-y-5">
+                <div className="rounded-2xl border border-white/10 bg-slate-900/30 p-5 space-y-5">
                   {/* Prestige score radial SVG */}
                   <div className="flex items-center gap-4">
                     <div className="relative h-20 w-20 shrink-0 flex items-center justify-center">
@@ -2215,7 +2191,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   </div>
 
                   {/* Local action-copy heuristic. Never present it as observed CTR. */}
-                  <div className="pt-2 border-t border-white/5 v3-space-y-2">
+                  <div className="pt-2 border-t border-white/5 space-y-2">
                     <div className="flex justify-between items-center text-xs">
                       <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] flex items-center gap-1">
                         <TrendingUp className="w-3.5 h-3.5 text-purple-400" /> Heurística de acción del copy · 0–100
@@ -2238,19 +2214,19 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                   </div>
 
                   {/* Emotion Distribution Breakdown */}
-                  <div className="pt-2 border-t border-white/5 v3-space-y-3">
+                  <div className="pt-2 border-t border-white/5 space-y-3">
                     <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">
                       Distribución heurística de palabras del copy
                     </span>
 
-                    <div className="v3-space-y-2.5">
+                    <div className="space-y-2.5">
                       {[
                         { name: "Exclusividad / Lujo", value: analysis.emotions.exclusivity, color: "bg-purple-500" },
                         { name: "Confianza / origen declarado", value: analysis.emotions.trust, color: "bg-emerald-500" },
                         { name: "Curiosidad / Experiencia", value: analysis.emotions.curiosity, color: "bg-cyan-500" },
                         { name: "Urgencia / Deseo", value: analysis.emotions.urgency, color: "bg-amber-500" }
                       ].map((item, idx) => (
-                        <div key={idx} className="v3-space-y-1">
+                        <div key={idx} className="space-y-1">
                           <div className="flex justify-between text-[10px]">
                             <span className="text-slate-300 font-medium">{item.name}</span>
                             <span className="font-mono text-slate-400">{item.value}%</span>
@@ -2290,7 +2266,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
           </div>
 
           {/* Messages Container */}
-          <div className="flex-1 p-4 overflow-y-auto v3-space-y-3.5 scrollbar-thin text-xs">
+          <div className="flex-1 p-4 overflow-y-auto space-y-3.5 scrollbar-thin text-xs">
             {chatMessages.map((msg) => (
               <div
                 key={msg.id}
@@ -2375,7 +2351,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData }: L
                 placeholder="Preguntale a la IA comercial..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                className="w-full bg-slate-950 border border-white/10 rounded-xl pl-3 pr-10 py-2.5 text-xs text-white outline-hidden focus:border-cyan-500 transition-colors"
+                className="w-full bg-slate-950 border border-white/10 rounded-xl pl-3 pr-10 py-2.5 text-xs text-white outline-none focus:border-cyan-500 transition-colors"
               />
               <button
                 type="submit"

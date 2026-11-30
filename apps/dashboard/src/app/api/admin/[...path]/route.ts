@@ -1,3 +1,6 @@
+import {traceRequestScopeAllowed} from "../../../../lib/batch-traceability-access";
+import {pilotRequestScopeAllowed} from "../../../../lib/pilot-report-access";
+import { forwardSupplierRequest } from "../../../../lib/supplier-request-proxy";
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
@@ -30,10 +33,14 @@ import {
   resolveDashboardTenantScope,
 } from "../../../../lib/dashboard-tenant-scope-policy";
 import { dashboardRoleToScope } from "../../../../lib/enterprise-runtime-rbac";
+import { demoConsumerNetworkResource } from "../../../../lib/demo-consumer-network";
+import { demoIncidentResource } from "../../../../lib/demo-incidents";
 import {
   aggregateDemoGeoPoints,
   demoRuntimeSummary,
+  filterDashboardDemoEvents,
   getDashboardDemoEvents,
+  getDashboardDemoStreamEvents,
   mergeDemoGeoPoints,
   mergeDemoTrend,
   toDemoAdminEventRow,
@@ -134,13 +141,13 @@ function safeParseJson(text: string) {
   }
 }
 
-async function readBoundedAdminProxyBody(req: Request) {
+async function readBoundedAdminProxyBody(req: Request, maximumBytes = MAX_ADMIN_PROXY_BODY_BYTES) {
   if (req.method === "GET" || req.method === "HEAD") {
     return { ok: true as const, body: undefined };
   }
 
   const declared = Number(req.headers.get("content-length") || "0");
-  if (Number.isFinite(declared) && declared > MAX_ADMIN_PROXY_BODY_BYTES) {
+  if (Number.isFinite(declared) && declared > maximumBytes) {
     return {
       ok: false as const,
       response: NextResponse.json(
@@ -161,7 +168,7 @@ async function readBoundedAdminProxyBody(req: Request) {
       if (done) break;
       if (!value) continue;
       total += value.byteLength;
-      if (total > MAX_ADMIN_PROXY_BODY_BYTES) {
+      if (total > maximumBytes) {
         await reader.cancel("admin_proxy_request_too_large").catch(() => undefined);
         return {
           ok: false as const,
@@ -199,6 +206,16 @@ function demoAdminResponse(method: string, path: string[], body: string, reqUrl?
   const tenantFilter = (url.searchParams.get("tenant") || "").trim().toLowerCase();
   const demoTenant = resolveDemoTenant(tenantFilter);
   const demoBatch = demoBatchFor(demoTenant.slug);
+  const consumerNetwork = demoConsumerNetworkResource(method, normalized, demoTenant.slug);
+  if (consumerNetwork) {
+    return NextResponse.json(consumerNetwork.body, {
+      status: consumerNetwork.status,
+      headers: {
+        "cache-control": "private, no-store, max-age=0",
+        ...(consumerNetwork.status === 405 ? { Allow: "GET" } : {}),
+      },
+    });
+  }
   const demoProofHashes = [
     `sha256:${"1".repeat(64)}`,
     `sha256:${"2".repeat(64)}`,
@@ -308,22 +325,18 @@ function demoAdminResponse(method: string, path: string[], body: string, reqUrl?
     ];
     return NextResponse.json(rows);
   }
+  if (normalized === "incidents" || normalized.startsWith("incidents/")) {
+    const incidents = demoIncidentResource(method, normalized, demoTenant.slug, url.searchParams, getDashboardDemoStreamEvents(160));
+    if (incidents) return NextResponse.json(incidents.body, {
+      status: incidents.status,
+      headers: { "cache-control": "private, no-store", ...(incidents.status === 405 ? { Allow: "GET" } : {}) },
+    });
+  }
   if (method === "GET" && normalized === "events") {
-    const requestedRange = (url.searchParams.get("range") || "24h").trim().toLowerCase();
-    const range = ["5m", "1h", "24h", "7d", "30d"].includes(requestedRange) ? requestedRange : "24h";
-    const requestedLimit = Number.parseInt(url.searchParams.get("limit") || "50", 10);
-    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 200) : 50;
-    const runtimeRows = getDashboardDemoEvents(80).map(toDemoAdminEventRow);
-    const rows = [
-      { id: "evt-demo-001", event_type: "DEMO_TAP_SIMULATED", source: "demo", result: "VALID", reason: "sun_ok", uid_hex: "04A1B2C3D4", created_at: new Date().toISOString(), city: "Mendoza", country_code: "AR", lat: -32.8895, lng: -68.8458, bid: "DEMO-2026-02", tenant_slug: demoTenant.slug },
-      { id: "evt-demo-002", event_type: "DEMO_TAP_SIMULATED", source: "demo", result: "VALID", reason: "sun_ok", uid_hex: "04B1C2D3E4", created_at: new Date().toISOString(), city: "Buenos Aires", country_code: "AR", lat: -34.6037, lng: -58.3816, bid: "DEMO-2026-02", tenant_slug: demoTenant.slug },
-      { id: "evt-demo-003", event_type: "DEMO_TAP_SIMULATED", source: "demo", result: "INVALID", reason: "replay_detected", uid_hex: "04F1E2D3C4", created_at: new Date().toISOString(), city: "Rosario", country_code: "AR", lat: -32.9442, lng: -60.6505, bid: "EVENT-2026-01", tenant_slug: "demoevents" },
-    ];
-    const allRows = [...runtimeRows, ...rows];
-    const filtered = tenantFilter ? allRows.filter((row) => row.tenant_slug === tenantFilter) : allRows;
+    const filtered = filterDashboardDemoEvents(getDashboardDemoStreamEvents(160), url.searchParams);
     return NextResponse.json({
-      scope: { tenant: tenantFilter || "global", source: "demo", range, limit },
-      rows: filtered.slice(0, limit),
+      scope: filtered.scope,
+      rows: filtered.events.map(toDemoAdminEventRow),
       source: "demo",
       availability: "ready",
     });
@@ -1061,6 +1074,8 @@ function demoAdminResponse(method: string, path: string[], body: string, reqUrl?
 
 async function forward(req: Request, path: string[]) {
   const normalizedPath = path.join("/");
+  if (normalizedPath === "supplier-requests" || normalizedPath.startsWith("supplier-requests/")) return forwardSupplierRequest(req, path.slice(1));
+  const ticketPatch = req.method === "PATCH" && /^tickets\/[^/]+$/.test(normalizedPath);
   const criticalGet = req.method === "GET" && (normalizedPath === "analytics" || normalizedPath === "sun/physical-taps" || normalizedPath === "security-alerts" || normalizedPath === "alerts" || normalizedPath === "alert-rules" || normalizedPath === "tokenization/requests" || normalizedPath === "polygon/wallet");
   const reqUrl = new URL(req.url);
   const forceSandbox = ["1", "true", "sandbox"].includes(String(reqUrl.searchParams.get("sandbox") || reqUrl.searchParams.get("demoFallback") || "").toLowerCase());
@@ -1086,13 +1101,38 @@ async function forward(req: Request, path: string[]) {
     throw error;
   }
   const dashboardSession = credential?.session || null;
+  if (dashboardSession?.role === "supplier-operator") return NextResponse.json({ ok: false, reason: "supplier_operator_route_forbidden" }, { status: 403, headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer", Vary: "Cookie" } });
   const demoSession = Boolean(dashboardSession?.isDemo) || isDemoSession(req);
   const scopedRole = demoSession ? "readonly_demo" : dashboardSession?.role ? dashboardRoleToScope(dashboardSession.role) : null;
   const allowDemoFallbackForRequest = policy.allowDemoFallback || (demoSession && !isProduction);
 
+  if ((req.method === "GET" && /^tickets\/[^/]+(?:\/history)?$/.test(normalizedPath)) || ticketPatch) {
+    if (ticketPatch && (req.headers.get("origin") !== reqUrl.origin || (req.headers.has("sec-fetch-site") && req.headers.get("sec-fetch-site") !== "same-origin"))) {
+      return NextResponse.json({ ok: false, reason: "ticket_transition_origin_forbidden" }, { status: 403 });
+    }
+    if (ticketPatch && !/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type") || "")) {
+      return NextResponse.json({ ok: false, reason: "ticket_transition_json_required" }, { status: 415 });
+    }
+    if (demoSession || forceSandbox) return NextResponse.json({ ok: false, reason: "ticket_lookup_demo_unavailable" }, { status: 403 });
+    if (reqUrl.searchParams.getAll("tenant").length > 1) return NextResponse.json({ ok: false, reason: "ticket_tenant_invalid" }, { status: 400 });
+    const requested = (reqUrl.searchParams.get("tenant") || "").trim().toLowerCase();
+    if (dashboardSession && dashboardSession.role !== "super-admin" && requested && requested !== String(dashboardSession.tenantSlug || "").trim().toLowerCase()) {
+      return NextResponse.json({ ok: false, reason: "ticket_not_found" }, { status: 404, headers: { "x-nexid-data-mode": "production" } });
+    }
+  }
+
   if (dashboardSession && !scopedRole) {
     console.info("[admin_proxy_access_denied]", JSON.stringify({ reason: "unsupported_dashboard_role", method: req.method, path: normalizedPath }));
     return NextResponse.json({ ok: false, reason: "unsupported_dashboard_role" }, { status: 403 });
+  }
+
+  if (dashboardSession && /^batches\/[^/]+\/traceability(?:\/page)?$/.test(normalizedPath) && (reqUrl.searchParams.getAll("tenant").length>1 || !traceRequestScopeAllowed(dashboardSession,reqUrl.searchParams.get("tenant")))) {
+    return NextResponse.json({ok:false,reason:"trace_tenant_forbidden"},{status:403,headers:{"cache-control":"private, no-store"}});
+  }
+  if (dashboardSession && /^batches\/[^/]+\/passport-library$/.test(normalizedPath) && (reqUrl.searchParams.getAll('tenant').length>1 || !traceRequestScopeAllowed(dashboardSession,reqUrl.searchParams.get('tenant')))) return NextResponse.json({ok:false,reason:'library_tenant_forbidden'},{status:403,headers:{'cache-control':'private, no-store'}});
+  if (dashboardSession && normalizedPath === "passport-editorial/queue" && (reqUrl.searchParams.getAll("tenant").length>1 || !traceRequestScopeAllowed(dashboardSession,reqUrl.searchParams.get("tenant")))) return NextResponse.json({ok:false,reason:"editorial_queue_tenant_forbidden"},{status:403,headers:{"cache-control":"private, no-store"}});
+  if (dashboardSession && (normalizedPath === "pilot-report" || normalizedPath === "pilot-report/options") && !pilotRequestScopeAllowed(dashboardSession,reqUrl.searchParams.get("tenant"))) {
+    return NextResponse.json({ok:false,reason:"pilot_tenant_forbidden"},{status:403,headers:{"cache-control":"private, no-store"}});
   }
 
   if (dashboardSession) {
@@ -1217,9 +1257,13 @@ async function forward(req: Request, path: string[]) {
     );
   }
 
-  const bodyResult = await readBoundedAdminProxyBody(req);
+  const bodyResult = await readBoundedAdminProxyBody(req, ticketPatch ? 16 * 1024 : MAX_ADMIN_PROXY_BODY_BYTES);
   if (!bodyResult.ok) return bodyResult.response;
   const body = bodyResult.body;
+  if (ticketPatch) {
+    const parsed = safeParseJson(body || "");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return NextResponse.json({ ok: false, reason: "ticket_transition_invalid" }, { status: 400 });
+  }
 
   if (
     isSupplierManifestQuantityOverrideRequest(req.method, normalizedPath, body || "")
@@ -1379,9 +1423,20 @@ async function forward(req: Request, path: string[]) {
   return new NextResponse(responseBody, { status: response.status, headers });
 }
 
+async function forwardPrivateTicketRequest(req: Request, path: string[]) {
+  let response: Response;
+  try { response = await forward(req, path); }
+  catch { response = NextResponse.json({ ok: false, reason: "ticket_lookup_unavailable" }, { status: 503 }); }
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", "private, no-store, max-age=0");
+  headers.set("referrer-policy", "no-referrer");
+  return new NextResponse(response.body, { status: response.status, headers });
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const p = await params;
-  return forward(req, p.path || []);
+  const path = p.path || [];
+  return /^tickets\/[^/]+(?:\/history)?$/.test(path.join("/")) ? forwardPrivateTicketRequest(req, path) : forward(req, path);
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -1391,7 +1446,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ path: s
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const p = await params;
-  return forward(req, p.path || []);
+  const path = p.path || [];
+  return /^tickets\/[^/]+(?:\/history)?$/.test(path.join("/")) ? forwardPrivateTicketRequest(req, path) : forward(req, path);
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ path: string[] }> }) {

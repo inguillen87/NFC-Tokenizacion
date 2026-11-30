@@ -2,6 +2,7 @@ import { SectionHeading } from "@product/ui";
 import { DataTable } from "../../../../components/data-table";
 import { EnterpriseOpsState } from "../../../../components/enterprise-ops-state";
 import { ConsumerNetworkLiveRefresh } from "../../../../components/consumer-network-live-refresh";
+import { ConsumerNetworkDemoSummary } from "../../../../components/consumer-network-demo-summary";
 import { requireDashboardSession } from "../../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
 import { readDemoDataMetaFromResponse } from "../../../../lib/demo-data-mode";
@@ -147,7 +148,7 @@ function SourceEvidenceCard({ label, result }: { label: string; result: AdminGet
           {sourceStateLabel(result)}
         </span>
       </div>
-      <dl className="mt-3 v3-space-y-1 text-xs text-slate-400">
+      <dl className="mt-3 space-y-1 text-xs text-slate-400">
         <div><dt className="inline text-slate-500">Transporte: </dt><dd className="inline">{transport}</dd></div>
         <div><dt className="inline text-slate-500">Alcance primario: </dt><dd className="inline">{recordScope}</dd></div>
         {recordProvenance ? (
@@ -220,9 +221,10 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
   const errorSources = sourceEntries.filter(([, result]) => result.availability === "error");
   const sessionUnavailable = errorSources.some(([, result]) => result.reason === "session_unavailable");
   const retryHref = withTenantScope("/consumer-network/overview", adminContext.tenantSlug);
-  const membersHref = withTenantScope("/consumer-network/overview#miembros", adminContext.tenantSlug);
-  const productsHref = withTenantScope("/consumer-network/overview#productos", adminContext.tenantSlug);
-  const tapsHref = withTenantScope("/consumer-network/overview#taps", adminContext.tenantSlug);
+  // Local fragments preserve the current tenant query without restarting the streamed page.
+  const membersHref = "#miembros";
+  const productsHref = "#productos";
+  const tapsHref = "#taps";
 
   const overviewPayload = overviewResult.data;
   const overview: Partial<ConsumerNetworkOverviewMetrics> = overviewPayload?.overview || {};
@@ -232,6 +234,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
   const taps = tapsResult.data || [];
   const operationalTaps = taps.filter((tap) => tap.dataProvenance === "operational_tap");
   const heatmapCells = tapsReady && operationalTaps.length > 0 ? buildUtcHourlyHeatmap(operationalTaps) : [];
+  const showDemoSummary = allowDemoData && dataSource === "demo" && overviewReady && membersReady && productsReady && tapsReady;
 
   const description = dataSource === "demo"
     ? "Escenario demo aislado: separa lecturas, acciones, unidades y actores sin afirmar personas ni conversiones reales."
@@ -242,8 +245,8 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         : "No hay una fuente confirmada para mostrar métricas; la vista conserva el estado de error o indisponibilidad sin fabricar ceros.";
 
   return (
-    <main className="v3-space-y-6">
-      <SectionHeading eyebrow="CRM DEL TENANT" title="Actores, consentimiento y actividad" description={description} />
+    <main className="space-y-6">
+      <SectionHeading eyebrow="CRM del cliente" title="Personas, consentimiento y actividad" description={description} />
 
       <ConsumerNetworkLiveRefresh
         refreshEnabled={!session.isDemo}
@@ -261,10 +264,13 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         Fuente visible: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{dataSource === "production" ? "operational_classified" : dataSource}</b>
         {dataSource === "demo" ? " · DEMO DATA; no se agrega como actividad productiva." : null}
         {dataSource === "mixed" ? " · MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo." : null}
-        <span className="ml-2">Scope: <b>{adminContext.isGlobal ? "global autorizado" : adminContext.tenantSlug}</b>.</span>
+        <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : adminContext.tenantSlug}</b>.</span>
       </div>
 
-      <section data-testid="consumer-network-provenance" className="rounded-2xl border border-cyan-300/20 bg-slate-900/60 p-4">
+      {showDemoSummary ? <ConsumerNetworkDemoSummary taps={taps} members={members} products={products} tenantSlug={adminContext.tenantSlug} /> : null}
+
+      <details data-testid="consumer-network-provenance" className="rounded-2xl border border-cyan-300/20 bg-slate-900/60 p-4">
+        <summary className="cursor-pointer text-sm font-bold text-slate-200">Fuentes y actualización · ver detalle</summary>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Procedencia y vigencia</p>
@@ -275,7 +281,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {sourceEntries.map(([label, result]) => <SourceEvidenceCard key={label} label={label} result={result} />)}
         </div>
-      </section>
+      </details>
 
       {errorSources.length ? (
         <EnterpriseOpsState
@@ -308,6 +314,9 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         />
       ) : null}
 
+      <details open={!showDemoSummary} className="rounded-2xl border border-white/10 p-4">
+      <summary className="cursor-pointer text-sm font-bold text-slate-200">Indicadores operativos · excluyen los ejemplos de la demo</summary>
+      <div className="mt-4 space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Taps SUN operativos</p>
@@ -347,7 +356,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Teléfono opt-in <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.phone) : "—"}</b></span>
           </div>
         </div>
-        <div className="mt-5" id="taps">
+        <div className="mt-5" id="taps-operativos">
           <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Heatmap horario de taps operativos clasificados · UTC</p>
           {tapsResult.availability === "ready" && operationalTaps.length > 0 ? (
             <>
@@ -383,7 +392,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           <p className="mt-2 text-2xl font-bold text-white">{overviewReady ? Number(overview.savedProducts) : "—"}</p>
         </article>
         <article className="rounded-xl border border-rose-500/20 bg-rose-950/20 p-4">
-          <p className="text-xs uppercase tracking-widest text-rose-300">Claims bloqueados por riesgo</p>
+          <p className="text-xs uppercase tracking-widest text-rose-300">Reclamos bloqueados por riesgo</p>
           <p className="mt-2 text-2xl font-bold text-rose-100">{overviewReady ? Number(overview.riskBlockedClaims) : "—"}</p>
         </article>
       </div>
@@ -391,7 +400,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <h3 className="text-sm font-semibold text-white">Límites de uso de los datos</h3>
-          <div className="mt-3 v3-space-y-2 text-xs text-slate-300">
+          <div className="mt-3 space-y-2 text-xs text-slate-300">
             <p className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2"><b className="text-cyan-100">Analítica:</b> usa actividad agregada, incluso cuando no existe un actor conocido.</p>
             <p className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2"><b className="text-violet-100">Relación:</b> sólo usa actividad vinculada a un actor conocido.</p>
             <p className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2"><b className="text-emerald-100">Campañas:</b> requieren miembro activo y consentimiento vigente para el canal y propósito exactos.</p>
@@ -399,7 +408,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         </section>
         <section className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <h3 className="text-sm font-semibold text-white">Productos con más claims</h3>
-          <div className="mt-3 v3-space-y-2">
+          <div className="mt-3 space-y-2">
             {topProductsByClaims.length ? topProductsByClaims.map((item) => (
               <div key={`${item.bid}-${item.productName}`} className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-200">
                 {item.productName} · BID {item.bid} · claims {item.claims}
@@ -409,13 +418,16 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         </section>
       </div>
 
-      <section id="miembros">
+      </div>
+      </details>
+
+      <section id="miembros" className="scroll-mt-64 lg:scroll-mt-28">
         {membersReady ? (
           <DataTable
             title="Actores conocidos"
             columns={[
               { key: "actor", label: "Alias o contacto enmascarado" },
-              { key: "tenant", label: "Tenant" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
               { key: "status", label: "Estado reportado" },
               { key: "points", label: "Puntos reportados" },
               { key: "provenance", label: "Procedencia" },
@@ -443,14 +455,14 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         )}
       </section>
 
-      <section id="productos">
+      <section id="productos" className="scroll-mt-64 lg:scroll-mt-28">
         {productsReady ? (
           <DataTable
             title="Conversión por producto"
             columns={[
               { key: "product", label: "Producto" },
-              { key: "tenant", label: "Tenant" },
-              { key: "claimed", label: "Claims" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
+              { key: "claimed", label: "Reclamados" },
               { key: "saved", label: "Guardados" },
               { key: "status", label: "Lectura derivada" },
               { key: "provenance", label: "Procedencia" },
@@ -479,13 +491,13 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         )}
       </section>
 
-      <section>
+      <section id="taps" className="scroll-mt-64 lg:scroll-mt-28">
         {tapsReady ? (
           <DataTable
             title="Actividad de taps"
             columns={[
               { key: "event", label: "ID de evento" },
-              { key: "tenant", label: "Tenant" },
+              ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
               { key: "verdict", label: "Veredicto reportado" },
               { key: "risk", label: "Riesgo reportado" },
               { key: "provenance", label: "Procedencia" },

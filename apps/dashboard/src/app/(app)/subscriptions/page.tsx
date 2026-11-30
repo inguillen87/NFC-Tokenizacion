@@ -166,7 +166,7 @@ export default async function SubscriptionsPage({
   }));
 
   return (
-    <main className="v3-space-y-8">
+    <main className="space-y-8">
       <SectionHeading
         eyebrow={copy.nav.subscriptions}
         title={scopedTenant ? `Escenario de plan: ${primaryAccount?.tenant || scopedTenant}` : "Simulador de planes y cuentas"}
@@ -290,7 +290,7 @@ export default async function SubscriptionsPage({
         ))}
       </section>
 
-      <DataTable
+      <DataTable {...copy.tableFeedback}
         title="Escenarios ilustrativos de suscripcion"
         columns={[
           { key: "tenant", label: copy.tables.subscriptions.tenant },

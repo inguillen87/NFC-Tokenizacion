@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { dashboardWorkspaceHref, dashboardWorkspaceTab, type DashboardWorkspaceTab } from "../lib/dashboard-workspace-navigation";
 import { Badge, Card, StatusChip } from "@product/ui";
 import { AdminActionForms } from "./admin-action-forms";
 import { DataTable } from "./data-table";
@@ -13,6 +14,7 @@ import { VerifiedExperiencesPanel } from "./verified-experiences-panel";
 import { CustomerGrowthCommandCenter } from "./customer-growth-command-center";
 import { EnterpriseOpsState } from "./enterprise-ops-state";
 import type { PhysicalTapsResult } from "../lib/physical-taps-contract";
+import type { OpsDestinationAccess } from "../lib/ops-destination-access";
 import type { RealtimeAvailability, RealtimeDataSource, RealtimeStreamSource } from "../lib/realtime-feed";
 import {
   DASHBOARD_DESTINATIONS,
@@ -29,7 +31,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 
-type DashboardTab = "summary" | "infra" | "loyalty" | "demo" | "tenants";
+type DashboardTab = DashboardWorkspaceTab;
 
 interface DashboardHomeClientProps {
   session: any;
@@ -40,6 +42,7 @@ interface DashboardHomeClientProps {
   labels: any;
   opsSteps: OpsCommandStep[];
   opsTenantRows: OpsCommandTenantRow[];
+  opsDestinationAccess: OpsDestinationAccess;
   initialRealtimeEvents: any[];
   realtimeStreamSource: RealtimeStreamSource;
   realtimeDataSource: RealtimeDataSource;
@@ -75,9 +78,7 @@ interface DashboardHomeClientProps {
 
 function displayBatchId(value: unknown) {
   const bid = String(value || "");
-  if (!bid) return "BID pendiente";
-  if (bid.startsWith("DEMO-")) return bid.replace(/^DEMO-/, "BALMEC-");
-  return bid;
+  return bid || "BID pendiente";
 }
 
 export default function DashboardHomeClient({
@@ -89,6 +90,7 @@ export default function DashboardHomeClient({
   labels,
   opsSteps,
   opsTenantRows,
+  opsDestinationAccess,
   initialRealtimeEvents,
   realtimeStreamSource,
   realtimeDataSource,
@@ -117,16 +119,27 @@ export default function DashboardHomeClient({
   activeTags,
   plannedTags,
   physicalTapsResult,
-  initialCrmView,
   mintedTokens,
   clerkEnabled
 }: DashboardHomeClientProps) {
-  const [activeTab, setActiveTab] = useState<DashboardTab>("summary");
+  const searchParams = useSearchParams();
+  const activeTab = dashboardWorkspaceTab(searchParams.get("section"), isTenantAdmin);
+  const currentCrmView = searchParams.get("view") === "physical-taps" ? "physical-taps" : "overview";
+  const setActiveTab = (tab: DashboardTab) => {
+    const href = dashboardWorkspaceHref(window.location.search, tab);
+    if (href !== `${window.location.pathname}${window.location.search}`) {
+      window.history.pushState(null, "", href);
+    }
+  };
   const overviewAvailable = overviewAvailability === "ready" || overviewAvailability === "fallback";
   const batchesAvailable = batchAvailability === "ready" || batchAvailability === "fallback";
   const tokenizationAvailable = tokenizationAvailability === "ready" || tokenizationAvailability === "fallback";
   const realtimeAvailable = realtimeAvailability === "ready" || realtimeAvailability === "fallback";
-  const operationsAvailable = overviewAvailable && batchesAvailable && realtimeAvailable && tokenizationAvailable;
+  const operationsAvailable = overviewAvailable && batchesAvailable && realtimeAvailable;
+  // This optional step is derived from tokenization on the server, not from TAP evidence.
+  const availableOpsSteps = tokenizationAvailable
+    ? opsSteps
+    : opsSteps.filter((step) => step.label !== "Ownership, NFT y experiencia");
   const hasExplicitDemoData = [overviewDataSource, batchDataSource, tokenizationDataSource, realtimeDataSource]
     .some((source) => source === "demo" || source === "seed");
   const destinationAccess = {
@@ -173,18 +186,18 @@ export default function DashboardHomeClient({
   );
 
   return (
-    <div className="v3-space-y-6">
+    <div className="space-y-6">
       {/* Dynamic Tab Navigation */}
-      <nav className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-950/80 border border-white/5 backdrop-blur-xl sticky top-[72px] z-40">
+      {activeTab !== "summary" && <nav aria-label="Secciones del centro de control" className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-950/80 border border-white/5">
         <button type="button" title="CRM en vivo: lecturas, riesgo, mapa por zona y próxima acción comercial" aria-label="Abrir CRM en vivo" onClick={() => setActiveTab("summary")} className={tabClass("summary")}>
           <LayoutDashboard className="h-4 w-4" />
           {tabText("CRM en vivo", "lecturas, riesgo, zona")}
         </button>
-        <button type="button" title="Operación NFC: recibir lote, activar tags, auditar campo, anclar y publicar producto" aria-label="Abrir operación NFC" onClick={() => setActiveTab("infra")} className={tabClass("infra")}>
+        <button type="button" title="Consultar inventario, lotes y lecturas según tus permisos" aria-label="Abrir operación NFC" aria-pressed={activeTab === "infra"} onClick={() => setActiveTab("infra")} className={tabClass("infra")}>
           <Cpu className="h-4 w-4" />
-          {tabText("Operación NFC", "lotes, QA, anclaje")}
+          {tabText("Operación NFC", "inventario y lecturas")}
         </button>
-        <button type="button" title="Actividad & campañas: separar producto, autenticación, actor y consentimiento" aria-label="Abrir actividad y campañas" onClick={() => setActiveTab("loyalty")} className={tabClass("loyalty")}>
+        <button type="button" title="Consultar clientes, consentimiento y campañas disponibles" aria-label="Abrir actividad y campañas" aria-pressed={activeTab === "loyalty"} onClick={() => setActiveTab("loyalty")} className={tabClass("loyalty")}>
           <Trophy className="h-4 w-4" />
           {tabText("Actividad & campañas", isTenantAdmin ? "señales, consentimiento" : "portfolio, campañas")}
         </button>
@@ -200,13 +213,13 @@ export default function DashboardHomeClient({
             {tabText("Tenants", "marcas y permisos")}
           </button>
         )}
-      </nav>
+      </nav>}
 
       {/* Tab Contents */}
-      <div className="v3-space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
         {/* SUMMARY TAB */}
         {activeTab === "summary" && (
-          <div className="v3-space-y-4">
+          <div className="space-y-4">
             <ExecutiveRealtimeCrm
               account={{
                 email: session.email,
@@ -228,7 +241,7 @@ export default function DashboardHomeClient({
               initialDataSource={realtimeDataSource}
               initialAvailability={realtimeAvailability}
               initialAvailabilityDetail={realtimeAvailabilityDetail}
-              initialView={initialCrmView}
+              initialView={currentCrmView}
               physicalTapsResult={physicalTapsResult}
               physicalTapsTenantDisplayName={tenantScope === "demobodega" ? "Bodega Balmec" : tenantScope || "tenant actual"}
               onSectionChange={(section) => setActiveTab(section)}
@@ -238,7 +251,7 @@ export default function DashboardHomeClient({
 
         {/* INFRASTRUCTURE TAB */}
         {activeTab === "infra" && (
-          <div className="v3-space-y-8">
+          <div className="space-y-8">
             {hasExplicitDemoData ? (
               <EnterpriseOpsState
                 variant="warning"
@@ -252,26 +265,27 @@ export default function DashboardHomeClient({
             {/* Operations center and batch status */}
             {operationsAvailable ? <OpsCommandCenter
               mode={isTenantAdmin ? "tenant" : "global"}
+              allowedDestinations={opsDestinationAccess}
               metrics={[
-                { label: "Tenants", value: String(opsTenantRows.length), detail: tenantScope ? "Scope tenant activo" : "Marcas registradas", tone: opsTenantRows.length ? "good" : "warn" },
-                { label: "Batches", value: String(scopedBatchRows.length), detail: `${importedTags.toLocaleString("es-AR")} importados`, tone: scopedBatchRows.length ? "good" : "warn" },
+                { label: "Empresas", value: String(opsTenantRows.length), detail: tenantScope ? "Empresa en tu alcance" : "Marcas registradas", tone: opsTenantRows.length ? "good" : "warn" },
+                { label: "Lotes", value: String(scopedBatchRows.length), detail: `${importedTags.toLocaleString("es-AR")} tags importados`, tone: scopedBatchRows.length ? "good" : "warn" },
                 { label: "Tags activos", value: activeTags.toLocaleString("es-AR"), detail: `${plannedTags.toLocaleString("es-AR")} planeados`, tone: activeTags > 0 ? "good" : "warn" },
                 { label: "Riesgo explícito", value: riskInteractions.toLocaleString("es-AR"), detail: "Replay / tamper / invalid", tone: riskInteractions > 5 ? "risk" : riskInteractions > 0 ? "warn" : "good" },
               ]}
-              steps={opsSteps}
+              steps={availableOpsSteps}
               tenants={opsTenantRows}
               funnel={[
                 { stage: "Tenants", value: opsTenantRows.length },
                 { stage: "Batches", value: scopedBatchRows.length },
                 { stage: "Tags", value: activeTags },
                 { stage: "Actividad", value: activityTotal },
-                { stage: "NFT", value: mintedTokens },
+                ...(tokenizationAvailable ? [{ stage: "NFT", value: mintedTokens }] : []),
               ]}
               readiness={[
                 { label: "Manifest", ready: importedTags, pending: Math.max(plannedTags - importedTags, 0) },
                 { label: "Activación", ready: activeTags, pending: Math.max(importedTags - activeTags, 0) },
                 { label: "Autenticación", ready: authenticatedInteractions, pending: Math.max(activityTotal - authenticatedInteractions, 0) },
-                { label: "Token", ready: mintedTokens, pending: Math.max(scopedTokenizationRows.length - mintedTokens, 0) },
+                ...(tokenizationAvailable ? [{ label: "Token", ready: mintedTokens, pending: Math.max(scopedTokenizationRows.length - mintedTokens, 0) }] : []),
               ]}
             /> : (
               <EnterpriseOpsState
@@ -284,7 +298,7 @@ export default function DashboardHomeClient({
             )}
 
             {/* Polygon / tokenization details card */}
-            <Card className="p-5">
+            {opsDestinationAccess?.tokenization === true && <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -309,7 +323,7 @@ export default function DashboardHomeClient({
                 </div>
               </div>
 
-              <div className="mt-4 v3-space-y-2">
+              <div className="mt-4 space-y-2">
                 {tokenizationAvailable && scopedTokenizationRows.slice(0, 5).map((row: any) => {
                   const status = String(row.status || "unknown").toLowerCase();
                   const tone = status === "anchored" || status === "minted" ? "good" : status === "failed" ? "risk" : "warn";
@@ -333,13 +347,13 @@ export default function DashboardHomeClient({
                   <EnterpriseOpsState variant="warning" title="Tokenización no disponible" description="No se recibió una respuesta válida. No se muestra cero porque la ausencia de datos no confirma ausencia de solicitudes." checklist={[tokenizationAvailabilityDetail]} compact testId="home-tokenization-unavailable" />
                 ) : null}
               </div>
-            </Card>
+            </Card>}
           </div>
         )}
 
         {/* MARKETING & LOYALTY TAB */}
         {activeTab === "loyalty" && (
-          <div className="v3-space-y-8">
+          <div className="space-y-8">
             {!isTenantAdmin ? (
               <MultirubroOpsPanel
                 currentRole={session.role}
@@ -377,7 +391,7 @@ export default function DashboardHomeClient({
 
         {/* DEMO / SIMULATION TAB (SUPER/RESELLER ADMIN ONLY) */}
         {activeTab === "demo" && !isTenantAdmin && (
-          <div className="v3-space-y-8">
+          <div className="space-y-8">
             {/* Demo Orchestrator */}
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -402,7 +416,7 @@ export default function DashboardHomeClient({
                       <p className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">{pack.label}</p>
                       <p className="text-[10px] text-slate-500 mt-1 uppercase font-mono">Tenant: {pack.tenant}</p>
                     </div>
-                    <div className="mt-4 v3-space-y-2">
+                    <div className="mt-4 space-y-2">
                       <a
                         href={`${publicMobileBase}/${pack.tenant}/${pack.itemId}?pack=${encodeURIComponent(pack.key)}&demoMode=consumer_tap`}
                         target="_blank"
@@ -452,8 +466,8 @@ export default function DashboardHomeClient({
 
         {/* BRANDS & TENANTS TAB */}
         {activeTab === "tenants" && !isTenantAdmin && (
-          <div className="v3-space-y-8">
-            {overviewAvailable ? <DataTable
+          <div className="space-y-8">
+            {overviewAvailable ? <DataTable {...copy.tableFeedback}
               title={copy.tables.tenants.title}
               columns={[
                 { key: "tenant", label: copy.tables.tenants.tenant },

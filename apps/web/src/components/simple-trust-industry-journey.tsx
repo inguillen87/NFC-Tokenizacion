@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import styles from "./home-sections.module.css";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { HorizontalRailControls } from "./horizontal-rail-controls";
@@ -28,6 +29,7 @@ type StepCopy = {
 
 type JourneyCopy = {
   selectorLabel: string;
+  aboutNexid: string;
   railLabel: string;
   previous: string;
   next: string;
@@ -36,6 +38,10 @@ type JourneyCopy = {
 
 const INDUSTRIES: readonly SimpleTrustIndustry[] = ["bottles", "perfume", "agro"];
 const STEP_KINDS: readonly SimpleTrustVisualKind[] = ["discover", "signal", "aftercare"];
+
+const INDUSTRY_JOURNEY_IMAGE_SIZES =
+  "(min-width: 1181px) calc((min(100vw, 80rem) - 23.3rem - 2px) / 3 - clamp(.85rem, 1.35vw, 1.15rem) - clamp(.85rem, 1.35vw, 1.15rem) - 4px), (max-width: 760px) calc(100vw - 4.5rem), (max-width: 1100px) calc(50vw - 3.5rem), 29vw";
+
 const DEMO_PROFILE_BY_INDUSTRY: Readonly<Record<SimpleTrustIndustry, "wine" | "packaging" | "agro">> = {
   bottles: "wine",
   perfume: "packaging",
@@ -45,6 +51,7 @@ const DEMO_PROFILE_BY_INDUSTRY: Readonly<Record<SimpleTrustIndustry, "wine" | "p
 const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   "es-AR": {
     selectorLabel: "Elegí un rubro",
+    aboutNexid: "Conocé NexID",
     railLabel: "Pasos del recorrido del producto",
     previous: "Paso anterior",
     next: "Paso siguiente",
@@ -80,6 +87,7 @@ const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   },
   en: {
     selectorLabel: "Choose an industry",
+    aboutNexid: "About NexID",
     railLabel: "Steps in the product journey",
     previous: "Previous step",
     next: "Next step",
@@ -115,6 +123,7 @@ const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   },
   "pt-BR": {
     selectorLabel: "Escolha um setor",
+    aboutNexid: "Conheça a NexID",
     railLabel: "Etapas da jornada do produto",
     previous: "Etapa anterior",
     next: "Próxima etapa",
@@ -273,7 +282,12 @@ export function SimpleTrustIndustryJourney({ locale, ctaLabel }: { locale: strin
 
               return (
                 <li key={kind} data-industry={activeIndustry} data-journey-step={kind}>
-                  <SimpleTrustStepVisual kind={kind} locale={normalizedLocale} industry={activeIndustry} />
+                  <SimpleTrustStepVisual
+                    kind={kind}
+                    locale={normalizedLocale}
+                    industry={activeIndustry}
+                    imageSizes={INDUSTRY_JOURNEY_IMAGE_SIZES}
+                  />
                   <span className="simple-trust-flow-step-number" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -298,6 +312,9 @@ export function SimpleTrustIndustryJourney({ locale, ctaLabel }: { locale: strin
         <Link href={`/demo-lab?profile=${DEMO_PROFILE_BY_INDUSTRY[activeIndustry]}`} className="simple-trust-flow-cta">
           {ctaLabel}
           <ArrowRight aria-hidden="true" />
+        </Link>
+        <Link href="/about" prefetch={false} className={styles.secondary}>
+          {copy.aboutNexid}
         </Link>
       </div>
     </div>

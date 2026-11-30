@@ -70,22 +70,25 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
   const rewards = rewardsReady ? rewardsRaw.rewards : [];
 
   return (
-    <div className="v3-space-y-6">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Actividad post-tap</h1>
-          <p className="mt-1 text-sm text-slate-400">Acciones post-tap, consentimiento, beneficios y seguimiento operativo del tenant.</p>
+          <p className="mt-1 text-sm text-slate-400">Qué hicieron las personas después de tocar la etiqueta: consentimiento, beneficios y seguimiento.</p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/loyalty/rewards" className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-lg transition-colors">
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/loyalty/configuration${tenantScope ? `?${new URLSearchParams({ tenant: tenantScope })}` : ""}`} className="min-h-11 px-4 py-2 border border-cyan-300/30 text-cyan-200 text-sm font-semibold rounded-lg">
+            Configurar servicios y trivias
+          </Link>
+          <Link href={`/loyalty/rewards${tenantScope ? `?${new URLSearchParams({ tenant: tenantScope })}` : ""}`} className="min-h-11 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-lg transition-colors">
             Ver Catálogo
           </Link>
         </div>
       </header>
 
-      <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
-        Workspace activo: <b className="text-white">{tenantName}</b>
-      </div>
+      <p className="-mt-3 text-xs text-slate-400">
+        Workspace activo: <b className="text-slate-200">{tenantName}</b>
+      </p>
 
       {!loyaltyReady || !consumerReady || !rewardsReady ? (
         <div className="rounded-xl border border-amber-300/25 bg-amber-500/10 p-4 text-xs text-amber-100" role="status">
@@ -109,7 +112,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Puntos Emitidos</p>
           <p className="mt-2 text-3xl font-bold text-white">{metricText(overview.points_issued, loyaltyReady)}</p>
-          <p className="mt-1 text-xs text-slate-500">{loyaltyReady ? "Otorgados por mensajes NFC válidos según policy" : "Fuente loyalty no disponible"}</p>
+          <p className="mt-1 text-xs text-slate-500">{loyaltyReady ? "Otorgados por mensajes NFC válidos según la política del programa" : "Fuente loyalty no disponible"}</p>
         </article>
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Puntos Canjeados</p>
@@ -127,7 +130,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
          <div className="rounded-xl border border-white/10 bg-slate-900/50 p-6">
             <h3 className="text-sm font-bold text-white mb-4">Catálogo de Beneficios Activos</h3>
             {rewards.length ? (
-              <ul className="v3-space-y-4">
+              <ul className="space-y-4">
                  {rewards.slice(0, 5).map((item: any, idx: number) => (
                     <li key={`${item.code}-${idx}`} className="flex justify-between items-center border-b border-white/5 pb-2">
                        <div>
@@ -149,7 +152,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
          <div className="rounded-xl border border-white/10 bg-slate-900/50 p-6">
             <h3 className="text-sm font-bold text-white mb-2">Cobertura de relación y permisos</h3>
             <p className="mb-5 text-xs text-slate-400">Actividad, actores conocidos y permisos son métricas independientes. Un UID o dispositivo no se cuenta como persona.</p>
-            <div className="v3-space-y-5">
+            <div className="space-y-5">
                <div>
                   <div className="flex justify-between text-xs mb-1">
                      <span className="text-slate-300">Actividad registrada</span>

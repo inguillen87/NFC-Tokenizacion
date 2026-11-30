@@ -31,3 +31,14 @@ apps/api/typechain-types
 *.tsbuildinfo
 
 .vercel
+
+# Versioned worker assets copied byte-for-byte from the audited MapLibre package at build.
+/apps/web/public/maplibre/
+
+# Derived CSS; the original globals.css remains the sole editable source.
+/apps/web/src/app/generated/
+.env*
+
+# Generated from the exact locked MapLibre distribution by next.config.mjs.
+/apps/dashboard/public/vendor/maplibre-gl/
+/apps/web/public/vendor/maplibre-gl/

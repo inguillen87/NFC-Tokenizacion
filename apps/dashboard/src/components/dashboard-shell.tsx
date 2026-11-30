@@ -12,11 +12,17 @@ import {
   type DashboardDestinationKey,
 } from "../lib/dashboard-destination-policy";
 import { AudienceModeProvider, useAudienceMode } from "./audience-mode";
+import { canReadGlobalNotifications } from "../lib/admin-notification-access";
 import { AdminNotificationBell } from "./admin-notification-bell";
 import { DashboardRealtimeProvider } from "./dashboard-realtime-provider";
 import { TenantAccountMenu } from "./tenant-account-menu";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
 import { motion, useReducedMotion } from "framer-motion";
+import headerStyles from "./dashboard-shell-header.module.css";
+import { dashboardTaskCopy, groupTaskNavigation, pickFrequentDestinations, readNavUsage, recordNavUsage, taskDestinationLabel } from "../lib/dashboard-task-navigation";
+import { useMobileNavigation } from "./use-mobile-navigation";
+import { ReleaseNotesLink } from "./release-notes-link";
+import { SupplierOperatorShell } from "./supplier-operator-shell";
 import {
   Compass,
   LayoutDashboard,
@@ -85,6 +91,20 @@ export function ThemeToggle() {
   return <SharedThemeToggle />;
 }
 
+const ROUTE_TITLES_ES: ReadonlyArray<readonly [string, string]> = [
+  ["/billing", "Planes"],
+  ["/subscriptions", "Suscripciones"],
+  ["/supplier-orders", "Pedidos de etiquetas"],
+  ["/mfa", "Seguridad de la cuenta"],
+  ["/users", "Equipo y permisos"],
+  ["/api-keys", "Integraciones"],
+  ["/settings", "Configuración"],
+  ["/tags/", "Pasaporte del tag"],
+  ["/batches/", "Detalle del lote"],
+];
+
+const LOCALE_LABELS: Readonly<Record<string, string>> = { "es-AR": "Español", "pt-BR": "Português", en: "English" };
+
 export function LocaleSwitcher({ value, options }: { value: string; options: readonly string[] }) {
   return (
     <select suppressHydrationWarning
@@ -92,9 +112,9 @@ export function LocaleSwitcher({ value, options }: { value: string; options: rea
       onChange={(e) => { document.cookie = `locale=${e.target.value}; path=/; max-age=31536000`; window.location.reload(); }}
       aria-label="Idioma del dashboard"
       title="Cambiar idioma"
-      className="locale-switcher min-h-11 rounded-lg border border-white/10 bg-transparent px-2 py-2 text-xs text-inherit outline-hidden"
+      className="locale-switcher min-h-11 rounded-lg border border-white/10 bg-transparent px-2 py-2 text-xs text-inherit outline-none"
     >
-      {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+      {options.map((opt) => <option key={opt} value={opt}>{LOCALE_LABELS[opt] ?? opt}</option>)}
     </select>
   );
 }
@@ -160,6 +180,11 @@ export function DashboardShellInner({
   const { mode, setMode } = useAudienceMode();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const taskCopy = dashboardTaskCopy(locale);
+  const navigationRef = useRef<HTMLElement>(null);
+  const navigationTriggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useMobileNavigation(isMobileSidebarOpen, setIsMobileSidebarOpen, navigationRef, navigationTriggerRef, contentRef);
   const sessionLabel = sessionWorkspaceLabel({
     label: currentLabel,
     role: currentRole,
@@ -178,6 +203,12 @@ export function DashboardShellInner({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setIsMobileSidebarOpen(true);
+        searchRef.current?.focus();
+        return;
+      }
       if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
         e.preventDefault();
         searchRef.current?.focus();
@@ -202,9 +233,12 @@ export function DashboardShellInner({
   const canAccessDemoLab = canOpenDestination("demoLab");
   type DestinationLink = { destination: DashboardDestinationKey; href: string; label: string };
   const itemCandidates: DestinationLink[] = [
+    { destination: "map", href: DASHBOARD_DESTINATIONS.map.href, label: "Mapa profesional" },
     { destination: "overview", href: DASHBOARD_DESTINATIONS.overview.href, label: nav.overview },
     { destination: "batches", href: DASHBOARD_DESTINATIONS.batches.href, label: nav.batches },
+    { destination: "editorialQueue", href: DASHBOARD_DESTINATIONS.editorialQueue.href, label: "Bandeja editorial" },
     { destination: "supplierBatches", href: DASHBOARD_DESTINATIONS.supplierBatches.href, label: nav.supplierBatches },
+    { destination: "recallTasks", href: DASHBOARD_DESTINATIONS.recallTasks.href, label: "Mis tareas de retiro" },
     { destination: "logistics", href: DASHBOARD_DESTINATIONS.logistics.href, label: nav.logistics },
     { destination: "demoLab", href: DASHBOARD_DESTINATIONS.demoLab.href, label: "Demo Lab" },
     { destination: "proof", href: DASHBOARD_DESTINATIONS.proof.href, label: nav.proof },
@@ -227,7 +261,7 @@ export function DashboardShellInner({
     items.push({ destination: "apiKeys", href: DASHBOARD_DESTINATIONS.apiKeys.href, label: nav.apiKeys });
   }
 
-  const isActiveRoute = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActiveRoute = (href: string) => pathname === href || (href !== "/analytics" && pathname.startsWith(`${href}/`));
   const normalizedQuery = query.trim().toLowerCase();
 
   const role = currentRole;
@@ -259,7 +293,9 @@ export function DashboardShellInner({
     { destination: "onboarding", href: DASHBOARD_DESTINATIONS.onboarding.href, label: "Onboarding Setup" },
     { destination: "demoLab", href: DASHBOARD_DESTINATIONS.demoLab.href, label: "Demo Mission Control" },
     ...items,
+    { destination: "editorialQueue", href: DASHBOARD_DESTINATIONS.editorialQueue.href, label: "Bandeja editorial" },
     { destination: "supplierBatches", href: DASHBOARD_DESTINATIONS.supplierBatches.href, label: nav.supplierBatches },
+    { destination: "recallTasks", href: DASHBOARD_DESTINATIONS.recallTasks.href, label: "Mis tareas de retiro" },
     { destination: "logistics", href: DASHBOARD_DESTINATIONS.logistics.href, label: nav.logistics },
     { destination: "proof", href: DASHBOARD_DESTINATIONS.proof.href, label: nav.proof },
     { destination: "tokenization", href: DASHBOARD_DESTINATIONS.tokenization.href, label: "Tokenization Queue" },
@@ -288,18 +324,31 @@ export function DashboardShellInner({
   );
 
   const filteredLinks = normalizedQuery
-    ? searchableLinks.filter((entry) => entry.label.toLowerCase().includes(normalizedQuery) || entry.href.toLowerCase().includes(normalizedQuery))
+    ? searchableLinks.filter((entry) => taskDestinationLabel(entry, locale).toLowerCase().includes(normalizedQuery) || entry.label.toLowerCase().includes(normalizedQuery) || entry.href.toLowerCase().includes(normalizedQuery))
     : [];
 
-  const contextualHeader = pathname.startsWith("/demo-lab")
+  const contextualHeader = pathname === "/passports/review" ? {title: "Bandeja editorial", subtitle: "Contenido guardado, revisión y publicación"} : /^\/batches\/[^/]+\/passport$/.test(pathname)
+    ? { title: "Passport Studio", subtitle: locale === "en" ? "Editorial versions and review" : locale === "pt-BR" ? "Versões e revisão editorial" : "Versiones y revisión editorial" }
+    : /^\/batches\/[^/]+\/traceability$/.test(pathname)
+    ? { title: locale === "en" ? "Batch journey" : locale === "pt-BR" ? "Percurso do lote" : "Recorrido del lote", subtitle: "Referencias y custodia registradas" }
+    : /^\/batches\/[^/]+\/intake$/.test(pathname)
+    ? { title: locale === "en" ? "Record movements" : locale === "pt-BR" ? "Registrar movimentos" : "Registrar movimientos", subtitle: "Preparación y registro de declaraciones EPCIS" }
+    : pathname.startsWith("/tasks/recalls")
+    ? { title: locale === "en" ? "My recall tasks" : locale === "pt-BR" ? "Minhas tarefas de retirada" : "Mis tareas de retiro", subtitle: locale === "en" ? "Assigned responses and evidence" : locale === "pt-BR" ? "Respostas atribuídas e evidência" : "Respuestas asignadas y evidencia" }
+    : pathname.startsWith("/demo-lab")
     ? { title: "Demo Mission Control", subtitle: "Tenant demo operations" }
     : pathname.startsWith("/proof")
-      ? { title: "Trust Operations", subtitle: "Evidence and anchors" }
+      ? { title: "Evidencia y titularidad", subtitle: "Operaciones de confianza" }
       : pathname.startsWith("/tokenization")
         ? { title: "Ownership Operations", subtitle: "Polygon and digital twins" }
         : pathname.startsWith("/logistics")
-          ? { title: "Secure Delivery", subtitle: "Custody and route control" }
-          : { title, subtitle };
+          ? { title: locale === "en" ? "Logistics" : locale === "pt-BR" ? "Logística" : "Logística", subtitle: locale === "en" ? "Shipments and declared evidence" : locale === "pt-BR" ? "Envios e evidência declarada" : "Envíos y evidencia declarada" }
+          : currentRole !== "super-admin"
+            ? {
+                title: pathname === "/" ? (locale === "en" ? "Control center" : locale === "pt-BR" ? "Centro de controle" : "Centro de control") : (searchableLinks.find((entry) => isActiveRoute(entry.href)) ? taskDestinationLabel(searchableLinks.find((entry) => isActiveRoute(entry.href))!, locale) : (locale === "en" ? title : ROUTE_TITLES_ES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? title)),
+                subtitle: sessionLabel.replace(/^\s*demo\s*[·:—-]?\s*/i, "") || subtitle,
+              }
+            : { title, subtitle };
 
   type SidebarDestinationItem = {
     destination: DashboardDestinationKey;
@@ -309,19 +358,21 @@ export function DashboardShellInner({
     badge?: string;
   };
   const coreOpsItemCandidates: SidebarDestinationItem[] = [
+    { destination: "recallTasks", href: DASHBOARD_DESTINATIONS.recallTasks.href, label: "Mis tareas de retiro", icon: FileCheck2 },
+    { destination: "map", href: DASHBOARD_DESTINATIONS.map.href, label: "Mapa profesional", icon: Compass },
     { destination: "onboarding", href: DASHBOARD_DESTINATIONS.onboarding.href, label: "Onboarding Setup", icon: Compass },
-    { destination: "overview", href: DASHBOARD_DESTINATIONS.overview.href, label: nav.overview, icon: LayoutDashboard },
     { destination: "logistics", href: DASHBOARD_DESTINATIONS.logistics.href, label: nav.logistics, icon: Package, badge: "NUEVO" },
-    { destination: "demoLab", href: DASHBOARD_DESTINATIONS.demoLab.href, label: "Demo Mission Control", icon: FlaskConical, badge: "LAB" },
-    { destination: "proof", href: DASHBOARD_DESTINATIONS.proof.href, label: nav.proof, icon: ShieldCheck, badge: "TRUST" },
+    { destination: "demoLab", href: DASHBOARD_DESTINATIONS.demoLab.href, label: "Demo Mission Control", icon: FlaskConical },
+    { destination: "proof", href: DASHBOARD_DESTINATIONS.proof.href, label: nav.proof, icon: ShieldCheck },
     { destination: "batches", href: DASHBOARD_DESTINATIONS.batches.href, label: nav.batches, icon: Layers },
+    { destination: "editorialQueue", href: DASHBOARD_DESTINATIONS.editorialQueue.href, label: "Bandeja editorial", icon: FileCheck2 },
     { destination: "supplierBatches", href: DASHBOARD_DESTINATIONS.supplierBatches.href, label: nav.supplierBatches, icon: FileCheck2 },
     { destination: "tags", href: DASHBOARD_DESTINATIONS.tags.href, label: nav.tags, icon: Cpu },
     { destination: "events", href: DASHBOARD_DESTINATIONS.events.href, label: nav.events, icon: Activity },
     { destination: "tokenization", href: DASHBOARD_DESTINATIONS.tokenization.href, label: "Tokenization", icon: Coins },
     { destination: "analytics", href: DASHBOARD_DESTINATIONS.analytics.href, label: nav.analytics, icon: BarChart3 },
-    { destination: "serviceLevels", href: DASHBOARD_DESTINATIONS.serviceLevels.href, label: "SLO & Runbooks", icon: Activity, badge: "SLO" },
-    { destination: "riskAnalytics", href: DASHBOARD_DESTINATIONS.riskAnalytics.href, label: "Risk Analytics", icon: ShieldAlert, badge: "RISK" },
+    { destination: "serviceLevels", href: DASHBOARD_DESTINATIONS.serviceLevels.href, label: "SLO & Runbooks", icon: Activity },
+    { destination: "riskAnalytics", href: DASHBOARD_DESTINATIONS.riskAnalytics.href, label: "Risk Analytics", icon: ShieldAlert },
     { destination: "leadsTickets", href: DASHBOARD_DESTINATIONS.leadsTickets.href, label: nav.leadsTickets, icon: LifeBuoy },
     { destination: "sdkVision", href: DASHBOARD_DESTINATIONS.sdkVision.href, label: nav.sdkVision, icon: Terminal },
   ];
@@ -362,11 +413,30 @@ export function DashboardShellInner({
     settingsItems.unshift({ destination: "users", href: DASHBOARD_DESTINATIONS.users.href, label: "IAM Users", icon: Users });
   }
 
+  const taskGroups = groupTaskNavigation([
+    ...coreOpsItems, ...globalNetworkItems, ...loyaltyNetworkItems,
+    ...settingsItems.filter((item) => canOpenDestination(item.destination)),
+  ], locale);
+
+  const authorizedTaskItems = taskGroups.flatMap((group) => group.items);
+  const [frequentItems, setFrequentItems] = useState<typeof authorizedTaskItems>([]);
+  const authorizedTaskSignature = authorizedTaskItems.map((item) => item.href).join("|");
+  useEffect(() => {
+    let storage: Storage | null = null;
+    try { storage = window.localStorage; } catch { storage = null; }
+    const current = authorizedTaskItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+    if (current) recordNavUsage(storage, current.href);
+    setFrequentItems(pickFrequentDestinations(authorizedTaskItems, readNavUsage(storage)));
+    // authorizedTaskSignature captures the authorized set; items are rebuilt each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, authorizedTaskSignature]);
+
   const renderNavLink = (item: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string }) => {
     const isActive = isActiveRoute(item.href);
     const IconComponent = item.icon;
     return (
       <Link
+        prefetch={false}
         key={item.href}
         href={item.href}
         aria-current={isActive ? "page" : undefined}
@@ -412,21 +482,21 @@ export function DashboardShellInner({
       {/* Backdrop for mobile sidebar drawer */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
-      <aside className={`dashboard-sidebar border-r border-white/5 bg-slate-950/80 p-4 backdrop-blur-xl lg:w-80 lg:p-6 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.4)] flex flex-col h-screen overflow-y-auto transition-transform duration-300 fixed inset-y-0 left-0 w-72 lg:static lg:translate-x-0 ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+      <aside ref={navigationRef} role={isMobileSidebarOpen ? "dialog" : undefined} aria-modal={isMobileSidebarOpen ? true : undefined} aria-label={taskCopy.navigation} id="dashboard-primary-navigation" className={`dashboard-sidebar border-r border-white/5 bg-slate-950/80 p-4 backdrop-blur-xl lg:w-80 lg:p-6 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.4)] flex flex-col h-screen overflow-y-auto transition-transform duration-300 fixed inset-y-0 left-0 w-72 lg:sticky lg:top-0 lg:translate-x-0 ${isMobileSidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"}`}>
         <div className="flex items-center justify-between mb-8 shrink-0">
-          <Link href="/" className="inline-flex items-center hover:opacity-80 transition-opacity">
+          <Link prefetch={false} href="/" className="inline-flex items-center hover:opacity-80 transition-opacity">
             <BrandLockup size={40} variant="pulse" theme="dark" className="brand-surface-sidebar" />
           </Link>
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(false)}
             className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-slate-900/50 text-slate-400 transition hover:border-cyan-300/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 lg:hidden"
-            aria-label="Close navigation menu"
+            aria-label={taskCopy.close}
             title="Cerrar menú de navegación"
           >
             <X className="h-4 w-4" />
@@ -434,6 +504,7 @@ export function DashboardShellInner({
         </div>
 
         <Link
+        prefetch={false}
           href={DASHBOARD_DESTINATIONS.overview.href}
           aria-current={pathname === DASHBOARD_DESTINATIONS.overview.href ? "page" : undefined}
           className={`dashboard-control-return sticky top-0 z-20 mb-4 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl border px-3 py-2.5 shadow-lg backdrop-blur-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
@@ -453,7 +524,7 @@ export function DashboardShellInner({
           <span className="ml-auto text-lg text-cyan-300" aria-hidden="true">←</span>
         </Link>
 
-        <div className="v3-space-y-4">
+        <div className="space-y-4">
           {/* Session-derived account identity. Never infer demo or vertical branding. */}
           <div className="dashboard-role-card relative overflow-hidden rounded-2xl border border-white/5 p-4 shadow-xl backdrop-blur-md">
             <div className="absolute -right-8 -top-8 h-20 w-20 rounded-full bg-violet-500/5 blur-2xl" />
@@ -481,6 +552,7 @@ export function DashboardShellInner({
           <div className="relative">
             <input suppressHydrationWarning
               ref={searchRef}
+              aria-label={taskCopy.search}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -490,17 +562,17 @@ export function DashboardShellInner({
                 }
               }}
               placeholder={shell.search}
-              className="min-h-12 w-full rounded-xl border border-white/10 bg-slate-900/50 px-4 py-2 text-sm font-medium text-white outline-hidden transition-all focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20"
+              className="min-h-12 w-full rounded-xl border border-white/10 bg-slate-900/50 px-4 py-2 text-sm font-medium text-white outline-none transition-all focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20"
             />
             <div className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-mono border border-white/10 rounded px-1">/</div>
           </div>
           {normalizedQuery ? (
             <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/25 p-2 text-xs">
               {filteredLinks.length ? (
-                <div className="v3-space-y-1">
+                <div className="space-y-1">
                   {filteredLinks.slice(0, 4).map((entry) => (
                     <button suppressHydrationWarning key={entry.href} type="button" title={`Ir a ${entry.label}`} aria-label={`Ir a ${entry.label}`} onClick={() => { router.push(entry.href); setQuery(""); }} className="block w-full rounded-md border border-white/10 bg-white/5 px-2 py-1.5 text-left text-cyan-100 hover:bg-cyan-500/15">
-                      {entry.label}
+                      {taskDestinationLabel(entry, locale)}
                     </button>
                   ))}
                 </div>
@@ -511,47 +583,31 @@ export function DashboardShellInner({
           ) : null}
         </div>
 
-        <nav className="mt-8 v3-space-y-6">
-          {/* Core Ops Group */}
-          <div>
-            <p className="mb-2 px-3 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Core Ops</p>
-            <div className="v3-space-y-0.5">
-              {coreOpsItems.map(renderNavLink)}
-            </div>
-          </div>
-
-          {/* Global Network Group */}
-          {globalNetworkItems.length > 0 && (
-            <div>
-              <p className="mb-2 px-3 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Global Network</p>
-              <div className="v3-space-y-0.5">
-                {globalNetworkItems.map(renderNavLink)}
+        <nav className="mt-6 space-y-3" aria-label={taskCopy.navigation} data-testid="dashboard-task-navigation">
+          {frequentItems.length ? (
+            <section data-task-group="frequent" aria-labelledby="dashboard-frequent-heading" className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.06] shadow-[0_0_30px_rgba(47,225,195,0.08)]">
+              <div className="flex min-h-11 items-center justify-between gap-3 px-3 pt-3">
+                <h2 id="dashboard-frequent-heading" className="text-[11px] font-black uppercase tracking-[0.1em] text-cyan-200">{taskCopy.frequent}</h2>
+                <span className="text-[10px] font-semibold text-slate-400">{taskCopy.frequentHint}</span>
               </div>
-            </div>
-          )}
-
-          {/* Clientes & campañas Group */}
-          {loyaltyNetworkItems.length > 0 && (
-            <div>
-              <p className="mb-2 px-3 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Clientes & campañas</p>
-              <div className="v3-space-y-0.5">
-                {loyaltyNetworkItems.map(renderNavLink)}
-              </div>
-            </div>
-          )}
-
-          {/* Settings Group */}
-          <div>
-            <p className="mb-2 px-3 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Settings</p>
-            <div className="v3-space-y-0.5">
-              {settingsItems.map(renderNavLink)}
-            </div>
-          </div>
+              <div className="space-y-0.5 px-1 pb-2">{frequentItems.map((item) => renderNavLink({ ...item, href: item.href }))}</div>
+            </section>
+          ) : null}
+          {taskGroups.map((group) => (
+            <details key={group.id} open={group.id === "operations" || group.items.some((item) => isActiveRoute(item.href))} data-task-group={group.id} className="rounded-xl border border-white/5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-[0.1em] text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+                <span>{group.label}</span><span className="rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[10px] tabular-nums" aria-hidden="true">{group.items.length}</span>
+              </summary>
+              <div className="space-y-0.5 px-1 pb-2">{group.items.map(renderNavLink)}</div>
+            </details>
+          ))}
         </nav>
+        <ReleaseNotesLink locale={locale} />
 
         {/* Neutral pointers until billing and realtime metrics are supplied by trusted props. */}
         {canOpenDestination("billing") ? (
           <Link
+        prefetch={false}
             href={DASHBOARD_DESTINATIONS.billing.href}
             className="mt-8 block rounded-2xl border border-white/5 bg-slate-950/60 p-4 text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200 shrink-0"
           >
@@ -562,12 +618,13 @@ export function DashboardShellInner({
 
         {canOpenDestination("analytics") ? (
           <Link
+        prefetch={false}
             href={DASHBOARD_DESTINATIONS.analytics.href}
             className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200 shrink-0"
           >
             <span className="flex items-center gap-2">
               <BarChart3 className="h-3.5 w-3.5" />
-              <span>Realtime: estado en Analytics</span>
+              <span>Tiempo real: estado en Analítica</span>
             </span>
             <span aria-hidden="true" className="text-[11px]">&rarr;</span>
           </Link>
@@ -581,7 +638,7 @@ export function DashboardShellInner({
                Ops Tools
             </p>
             <div className="grid gap-2">
-              <Link href={DASHBOARD_DESTINATIONS.demoEncoder.href} className="dashboard-ops-tool-link rounded-lg border border-cyan-500/30 px-3 py-2 text-[11px] font-semibold text-cyan-100 transition-colors text-center">URL Encoder</Link>
+              <Link prefetch={false} href={DASHBOARD_DESTINATIONS.demoEncoder.href} className="dashboard-ops-tool-link rounded-lg border border-cyan-500/30 px-3 py-2 text-[11px] font-semibold text-cyan-100 transition-colors text-center">URL Encoder</Link>
               <div
                 aria-disabled="true"
                 className="rounded-lg border border-white/10 bg-slate-950/45 px-3 py-2 text-center text-[11px] font-semibold leading-4 text-slate-400"
@@ -595,41 +652,49 @@ export function DashboardShellInner({
         ) : null}
       </aside>
 
-      <div className="dashboard-main min-w-0 flex-1 bg-slate-950/50">
-        <header className="dashboard-header sticky top-0 z-30 border-b border-white/5 bg-slate-950/80 px-4 py-4 backdrop-blur-xl lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+      <div ref={contentRef} className="dashboard-main min-w-0 flex-1 bg-slate-950/50">
+        <header data-testid="dashboard-compact-header" className={`dashboard-header ${headerStyles.header} sticky top-0 z-30 border-b border-white/5 bg-slate-950/80 backdrop-blur-xl`}>
+          <div className={headerStyles.layout}>
+            <div className={headerStyles.identity}>
               <button
                 type="button"
                 onClick={() => setIsMobileSidebarOpen(true)}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-slate-900/50 text-slate-300 transition hover:border-cyan-300/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 lg:hidden"
-                aria-label="Open navigation menu"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-slate-900/50 text-slate-300 transition hover:border-cyan-300/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 lg:hidden"
+                ref={navigationTriggerRef}
+                aria-label={taskCopy.open}
+                aria-expanded={isMobileSidebarOpen}
+                aria-controls="dashboard-primary-navigation"
                 title="Abrir menú de navegación"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div>
-                <div className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-400">
-                   <BrandDot size={6} variant="pulse" theme="dark" />
+              <div className={headerStyles.heading}>
+                <div id="dashboard-header-context" className={`${headerStyles.context} text-[11px] font-bold uppercase tracking-[0.12em] text-cyan-400`}>
                    {contextualHeader.subtitle}
                 </div>
-                <h1 className="text-xl font-extrabold tracking-[-0.025em] text-white sm:text-2xl">{contextualHeader.title}</h1>
+                <h1 className={`${headerStyles.title} font-extrabold tracking-[-0.025em] text-white`} title={contextualHeader.title} aria-describedby="dashboard-header-context dashboard-header-audience dashboard-header-data-status">{contextualHeader.title}</h1>
               </div>
             </div>
-            <div className="flex w-full max-w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end sm:gap-3">
+            <div className={headerStyles.controls} role="group" aria-label="Controles del workspace">
               {canOpenDestination("leadsTickets") ? (
-                <AdminNotificationBell canReadSensitiveEvents={canReadSensitiveEvents} />
+                <AdminNotificationBell canReadSensitiveEvents={canReadSensitiveEvents}
+                  canReadNotifications={canReadGlobalNotifications({role:currentRole,tenantSlug:currentTenantSlug,isDemo:currentIsDemo})}
+                  scopeKey={JSON.stringify([currentEmail,currentRole,currentTenantSlug,currentIsDemo,currentPermissions,currentDeniedPermissions])} />
               ) : null}
-              <Badge tone={audienceCopy.tone}>{audienceCopy.label}</Badge>
+              <span id="dashboard-header-audience" className={headerStyles.secondaryContext}>
+                <Badge tone={audienceCopy.tone}>{audienceCopy.label}</Badge>
+              </span>
               <span
+                id="dashboard-header-data-status"
+                className={headerStyles.secondaryContext}
                 data-testid="dashboard-data-status-neutral"
                 title="El estado de cada fuente se confirma dentro del módulo que la consulta."
               >
                 <Badge>{shell.apiConnected}</Badge>
+                <span className="sr-only">El estado de cada fuente se confirma dentro del módulo que la consulta.</span>
               </span>
-              <div className="hidden h-6 w-px bg-white/10 mx-1 sm:block" />
               <LocaleSwitcher value={locale} options={[...locales]} />
-              <SharedThemeToggle />
+              <SharedThemeToggle locale={locale} />
               <TenantAccountMenu
                 className="dashboard-shell-account-menu shrink-0 sm:w-auto"
                 email={currentEmail}
@@ -647,8 +712,9 @@ export function DashboardShellInner({
               />
             </div>
           </div>
-          {canShowSandboxTools ? (
-            <div className="mt-4 rounded-xl border border-cyan-500/30 bg-cyan-950/30 px-4 py-3 flex items-center justify-between shadow-inner backdrop-blur-xs">
+        </header>
+        {canShowSandboxTools ? (
+            <div className="mx-4 mt-4 rounded-xl border border-cyan-500/30 bg-cyan-950/30 px-4 py-3 flex flex-wrap gap-3 items-center justify-between shadow-inner backdrop-blur-sm lg:mx-8">
                <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center text-cyan-400 border border-cyan-500/30">🧪</div>
                   <div>
@@ -657,11 +723,10 @@ export function DashboardShellInner({
                   </div>
                </div>
                <div className="flex gap-2">
-                  <Link href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-colors">Mission Control</Link>
+                  <Link prefetch={false} href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-colors">Mission Control</Link>
                </div>
             </div>
           ) : null}
-        </header>
 
         {currentIsDemo ? (
           <div
@@ -691,8 +756,8 @@ export function DashboardShellInner({
               <h2 className="text-lg font-bold text-white mb-2">Access Denied</h2>
               <p className="text-sm text-rose-200/70 mb-6">Your current role does not have access to this module.</p>
               <div className="flex justify-center gap-3">
-                <Link href="/" className="rounded-xl border border-white/10 bg-slate-900 px-6 py-3 text-xs font-bold text-white transition hover:bg-slate-800 shadow-lg">Back to Overview</Link>
-                {canAccessDemoLab ? <Link href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-6 py-3 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Open Demo Lab</Link> : null}
+                <Link prefetch={false} href="/" className="rounded-xl border border-white/10 bg-slate-900 px-6 py-3 text-xs font-bold text-white transition hover:bg-slate-800 shadow-lg">Back to Overview</Link>
+                {canAccessDemoLab ? <Link prefetch={false} href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-6 py-3 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Open Demo Lab</Link> : null}
               </div>
             </div>
           ) : children}
@@ -705,6 +770,7 @@ export function DashboardShellInner({
               const IconComponent = item.icon;
               return (
                 <Link
+        prefetch={false}
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
@@ -725,6 +791,7 @@ export function DashboardShellInner({
 
 
 export function DashboardShell(props: Parameters<typeof DashboardShellInner>[0]) {
+  if (props.currentRole === "supplier-operator") return <SupplierOperatorShell label={props.currentLabel} clerkEnabled={props.clerkEnabled}>{props.children}</SupplierOperatorShell>;
   const realtimeEnabled = dashboardCanOpenDestination("events", {
     role: props.currentRole,
     permissions: props.currentPermissions || [],

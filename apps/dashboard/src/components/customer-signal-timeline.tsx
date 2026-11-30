@@ -17,11 +17,14 @@ import type {
   CustomerSignalCollections,
   CustomerSignalKind,
 } from "../lib/customer-signal-timeline";
+import { customerSignalMatchesQuery } from "../lib/customer-signal-timeline";
+import { SupportTicketDetails } from "./support-ticket-details";
 
 type CustomerSignalTimelineProps = {
   signals: CustomerSignal[];
   collections: CustomerSignalCollections;
   query?: string;
+  ticketEntry?: { label: string; available: (reference: unknown) => boolean; disabled: boolean; onOpen: (reference: string) => void };
 };
 
 const KIND_COPY: Record<CustomerSignalKind, { label: string; plural: string; icon: typeof Inbox }> = {
@@ -59,7 +62,7 @@ function availabilityCopy(
   return { label: count ? `Producción · ${count}` : "Vacío confirmado", tone: "emerald" };
 }
 
-export function CustomerSignalTimeline({ signals, collections, query = "" }: CustomerSignalTimelineProps) {
+export function CustomerSignalTimeline({ signals, collections, query = "", ticketEntry }: CustomerSignalTimelineProps) {
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
   const [kindFilter, setKindFilter] = useState<"all" | CustomerSignalKind>("all");
@@ -67,20 +70,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "" }: Cus
 
   const filteredSignals = useMemo(() => signals.filter((signal) => {
     if (kindFilter !== "all" && signal.kind !== kindFilter) return false;
-    if (!normalizedQuery) return true;
-    return [
-      signal.subject,
-      signal.title,
-      signal.summary,
-      signal.contact,
-      signal.company,
-      signal.status,
-      signal.channel,
-      signal.product,
-      signal.owner,
-      signal.objective,
-      signal.nextAction,
-    ].filter(Boolean).join(" ").toLocaleLowerCase("es").includes(normalizedQuery);
+    return customerSignalMatchesQuery(signal, normalizedQuery);
   }), [kindFilter, normalizedQuery, signals]);
 
   const counts = useMemo(() => signals.reduce<Record<CustomerSignalKind, number>>((result, signal) => {
@@ -179,7 +169,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "" }: Cus
         </div>
 
         {filteredSignals.length ? (
-          <ol className="relative v3-space-y-4 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-gradient-to-b before:from-cyan-300/70 before:via-violet-300/35 before:to-transparent">
+          <ol className="relative space-y-4 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-gradient-to-b before:from-cyan-300/70 before:via-violet-300/35 before:to-transparent">
             {filteredSignals.map((signal) => {
               const kind = KIND_COPY[signal.kind];
               const Icon = kind.icon;
@@ -188,7 +178,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "" }: Cus
                   <div className="absolute left-0 top-4 z-10 grid h-10 w-10 place-items-center rounded-xl border border-cyan-300/30 bg-slate-950 text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.16)]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <article className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
+                  <article className="min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">{kind.label}</span>
                       <span className={signal.source === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-violet-200" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-emerald-200"}>
@@ -201,7 +191,12 @@ export function CustomerSignalTimeline({ signals, collections, query = "" }: Cus
                       <UserRound className="h-4 w-4 text-slate-500" />
                       {signal.subject}
                     </p>
-                    {signal.summary ? <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-400">{signal.summary}</p> : null}
+                    {signal.ticket ? <SupportTicketDetails ticket={signal.ticket} /> : signal.summary ? <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-400">{signal.summary}</p> : null}
+                    {signal.kind === "ticket" && signal.source === "production" && signal.ticket?.reference && ticketEntry?.available(signal.ticket.reference) ? (
+                      <button type="button" data-testid="ticket-entry-signal" disabled={ticketEntry.disabled}
+                        className="mt-4 min-h-11 rounded-xl border border-cyan-300/30 px-4 py-2 text-sm font-semibold text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 disabled:opacity-50"
+                        onClick={() => { if (!ticketEntry.disabled && ticketEntry.available(signal.ticket!.reference)) ticketEntry.onOpen(signal.ticket!.reference!); }}>{ticketEntry.label}</button>
+                    ) : null}
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
                       <time dateTime={signal.occurredAt || undefined}>{formatMoment(signal.occurredAt)}</time>
                       {signal.company && signal.company !== signal.subject ? <span>Empresa: {signal.company}</span> : null}
@@ -211,7 +206,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "" }: Cus
 
                   <aside className="rounded-2xl border border-white/10 bg-slate-950/70 p-4" aria-label={`Contexto operativo de ${signal.title}`}>
                     <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Contexto para actuar</p>
-                    <dl className="mt-3 v3-space-y-3">
+                    <dl className="mt-3 space-y-3">
                       {signal.owner ? (
                         <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">Responsable informado</dt><dd className="mt-1 text-sm font-bold text-white">{signal.owner}</dd></div>
                       ) : null}

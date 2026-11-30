@@ -17,10 +17,10 @@ test("the first mobile viewport is product-first and keeps the official image ea
   assert.match(page, /data-testid="sun-summary-product"/);
   assert.match(page, /sun-summary-product grid grid-cols-\[92px_minmax\(0,1fr\)\]/);
   assert.match(page, /sun-summary-product__visual relative h-28/);
-  assert.match(page, /fetchPriority="high"/);
+  assert.match(page, /<SunProductImage[\s\S]*?\bpriority\b/);
   assert.match(page, /data-testid="sun-summary-status"/);
-  assert.match(page, /data-testid="sun-summary-facts"/);
-  assert.match(page, /Perfil oficial del piloto/);
+  assert.match(page, /<PassportEssentialSignals/);
+  assert.match(page, /Imagen informada por la marca/);
 });
 
 test("consumer copy leads with the decision while preserving the physical boundary", () => {
@@ -35,12 +35,15 @@ test("consumer copy leads with the decision while preserving the physical bounda
 test("opened or manually declared states expose a report path and keep protected actions gated", () => {
   assert.match(page, /const isOpenedAttentionState = isVerifiedOpenedState \|\| isManualOpenedState/);
   assert.match(page, /const isRiskBlocked =[\s\S]*?isInvalidSealState/);
-  assert.match(page, /\? \{ label: "Avisar a la marca", href: reportProblemHref, tone: "risk" \}/);
+  assert.match(page, /isManualOpenedState \|\| \(isFreshCommercialTap && isVerifiedOpenedState\)\s+\? \{ \.\.\.reportNavigation, tone: "risk" \}/);
   assert.match(actions, /const isManualOpenedConsumerFlow = tapState === "manual_opened"/);
   assert.match(actions, /const isOpenedConsumerFlow = isSensorOpenedConsumerFlow \|\| isManualOpenedConsumerFlow/);
   assert.match(actions, /const commercialActionsAllowed = canExecute && !isManualOpenedConsumerFlow/);
   assert.match(actions, /const showReportFlow = isOpenedConsumerFlow \|\| tapState === "blocked"/);
-  assert.match(actions, /Enviar aviso para revisión/);
+  assert.match(actions, /reportNavigation\.label/);
+  assert.match(page, /const reportNavigation = getReportNavigation\(reportContext\)/);
+  assert.match(page, /<ReportProblemForm/);
+  assert.match(actions, /if \(actionKey === "report"\) \{\s+window.location.hash = reportNavigation\.href;\s+return;/);
 });
 
 test("phone location is explicit, low-precision and sends only the minimal browser context", () => {
@@ -80,12 +83,14 @@ test("real SUN maps keep evidence sources separate while the basemap remains vis
   assert.match(page, /rawLocationSource === "ip_geo" \|\| rawLocationSource === "edge_ip_approx"/);
   assert.match(locationExperience, /const effectiveTap = confirmedTap \|\| tap/);
   assert.doesNotMatch(locationExperience, /externalTiles=\{showRoute\}/);
-  assert.match(passportMap, /style: mapStyleForTheme\(isLightTheme\(\)\)/);
-  assert.match(passportMap, /data-basemap="configured-raster"/);
+  assert.match(page, /const valleDemo = selectedValleSecretoDemo\(isDemoPreview, resolveSunDemoProfile\(isDemoPreview, params\)\)/);
+  assert.match(page, /\{valleDemo \? <ValleSecretoDemoMap \/> : <SunLocationExperience/);
+  assert.match(passportMap, /style: styleForTheme\(isLightTheme\(\)\)/);
+  assert.match(passportMap, /data-basemap=\{cartography === "reference" \? "local-reference" : "configured-raster"\}/);
   assert.match(passportMap, /data-basemap-state=\{isDegraded && loadState === "ready" \? "degraded" : loadState\}/);
   assert.match(passportMap, /data-location-source=\{tapPresentation\.kind\}/);
   assert.doesNotMatch(passportMap, /localCoordinateStyle|data-external-tiles/);
-  assert.match(passportMap, /Abrir mapa ↗/);
+  assert.match(passportMap, /OpenStreetMap ↗/);
 });
 
 test("mobile navigation uses four unique product sections and keeps engagement progressive", () => {

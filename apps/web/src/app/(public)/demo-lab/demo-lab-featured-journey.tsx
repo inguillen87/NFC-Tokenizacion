@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
@@ -18,16 +17,25 @@ import {
   Map,
   Radio,
   RotateCcw,
+  Rotate3d,
   ShieldCheck,
   Sparkles,
   Smartphone,
   Tag,
   Wine,
 } from "lucide-react";
+import { DemoLabScene } from "./demo-lab-scene";
 import { useState } from "react";
+
+const VIEW_3D_COPY = {
+  es: { on: "Explorar en 3D", off: "Vista guiada", hint: "Arrastrá para girar la escena" },
+  en: { on: "Explore in 3D", off: "Guided view", hint: "Drag to rotate the scene" },
+  pt: { on: "Explorar em 3D", off: "Vista guiada", hint: "Arraste para girar a cena" },
+} as const;
 import type { AppLocale } from "@product/config";
 import {
   DEMO_PRODUCT_PROFILES,
+  isDemoProductProfileKey,
   type DemoExperienceAction,
   type DemoProductProfileKey,
 } from "../../../lib/demo-product-profiles";
@@ -119,7 +127,7 @@ const COPY: Record<"es" | "en" | "pt", JourneyCopy> = {
     truthDetail: "Producto, lote, origen y resultados son datos de muestra. Esta experiencia no escribe registros reales.",
     productPrompt: "Elegí un producto",
     productHint: "Elegí un ejemplo. Al final vas a ver la experiencia exacta que se abre en el celular.",
-    productLabels: { wine: "Botella premium", perfume: "Packaging premium", agro: "Agro y semillas" },
+    productLabels: { wine: "Botella premium", perfume: "Packaging premium", agro: "Agro y semillas", agrochem: "Agroquímicos", fragrance: "Perfumería" },
     progressLabel: "Progreso del recorrido",
     steps: [
       {
@@ -247,7 +255,7 @@ const COPY: Record<"es" | "en" | "pt", JourneyCopy> = {
     truthDetail: "Product, batch, origin and outcomes are sample data. This experience writes no real records.",
     productPrompt: "Choose a product",
     productHint: "Choose an example. At the end, you will see the exact experience that opens on the phone.",
-    productLabels: { wine: "Premium bottle", perfume: "Premium packaging", agro: "Agriculture and seeds" },
+    productLabels: { wine: "Premium bottle", perfume: "Premium packaging", agro: "Agriculture and seeds", agrochem: "Crop protection", fragrance: "Perfumery" },
     progressLabel: "Journey progress",
     steps: [
       { short: "Tap", eyebrow: "01 · Discover", title: "Bring the phone close to the label.", body: "No app is required: the customer taps the NFC label or scans the product QR.", concept: "What does the label do?", conceptBody: "It opens the browser journey configured by the brand for that product.", primary: "Simulate tap" },
@@ -345,7 +353,7 @@ const COPY: Record<"es" | "en" | "pt", JourneyCopy> = {
     truthDetail: "Produto, lote, origem e resultados são dados de exemplo. Esta experiência não grava registros reais.",
     productPrompt: "Escolha um produto",
     productHint: "Escolha um exemplo. No final, você verá a experiência exata que abre no celular.",
-    productLabels: { wine: "Garrafa premium", perfume: "Packaging premium", agro: "Agro e sementes" },
+    productLabels: { wine: "Garrafa premium", perfume: "Packaging premium", agro: "Agro e sementes", agrochem: "Agroquímicos", fragrance: "Perfumaria" },
     progressLabel: "Progresso da jornada",
     steps: [
       { short: "Aproxime", eyebrow: "01 · Descobrir", title: "Aproxime o celular da etiqueta.", body: "Sem baixar app: o cliente aproxima o celular do NFC ou lê o QR do produto.", concept: "O que a etiqueta faz?", conceptBody: "Abre no navegador a jornada configurada pela marca para esse produto.", primary: "Simular aproximação" },
@@ -479,6 +487,7 @@ export function DemoLabFeaturedJourney({
   const [furthestStep, setFurthestStep] = useState<JourneyStep>(0);
   const [selectedAction, setSelectedAction] = useState<JourneyAction>("warranty");
   const [productKey, setProductKey] = useState<DemoProductProfileKey>(initialProfile);
+  const [view3d, setView3d] = useState(false);
   const product = DEMO_PRODUCT_PROFILES[productKey];
   const current = copy.steps[step];
   const actionSignal = copy.actionSignals[selectedAction];
@@ -504,6 +513,7 @@ export function DemoLabFeaturedJourney({
   };
 
   const chooseProduct = (nextProduct: DemoProductProfileKey) => {
+    if (nextProduct === productKey) return;
     setProductKey(nextProduct);
     setSelectedAction("warranty");
     setFurthestStep(0);
@@ -534,7 +544,7 @@ export function DemoLabFeaturedJourney({
           <strong>{copy.productPrompt}</strong>
           <small>{copy.productHint}</small>
         </div>
-        <div role="group" aria-label={copy.productPrompt}>
+        <div className={styles.productChoices} role="group" aria-label={copy.productPrompt}>
           {(Object.keys(DEMO_PRODUCT_PROFILES) as DemoProductProfileKey[]).map((key) => {
             const item = DEMO_PRODUCT_PROFILES[key];
             return (
@@ -551,6 +561,16 @@ export function DemoLabFeaturedJourney({
             );
           })}
         </div>
+        <label className={styles.productSelect}>
+          <span>{copy.productPrompt}</span>
+          <select value={productKey} onChange={(event) => {
+            if (isDemoProductProfileKey(event.target.value)) chooseProduct(event.target.value);
+          }}>
+            {(Object.keys(DEMO_PRODUCT_PROFILES) as DemoProductProfileKey[]).map((key) => (
+              <option key={key} value={key}>{copy.productLabels[key]} · {DEMO_PRODUCT_PROFILES[key].name}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <nav className={styles.stepper} aria-label={copy.progressLabel}>
@@ -588,26 +608,21 @@ export function DemoLabFeaturedJourney({
       </nav>
 
       <div className={styles.stage}>
-        <div className={styles.visual} role="group" aria-label={copy.visualLabels[step]}>
-          <Image
-            key={`${productKey}-${product.images[step]}`}
-            src={product.images[step]}
-            alt={copy.visualLabels[step]}
-            fill
-            priority={step === 0}
-            sizes="(max-width: 760px) 100vw, 58vw"
-            className={styles.sceneImage}
-          />
-          <div className={styles.sceneShade} aria-hidden="true" />
+        <div className={styles.visual} role="group" aria-label={copy.visualLabels[step]} data-view3d={view3d ? "true" : undefined}>
+          <DemoLabScene profile={productKey} step={step} locale={locale} orbit={view3d} />
+          {view3d ? <span className="demo-lab-3d-hint" data-testid="demo-lab-3d">{VIEW_3D_COPY[localeKey(locale)].hint}</span> : null}
+          <button
+            type="button"
+            className="demo-lab-3d-toggle"
+            aria-pressed={view3d}
+            onClick={() => setView3d((value) => !value)}
+            data-testid="demo-lab-3d-toggle"
+          >
+            <Rotate3d aria-hidden="true" />
+            {view3d ? VIEW_3D_COPY[localeKey(locale)].off : VIEW_3D_COPY[localeKey(locale)].on}
+          </button>
 
-          <span className={styles.demoChip}><Wine aria-hidden="true" />{product.name}</span>
-          <span className={styles.nfcChip}><Tag aria-hidden="true" />NFC</span>
-
-          {step === 0 ? (
-            <div className={styles.radioSignal} aria-hidden="true">
-              <i /><i /><i />
-            </div>
-          ) : null}
+          <span className={styles.demoChip}><Tag aria-hidden="true" />{product.name}</span>
 
           <div className={styles.visualBubble} data-step={step} role="status" aria-live="polite">
             {step === 0 ? (
@@ -644,11 +659,6 @@ export function DemoLabFeaturedJourney({
           <span className={styles.panelEyebrow}>{current.eyebrow}</span>
           <h3 id="demo-lab-featured-step-title" tabIndex={-1}>{current.title}</h3>
           <p className={styles.panelBody}>{current.body}</p>
-
-          <div className={styles.conceptCard}>
-            <span><BadgeCheck aria-hidden="true" />{current.concept}</span>
-            <p>{current.conceptBody}</p>
-          </div>
 
           {step === 1 ? (
             <div className={styles.readout} role="region" aria-label={copy.readoutTitle}>
@@ -734,6 +744,10 @@ export function DemoLabFeaturedJourney({
             ) : null}
           </div>
           <small className={styles.helper}>{copy.helper}</small>
+          <details className={styles.conceptCard}>
+            <summary><BookOpenCheck aria-hidden="true" />{current.concept}</summary>
+            <p>{current.conceptBody}</p>
+          </details>
         </div>
 
         {step === 3 ? (

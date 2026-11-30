@@ -18,16 +18,20 @@ type DashboardDestinationPolicy = {
 
 export const DASHBOARD_DESTINATIONS = Object.freeze({
   overview: { href: "/" },
+  supplierRequests: { href: "/supplier-orders/requests" },
   onboarding: { href: "/onboarding" },
+  recallTasks: { href: "/tasks/recalls", requiredPermissions: ["recall_tasks:read"] },
   logistics: { href: "/logistics", requiredPermissions: ["logistics:read"] },
   demoLab: { href: "/demo-lab", requiredPermissions: ["demo:read"] },
   demoEncoder: { href: "/demo-lab/encode", requiredPermissions: ["demo:run"], demoOnly: true },
   proof: { href: "/proof", highImpactCapability: "proofs.read" },
+  editorialQueue: { href: "/passports/review", requiredPermissions: ["batches:read"] },
   batches: { href: "/batches", requiredPermissions: ["batches:read"] },
-  supplierBatches: { href: "/batches/supplier", requiredPermissions: ["batches:*"] },
+  supplierBatches: { href: "/batches/supplier", requiredPermissions: ["supplier_reception.read"] },
   tags: { href: "/tags", requiredPermissions: ["tags:read"] },
   events: { href: "/events", highImpactCapability: "events.read_sensitive" },
   tokenization: { href: "/tokenization", requiredPermissions: ["tokenization:read"] },
+  map: { href: "/analytics/map", requiredPermissions: ["analytics:read"], highImpactCapability: "events.read_sensitive" },
   analytics: { href: "/analytics", requiredPermissions: ["analytics:read"] },
   serviceLevels: { href: "/service-levels", requiredPermissions: ["analytics:read"] },
   riskAnalytics: {
@@ -81,6 +85,9 @@ export function dashboardCanOpenDestination(
   const deniedPermissions = access.deniedPermissions || [];
 
   if (!role) return false;
+  if (role === "supplier-operator") return destination === "supplierRequests" && access.isDemo !== true
+    && permissions.includes("supplier_request.assigned.read")
+    && dashboardPermissionMatches(permissions, "supplier_request.assigned.read", deniedPermissions);
   if (policy.roles && !policy.roles.includes(role)) return false;
   if (policy.demoOnly && access.isDemo !== true) return false;
   if (policy.highImpactCapability && !dashboardHighImpactPermissionMatches(

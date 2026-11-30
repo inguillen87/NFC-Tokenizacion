@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { canReadRuntimeConsole } from "../../../lib/runtime-readiness-access";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -106,12 +107,13 @@ export default async function SettingsPage() {
       : { href: DASHBOARD_DESTINATIONS.overview.href, label: "Volver al dashboard", meta: "La sesión no tiene un tenant navegable asociado" };
 
   const allTiles: SettingsTile[] = [
+    ...(canReadRuntimeConsole(session) ? [{href: "/settings/runtime", label: "Estado operativo", eyebrow: "Operación NexID", body: "Conexión real de la API, requisitos y bloqueos de publicación en una consulta de sólo lectura.", proof: "Sólo superadministrador; no ejecuta migraciones ni cambia permisos.", tone: "cyan" as const, icon: <Terminal className="h-5 w-5" />}]: []),
     {
       destination: "proof",
       href: DASHBOARD_DESTINATIONS.proof.href,
       label: "Proof, IOTA y anchors",
       eyebrow: "Trust layer",
-      body: "Verificador de hashes, Merkle roots, decoder para explorer y recibos publicos hash-only.",
+      body: "Verificador de hashes, Merkle roots, decoder para explorer y recibos públicos hash-only.",
       proof: "Auditoria externa sin exponer UIDs, rutas ni datos privados.",
       tone: "green",
       icon: <FileSearch className="h-5 w-5" />,
@@ -121,7 +123,7 @@ export default async function SettingsPage() {
       href: DASHBOARD_DESTINATIONS.tokenization.href,
       label: "Polygon ownership",
       eyebrow: "Ownership",
-      body: "Certificados, claims y titularidad digital segun policy, separados de la prueba IOTA.",
+      body: "Certificados, claims y titularidad digital según policy, separados de la prueba IOTA.",
       proof: "Polygon registra derechos digitales declarados; no prueba propiedad ni custodia fisica.",
       tone: "violet",
       icon: <Network className="h-5 w-5" />,
@@ -141,8 +143,8 @@ export default async function SettingsPage() {
       href: DASHBOARD_DESTINATIONS.sdkVision.href,
       label: "SDK/API integration",
       eyebrow: "Developers",
-      body: "Guia para conectar taps, ERP, CRM, POS, webhooks, mobile verifier y backend privado.",
-      proof: "Camino tecnico desde demo a integracion real.",
+      body: "Guía para conectar taps, ERP, CRM, POS, webhooks, mobile verifier y backend privado.",
+      proof: "Camino técnico desde demo a integracion real.",
       tone: "amber",
       icon: <Terminal className="h-5 w-5" />,
     },
@@ -210,16 +212,16 @@ export default async function SettingsPage() {
   const restrictedTiles = allTiles.filter((tile) => tile.destination && !canOpenDestination(tile.destination));
 
   return (
-    <main className="v3-space-y-8" data-testid="settings-command-center">
+    <main className="space-y-8" data-testid="settings-command-center">
       <SectionHeading
-        eyebrow="Configuracion enterprise"
+        eyebrow="Configuración enterprise"
         title={tenantName}
-        description="Centro de administracion del workspace: cuenta, miembros, seguridad, integraciones, plan, soporte y salida segura."
+        description="Centro de administración del workspace: cuenta, miembros, seguridad, integraciones, plan, soporte y salida segura."
       />
 
       <section className="grid gap-4 xl:grid-cols-[1.15fr_.85fr]">
         <Card className="overflow-hidden p-0">
-          <div className="border-b border-white/10 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,.18),transparent_38%),linear-gradient(135deg,rgba(15,23,42,.98),rgba(2,8,23,.94))] p-5">
+          <div className="border-b border-white/10 bg-slate-900/70 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,.18),transparent_45%)] p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Cuenta operativa</p>
@@ -257,14 +259,14 @@ export default async function SettingsPage() {
                   <CheckCircle2 className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-sm font-black text-white">Siguiente accion recomendada</p>
+                  <p className="text-sm font-black text-white">Siguiente acción recomendada</p>
                   <p className="mt-1 text-sm leading-6 text-slate-300">{primaryAction.meta}</p>
                 </div>
               </div>
               <Link
                 href={primaryAction.href}
                 data-testid="settings-primary-action"
-                className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-4 py-2 text-sm font-black text-cyan-50 transition hover:border-cyan-200/70 hover:bg-cyan-400/24"
+                className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-black !text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-500 motion-reduce:transform-none"
               >
                 {primaryAction.label}
                 <ArrowRight className="h-4 w-4" />
@@ -273,13 +275,13 @@ export default async function SettingsPage() {
 
             <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Estado de cuenta</p>
-              <div className="mt-3 v3-space-y-2 text-sm">
+              <div className="mt-3 space-y-2 text-sm">
                 <p className="flex items-center justify-between gap-3 text-slate-300">
                   <span>Setup</span>
                   <b className="text-white">{setupStatus}</b>
                 </p>
                 <p className="flex items-center justify-between gap-3 text-slate-300">
-                  <span>Sesion</span>
+                  <span>Sesión</span>
                   <b className="text-white">{isClerkSuperAdminSession ? "Google SSO + nexID" : "nexID session"}</b>
                 </p>
                 <p className="flex items-center justify-between gap-3 text-slate-300">
@@ -293,9 +295,9 @@ export default async function SettingsPage() {
 
         <Card className="p-5" data-testid="settings-session-actions">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Acciones de cuenta</p>
-          <h2 className="mt-2 text-2xl font-black text-white">Administracion clara, no escondida.</h2>
+          <h2 className="mt-2 text-2xl font-black text-white">Administración clara, no escondida.</h2>
           <p className="mt-3 text-sm leading-6 text-slate-400">
-            Desde aca un admin puede volver al tablero, cambiar de perfil, revisar seguridad y cerrar sesion sin depender de menus flotantes.
+            Desde acá un admin puede volver al tablero, cambiar de perfil, revisar seguridad y cerrar sesión sin depender de menús flotantes.
           </p>
 
           <div className="mt-5 grid gap-2 text-sm">

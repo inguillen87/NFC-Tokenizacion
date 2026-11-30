@@ -9,17 +9,17 @@ const configPaths = [
   "../../dashboard/vercel.json",
 ];
 
-test("Vercel Git auto-deploys stay disabled so releases are explicit Production deploys", async () => {
+test("Vercel Git deploys only main: production follows main, no other branch deploys", async () => {
   const configs = await Promise.all(configPaths.map(async (path) => ({
     path,
     value: JSON.parse(await readFile(new URL(path, import.meta.url), "utf8")),
   })));
 
   for (const config of configs) {
-    assert.equal(
+    assert.deepEqual(
       config.value?.git?.deploymentEnabled,
-      false,
-      `${config.path} must not create automatic Preview or Production deployments`,
+      { "*": false, main: true },
+      `${config.path} must deploy main automatically and keep every other branch from creating deployments`,
     );
   }
 });

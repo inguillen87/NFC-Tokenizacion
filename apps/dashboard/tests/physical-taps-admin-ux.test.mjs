@@ -168,6 +168,7 @@ test("canonical realtime tap projections update the tenant snapshot without inve
     productName: "Gran Reserva 2022",
     source: "production",
     eventSource: "real",
+    dataProvenance: "operational_tap",
     authenticationVerified: true,
     lat: -34.6037,
     lng: -58.3816,
@@ -183,12 +184,17 @@ test("canonical realtime tap projections update the tenant snapshot without inve
 
   const currentPayload = normalizePhysicalTapsPayload(payload());
   assert.ok(currentPayload);
+  currentPayload.rows = currentPayload.rows.map((item, index) => ({
+    ...item,
+    occurredAt: { ...item.occurredAt, utc: `2026-09-04T20:0${index}:00.000Z` },
+  }));
+  currentPayload.summary.latestAt = "2026-09-04T20:01:00.000Z";
   const merged = mergePhysicalTapRealtimeProjection({
     availability: "ready",
     payload: currentPayload,
     detail: "durable",
     checkedAt: "2026-09-04T21:11:00.000Z",
-  }, projection, "2026-09-04T21:12:01.000Z");
+  }, projection, "2026-09-04T21:12:01.000Z", Date.parse("2026-09-04T21:12:01.000Z"));
   assert.ok(merged?.payload);
   assert.equal(merged.payload.rows[0].eventId, "evt-live-3");
   assert.equal(merged.payload.summary.total, 3);
@@ -204,6 +210,234 @@ test("canonical realtime tap projections update the tenant snapshot without inve
   }, "demobodega"), null, "an incomplete projection must reconcile durably instead of inventing a BID");
 });
 
+const WINDOW_NOW = "2026-09-05T18:00:00.000Z";
+const WINDOW_NOW_MS = Date.parse(WINDOW_NOW);
+
+function timedRow(eventId, utc, overrides = {}) {
+  return row({ eventId, uidMasked: `TEST****${eventId}`, occurredAt: { ...row().occurredAt, utc }, ...overrides });
+}
+
+function windowResult(range = "24h", rows = []) {
+  const closed = rows.filter((item) => item.sealState === "closed").length;
+  const opened = rows.filter((item) => item.sealState === "opened").length;
+  return {
+    availability: "ready", checkedAt: WINDOW_NOW, detail: "fixture",
+    payload: {
+      scope: { tenant: "demobodega", bid: "DEMO-2026-02", source: "real", range, limit: 20 },
+      rows,
+      summary: { total: rows.length, closed, opened, other: rows.length - closed - opened, distinctUnits: new Set(rows.map((item) => item.uidMasked)).size, latestAt: rows[0]?.occurredAt.utc || null, comparisonAvailable: closed > 0 && opened > 0, comparisonMeaning: "independent_physical_taps_not_a_product_journey" },
+    },
+  };
+}
+
+function realtimeProjection(overrides = {}) {
+  // Synthetic local evidence only; no physical scan or production row is created.
+  return {
+    eventId: "fixture-real",
+    tenantSlug: "demobodega",
+    eventType: "TAP_VALID",
+    bid: "DEMO-2026-02",
+    uidMasked: "TEST****01",
+    occurredAt: WINDOW_NOW,
+    source: "production",
+    eventSource: "real",
+    result: "VALID_CLOSED",
+    dataProvenance: "operational_tap",
+    verdict: "valid",
+    authenticationVerified: true,
+    ...overrides,
+  };
+}
+
+test("production transport admits only explicitly real event origins into physical TAP rows", () => {
+  for (const eventSource of ["imported", "production", "unknown", "demo", "", null, undefined]) {
+    assert.equal(
+      physicalTapFromRealtimeProjection(realtimeProjection({ eventSource }), "demobodega"),
+      null,
+      `${eventSource} cannot become a real TAP because its transport is production`,
+    );
+  }
+  for (const source of ["real", "imported", "unknown", "demo", "", null, undefined]) {
+    assert.equal(physicalTapFromRealtimeProjection(realtimeProjection({ source }), "demobodega"), null);
+  }
+  assert.equal(physicalTapFromRealtimeProjection(realtimeProjection({ tenantSlug: "other-tenant" }), "demobodega"), null);
+  assert.equal(physicalTapFromRealtimeProjection(realtimeProjection(), ""), null);
+  for (const event_source of ["real", "imported", "production", "unknown"]) {
+    const projected = physicalTapFromRealtimeProjection(realtimeProjection({ eventSource: undefined, event_source }), "demobodega");
+    assert.equal(Boolean(projected), event_source === "real", "legacy field spelling preserves the same origin rule");
+  }
+});
+
+test("real origin keeps failed authentication and replay visible without certifying the carrier", () => {
+  for (const [eventType, result, authenticationVerified] of [
+    ["TAP_VALID", "VALID_CLOSED", true],
+    ["TAP_INVALID", "INVALID", false],
+    ["REPLAY_SUSPECT", "REPLAY_SUSPECT", false],
+  ]) {
+    const projected = physicalTapFromRealtimeProjection(realtimeProjection({ eventType, result, authenticationVerified }), "demobodega");
+    assert.ok(projected, `${eventType} remains available for investigation`);
+    assert.equal(projected.source, "real");
+    assert.equal(projected.messageValid, authenticationVerified);
+    assert.equal(projected.result, result);
+    assert.equal(projected.evidence.messageAuthentication, authenticationVerified ? "validated" : "not_validated");
+    assert.equal(projected.evidence.kind, "real_tap_event_carrier_unconfirmed");
+    assert.equal(projected.evidence.ttStatusReported, false);
+    assert.equal(projected.evidence.ttState, null);
+    assert.equal(projected.evidence.ttEvidenceAuthority, "not_reported");
+    const merged = mergePhysicalTapRealtimeProjection(windowResult(), projected, WINDOW_NOW, WINDOW_NOW_MS);
+    assert.equal(merged.payload.summary.total, 1);
+    assert.equal(merged.payload.summary.other, authenticationVerified ? 0 : 1);
+  }
+});
+
+test("real source without explicit operational provenance cannot repopulate the physical reader", () => {
+  for (const dataProvenance of [undefined, null, "", "declared_demo", "imported", "legacy_unclassified", "mixed", "real", "OPERATIONAL_TAP", {}, true]) {
+    assert.equal(physicalTapFromRealtimeProjection(realtimeProjection({ dataProvenance }), "demobodega"), null);
+  }
+  assert.ok(physicalTapFromRealtimeProjection(realtimeProjection({ dataProvenance: undefined, data_provenance: "operational_tap" }), "demobodega"));
+  assert.equal(physicalTapFromRealtimeProjection(realtimeProjection({ dataProvenance: "legacy_unclassified", data_provenance: "operational_tap" }), "demobodega"), null);
+});
+
+test("mixed snapshots and later deltas cannot add imported TAPs or overwrite real location evidence", () => {
+  const durable = timedRow("durable", "2026-09-05T15:00:00.000Z");
+  const consume = (current, candidate) => {
+    const projected = physicalTapFromRealtimeProjection(candidate, "demobodega");
+    return projected ? mergePhysicalTapRealtimeProjection(current, projected, WINDOW_NOW, WINDOW_NOW_MS) || current : current;
+  };
+  const initial = windowResult("24h", [durable]);
+  const snapshotRows = [
+    realtimeProjection(),
+    realtimeProjection({ eventId: "fixture-imported", eventSource: "imported" }),
+    realtimeProjection({ eventId: "fixture-transport-only", eventSource: "production" }),
+    realtimeProjection({ eventId: "fixture-unknown", eventSource: "unknown" }),
+    realtimeProjection({ eventId: "fixture-simulated-real", dataProvenance: "declared_demo" }),
+    realtimeProjection({ eventId: "fixture-legacy-real", dataProvenance: "legacy_unclassified" }),
+    realtimeProjection({ eventId: "fixture-old-frame", dataProvenance: undefined }),
+  ];
+  const snapshot = snapshotRows.reduce(consume, initial);
+  assert.deepEqual(snapshot.payload.rows.map((item) => item.eventId), ["fixture-real", "durable"]);
+  assert.equal(snapshot.payload.summary.total, 2);
+  assert.equal(snapshot.payload.summary.closed, 2);
+
+  for (const eventSource of ["imported", "production", "unknown"]) {
+    const delta = realtimeProjection({ eventId: "durable", eventSource, lat: -32.9, lng: -68.8, locationSource: "edge_ip_approx" });
+    assert.equal(consume(snapshot, delta), snapshot, "rejected origins cannot revise an existing real reading");
+    assert.equal(consume(snapshot, { ...delta, eventId: `new-${eventSource}` }), snapshot, "rejected origins cannot inflate the panel");
+  }
+  assert.equal(snapshot.payload.rows.find((item) => item.eventId === "durable"), durable);
+  for (const dataProvenance of [undefined, "legacy_unclassified", "declared_demo", "imported"]) {
+    const delta = realtimeProjection({ eventId: "durable", dataProvenance, lat: -32.9, lng: -68.8, locationSource: "edge_ip_approx" });
+    assert.equal(consume(snapshot, delta), snapshot, "unclassified deltas cannot replace consented location or durable TT evidence");
+    assert.equal(consume(snapshot, { ...delta, eventId: "new-legacy" }), snapshot, "unclassified deltas cannot inflate counts");
+  }
+  assert.equal(initial.payload.summary.total, 1, "the confirmed input remains unchanged");
+});
+
+test("shared all-time snapshot and single events both respect the physical 24h window", () => {
+  const snapshot = { scope: { window: "all" }, rows: [
+    timedRow("old", "2026-09-03T15:00:00.000Z"),
+    timedRow("today", "2026-09-05T15:00:00.000Z"),
+    timedRow("today-open", "2026-09-05T16:00:00.000Z", { sealState: "opened" }),
+  ] };
+  const merged = snapshot.rows.reduce((current, item) => mergePhysicalTapRealtimeProjection(current, item, WINDOW_NOW, WINDOW_NOW_MS) || current, windowResult());
+  assert.deepEqual(merged.payload.rows.map((item) => item.eventId), ["today-open", "today"]);
+  assert.equal(merged.payload.scope.range, "24h");
+  assert.equal(merged.payload.summary.total, 2);
+  assert.equal(merged.payload.summary.closed, 1);
+  assert.equal(merged.payload.summary.opened, 1);
+  assert.equal(merged.payload.summary.distinctUnits, 2);
+  assert.equal(merged.payload.summary.latestAt, "2026-09-05T16:00:00.000Z");
+  const oldUpdate = { ...snapshot.rows[0], updatedAt: WINDOW_NOW };
+  const afterUpdate = mergePhysicalTapRealtimeProjection(merged, oldUpdate, WINDOW_NOW, WINDOW_NOW_MS);
+  assert.deepEqual(afterUpdate.payload.rows, merged.payload.rows, "a newly received update cannot change the original reading time");
+});
+
+test("physical TAP ranges use inclusive lower bounds and an injected clock", () => {
+  for (const [range, days] of [["24h", 1], ["7d", 7], ["30d", 30], ["90d", 90]]) {
+    const cutoff = WINDOW_NOW_MS - days * 86_400_000;
+    const incoming = timedRow("boundary", new Date(cutoff).toISOString());
+    const current = windowResult(range, [timedRow("expired", new Date(cutoff - 1).toISOString())]);
+    const merged = mergePhysicalTapRealtimeProjection(current, incoming, WINDOW_NOW, WINDOW_NOW_MS);
+    assert.deepEqual(merged.payload.rows.map((item) => item.eventId), ["boundary"], range);
+    assert.equal(merged.payload.summary.total, 1);
+    const future = timedRow("future", new Date(WINDOW_NOW_MS + 1).toISOString());
+    assert.deepEqual(mergePhysicalTapRealtimeProjection(merged, future, WINDOW_NOW, WINDOW_NOW_MS).payload.rows, merged.payload.rows);
+  }
+});
+
+test("physical TAP merge defaults to the current clock, not the frame or event timestamp", (context) => {
+  context.mock.method(Date, "now", () => WINDOW_NOW_MS);
+  const old = timedRow("old", "2026-09-03T15:00:00.000Z");
+  const merged = mergePhysicalTapRealtimeProjection(windowResult(), old, "2026-09-03T15:00:01.000Z");
+  assert.equal(merged.payload.summary.total, 0, "a delayed frame must not move the 24h window backward");
+});
+
+test("realtime dedupe preserves durable evidence and expires the original event time", () => {
+  const durable = timedRow("same", "2026-09-05T15:00:00.000Z");
+  const lessCompleteUpdate = { ...durable, sealState: "opened", evidence: { ...durable.evidence, ttStatusReported: false, ttEvidenceAuthority: "not_reported" } };
+  const merged = mergePhysicalTapRealtimeProjection(windowResult("24h", [durable]), lessCompleteUpdate, WINDOW_NOW, WINDOW_NOW_MS);
+  assert.equal(merged.payload.summary.total, 1);
+  assert.deepEqual(merged.payload.rows[0], durable, "existing durable receipt wins on duplicate ID");
+  assert.equal(merged.payload.summary.closed, 1);
+  const original = { ...durable, occurredAt: { ...durable.occurredAt, utc: "2026-09-03T15:00:00.000Z" } };
+  const expired = mergePhysicalTapRealtimeProjection(windowResult("24h", [original]), lessCompleteUpdate, WINDOW_NOW, WINDOW_NOW_MS);
+  assert.equal(expired.payload.summary.total, 0, "a duplicate must not replace an old original time with today's time");
+  assert.equal(expired.payload.summary.latestAt, null);
+});
+
+test("physical same-id location enrichment and removal preserve original reading, receipt and counts", () => {
+  const original = timedRow("location-update", "2026-09-05T15:00:00.000Z");
+  const browserLocation = {
+    ...original.location, city: "Mendoza", lat: -32.9, lng: -68.8,
+    source: "browser_geolocation_approximate_consent", precision: "browser_approximate_consent", accuracyM: 150,
+  };
+  const incoming = {
+    ...original, location: browserLocation, productName: "Less complete projection", readCounter: null,
+    occurredAt: { ...original.occurredAt, utc: "2026-09-05T17:00:00.000Z" },
+    evidence: { ...original.evidence, ttStatusReported: false, ttEvidenceAuthority: "not_reported" },
+  };
+  const current = windowResult("24h", [original]);
+  const enriched = mergePhysicalTapRealtimeProjection(current, incoming, WINDOW_NOW, WINDOW_NOW_MS);
+  assert.equal(enriched.payload.rows.length, 1);
+  assert.equal(enriched.payload.rows[0].location, browserLocation);
+  assert.equal(enriched.payload.rows[0].evidence, original.evidence);
+  assert.equal(enriched.payload.rows[0].occurredAt, original.occurredAt);
+  assert.equal(enriched.payload.rows[0].productName, original.productName);
+  assert.equal(enriched.payload.rows[0].readCounter, original.readCounter);
+  assert.deepEqual(enriched.payload.summary, current.payload.summary);
+  assert.deepEqual(enriched.payload.scope, current.payload.scope);
+  assert.equal(original.location.source, "edge_ip_approx", "retained source row is not mutated");
+
+  const removedLocation = { city: "", region: "", country: "", lat: null, lng: null, source: "none", precision: "none", accuracyM: null, evidence: "none" };
+  const removed = mergePhysicalTapRealtimeProjection(enriched, { ...incoming, location: removedLocation }, WINDOW_NOW, WINDOW_NOW_MS);
+  assert.equal(removed.payload.rows[0].location, removedLocation, "a new removal cannot keep an older consented coordinate");
+  assert.equal(removed.payload.rows[0].evidence, original.evidence);
+  assert.equal(removed.payload.rows[0].occurredAt, original.occurredAt);
+  assert.equal(removed.payload.summary.total, 1);
+  assert.equal(removed.payload.summary.distinctUnits, 1);
+  assert.equal(removed.payload.scope.range, "24h");
+});
+
+test("invalid dates or undeclared physical ranges cannot broaden the recent collection", () => {
+  const current = windowResult();
+  const incoming = timedRow("today", "2026-09-05T15:00:00.000Z");
+  for (const invalidDate of ["", "not-a-date"]) {
+    assert.equal(mergePhysicalTapRealtimeProjection(current, timedRow("invalid", invalidDate), WINDOW_NOW, WINDOW_NOW_MS), null);
+    assert.equal(mergePhysicalTapRealtimeProjection(current, incoming, invalidDate, WINDOW_NOW_MS), null);
+  }
+  assert.equal(mergePhysicalTapRealtimeProjection(current, incoming, WINDOW_NOW, NaN), null);
+  for (const range of ["", "unexpected", "all", "5m", "1h"]) {
+    assert.equal(mergePhysicalTapRealtimeProjection(windowResult(range), incoming, WINDOW_NOW, WINDOW_NOW_MS), null, `${range} is not a declared physical query range`);
+  }
+  assert.equal(mergePhysicalTapRealtimeProjection(current, { ...incoming, tenantSlug: "other" }, WINDOW_NOW, WINDOW_NOW_MS), null);
+  assert.equal(mergePhysicalTapRealtimeProjection(current, { ...incoming, bid: "other" }, WINDOW_NOW, WINDOW_NOW_MS), null);
+  const event = { eventId: "source-check", tenantSlug: "demobodega", eventType: "TAP_VALID", bid: "DEMO-2026-02", uidMasked: "TEST****01", occurredAt: WINDOW_NOW, source: "production", eventSource: "real", dataProvenance: "operational_tap" };
+  assert.ok(physicalTapFromRealtimeProjection(event, "demobodega"));
+  assert.equal(physicalTapFromRealtimeProjection({ ...event, source: "demo" }, "demobodega"), null);
+  assert.equal(physicalTapFromRealtimeProjection({ ...event, eventSource: "demo" }, "demobodega"), null);
+  assert.equal(physicalTapFromRealtimeProjection({ ...event, occurredAt: "not-a-date" }, "demobodega"), null);
+});
+
 test("Balmec physical TAP UX is wired into home and analytics without hardcoded event ids", async () => {
   const [component, home, crm, page, analytics, reader] = await Promise.all([
     readFile(new URL("../src/components/physical-taps-command-center.tsx", import.meta.url), "utf8"),
@@ -215,7 +449,8 @@ test("Balmec physical TAP UX is wired into home and analytics without hardcoded 
   ]);
   assert.doesNotMatch(home, /<PhysicalTapsCommandCenter/);
   assert.match(home, /physicalTapsResult=\{physicalTapsResult\}/);
-  assert.match(home, /initialView=\{initialCrmView\}/);
+  assert.match(home, /initialView=\{currentCrmView\}/);
+  assert.match(home, /searchParams\.get\("view"\) === "physical-taps"/);
   assert.match(page, /resolveDashboardCrmView\(resolvedSearchParams\.view\)/);
   assert.match(page, /initialCrmView=\{initialCrmView\}/);
   assert.match(crm, /data-testid="crm-physical-taps-view"/);
@@ -224,8 +459,8 @@ test("Balmec physical TAP UX is wired into home and analytics without hardcoded 
   assert.equal((crm.match(/<PhysicalTapsCommandCenter/g) || []).length, 1);
   assert.doesNotMatch(crm, /<PhysicalTapsCommandCenter\s+compact/);
   assert.match(crm, /searchParams\.set\("view", "physical-taps"\)/);
-  assert.match(analytics, /<PhysicalTapsCommandCenter\s+result=/);
-  assert.match(analytics, /tenantSlug=\{tenantScope\}/);
+  assert.doesNotMatch(analytics, /<PhysicalTapsCommandCenter|readPhysicalTaps/);
+  assert.match(analytics, /getAnalytics\(\{ context: adminContext, source, range, country, allowDemoData \}\)/);
   assert.match(reader, /sun\/physical-taps/);
   assert.match(reader, /real_data_requires_tenant_session/);
   assert.match(reader, /bid = ""/);
@@ -245,7 +480,9 @@ test("Balmec physical TAP UX is wired into home and analytics without hardcoded 
   assert.match(component, /frame\.scopeKey !== realtime\.activeScopeKey/);
   assert.match(component, /isPhysicalTapStreamEvent\(frame\.data, tenantSlug\)/);
   assert.match(component, /streamSource === "production"/);
-  assert.match(component, /eventSource === "real" \|\| eventSource === "imported" \|\| eventSource === "production"/);
+  assert.match(component, /&& eventSource === "real"/);
+  assert.match(component, /event\.dataProvenance \?\? event\.data_provenance\) === "operational_tap"/);
+  assert.doesNotMatch(component, /eventSource === "imported"|eventSource === "production"/);
   assert.match(component, /snapshot\.scope\?\.tenant/);
   assert.match(component, /snapshot\.scope\?\.window/);
   assert.match(component, /snapshot\.source/);

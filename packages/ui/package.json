@@ -12,7 +12,8 @@
     "./world-map-realtime": "./src/world-map-realtime.tsx",
     "./world-map-placeholder": "./src/world-map-placeholder.tsx",
     "./theme-preference": "./src/theme-preference.ts",
-    "./trust-map-source": "./src/trust-map-source.ts"
+    "./trust-map-source": "./src/trust-map-source.ts",
+    "./maplibre-worker": "./src/maplibre-worker.ts"
   },
   "peerDependencies": {
     "react": "^18.2.0"

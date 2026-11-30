@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const executiveCrm = await readFile(new URL("../src/components/executive-realtime-crm.tsx", import.meta.url), "utf8");
+const windowActivity = await readFile(new URL("../src/components/crm-window-activity-panel.tsx", import.meta.url), "utf8");
 const loginPanel = await readFile(new URL("../src/components/login-form-panel.tsx", import.meta.url), "utf8");
+const loginPage = await readFile(new URL("../src/app/login/page.tsx", import.meta.url), "utf8");
 const dashboardHome = await readFile(new URL("../src/components/dashboard-home-client.tsx", import.meta.url), "utf8");
 const signInPage = await readFile(new URL("../src/app/sign-in/[[...sign-in]]/page.tsx", import.meta.url), "utf8");
 const realtimeMonitor = await readFile(new URL("../src/components/realtime-ops-monitor.tsx", import.meta.url), "utf8");
@@ -19,7 +21,7 @@ const sharedSidebar = await readFile(new URL("../../../packages/ui/src/sidebar.t
 test("global sidebars do not invent usage or realtime status", () => {
   for (const source of [dashboardShell, sharedSidebar]) {
     assert.match(source, /Uso: consultar facturación/);
-    assert.match(source, /Realtime: estado en Analytics/);
+    assert.match(source, /Tiempo real: estado en Analítica/);
     assert.doesNotMatch(source, />30%</);
     assert.doesNotMatch(source, /width:\s*"30%"/);
     assert.doesNotMatch(source, /3 de (?:tus )?10 lotes/i);
@@ -29,10 +31,12 @@ test("global sidebars do not invent usage or realtime status", () => {
 });
 
 test("dashboard map labels describe reported events instead of physical live movement", () => {
-  const dashboardMapCopy = [executiveCrm, loginPanel, dashboardHome, signInPage, realtimeMonitor].join("\n");
+  const dashboardMapCopy = [executiveCrm, loginPanel, loginPage, dashboardHome, signInPage, realtimeMonitor].join("\n");
 
   assert.match(executiveCrm, /Mapa de eventos por capas/);
-  assert.match(loginPanel, /mapa de eventos reportados/);
+  assert.match(loginPanel, /el CRM, el mapa y los eventos de ejemplo/);
+  assert.match(loginPanel, /No muestra tus TAP físicos ni datos de tu empresa/);
+  assert.match(loginPage, /Ubicaciones reportadas y su precisión, sin confundirlas con el origen/);
   assert.match(dashboardHome, /evento reportado aparezca en el mapa/);
   assert.match(signInPage, /mapa de eventos reportados/);
   assert.match(realtimeMonitor, /Mapa de eventos reportados/);
@@ -40,10 +44,9 @@ test("dashboard map labels describe reported events instead of physical live mov
 });
 
 test("VALID remains a message-level NFC result and is not promoted to physical-product authenticity", () => {
-  assert.match(executiveCrm, /title: "Mensaje NFC validado"/);
-  assert.match(executiveCrm, /title: "Producto NFC reconocido"/);
-  assert.match(executiveCrm, /datos reportados por el evento; no prueban la ubicación física/);
-  assert.match(executiveCrm, /autenticación criptográfica SUN/);
+  assert.match(executiveCrm, /label="Autenticación verificada"[^\n]*Sólo mensajes SUN con verdict válido, CMAC correcto y UID allowlisted/);
+  assert.match(executiveCrm, /label="Producto reconocido"[^\n]*No identifica a una persona ni equivale a autenticación física/);
+  assert.match(windowActivity, /GPS, red\/IP y fuentes mixtas no prueban la ubicación física del producto/);
   assert.doesNotMatch(executiveCrm, /title: "Unidad (?:física )?verificada"/);
 
   assert.match(demoMobile, /if \(result === "VALID"\)/);

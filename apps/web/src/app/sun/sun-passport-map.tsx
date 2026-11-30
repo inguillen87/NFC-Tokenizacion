@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { Map as MapLibreMap, Marker, Popup, StyleSpecification } from "maplibre-gl";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { Map as MapLibreMap, Popup, StyleSpecification } from "maplibre-gl";
 import { resolveTrustMapSource } from "@product/ui/trust-map-source";
 import styles from "./sun-passport-map.module.css";
+import {configureSunMapWorker} from "../../lib/sun-map-worker";
+import {googlePointLink, googleComparisonLink, sunMapInsets} from "../../lib/sun-external-map";
+import { sunReferenceMapStyle } from "./sun-reference-map";
+import { loadSyngentaMapGeography } from "./syngenta-map-geography";
+import type { SunLocale } from "./sun-locale";
 
 export type SunPassportMapLocation = {
   id: string;
@@ -13,7 +18,7 @@ export type SunPassportMapLocation = {
   evidence: string;
   mapHref?: string | null;
   accuracyM?: number | null;
-  source?: "browser_geolocation_approximate_consent" | "browser_gps_approximate_consent" | "browser_gps" | "browser_gps_reported" | "ip_geo" | "edge_ip_approx" | "declared_origin" | "demo" | null;
+  source?: "browser_geolocation_approximate_consent" | "browser_gps_approximate_consent" | "browser_gps" | "browser_gps_reported" | "ip_geo" | "edge_ip_approx" | "declared_origin" | "demo" | "public_producer_reference" | "demo_browser_approximate_consent" | null;
 };
 
 type SunPassportMapProps = {
@@ -22,6 +27,9 @@ type SunPassportMapProps = {
   showRoute: boolean;
   distanceLabel: string;
   tapTimeLabel?: string | null;
+  cartography?: "reference";
+  referenceContext?: "agro";
+  locale?: SunLocale;
 };
 
 type LoadState = "waiting" | "loading" | "ready" | "empty" | "error";
@@ -29,6 +37,9 @@ type LoadState = "waiting" | "loading" | "ready" | "empty" | "error";
 const LEGACY_CARTO_TEMPLATE = "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
 const FALLBACK_WORLD_STREET_MAP_TEMPLATE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 const FALLBACK_WORLD_STREET_MAP_ATTRIBUTION = "Esri World Street Map / OpenStreetMap contributors";
+// Compact visible credit; source and licence names remain accessible and readable.
+const FALLBACK_WORLD_STREET_MAP_CREDIT = '© <a href="https://www.esri.com/en-us/legal/copyright-trademarks" target="_blank" rel="noopener noreferrer">Esri</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+
 const TRUST_MAP_SOURCE = resolveTrustMapSource();
 const USE_CONFIGURED_RASTER = Boolean(
   TRUST_MAP_SOURCE.rasterTileTemplate
@@ -47,7 +58,7 @@ function configuredRasterStyle(light: boolean): StyleSpecification {
     : FALLBACK_WORLD_STREET_MAP_TEMPLATE;
   const attribution = USE_CONFIGURED_RASTER
     ? TRUST_MAP_SOURCE.attribution
-    : FALLBACK_WORLD_STREET_MAP_ATTRIBUTION;
+    : FALLBACK_WORLD_STREET_MAP_CREDIT;
   return {
     version: 8,
     sources: {
@@ -63,9 +74,18 @@ function configuredRasterStyle(light: boolean): StyleSpecification {
         id: "configured-basemap",
         type: "raster",
         source: "configured-basemap",
+        // MapLibre mixes brightness-min to brightness-max per raster channel.
+        // Reversing these endpoints makes light cartography charcoal with light
+        // labels; only this basemap layer changes, never the evidence overlays.
+        // https://maplibre.org/maplibre-style-spec/layers/#raster-brightness-min
         paint: light
           ? { "raster-saturation": -0.12, "raster-contrast": 0.04 }
-          : { "raster-saturation": -0.3, "raster-brightness-max": 0.64, "raster-contrast": 0.12 },
+          : {
+              "raster-saturation": -1,
+              "raster-brightness-min": 0.94,
+              "raster-brightness-max": 0.08,
+              "raster-contrast": 0.08,
+            },
       },
     ],
   };
@@ -80,7 +100,8 @@ function mapStyleForTheme(light: boolean): StyleSpecification {
 
 function effectiveAccuracyRadiusM(point: SunPassportMapLocation) {
   const isConsentedBrowserLocation = point.source === "browser_geolocation_approximate_consent"
-    || point.source === "browser_gps_approximate_consent";
+    || point.source === "browser_gps_approximate_consent"
+    || point.source === "demo_browser_approximate_consent";
   if (!isConsentedBrowserLocation) return 0;
   const reportedAccuracyM = Number(point.accuracyM);
   // Public SUN coordinates are intentionally coarsened to two decimals. The
@@ -122,13 +143,13 @@ function accuracyPolygon(point: SunPassportMapLocation) {
   };
 }
 
-function popupContent(kind: "origin" | "tap", point: SunPassportMapLocation) {
+function popupContent(kind: "origin" | "tap", point: SunPassportMapLocation, referenceContext?: "agro", locale: SunLocale = "es-AR") {
   const container = document.createElement("div");
   container.className = styles.popup;
 
   const eyebrow = document.createElement("span");
   eyebrow.className = styles.popupEyebrow;
-  eyebrow.textContent = kind === "origin" ? "Origen declarado" : tapSourcePresentation(point).eyebrow;
+  eyebrow.textContent = kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point).eyebrow;
 
   const title = document.createElement("strong");
   title.className = styles.popupTitle;
@@ -142,7 +163,118 @@ function popupContent(kind: "origin" | "tap", point: SunPassportMapLocation) {
   return container;
 }
 
+// Reference geography has one canonical world. MapLibre's smart-wrapped Marker
+// and Popup overlays may choose another copy even when world copies are hidden.
+// These local overlays use only the public projection API and the original point.
+function referenceAnchor(map: MapLibreMap, element: HTMLElement, coordinate: [number, number], anchor: "bottom" | "center") {
+  element.classList.add("maplibregl-marker", `maplibregl-marker-anchor-${anchor}`);
+  const update = () => {
+    const point = map.project(coordinate);
+    element.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, ${anchor === "bottom" ? "-100%" : "-50%"})`;
+    if (anchor === "center" && element.getAttribute("aria-hidden") === "true") {
+      const canvas = map.getCanvas();
+      const halfWidth = element.offsetWidth / 2;
+      const halfHeight = element.offsetHeight / 2;
+      // Hide a clipped decorative country label; never move its canonical point
+      // or apply this visibility rule to the interactive evidence pins.
+      element.style.visibility = point.x - halfWidth >= 8 && point.x + halfWidth <= canvas.clientWidth - 8
+        && point.y - halfHeight >= 8 && point.y + halfHeight <= canvas.clientHeight - 8 ? "visible" : "hidden";
+    }
+  };
+  map.getCanvasContainer().append(element);
+  map.on("move", update);
+  map.on("resize", update);
+  update();
+  return { remove: () => {
+    map.off("move", update);
+    map.off("resize", update);
+    element.remove();
+  } };
+}
+
+type ReferenceMapPopup = {
+  open: () => void;
+  remove: () => void;
+  getElement: () => HTMLDivElement;
+  onClose: (listener: () => void) => void;
+};
+
+function referencePopup(map: MapLibreMap, coordinate: [number, number], content: HTMLElement, closeLabel: string): ReferenceMapPopup {
+  const element = document.createElement("div");
+  element.className = "maplibregl-popup maplibregl-popup-anchor-bottom";
+  element.style.zIndex = "3";
+  const tip = document.createElement("div");
+  tip.className = "maplibregl-popup-tip";
+  const body = document.createElement("div");
+  body.className = "maplibregl-popup-content";
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "maplibregl-popup-close-button";
+  closeButton.setAttribute("aria-label", closeLabel);
+  closeButton.textContent = "×";
+  body.append(content, closeButton);
+  element.append(tip, body);
+  let opened = false;
+  let onClose: () => void = () => undefined;
+  const update = () => {
+    const point = map.project(coordinate);
+    const width = map.getCanvas().clientWidth;
+    element.style.maxWidth = `${Math.max(0, Math.min(260, width - 24))}px`;
+    const halfWidth = element.offsetWidth / 2;
+    const x = Math.max(halfWidth + 8, Math.min(width - halfWidth - 8, point.x));
+    const below = point.y - 24 - element.offsetHeight < 8;
+    element.className = `maplibregl-popup maplibregl-popup-anchor-${below ? "top" : "bottom"}`;
+    element.style.transform = `translate(${x}px, ${point.y + (below ? 24 : -24)}px) translate(-50%, ${below ? "0%" : "-100%"})`;
+    tip.style.transform = `translateX(${point.x - x}px)`;
+  };
+  const remove = () => {
+    if (!opened) return;
+    opened = false;
+    map.off("move", update);
+    map.off("resize", update);
+    closeButton.removeEventListener("click", remove);
+    element.remove();
+    onClose();
+  };
+  return {
+    open: () => {
+      if (opened) return;
+      opened = true;
+      map.getContainer().append(element);
+      closeButton.addEventListener("click", remove);
+      map.on("move", update);
+      map.on("resize", update);
+      update();
+    },
+    remove,
+    getElement: () => element,
+    onClose: (listener) => { onClose = listener; },
+  };
+}
+
+function originPresentation(point: SunPassportMapLocation | null, referenceContext?: "agro", locale: SunLocale = "es-AR") {
+  if (referenceContext === "agro" && point?.source === "public_producer_reference") {
+    return locale === "en"
+      ? { eyebrow: "Office reference · public point", meta: "Public contact address, not the manufacturing origin" }
+      : locale === "pt-BR"
+        ? { eyebrow: "Sede de referência · ponto público", meta: "Endereço público de contato, não a origem de fabricação" }
+        : { eyebrow: "Sede de referencia · punto público", meta: "Domicilio público de contacto, no origen de fabricación" };
+  }
+  return point?.source === "public_producer_reference"
+    ? { eyebrow: "Viña · punto público", meta: "Referencia del sitio oficial" }
+    : { eyebrow: "Origen declarado", meta: "Informado por la empresa" };
+}
+
 function tapSourcePresentation(point: SunPassportMapLocation | null) {
+  if (point?.source === "demo_browser_approximate_consent") {
+    return {
+      kind: "demo_browser" as const,
+      eyebrow: "Tu zona · sólo en esta demo",
+      badge: "Con permiso · demo",
+      legend: "Tu zona aproximada",
+      explanation: "Esta zona aproximada sólo se muestra en la demo. No se guarda ni crea una lectura NFC o un registro del CRM.",
+    };
+  }
   if (!point) {
     return {
       kind: "none" as const,
@@ -192,7 +324,7 @@ function tapSourcePresentation(point: SunPassportMapLocation | null) {
       eyebrow: "Zona de muestra",
       badge: "Demo simulado",
       legend: "Punto demo",
-      explanation: "Este punto pertenece al Demo Lab y no representa un teléfono ni una lectura física.",
+      explanation: "Este punto es ilustrativo y no representa un teléfono ni una lectura física.",
     };
   }
 
@@ -205,14 +337,20 @@ function tapSourcePresentation(point: SunPassportMapLocation | null) {
   };
 }
 
-export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeLabel }: SunPassportMapProps) {
+export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeLabel, cartography, referenceContext, locale = "es-AR" }: SunPassportMapProps) {
+  const mapId = useId();
+  const mapFrameRef = useRef<HTMLDivElement | null>(null);
+  const expandButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [controlNotice, setControlNotice] = useState("");
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const markersRef = useRef<Marker[]>([]);
-  const popupsRef = useRef<Record<string, Popup>>({});
+  const markersRef = useRef<Array<{ remove: () => void }>>([]);
+  const popupsRef = useRef<Record<string, Popup | ReferenceMapPopup>>({});
   const fitAllRef = useRef<() => void>(() => undefined);
-  const focusRef = useRef<(point: SunPassportMapLocation) => void>(() => undefined);
-  const [loadState, setLoadState] = useState<LoadState>("waiting");
+  const focusRef = useRef<(point: SunPassportMapLocation, trigger: HTMLButtonElement, keyboard: boolean) => void>(() => undefined);
+  const closePopupRef = useRef<() => boolean>(() => false);
+  const [loadState, setLoadState] = useState<LoadState>(() => origin || tap ? "waiting" : "empty");
   const [isDegraded, setIsDegraded] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const points = useMemo(
@@ -239,6 +377,26 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
     let resizeObserver: ResizeObserver | null = null;
     let loadTimeoutId: number | null = null;
     let styleReady = false;
+    let fullyReady = false;
+    let rasterTileLoaded = false;
+    let activePopup: {
+      popup: Popup | ReferenceMapPopup;
+      trigger: HTMLButtonElement;
+      closeButton: HTMLButtonElement | null;
+      onDismiss: (event: Event) => void;
+    } | null = null;
+    const closePopup = (restoreFocus = false) => {
+      const session = activePopup;
+      if (!session) return false;
+      // Clear the session before MapLibre fires its synchronous close callback.
+      activePopup = null;
+      session.closeButton?.removeEventListener("click", session.onDismiss, true);
+      session.popup.remove();
+      if (restoreFocus && session.trigger.isConnected && !session.trigger.disabled && !session.trigger.closest("[inert]")) {
+        session.trigger.focus({ preventScroll: true });
+      }
+      return true;
+    };
 
     const start = async () => {
       if (started || disposed) return;
@@ -246,20 +404,37 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
       setIsDegraded(false);
       setLoadState("loading");
       loadTimeoutId = window.setTimeout(() => {
-        if (!disposed && !styleReady) setLoadState("error");
+        if (!disposed && !fullyReady) setLoadState("error");
       }, 8_000);
 
       try {
         const maplibre = await import("maplibre-gl");
         if (disposed || !mapContainerRef.current) return;
 
+        const geography = cartography === "reference" && referenceContext === "agro" ? await loadSyngentaMapGeography() : null;
+        if (disposed || !mapContainerRef.current) return;
+        const styleForTheme = (light: boolean) => {
+          const style = cartography === "reference" ? sunReferenceMapStyle(light) : mapStyleForTheme(light);
+          const source = style.sources.geography;
+          if (geography && source?.type === "geojson") source.data = geography;
+          return style;
+        };
+
+        configureSunMapWorker(maplibre, window.location.origin);
         const map = new maplibre.Map({
           container: mapContainerRef.current,
-          style: mapStyleForTheme(isLightTheme()),
+          style: styleForTheme(isLightTheme()),
           center: [points[0].point.lng, points[0].point.lat],
           zoom: points.length === 1 ? 10 : 4,
-          minZoom: 2,
-          maxZoom: 17,
+          minZoom: cartography === "reference" ? -3 : 2,
+          maxZoom: cartography === "reference" ? 8 : 17,
+          renderWorldCopies: cartography !== "reference",
+          // The overview needs room outside the world edge for readable pins.
+          // Default Mercator constraints can discard fitBounds padding near a pole.
+          transformConstrain: cartography === "reference" ? (center, zoom) => ({
+            center: new maplibre.LngLat(center.lng, Math.max(-85, Math.min(85, center.lat))),
+            zoom: Math.max(-3, Math.min(8, zoom)),
+          }) : undefined,
           maxPitch: 0,
           dragRotate: false,
           pitchWithRotate: false,
@@ -306,7 +481,8 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           loadTimeoutId = null;
         };
         const markReady = () => {
-          if (disposed) return;
+          if (disposed || !rasterTileLoaded) return;
+          fullyReady = true;
           clearLoadTimers();
           setLoadState("ready");
         };
@@ -315,6 +491,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : milliseconds
         );
         const focusZoom = (point: SunPassportMapLocation) => {
+          if (cartography === "reference") return 7;
           if (point.source === "ip_geo" || point.source === "edge_ip_approx") return 7;
           const radiusM = effectiveAccuracyRadiusM(point);
           if (radiusM >= 25_000) return 7;
@@ -326,10 +503,13 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         };
         const fitAll = (animated = true) => {
           if (!mapRef.current) return;
+          mapRef.current.stop();
+          closePopup();
+          Object.values(popupsRef.current).forEach(popup => popup.remove());
           if (points.length === 1 && points[0].kind === "origin") {
             mapRef.current.easeTo({
               center: [points[0].point.lng, points[0].point.lat],
-              zoom: 10.5,
+              zoom: cartography === "reference" ? 7 : 10.5,
               duration: animated ? duration(450) : 0,
             });
             return;
@@ -340,16 +520,52 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
             const radiusM = effectiveAccuracyRadiusM(tap);
             const latitudeDelta = radiusM / 111_320;
             const longitudeDelta = radiusM / (111_320 * Math.max(0.05, Math.abs(Math.cos(tap.lat * Math.PI / 180))));
-            bounds.extend([tap.lng - longitudeDelta, tap.lat - latitudeDelta]);
-            bounds.extend([tap.lng + longitudeDelta, tap.lat + latitudeDelta]);
+            const south = tap.lat - latitudeDelta;
+            const north = tap.lat + latitudeDelta;
+            bounds.extend([tap.lng - longitudeDelta, cartography === "reference" ? Math.max(-85, south) : south]);
+            bounds.extend([tap.lng + longitudeDelta, cartography === "reference" ? Math.min(85, north) : north]);
           }
           mapRef.current.fitBounds(bounds, {
-            padding: window.innerWidth < 640 ? { top: 72, right: 42, bottom: 64, left: 42 } : { top: 82, right: 72, bottom: 72, left: 72 },
-            maxZoom: points.length === 1 && tap ? focusZoom(tap) : 10.5,
+            padding: cartography === "reference" ? { top: 96, bottom: 64, left: 48, right: 108 } : sunMapInsets(container.clientWidth, container.clientHeight),
+            maxZoom: cartography === "reference" ? 7 : points.length === 1 && tap ? focusZoom(tap) : 10.5,
             duration: animated ? duration(550) : 0,
           });
         };
         fitAllRef.current = () => fitAll(true);
+        closePopupRef.current = () => closePopup(true);
+
+        const openPopup = (point: SunPassportMapLocation, trigger: HTMLButtonElement, keyboard: boolean) => {
+          const popup = popupsRef.current[point.id];
+          if (disposed || !popup) return;
+          closePopup();
+          Object.values(popupsRef.current).forEach((openPopup) => openPopup.remove());
+          if ("open" in popup) {
+            // jumpTo preserves the raw reference longitude; animated camera
+            // normalization must not move a public point to an unseen world copy.
+            map.jumpTo({ center: [point.lng, point.lat], zoom: focusZoom(point), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+            popup.open();
+          } else {
+            popup.setLngLat([point.lng, point.lat]).addTo(map);
+          }
+          const closeButton = popup.getElement().querySelector<HTMLButtonElement>(".maplibregl-popup-close-button");
+          const onDismiss = (event: Event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            closePopup(true);
+          };
+          closeButton?.addEventListener("click", onDismiss, true);
+          activePopup = { popup, trigger, closeButton, onDismiss };
+          // Pointer activation keeps its natural focus; keyboard users enter the detail.
+          if (keyboard) closeButton?.focus({ preventScroll: true });
+          if (cartography !== "reference") {
+            map.easeTo({
+              center: [point.lng, point.lat],
+              zoom: Math.min(Math.max(map.getZoom(), 8), focusZoom(point)),
+              duration: duration(350),
+            });
+          }
+        };
+        focusRef.current = openPopup;
 
         points.forEach(({ kind, point }) => {
           const markerAnchor = document.createElement("div");
@@ -357,45 +573,55 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           const element = document.createElement("button");
           element.type = "button";
           element.className = `${styles.marker} ${kind === "tap" ? styles.markerTap : ""}`;
-          element.setAttribute("aria-label", `${kind === "origin" ? "Origen declarado" : tapSourcePresentation(point).eyebrow}: ${point.label}`);
+          element.setAttribute("aria-label", `${kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point).eyebrow}: ${point.label}`);
           const markerCode = document.createElement("span");
           markerCode.textContent = kind === "origin" ? "O" : "T";
           markerCode.setAttribute("aria-hidden", "true");
           element.append(markerCode);
           markerAnchor.append(element);
 
-          const popup = new maplibre.Popup({ offset: 24, closeButton: true, closeOnClick: false, maxWidth: "260px" })
-            .setDOMContent(popupContent(kind, point));
+          const popup = cartography === "reference"
+            ? referencePopup(map, [point.lng, point.lat], popupContent(kind, point, referenceContext, locale), locale === "en" ? "Close" : locale === "pt-BR" ? "Fechar" : "Cerrar")
+            : new maplibre.Popup({ offset: 24, closeButton: true, closeOnClick: false, focusAfterOpen: false, maxWidth: "260px" })
+                .setDOMContent(popupContent(kind, point, referenceContext, locale));
           popupsRef.current[point.id] = popup;
+          const onClose = () => {
+            if (activePopup?.popup !== popup) return;
+            const session = activePopup;
+            activePopup = null;
+            session.closeButton?.removeEventListener("click", session.onDismiss, true);
+          };
+          if ("onClose" in popup) popup.onClose(onClose);
+          else popup.on("close", onClose);
+          const onMarkerClick = (event: MouseEvent) => openPopup(point, element, event.detail === 0);
+          element.addEventListener("click", onMarkerClick);
 
-          element.addEventListener("click", () => {
-            Object.values(popupsRef.current).forEach((openPopup) => openPopup.remove());
-            popup.setLngLat([point.lng, point.lat]).addTo(map);
-            map.easeTo({
-              center: [point.lng, point.lat],
-              zoom: Math.min(Math.max(map.getZoom(), 8), focusZoom(point)),
-              duration: duration(350),
-            });
-          });
-
-          const marker = new maplibre.Marker({ element: markerAnchor, anchor: "bottom" })
-            .setLngLat([point.lng, point.lat])
-            .addTo(map);
-          markersRef.current.push(marker);
+          const marker = cartography === "reference"
+            ? referenceAnchor(map, markerAnchor, [point.lng, point.lat], "bottom")
+            : new maplibre.Marker({ element: markerAnchor, anchor: "bottom" })
+                .setLngLat([point.lng, point.lat])
+                .addTo(map);
+          markersRef.current.push(cartography === "reference" ? { remove: () => {
+            element.removeEventListener("click", onMarkerClick);
+            marker.remove();
+          } } : marker);
         });
 
-        focusRef.current = (point) => {
-          const popup = popupsRef.current[point.id];
-          if (!popup) return;
-          Object.values(popupsRef.current).forEach((openPopup) => openPopup.remove());
-          popup.setLngLat([point.lng, point.lat]).addTo(map);
-          map.easeTo({
-            center: [point.lng, point.lat],
-            zoom: Math.min(Math.max(map.getZoom(), 8), focusZoom(point)),
-            duration: duration(350),
-          });
-        };
+        if (cartography === "reference") {
+          // HTML labels avoid a glyph provider. Coordinates are only public country references.
+          for (const place of [{ label: "CHILE", lat: -35.7, lng: -72.1 }, { label: "ARGENTINA", lat: -33.5, lng: -65.8 }]) {
+            const element = document.createElement("span");
+            element.className = styles.countryLabel;
+            element.textContent = place.label;
+            element.setAttribute("aria-hidden", "true");
+            markersRef.current.push(referenceAnchor(map, element, [place.lng, place.lat], "center"));
+          }
+        }
 
+        map.on("sourcedata", (event) => {
+          if (event.sourceId === "configured-basemap" && event.tile?.state === "loaded") rasterTileLoaded = true;
+          if (cartography === "reference" && event.sourceId === "geography" && event.isSourceLoaded) rasterTileLoaded = true;
+        });
         let tileErrorCount = 0;
         map.on("error", (event) => {
           const sourceId = String((event as { sourceId?: string }).sourceId || "");
@@ -467,6 +693,12 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         map.on("render", () => {
           if (!disposed && map.loaded() && map.areTilesLoaded()) markReady();
         });
+        map.on("webglcontextlost", () => {
+          if (disposed) return;
+          fullyReady = false;
+          clearLoadTimers();
+          setLoadState("error");
+        });
         map.on("load", () => {
           if (disposed) return;
           addOperationalLayers();
@@ -480,12 +712,15 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           if (nextLightTheme === currentLightTheme) return;
           currentLightTheme = nextLightTheme;
           styleReady = false;
+          fullyReady = false;
+          // Theme paint changes reuse the same raster source and already decoded tiles.
+          clearLoadTimers();
           setIsDegraded(false);
           setLoadState("loading");
           loadTimeoutId = window.setTimeout(() => {
-            if (!disposed && !styleReady) setLoadState("error");
+            if (!disposed && !fullyReady) setLoadState("error");
           }, 8_000);
-          map.setStyle(mapStyleForTheme(nextLightTheme));
+          map.setStyle(styleForTheme(nextLightTheme));
         };
         themeObserver = new MutationObserver(syncTheme);
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
@@ -515,6 +750,8 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
       themeObserver?.disconnect();
       resizeObserver?.disconnect();
       if (loadTimeoutId != null) window.clearTimeout(loadTimeoutId);
+      closePopup();
+      closePopupRef.current = () => false;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
       Object.values(popupsRef.current).forEach((popup) => popup.remove());
@@ -525,7 +762,27 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
       focusRef.current = () => undefined;
     };
   // Coordinates and evidence changes rebuild markers after a consented local update.
-  }, [pointKey, retryNonce, showDemoConnection]);
+  }, [pointKey, retryNonce, showDemoConnection, cartography, referenceContext]);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+    const frame = requestAnimationFrame(() => {
+      mapRef.current?.resize();
+      fitAllRef.current();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [expanded]);
+  const comparisonHref = googleComparisonLink(origin, tap);
+  const originHref = googlePointLink(origin, "origin");
+  const tapHref = googlePointLink(tap, "tap");
+  function centerPoints() {
+    fitAllRef.current();
+    setControlNotice("Origen y zona centrados en este mapa.");
+  }
+  function toggleExpanded() {
+    setExpanded(value => !value);
+    setControlNotice(expanded ? "Mapa reducido dentro del pasaporte." : "Mapa ampliado dentro de NexID. Los puntos conservan su ubicación.");
+  }
 
   const renderLocation = (kind: "origin" | "tap", point: SunPassportMapLocation | null) => {
     const tapPresentation = tapSourcePresentation(point);
@@ -548,48 +805,113 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         <button
           type="button"
           className={styles.locationButton}
-          onClick={() => focusRef.current(point)}
-          aria-label={`Enfocar ${kind === "origin" ? "origen" : "tap"} en el mapa: ${point.label}`}
+          disabled={loadState !== "ready"}
+          onClick={event => focusRef.current(point, event.currentTarget, event.detail === 0)}
+          aria-label={`Enfocar ${kind === "origin" ? referenceContext === "agro" ? "sede de referencia" : "origen" : "tap"} en el mapa: ${point.label}`}
         >
           <span className={`${styles.locationIndex} ${kind === "tap" ? styles.locationIndexTap : ""}`} aria-hidden="true">{locationCode}</span>
           <span className={styles.locationCopy}>
-            <span className={styles.locationEyebrow}>{kind === "origin" ? "Origen declarado" : tapPresentation.eyebrow}</span>
+            <span className={styles.locationEyebrow}>{kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapPresentation.eyebrow}</span>
             <span className={styles.locationTitle}>{point.label}</span>
-            <span className={styles.locationMeta}>{kind === "origin" ? "Informado por la empresa" : tapPresentation.badge}</span>
+            <span className={styles.locationMeta}>{kind === "origin" ? originPresentation(point, referenceContext, locale).meta : tapPresentation.badge}</span>
           </span>
         </button>
-        {point.mapHref ? <a className={styles.externalLink} href={point.mapHref} target="_blank" rel="noreferrer" aria-label={`Abrir ${kind === "origin" ? "origen" : "tap"} en OpenStreetMap`}>Abrir mapa ↗</a> : <span />}
+        {point.mapHref ? <a className={styles.externalLink} href={point.mapHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" aria-label={`Abrir ${kind === "origin" ? "origen" : "tap"} en OpenStreetMap`}>OpenStreetMap ↗</a> : <span />}
       </div>
     );
   };
 
   const tapPresentation = tapSourcePresentation(tap);
   const isNetworkEstimate = tap?.source === "edge_ip_approx" || tap?.source === "ip_geo";
-  const mapAriaLabel = origin && tap
+  const isAgroReference = cartography === "reference" && referenceContext === "agro";
+  const agroMapCopy = locale === "en"
+    ? { label: "Interactive map of the public office reference and the sample area or your approximate location", title: "OFFICE AND YOUR AREA · DEMO", intro: "General map without streets. This demo creates no NFC reading.", reference: "Office reference", focus: "Frame the available points on this demo map", openOffice: "Open the office reference ↗", sourceLabel: "Office reference:", noJourney: "The map shows a public contact reference and a sample or consented area. It does not identify this lot's manufacturing origin or a container journey." }
+    : locale === "pt-BR"
+      ? { label: "Mapa interativo da sede pública de referência e da área de exemplo ou da sua localização aproximada", title: "SEDE E SUA ÁREA · DEMO", intro: "Mapa geral, sem ruas. Esta demo não cria uma leitura NFC.", reference: "Sede de referência", focus: "Enquadrar os pontos disponíveis no mapa da demo", openOffice: "Abrir a sede de referência ↗", sourceLabel: "Sede de referência:", noJourney: "O mapa mostra uma referência pública de contato e uma área de exemplo ou compartilhada com permissão. Não indica a origem de fabricação deste lote nem o percurso da embalagem." }
+      : { label: "Mapa interactivo de la sede pública de referencia y la zona de ejemplo o tu ubicación aproximada", title: "SEDE Y TU ZONA · DEMO", intro: "Mapa general, sin calles. Esta demo no crea una lectura NFC.", reference: "Sede de referencia", focus: "Reencuadrar los puntos disponibles en este mapa de muestra", openOffice: "Abrir sede de referencia ↗", sourceLabel: "Sede de referencia:", noJourney: "El mapa muestra una referencia pública de contacto y una zona de ejemplo o compartida con permiso. No indica el origen de fabricación de este lote ni un recorrido del envase." };
+  const mapAriaLabel = isAgroReference ? agroMapCopy.label : cartography === "reference"
+    ? locale === "en" ? "Interactive map of the public vineyard point and the demo area" : locale === "pt-BR" ? "Mapa interativo do ponto público da vinícola e da área de exemplo" : "Mapa interactivo del punto público de la viña y la zona de la demo"
+    : origin && tap
     ? "Mapa interactivo del origen declarado y la zona informada para esta lectura"
     : origin
       ? "Mapa interactivo del origen declarado; esta lectura no informó coordenadas"
       : tap
         ? "Mapa interactivo de la zona informada para esta lectura; no hay origen geolocalizado"
         : "Mapa interactivo sin ubicaciones informadas";
+  const mapLegend = (
+    <div className={`${styles.mapLegend} ${cartography === "reference" ? styles.referenceLegend : ""}`} data-map-legend aria-hidden="true">
+      {origin ? <span className={styles.legendItem}><i className={styles.legendDot} />{isAgroReference ? agroMapCopy.reference : cartography === "reference" ? (locale === "en" ? "Vineyard" : locale === "pt-BR" ? "Vinícola" : "Viña") : "Origen"}</span> : null}
+      {tap ? <span className={styles.legendItem}><i className={`${styles.legendDot} ${styles.legendDotTap}`} />{cartography === "reference" ? (tap.source === "demo" ? "Mendoza" : locale === "en" ? "Your area" : locale === "pt-BR" ? "Sua área" : "Tu zona") : tapPresentation.legend}</span> : null}
+      {origin && !tap ? <span className={styles.missingTapBadge}>Solo origen · lectura sin coordenadas</span> : null}
+      {showDemoConnection && cartography !== "reference" ? <span className={styles.demoBadge}>Demo · conexión ilustrativa</span> : null}
+      {isDegraded ? <span className={styles.degradedBadge}>Cartografía parcial</span> : null}
+    </div>
+  );
 
   return (
     <div
-      className={styles.shell}
+      className={`${styles.shell} ${expanded ? styles.expanded : ""}`}
+      data-map-expanded={expanded}
+      onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        if (event.target instanceof Element) {
+          const menu = event.target.closest("details");
+          if (menu?.open) {
+            event.preventDefault();
+            event.stopPropagation();
+            menu.open = false;
+            menu.querySelector("summary")?.focus();
+            return;
+          }
+        }
+        if (closePopupRef.current()) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (expanded) {
+          event.preventDefault();
+          setExpanded(false);
+          setControlNotice("Mapa reducido dentro del pasaporte.");
+          expandButtonRef.current?.focus();
+        }
+      }}
       data-sun-passport-map="maplibre"
       data-route-mode={showDemoConnection ? "demo" : "no-route"}
-      data-basemap="configured-raster"
+      data-basemap={cartography === "reference" ? "local-reference" : "configured-raster"}
+      data-reference-context={referenceContext}
       data-basemap-state={isDegraded && loadState === "ready" ? "degraded" : loadState}
       data-location-source={tapPresentation.kind}
     >
-      <div className={styles.mapFrame} role="region" aria-label={mapAriaLabel}>
+      <div className={styles.mapToolbar}>
+        <div className={styles.toolbarIntro}><span>{isAgroReference ? agroMapCopy.title : cartography === "reference" ? "VIÑA Y EXPERIENCIA DE MUESTRA" : "UBICACIONES DE ESTA LECTURA"}</span><p>{isAgroReference ? agroMapCopy.intro : cartography === "reference" ? "Mapa general, sin calles. Explorá ambos puntos." : "Explorá el mapa sin salir del pasaporte."}</p></div>
+        <div className={styles.toolbarActions}>
+          <button ref={expandButtonRef} type="button" className={styles.expandButton} aria-expanded={expanded} aria-controls={mapId} disabled={!points.length} onClick={toggleExpanded}>{expanded ? "Reducir mapa" : "Ampliar mapa"}</button>
+          {(originHref || tapHref) ? <details className={styles.externalMenu}>
+            <summary><span>Abrir en Google Maps</span><span aria-hidden="true">↗</span></summary>
+            <div className={styles.externalChoices}>
+              <p>Se abrirá una aplicación externa con las coordenadas públicas elegidas. No se envían el identificador ni el enlace de esta lectura.</p>
+              {comparisonHref ? <>
+                <a href={comparisonHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Ver ambos en Google Maps ↗</a>
+                <small>{isAgroReference ? (locale === "en" ? "Google may suggest a route between this public office and your approximate area. It does not represent the container's journey." : locale === "pt-BR" ? "O Google pode sugerir uma rota entre esta sede pública e sua área aproximada. Não representa o percurso da embalagem." : "Google puede proponer una ruta entre esta sede pública y tu zona aproximada. No representa el recorrido del envase.") : "Google puede calcular una ruta sugerida entre el origen declarado y la zona aproximada compartida. No representa el recorrido del producto."}</small>
+              </> : null}
+              {originHref ? <a href={originHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{isAgroReference ? agroMapCopy.openOffice : "Abrir origen declarado ↗"}</a> : null}
+              {tapHref ? <a href={tapHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{tap?.source === "ip_geo" || tap?.source === "edge_ip_approx" ? "Ver zona estimada de red ↗" : "Abrir zona compartida ↗"}</a> : null}
+              {!comparisonHref && (tap?.source === "ip_geo" || tap?.source === "edge_ip_approx") ? <small>La zona estimada por la red no se usa como destino preciso ni para calcular una ruta.</small> : null}
+            </div>
+          </details> : null}
+        </div>
+        <span className={styles.controlNotice} role="status" aria-live="polite">{controlNotice}</span>
+      </div>
+
+      <div ref={mapFrameRef} id={mapId} className={styles.mapFrame} role="region" aria-label={mapAriaLabel} aria-busy={loadState === "loading"}>
         <div ref={mapContainerRef} className={styles.map} />
         {loadState === "waiting" || loadState === "loading" ? (
           <div className={styles.loading} aria-live="polite">
             <div>
-              <span className={styles.loadingDot} />
-              <strong>Cargando cartografía</strong>
-              <p className="mt-1 text-xs">Las ubicaciones informadas siguen disponibles en la lista.</p>
+              <span className={styles.loadingDot} data-waiting={loadState === "waiting"} aria-hidden="true"/>
+              <strong>{loadState === "waiting" ? "Mapa disponible al llegar a esta sección" : "Cargando cartografía"}</strong>
+              <p className="mt-1 text-xs">{loadState === "waiting" ? "Se carga al acercarte para priorizar el pasaporte." : "Las ubicaciones informadas siguen disponibles en la lista."}</p>
             </div>
           </div>
         ) : null}
@@ -609,19 +931,15 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         ) : null}
         {loadState === "ready" ? (
           <>
-            <div className={styles.mapLegend} aria-hidden="true">
-              {origin ? <span className={styles.legendItem}><i className={styles.legendDot} />Origen</span> : null}
-              {tap ? <span className={styles.legendItem}><i className={`${styles.legendDot} ${styles.legendDotTap}`} />{tapPresentation.legend}</span> : null}
-              {origin && !tap ? <span className={styles.missingTapBadge}>Solo origen · lectura sin coordenadas</span> : null}
-              {showDemoConnection ? <span className={styles.demoBadge}>Demo · conexión ilustrativa</span> : null}
-              {isDegraded ? <span className={styles.degradedBadge}>Cartografía parcial</span> : null}
-            </div>
-            {points.length > 1 ? <button type="button" className={styles.fitButton} onClick={() => fitAllRef.current()}>Ver ambos puntos</button> : null}
+            {cartography !== "reference" ? mapLegend : null}
+            {points.length > 1 && cartography !== "reference" ? <button type="button" className={styles.fitButton} title="Reencuadrar origen y zona dentro de este mapa" onClick={centerPoints}>Centrar puntos</button> : null}
           </>
         ) : null}
       </div>
+      {loadState === "ready" && cartography === "reference" ? mapLegend : null}
+      {loadState === "ready" && points.length > 1 && cartography === "reference" ? <button type="button" className={`${styles.fitButton} ${styles.referenceFitButton}`} data-sun-dock-avoid title={isAgroReference ? agroMapCopy.focus : "Reencuadrar viña y zona de la demo"} onClick={centerPoints}>Centrar puntos</button> : null}
       <div className={styles.details} data-sun-dock-avoid>
-        {renderLocation("origin", origin)}
+        {!isAgroReference || origin ? renderLocation("origin", origin) : null}
         {renderLocation("tap", tap)}
       </div>
       <div className={styles.locationSourceSummary} data-sun-dock-avoid>
@@ -632,10 +950,14 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         <summary>Cómo se obtuvo esta ubicación</summary>
         <div className={styles.technicalBody}>
           {tap ? <p><strong>Fuente de esta lectura:</strong> {tap.evidence}</p> : null}
-          {origin ? <p><strong>Origen:</strong> coordenada declarada por la empresa; no medida por el NFC.</p> : null}
+          {origin ? <p><strong>{isAgroReference ? agroMapCopy.sourceLabel : "Origen:"}</strong> {origin.evidence}</p> : null}
           <p>
-            {showDemoConnection && origin && tap
-              ? `Demo: la línea punteada conecta dos puntos simulados (${distanceLabel}); no representa un recorrido físico.`
+            {isAgroReference ? agroMapCopy.noJourney : showDemoConnection && origin && tap
+              ? cartography === "reference"
+                ? locale === "en" ? `Demo: the line links the public vineyard point and the Mendoza example (${distanceLabel}); it does not represent a physical journey.` : locale === "pt-BR" ? `Demo: a linha conecta o ponto público da vinícola e o exemplo de Mendoza (${distanceLabel}); não representa um percurso físico.` : `Demo: la línea une el punto público de la viña y el ejemplo de Mendoza (${distanceLabel}); no representa un recorrido físico.`
+                : `Demo: la línea punteada conecta dos puntos simulados (${distanceLabel}); no representa un recorrido físico.`
+              : origin && tap && tapPresentation.kind === "demo_browser"
+                ? locale === "en" ? `Approximate straight-line separation: ${distanceLabel}. For this demo only; not the journey of a bottle.` : locale === "pt-BR" ? `Separação aproximada em linha reta: ${distanceLabel}. Apenas para esta demo; não representa o percurso de uma garrafa.` : `Separación aproximada en línea recta: ${distanceLabel}. Sólo para esta demo; no representa el recorrido de una botella.`
               : origin && tap && tapPresentation.kind === "consented_browser"
                 ? `La separación en línea recta es ${distanceLabel}. No demuestra recorrido, custodia ni presencia física del producto.`
                 : origin && tap && isNetworkEstimate
@@ -645,9 +967,9 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
                   : "Se muestra únicamente la ubicación disponible. No se inventa una posición ni una ruta para el punto faltante."}
           </p>
           {tapTimeLabel ? <p><strong>Lectura informada:</strong> {tapTimeLabel}.</p> : null}
-          {tapPresentation.kind === "consented_browser" ? <p>El área alrededor del tap incluye como mínimo el redondeo de la coordenada pública; la fuente puede ser menos precisa.</p> : null}
+          {tapPresentation.kind === "demo_browser" ? <p>{locale === "en" ? "The shaded area includes rounding of the area shown in this demo and the browser's reported uncertainty." : locale === "pt-BR" ? "A área sombreada inclui o arredondamento da área mostrada nesta demo e a incerteza informada pelo navegador." : "El área sombreada incluye el redondeo de la zona mostrada en esta demo y la incertidumbre informada por el navegador."}</p> : tapPresentation.kind === "consented_browser" ? <p>El área alrededor del tap incluye como mínimo el redondeo de la coordenada pública; la fuente puede ser menos precisa.</p> : null}
           <p className={styles.attribution}>
-            <span>Cartografía:</span> {USE_CONFIGURED_RASTER ? TRUST_MAP_SOURCE.attribution : FALLBACK_WORLD_STREET_MAP_ATTRIBUTION}. <span>El proveedor cartográfico recibe la IP de red y el área de las teselas solicitadas. La URL y el identificador del pasaporte no se envían mediante la política no-referrer.</span>
+            <span>Cartografía:</span> {cartography === "reference" ? <><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Natural Earth</a>. Mapa general servido desde NexID; sin consultas cartográficas externas.</> : <>{USE_CONFIGURED_RASTER ? TRUST_MAP_SOURCE.attribution : FALLBACK_WORLD_STREET_MAP_ATTRIBUTION}. <span>El proveedor cartográfico recibe la IP de red y el área de las teselas solicitadas. La URL y el identificador del pasaporte no se envían mediante la política no-referrer.</span></>}
           </p>
         </div>
       </details>

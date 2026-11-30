@@ -3,6 +3,9 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build --if-present",
   "git": {
-    "deploymentEnabled": false
+    "deploymentEnabled": {
+      "*": false,
+      "main": true
+    }
   }
 }

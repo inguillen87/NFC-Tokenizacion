@@ -1,19 +1,25 @@
+import "./globals.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
   HeroSection,
-  SimpleTrustFlowSection,
-  CommercialValueSection,
 } from "../components/home-sections";
+import { AudienceSection, DemoLauncherSection } from "../components/home-extra-sections";
+import { LandingMotion, LandingScrollProgress } from "../components/landing-motion";
+import { ScrollStory } from "../components/scroll-story";
+import { MovedFragmentRedirect } from "../components/moved-fragment-redirect";
 import { BrandHomeLink } from "../components/brand-home-link";
+import { MarketingHeaderBrand } from "../components/marketing-header-brand";
+import headerStyles from "../components/public-site-header.module.css";
+import homeStyles from "../components/home-sections.module.css";
 import { MarketingMegaNav } from "../components/marketing-mega-nav";
 import { landingContent } from "../lib/landing-content";
 import { getWebI18n } from "../lib/locale";
 import { CommercialContactModal } from "../components/commercial-contact-modal";
-import { ConnectedProductIndustryProvider } from "../components/connected-product-industry-context";
 import { productUrls, schedulingUrls } from "@product/config";
 import { resolveThemePreference, THEME_PREFERENCE_VERSION_COOKIE } from "@product/ui/theme-preference";
 import { Building2, Facebook, Globe2, Instagram, Linkedin } from "lucide-react";
+import "../styles/pro-motion.css";
 
 export default async function HomePage() {
   const { locale, locales } = await getWebI18n();
@@ -31,6 +37,7 @@ export default async function HomePage() {
     ? {
         home: "nexID home",
         summary: "Connected products. Closer brands.",
+        legalIdentity: "NexID is a commercial brand operated by GUILLEN MARCELO ARIEL, the service's legal owner.",
         product: "Product",
         how: "How it works",
         demoLab: "Demo Lab",
@@ -55,6 +62,7 @@ export default async function HomePage() {
     ? {
         home: "Início da nexID",
         summary: "Produtos conectados. Marcas mais próximas.",
+        legalIdentity: "NexID é uma marca comercial operada por GUILLEN MARCELO ARIEL, titular legal do serviço.",
         product: "Produto",
         how: "Como funciona",
         demoLab: "Demo Lab",
@@ -78,6 +86,7 @@ export default async function HomePage() {
     : {
         home: "Inicio de nexID",
         summary: "Productos conectados. Marcas más cerca.",
+        legalIdentity: "NexID es una marca comercial operada por GUILLEN MARCELO ARIEL, titular legal del servicio.",
         product: "Producto",
         how: "Cómo funciona",
         demoLab: "Demo Lab",
@@ -100,19 +109,15 @@ export default async function HomePage() {
       };
 
   return (
-    <div className="landing-root">
-      <a href="#main-content" className="landing-skip-link">{skipLabel}</a>
-      <header className="site-header landing-mega-header sticky top-0 z-50 border-b">
-        <div className="container-shell header-main-row flex items-center justify-between gap-4">
-          <BrandHomeLink
-            ariaLabel={footerCopy.home}
-            locale={locale}
-            size={56}
-            variant="static"
-            theme="light"
-            brandClassName="site-brand-lockup"
-            className="landing-brand-link"
-          />
+    <div className={`landing-root ${homeStyles.landing}`}>
+      <LandingScrollProgress />
+      <LandingMotion />
+      <MovedFragmentRedirect />
+      <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/fraunces/fraunces-latin-500.c51a8809.woff2" />
+      <a href="#main-content" className={headerStyles.skipLink}>{skipLabel}</a>
+      <header className={headerStyles.header}>
+        <div className={headerStyles.row}>
+          <MarketingHeaderBrand locale={locale} theme={initialTheme} />
           <MarketingMegaNav
             locale={locale}
             locales={locales}
@@ -123,13 +128,12 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main id="main-content" data-nav-inert>
+      <main id="main-content" tabIndex={-1} data-nav-inert>
         <HeroSection content={content} locale={locale} />
+        <ScrollStory locale={locale} />
 
-        <ConnectedProductIndustryProvider>
-          <SimpleTrustFlowSection locale={locale} />
-          <CommercialValueSection locale={locale} />
-        </ConnectedProductIndustryProvider>
+        <DemoLauncherSection locale={locale} />
+        <AudienceSection locale={locale} loginHref={loginHref} />
         <CommercialContactModal initialLocale={locale} />
       </main>
 
@@ -139,13 +143,14 @@ export default async function HomePage() {
             <BrandHomeLink
               ariaLabel={footerCopy.home}
               locale={locale}
-              size={42}
+              size={54}
               variant="ripple"
               theme="dark"
               brandClassName="hero-brand brand-surface-footer"
               className="site-footer-brand"
             />
             <p className="site-footer-summary text-sm site-muted">{footerCopy.summary}</p>
+            <p className="text-sm site-muted">{footerCopy.legalIdentity}</p>
           </div>
           <nav className="site-footer-columns" aria-label={locale === "en" ? "Footer links" : locale === "pt-BR" ? "Links do rodapé" : "Enlaces del pie de página"}>
             <section>
@@ -205,6 +210,8 @@ export default async function HomePage() {
         <div className="container-shell site-footer-meta">
           <span>{footerCopy.ecosystem}</span>
           <Link href="/about">{footerCopy.institutional}</Link>
+          <Link href="/privacy">{locale === "en" ? "Privacy" : locale === "pt-BR" ? "Privacidade" : "Privacidad"}</Link>
+          <Link href="/data-deletion">{locale === "en" ? "Delete my data" : locale === "pt-BR" ? "Excluir meus dados" : "Eliminar mis datos"}</Link>
         </div>
       </footer>
     </div>

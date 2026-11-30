@@ -1,3 +1,5 @@
+import type { SunAvailability } from "./sun-availability";
+
 export type SunConsumerStatusTone = "closed" | "opened" | "verified" | "review" | "risk" | "info";
 
 export type SunConsumerStatus = {
@@ -10,7 +12,9 @@ export type SunConsumerStatus = {
 };
 
 type ResolveSunConsumerStatusInput = {
+  availability?: SunAvailability;
   isDemoPreview: boolean;
+  demoSealState?: "closed" | "opened" | "invalid";
   isQrScan: boolean;
   isTechnicallyAuthentic: boolean;
   isVerifiedClosedState: boolean;
@@ -24,14 +28,50 @@ type ResolveSunConsumerStatusInput = {
 
 function resolveSunConsumerStatusEs(input: ResolveSunConsumerStatusInput): SunConsumerStatus {
   if (input.isDemoPreview) {
+    if (input.demoSealState === "invalid") {
+      return {
+        tone: "risk", label: "Lectura no válida · demo", headline: "La lectura de muestra no es válida",
+        copy: "Simulación sin tap físico: la lectura no permite confirmar identidad ni sello. Las acciones protegidas permanecen bloqueadas; no se evaluó un producto real.",
+        identityLabel: "No confirmada (demo)", sealLabel: "No informado (demo)",
+      };
+    }
+    const closed = input.demoSealState === "closed";
     return {
-      tone: "opened",
+      tone: closed ? "closed" : "opened",
       label: "Ejemplo del Demo Lab",
-      headline: "El tag de muestra informa: sello abierto",
-      copy: "Simulación sin tap físico: muestra cómo se comunica una apertura sin crear evidencia real.",
+      headline: closed ? "El tag de muestra informa: sello cerrado" : "El tag de muestra informa: sello abierto",
+      copy: closed
+        ? "Simulación sin tap físico: muestra cómo se comunica un sello cerrado sin crear evidencia real."
+        : "Simulación sin tap físico: muestra cómo se comunica una apertura sin crear evidencia real.",
       identityLabel: "Simulada",
-      sealLabel: "Abierto (demo)",
+      sealLabel: closed ? "Cerrado (demo)" : "Abierto (demo)",
     };
+  }
+
+  if (input.availability && input.availability !== "ready") {
+    const unavailableCopy = {
+      empty: {
+        label: "Abrí el pasaporte del producto",
+        headline: "Todavía no hay una lectura para consultar",
+        copy: "Acercá el teléfono a la etiqueta NFC y abrí el enlace que aparezca. También podés explorar una demostración identificada como muestra.",
+      },
+      incomplete: {
+        label: "Enlace incompleto",
+        headline: "Faltan datos para abrir esta consulta",
+        copy: "Este enlace no contiene todos los datos necesarios. Pedí el enlace completo a quien lo compartió o abrí uno nuevo desde la etiqueta NFC. No se evaluó una lectura.",
+      },
+      inaccessible: {
+        label: "Consulta no accesible",
+        headline: "No podemos abrir esta consulta",
+        copy: "No pudimos acceder al registro desde este enlace. Esto no informa el resultado NFC ni el estado del producto. Pedí el enlace completo a quien lo compartió.",
+      },
+      unavailable: {
+        label: "Servicio no disponible",
+        headline: "La consulta no está disponible ahora",
+        copy: "El servicio no pudo entregar la información. Esto no indica una lectura NFC rechazada ni un problema con el producto. Podés volver más tarde; las acciones protegidas siguen sin habilitarse.",
+      },
+    }[input.availability];
+    return { tone: "info", ...unavailableCopy, identityLabel: "No confirmada", sealLabel: "No informado" };
   }
 
   if (input.isQrScan) {

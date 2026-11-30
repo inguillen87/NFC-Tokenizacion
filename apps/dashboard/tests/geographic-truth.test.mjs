@@ -128,9 +128,9 @@ test("aggregated analytics points never invent a route or current recency", () =
   assert.doesNotMatch(analyticsSource, /new Date\(\)\.toISOString\(\)/);
   assert.match(analyticsSource, /const cityLastSeenByKey = useMemo/);
   assert.match(analyticsSource, /lastSeen: cityLastSeenByKey\.get/);
-  assert.match(analyticsSource, /Referencia inicial y ultimo tap reportado/);
-  assert.match(analyticsSource, /originSource=product_passport_declared/);
-  assert.match(analyticsSource, /first_observed_event no se presenta como ruta logistica/);
+  assert.doesNotMatch(analyticsSource, /<DemoOpsMap/);
+  assert.match(analyticsSource, /isDeclaredProductOrigin\(item\.originSource\)/);
+  assert.match(analyticsSource, /sin distancia logistica/);
   assert.match(analyticsSource, /isDeclaredProductOrigin\(item\.originSource\)/);
   assert.match(analyticsSource, /Primer tap reportado/);
   assert.doesNotMatch(analyticsSource, /última ubicación verificada/);
@@ -163,5 +163,8 @@ test("dashboard heatmaps resolve a no-key shared basemap and keep visible attrib
   assert.match(realtimeMapSource, /TRUST_MAP_SOURCE\.attribution/);
   assert.match(realtimeMapSource, /AttributionControl/);
   assert.match(realtimeMapSource, /raster-brightness-max/);
+  assert.match(realtimeMapSource, /map\.on\("styleimagemissing"/);
+  assert.match(realtimeMapSource, /\^circle-\(\\d\+\)\$/);
+  assert.match(realtimeMapSource, /map\.addImage\(imageId/);
   assert.doesNotMatch(realtimeMapSource, /basemaps\.cartocdn\.com|dark_all|light_all|voyager_nolabels|tile\.openstreetmap\.org/);
 });
