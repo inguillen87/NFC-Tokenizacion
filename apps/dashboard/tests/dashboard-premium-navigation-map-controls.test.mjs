@@ -26,7 +26,7 @@ test("the sidebar identity follows the authenticated session instead of fixed de
   assert.match(shell, /sidebarSessionLabel = currentIsDemo \? `Demo · \$\{sessionLabel\}` : sessionLabel/);
   assert.match(shell, /label=\{sessionLabel\}/);
   assert.match(shell, /currentTenantSlug \? <Building2[\s\S]*?: <Network/);
-  assert.match(shell, /currentIsDemo[\s\S]*?"Entorno demo"[\s\S]*?"Sesión tenant activa"/);
+  assert.match(shell, /currentIsDemo[\s\S]*?"Entorno demo"[\s\S]*?"Sesión de empresa activa"/);
   assert.doesNotMatch(shell, /🍇|Polygon Amoy/);
 });
 

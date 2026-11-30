@@ -447,16 +447,26 @@ function FunnelNode({
   detail: string;
   pctLabel?: string;
 }) {
+  const width = Math.max(0, Math.min(100, Number.isFinite(pct) ? pct : 0));
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center text-center">
-      <div className="grid h-10 w-10 place-items-center rounded-full border shadow-[0_0_22px_rgba(34,211,238,.16)]" style={{ borderColor: tone, background: `${tone}22`, color: tone }}>
+    <li className="flex min-w-0 items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-2.5 py-2">
+      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border [&_svg]:h-4 [&_svg]:w-4" style={{ borderColor: tone, background: `${tone}22`, color: tone }}>
         {icon}
       </div>
-      <p className="mt-1 text-[11px] font-semibold text-slate-200">{label}</p>
-      <p className="text-sm font-black text-white">{typeof value === "number" ? formatNumber(value) : value}</p>
-      <p className="text-xs text-slate-400">{pctLabel || formatPercent(pct)}</p>
-      <p className="mt-0.5 max-w-[5.5rem] text-[9px] leading-3 text-slate-500">{detail}</p>
-    </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate text-xs font-semibold text-slate-200">{label}</p>
+          <p className="shrink-0 text-sm font-black text-white">{typeof value === "number" ? formatNumber(value) : value}</p>
+        </div>
+        <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div className="h-full rounded-full" style={{ width: `${width}%`, background: tone }} />
+        </div>
+        <div className="mt-1 flex items-baseline justify-between gap-2 text-[10px] leading-3">
+          <span className="truncate text-slate-500">{detail}</span>
+          <span className="shrink-0 text-slate-400">{pctLabel || formatPercent(pct)}</span>
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -1286,24 +1296,20 @@ export function ExecutiveRealtimeCrm({
           </div>
 
           <div className="rounded-lg border border-slate-700/75 bg-[linear-gradient(180deg,rgba(10,22,41,.94),rgba(4,10,20,.94))] p-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-1">
               <span>
-                <p className="text-sm font-bold text-white">Funnel post-tap</p>
+                <p className="text-sm font-bold text-white">Embudo después del escaneo</p>
                 <p className="text-[11px] text-slate-500">De actividad registrada a acción comercial consentida.</p>
               </span>
               <span className="text-xs text-slate-500">{valuesUnavailable ? "sin confirmar" : metrics.commercialSignals ? `${metrics.commercialSignals} señales de actividad` : "sin señales listas aún"}</span>
             </div>
-            <div className="mt-3 flex items-start gap-1 overflow-x-auto pb-1">
+            <ol className="mt-3 space-y-1.5" aria-label="Embudo después del escaneo">
               <FunnelNode icon={<MousePointerClick className="h-5 w-5" />} label="Actividad" value={valuesUnavailable ? "—" : metrics.total} pct={100} tone="#22d3ee" detail="eventos recientes visibles" pctLabel={valuesUnavailable ? "sin confirmar" : "base"} />
-              <span className="mt-4 text-xl text-slate-600">-&gt;</span>
               <FunnelNode icon={<BadgeCheck className="h-5 w-5" />} label="Producto" value={valuesUnavailable ? "—" : metrics.productRecognized} pct={metrics.productRecognizedRate} tone="#38bdf8" detail="lote o unidad resuelto" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
-              <span className="mt-4 text-xl text-slate-600">-&gt;</span>
               <FunnelNode icon={<Users className="h-5 w-5" />} label="Actor" value={valuesUnavailable ? "—" : metrics.knownActors} pct={metrics.knownActorRate} tone="#22c55e" detail="pseudónimo persistido" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
-              <span className="mt-4 text-xl text-slate-600">-&gt;</span>
               <FunnelNode icon={<Megaphone className="h-5 w-5" />} label="Señal comercial" value={valuesUnavailable ? "—" : metrics.commercialSignals} pct={metrics.commercialSignalRate} tone="#a855f7" detail="actividad, no audiencia" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
-              <span className="mt-4 text-xl text-slate-600">-&gt;</span>
               <FunnelNode icon={<MapPin className="h-5 w-5" />} label="Con GPS" value={valuesUnavailable ? "—" : metrics.geoCommercialSignals} pct={metrics.total ? metrics.geoCommercialSignals / metrics.total * 100 : 0} tone="#38bdf8" detail="actividad elegible con GPS" pctLabel={valuesUnavailable ? "sin confirmar" : undefined} />
-            </div>
+            </ol>
           </div>
         </section>
 

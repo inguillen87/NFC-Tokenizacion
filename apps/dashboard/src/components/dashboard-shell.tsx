@@ -194,7 +194,7 @@ export function DashboardShellInner({
   const sessionScopeLabel = currentIsDemo
     ? "Entorno demo"
     : currentTenantSlug
-      ? "Sesión tenant activa"
+      ? (locale === "en" ? "Company session active" : locale === "pt-BR" ? "Sessão da empresa ativa" : "Sesión de empresa activa")
       : "Sesión global activa";
 
   useEffect(() => {
@@ -268,9 +268,11 @@ export function DashboardShellInner({
   const forbidden = (pathname === "/tenants" && currentRole !== "super-admin") || (pathname.startsWith("/superadmin") && currentRole !== "super-admin");
   const canShowSandboxTools = currentIsDemo && !isTenantAdministrator && canOpenDestination("demoEncoder");
 
+  const TENANT_ROLE_LABEL_ES: Record<string, string> = { "tenant-owner": "Dueño de la empresa", "tenant-admin": "Administrador de la empresa" };
+  const workspaceRoleLabel = (locale === "es" && TENANT_ROLE_LABEL_ES[role]) || roles[role] || "Tenant Admin";
   const quick = { faq: "FAQ", stack: "Tech Stack", glossary: "Glossary", docs: "Docs" };
   const audienceCopy = isTenantAdministrator
-    ? { tone: "cyan" as const, label: "Tenant CRM" }
+    ? { tone: "cyan" as const, label: locale === "en" ? "Company workspace" : locale === "pt-BR" ? "Painel da empresa" : "Panel de empresa" }
     : isResellerRole
       ? { tone: "default" as const, label: "Reseller Workspace" }
     : mode === "buyer"
@@ -534,7 +536,7 @@ export function DashboardShellInner({
               </div>
               <div className="min-w-0 flex-1">
                 <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  {currentIsDemo ? `Demo · ${roles[role] || "Tenant Admin"}` : roles[role] || "Tenant Admin"}
+                  {currentIsDemo ? `Demo · ${workspaceRoleLabel}` : workspaceRoleLabel}
                 </span>
                 <h3 className="mt-1 truncate text-sm font-black tracking-[-0.015em] text-white" title={sidebarSessionLabel}>
                   {sidebarSessionLabel}
@@ -684,6 +686,7 @@ export function DashboardShellInner({
               <span id="dashboard-header-audience" className={headerStyles.secondaryContext}>
                 <Badge tone={audienceCopy.tone}>{audienceCopy.label}</Badge>
               </span>
+              {!isTenantAdministrator ? (
               <span
                 id="dashboard-header-data-status"
                 className={headerStyles.secondaryContext}
@@ -693,6 +696,7 @@ export function DashboardShellInner({
                 <Badge>{shell.apiConnected}</Badge>
                 <span className="sr-only">El estado de cada fuente se confirma dentro del módulo que la consulta.</span>
               </span>
+              ) : null}
               <LocaleSwitcher value={locale} options={[...locales]} />
               <SharedThemeToggle locale={locale} />
               <TenantAccountMenu
