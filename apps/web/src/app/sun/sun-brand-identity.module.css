@@ -21,8 +21,8 @@
 
 /* Public Ni artwork, sized for the passport without the public animation bundle. */
 .passportIdentity {
-  --identity-size: 4.5rem;
-  --identity-word-size: 10.25rem;
+  --identity-size: 3rem;
+  --identity-word-size: 6.75rem;
   --identity-ink-hi: #ffffff;
   --identity-face-hi: #254653;
   --identity-face-mid: #193d48;
@@ -73,10 +73,10 @@
 }
 
 @media (min-width: 390px) {
-  .passportIdentity { --identity-size: 5rem; --identity-word-size: 11.25rem; }
+  .passportIdentity { --identity-size: 3.25rem; --identity-word-size: 7.25rem; }
 }
 @media (max-width: 279px) {
-  .passportIdentity { --identity-size: 3.5rem; --identity-word-size: 7rem; gap: 0.5rem; }
+  .passportIdentity { --identity-size: 2.5rem; --identity-word-size: 5.5rem; gap: 0.5rem; }
 }
 
 /* A single short trace, never a pulse that competes with the reading result. */

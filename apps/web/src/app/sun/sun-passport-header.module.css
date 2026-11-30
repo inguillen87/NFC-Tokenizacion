@@ -22,20 +22,20 @@
 .header .brand {
   position: relative;
   min-width: 0;
-  min-height: 5rem;
+  min-height: 3.5rem;
   overflow: visible;
   padding-block: 0.125rem;
 }
 
 .header .brand [data-brand-home-link] { min-width: 2.75rem; min-height: 2.75rem; }
-.homeLink { display: inline-flex; max-width: 100%; min-height: 5rem; align-items: center; border-radius: 0.75rem; text-decoration: none; }
+.homeLink { display: inline-flex; max-width: 100%; min-height: 3.5rem; align-items: center; border-radius: 0.75rem; text-decoration: none; }
 .homeLink:focus-visible { outline: 2px solid var(--header-accent); outline-offset: 4px; }
 
 .header .caption {
   position: absolute;
   right: 0;
-  bottom: 0.75rem;
-  left: 5.25rem;
+  bottom: 0.3rem;
+  left: 3.6rem;
   display: block;
   margin: 0;
   overflow: hidden;
@@ -218,14 +218,14 @@
 @media (prefers-reduced-motion: no-preference) { .header button:active { transform: translateY(1px); } }
 
 @media (min-width: 390px) {
-  .header .brand { min-height: 6rem; }
-  .header .caption { left: 5.75rem; bottom: 1rem; }
+  .header .brand { min-height: 3.75rem; }
+  .header .caption { left: 3.85rem; bottom: 0.3rem; }
 }
 @media (max-width: 389px) {
   .header:global(.sun-passport-header) { padding-block: 0.25rem; }
-  .header .brand { min-height: 4.5rem; }
-  .homeLink { min-height: 4.5rem; }
-  .header .brand [data-sun-brand-identity][data-sun-brand-variant="passport"] { min-height: 4.5rem; }
+  .header .brand { min-height: 3.5rem; }
+  .homeLink { min-height: 3.5rem; }
+  .header .brand [data-sun-brand-identity][data-sun-brand-variant="passport"] { min-height: 3.5rem; }
 }
 @media (max-width: 299px) {
   .header .utilities { grid-template-columns: minmax(0, 1fr) 2.75rem; }
@@ -236,8 +236,8 @@
   .header .locale [data-sun-locale-feedback] { grid-row: 4; }
 }
 @media (max-width: 279px) {
-  .header .brand { min-height: 5rem; }
-  .header .caption { left: 4rem; bottom: 0.5rem; font-size: 0.625rem; }
+  .header .brand { min-height: 3rem; }
+  .header .caption { left: 3rem; bottom: 0.2rem; font-size: 0.625rem; }
 }
 @media (forced-colors: active) {
   .header:global(.sun-passport-header) { --header-ink: CanvasText; --header-muted: CanvasText; --header-accent: Highlight; --header-line: CanvasText; --header-control: Canvas; --header-surface: Canvas; box-shadow: none; }

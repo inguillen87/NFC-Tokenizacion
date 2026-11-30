@@ -45,10 +45,10 @@ test("SUN header keeps the web home identity and real controls touch-safe", asyn
   assert.equal(compactHeader.nodes.find(node => node.type === "decl" && node.prop === "padding-block").value, "0.25rem");
   for (const selector of [".header .brand", ".homeLink", '.header .brand [data-sun-brand-identity][data-sun-brand-variant="passport"]']) {
     const selected = compact.nodes.find(node => node.type === "rule" && node.selector === selector);
-    assert.equal(selected.nodes.find(node => node.type === "decl" && node.prop === "min-height").value, "4.5rem");
+    assert.equal(selected.nodes.find(node => node.type === "decl" && node.prop === "min-height").value, "3.5rem");
   }
   const regular = parsedCss.nodes.find(node => node.type === "atrule" && node.name === "media" && node.params === "(min-width: 390px)");
-  assert.equal(regular.nodes.find(node => node.type === "rule" && node.selector === ".header .brand").nodes.find(node => node.type === "decl" && node.prop === "min-height").value, "6rem");
+  assert.equal(regular.nodes.find(node => node.type === "rule" && node.selector === ".header .brand").nodes.find(node => node.type === "decl" && node.prop === "min-height").value, "3.75rem");
 
   assert.match(css, /\.header \.brand \[data-brand-home-link\]\s*\{[^}]*min-width: 2\.75rem;[^}]*min-height: 2\.75rem;/);
   assert.match(css, /\.homeLink:focus-visible\s*\{[^}]*outline: 2px solid var\(--header-accent\)/);
