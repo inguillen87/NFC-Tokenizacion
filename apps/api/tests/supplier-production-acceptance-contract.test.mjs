@@ -208,7 +208,7 @@ test("remote SQL validation is pinned to an empty disposable Neon database", () 
   assert.match(disposableValidator, /sun_runtime_acl_boundary/);
   assert.match(disposableValidator, /sun_tt_conflict_target/);
   assert.match(disposableValidator, /enterprise_rbac_risk_truth/);
-  assert.equal(migrationIds.length, 133);
+  assert.equal(migrationIds.length, 134);
   assert.ok(migrationIds.includes("20260924163000_0121_support_ticket_status_type_compatibility.sql"));
-  assert.equal(migrationIds.at(-1), "20261130090000_0122_tag_read_role_defaults.sql");
+  assert.equal(migrationIds.at(-1), "20261130100000_0123_tenant_read_role_defaults.sql");
 });

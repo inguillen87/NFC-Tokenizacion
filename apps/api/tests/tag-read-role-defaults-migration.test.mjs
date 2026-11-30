@@ -9,7 +9,18 @@ test("0122 follows 0121 and is the only migration with its sequence number", asy
   const files = (await readdir(new URL("../db/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort();
   assert.ok(files.includes("20260924163000_0121_support_ticket_status_type_compatibility.sql"));
   assert.equal(files.filter((f) => /_0122_/.test(f)).length, 1);
-  assert.equal(files.at(-1), MIGRATION);
+  assert.ok(files.indexOf(MIGRATION) > files.indexOf("20260924163000_0121_support_ticket_status_type_compatibility.sql"));
+});
+
+test("0123 adds read-only tenant defaults without vault access and is the latest", async () => {
+  const name = "20261130100000_0123_tenant_read_role_defaults.sql";
+  const files = (await readdir(new URL("../db/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort();
+  assert.equal(files.at(-1), name);
+  const body = (await readFile(new URL(`../db/migrations/${name}`, import.meta.url), "utf8")).replace(/^--.*$/gm, "");
+  for (const permission of ["incidents:read", "tokenization:read", "batches:read", "logistics:read"]) assert.match(body, new RegExp(permission));
+  assert.doesNotMatch(body, /:write'|keys|supplier_pack|super_admin|viewer|INSERT INTO|DELETE FROM/i);
+  assert.match(body, /tenant_read_role_defaults_unexpected_vault_read/);
+  assert.match(body, /NOT \(profile\.default_permissions \? desired\.permission\)/);
 });
 
 test("0122 grants read-only tags:read to the tenant operating roles only", () => {

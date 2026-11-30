@@ -104,6 +104,14 @@ async function eventRowsFromIds(eventIds: string[], tenantId: string) {
   return rows as EvidenceEventRow[];
 }
 
+const ANCHOR_LIST_COLUMNS = [
+  "id", "provider", "network", "anchor_type", "resource_type", "resource_id", "public_resource_id",
+  "merkle_root", "event_hashes_json", "tx_hash", "explorer_url", "status", "error_code",
+  "anchored_at", "submitted_at", "confirmed_at", "created_at", "updated_at", "event_count",
+  "proof_id", "memo_hash", "contract_version", "chain_id", "contract_address",
+  "publisher_address", "confirmations", "attempt_count", "next_attempt_at",
+] as const;
+
 export async function GET(req: Request) {
   const auth = await checkAdminWithPermission(req, "proof:read");
   if (auth) return auth;
@@ -117,28 +125,26 @@ export async function GET(req: Request) {
   }
   const tenantId = tenantScope.tenantId;
 
-  const rows = tenantId
+  // Older production schemas lack some proof columns; read each row as JSON
+  // so absent columns become null instead of failing the whole list.
+  const rawRows = tenantId
     ? await sql/*sql*/`
-        SELECT id, provider, network, anchor_type, resource_type, resource_id, public_resource_id,
-               merkle_root, event_hashes_json, tx_hash, explorer_url, status, error_code,
-               anchored_at, submitted_at, confirmed_at, created_at, updated_at, event_count,
-               proof_id, memo_hash, contract_version, chain_id, contract_address,
-               publisher_address, confirmations, attempt_count, next_attempt_at
-        FROM evidence_anchors
-        WHERE tenant_id = ${tenantId}::uuid
-        ORDER BY created_at DESC
+        SELECT to_jsonb(anchor) AS row
+        FROM evidence_anchors anchor
+        WHERE anchor.tenant_id = ${tenantId}::uuid
+        ORDER BY anchor.created_at DESC
         LIMIT 100
       `
     : await sql/*sql*/`
-        SELECT id, provider, network, anchor_type, resource_type, resource_id, public_resource_id,
-               merkle_root, event_hashes_json, tx_hash, explorer_url, status, error_code,
-               anchored_at, submitted_at, confirmed_at, created_at, updated_at, event_count,
-               proof_id, memo_hash, contract_version, chain_id, contract_address,
-               publisher_address, confirmations, attempt_count, next_attempt_at
-        FROM evidence_anchors
-        ORDER BY created_at DESC
+        SELECT to_jsonb(anchor) AS row
+        FROM evidence_anchors anchor
+        ORDER BY anchor.created_at DESC
         LIMIT 100
       `;
+  const rows = rawRows.map((entry) => {
+    const row = (entry?.row && typeof entry.row === "object" ? entry.row : {}) as Record<string, unknown>;
+    return Object.fromEntries(ANCHOR_LIST_COLUMNS.map((column) => [column, row[column] ?? null]));
+  });
 
   return json({ ok: true, anchors: rows });
 }
