@@ -68,7 +68,7 @@ export async function GET(req: Request) {
           e.read_counter, e.source, e.device_label, e.user_agent, e.meta, e.location_source, e.location_accuracy_m,
           to_jsonb(e)->'post_tap_location_observation' AS post_tap_location_observation,
           COALESCE(
-            NULLIF(e.product_name, ''),
+            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
             NULLIF(b.sdm_config->>'product_name', ''),
             NULLIF(b.sdm_config #>> '{sun,product,name}', ''),
             NULLIF(b.sdm_config->>'sku', ''),
@@ -128,7 +128,7 @@ export async function GET(req: Request) {
           e.read_counter, e.source, e.device_label, e.user_agent, e.meta, e.location_source, e.location_accuracy_m,
           to_jsonb(e)->'post_tap_location_observation' AS post_tap_location_observation,
           COALESCE(
-            NULLIF(e.product_name, ''),
+            NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''),
             NULLIF(b.sdm_config->>'product_name', ''),
             NULLIF(b.sdm_config #>> '{sun,product,name}', ''),
             NULLIF(b.sdm_config->>'sku', ''),
@@ -187,7 +187,7 @@ export async function GET(req: Request) {
           ) AS commercial_consent_granted,
           e.uid_hex, e.created_at, e.city, e.country_code, e.lat, e.lng, e.read_counter, e.source, e.device_label, e.user_agent, e.meta, e.location_source, e.location_accuracy_m,
           to_jsonb(e)->'post_tap_location_observation' AS post_tap_location_observation,
-          COALESCE(NULLIF(e.product_name, ''), NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), NULLIF(b.sdm_config->>'sku', ''), NULLIF(b.sdm_config #>> '{sun,product,sku}', '')) AS product_name,
+          COALESCE(NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''), NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), NULLIF(b.sdm_config->>'sku', ''), NULLIF(b.sdm_config #>> '{sun,product,sku}', '')) AS product_name,
           b.bid, tn.slug AS tenant_slug
         FROM events e
         JOIN batches b ON b.id = e.batch_id AND b.tenant_id = e.tenant_id
@@ -239,7 +239,7 @@ export async function GET(req: Request) {
           ) AS commercial_consent_granted,
           e.uid_hex, e.created_at, e.city, e.country_code, e.lat, e.lng, e.read_counter, e.source, e.device_label, e.user_agent, e.meta, e.location_source, e.location_accuracy_m,
           to_jsonb(e)->'post_tap_location_observation' AS post_tap_location_observation,
-          COALESCE(NULLIF(e.product_name, ''), NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), NULLIF(b.sdm_config->>'sku', ''), NULLIF(b.sdm_config #>> '{sun,product,sku}', '')) AS product_name,
+          COALESCE(NULLIF((SELECT tag_profile.product_name FROM tags profile_tag JOIN tag_profiles tag_profile ON tag_profile.tag_id = profile_tag.id WHERE profile_tag.batch_id = e.batch_id AND (profile_tag.id = e.tag_id OR UPPER(profile_tag.uid_hex) = UPPER(e.uid_hex)) ORDER BY (profile_tag.id = e.tag_id) DESC NULLS LAST LIMIT 1), ''), NULLIF(e.product_name, ''), NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', ''), NULLIF(b.sdm_config->>'sku', ''), NULLIF(b.sdm_config #>> '{sun,product,sku}', '')) AS product_name,
           b.bid, tn.slug AS tenant_slug
         FROM events e
         JOIN batches b ON b.id = e.batch_id AND b.tenant_id = e.tenant_id
