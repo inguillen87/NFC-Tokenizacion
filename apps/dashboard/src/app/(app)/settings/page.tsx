@@ -58,6 +58,12 @@ const toneClasses: Record<SettingsTile["tone"], string> = {
   rose: "border-rose-300/25 bg-rose-500/10 text-rose-100 hover:border-rose-200/60",
 };
 
+const ROLE_LABEL_ES: Readonly<Record<string, string>> = {
+  "tenant-owner": "Dueño de la empresa", "tenant-admin": "Administrador", "security-analyst": "Analista de seguridad",
+  "operations-manager": "Gerente de operaciones", "packaging-operator": "Operador de empaque", "marketing-manager": "Marketing",
+  viewer: "Solo lectura", reseller: "Canal de venta", "supplier-operator": "Proveedor", "super-admin": "Super admin",
+};
+
 function tenantNameFromSlug(slug?: string | null) {
   const normalized = String(slug || "").trim().toLowerCase();
   if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") return "Bodega Balmec";
@@ -231,7 +237,7 @@ export default async function SettingsPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Badge tone={session.role === "super-admin" ? "amber" : "cyan"}>{dashboardRoleLabel(session.role)}</Badge>
+                <Badge tone={session.role === "super-admin" ? "amber" : "cyan"}>{ROLE_LABEL_ES[session.role] ?? dashboardRoleLabel(session.role)}</Badge>
                 <Badge tone={securityBadgeTone}>{sessionSecurityLabel}</Badge>
               </div>
             </div>
@@ -286,7 +292,7 @@ export default async function SettingsPage() {
                 </p>
                 <p className="flex items-center justify-between gap-3 text-slate-300">
                   <span>Perfil</span>
-                  <b className="text-white">{dashboardRoleLabel(session.role)}</b>
+                  <b className="text-white">{ROLE_LABEL_ES[session.role] ?? dashboardRoleLabel(session.role)}</b>
                 </p>
               </div>
             </div>
