@@ -216,7 +216,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
                   { label: "Lecturas registradas", value: passport.identity.scanCount.toLocaleString("es-AR"), tone: "text-cyan-300" },
                   { label: "Contador del chip", value: passport.identity.readCounter.toLocaleString("es-AR"), tone: "text-slate-200" },
                   { label: "Último evento reportado", value: formatDate(passport.provenance.lastVerified.at), tone: "text-slate-200", note: place(passport.provenance.lastVerified.city, passport.provenance.lastVerified.country) || "Sin ubicación reportada" },
-                  { label: "Resultado más reciente", value: resultLabel(passport.provenance.lastVerified.result), tone: isGoodResult(passport.provenance.lastVerified.result) ? "text-emerald-300" : "text-amber-300", note: known(passport.provenance.lastVerified.deviceLabel) || "Dispositivo no informado" },
+                  { label: "Resultado más reciente", value: resultLabel(passport.provenance.lastVerified.result), tone: isGoodResult(passport.provenance.lastVerified.result) ? "text-emerald-300" : "text-amber-300", note: known(passport.provenance.lastVerified.deviceLabel) || (timeline[0] ? deviceParts(timeline[0].device).join(" · ") : "") || "Dispositivo no informado" },
                 ].map((tile) => (
                   <div key={tile.label} className="bg-slate-900/70 p-4">
                     <dt className="text-[11px] font-semibold text-slate-400">{tile.label}</dt>
