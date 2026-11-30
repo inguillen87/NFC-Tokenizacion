@@ -143,8 +143,10 @@ test("dark SUN raster is a valid inverted charcoal basemap with readable light l
 });
 
 test("map markers are semantic and a single origin cannot look like an event count", () => {
-  assert.match(map, /markerCode\.textContent = kind === "origin" \? "O" : "T"/);
-  assert.match(map, /const locationCode = kind === "origin" \? "O" : "T"/);
+  // Íconos semánticos (finca y teléfono), nunca un número de evento.
+  assert.match(map, /markerCode\.innerHTML = MARKER_ICON_SVG\[kind === "origin" \? "origin" : "tap"\]/);
+  assert.match(map, /const locationCode = kind === "origin" \? <Home [^>]*\/> : <Smartphone [^>]*\/>/);
+  assert.doesNotMatch(map, /MARKER_ICON_SVG = \{[^}]*\$\{/, "marker SVG is static and never interpolates data");
   assert.match(map, /Solo origen · lectura sin coordenadas/);
   assert.doesNotMatch(map, /String\(index \+ 1\)/);
   assert.doesNotMatch(map, /renderLocation\("origin", origin, 1\)/);

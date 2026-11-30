@@ -9,6 +9,14 @@ import {googlePointLink, googleComparisonLink, sunMapInsets} from "../../lib/sun
 import { sunReferenceMapStyle } from "./sun-reference-map";
 import { loadSyngentaMapGeography } from "./syngenta-map-geography";
 import type { SunLocale } from "./sun-locale";
+import { Home, Smartphone } from "lucide-react";
+
+// Íconos semánticos de los marcadores: la finca (origen declarado) y el teléfono (zona del escaneo).
+// SVG estático, sin datos del usuario, para los marcadores que se crean fuera de React.
+const MARKER_ICON_SVG = {
+  origin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/></svg>',
+  tap: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>',
+} as const;
 
 export type SunPassportMapLocation = {
   id: string;
@@ -575,7 +583,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           element.className = `${styles.marker} ${kind === "tap" ? styles.markerTap : ""}`;
           element.setAttribute("aria-label", `${kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point).eyebrow}: ${point.label}`);
           const markerCode = document.createElement("span");
-          markerCode.textContent = kind === "origin" ? "O" : "T";
+          markerCode.innerHTML = MARKER_ICON_SVG[kind === "origin" ? "origin" : "tap"];
           markerCode.setAttribute("aria-hidden", "true");
           element.append(markerCode);
           markerAnchor.append(element);
@@ -786,7 +794,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
 
   const renderLocation = (kind: "origin" | "tap", point: SunPassportMapLocation | null) => {
     const tapPresentation = tapSourcePresentation(point);
-    const locationCode = kind === "origin" ? "O" : "T";
+    const locationCode = kind === "origin" ? <Home size={15} strokeWidth={2.2} /> : <Smartphone size={15} strokeWidth={2.2} />;
     if (!point) {
       return (
         <div className={styles.locationStatic}>
