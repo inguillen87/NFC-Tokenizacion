@@ -15,7 +15,7 @@ test("0122 follows 0121 and is the only migration with its sequence number", asy
 test("0123 adds read-only tenant defaults without vault access and is the latest", async () => {
   const name = "20261130100000_0123_tenant_read_role_defaults.sql";
   const files = (await readdir(new URL("../db/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort();
-  assert.equal(files.at(-1), name);
+  assert.ok(files.indexOf(name) > files.indexOf(MIGRATION));
   const body = (await readFile(new URL(`../db/migrations/${name}`, import.meta.url), "utf8")).replace(/^--.*$/gm, "");
   for (const permission of ["incidents:read", "tokenization:read", "batches:read", "logistics:read"]) assert.match(body, new RegExp(permission));
   assert.doesNotMatch(body, /:write'|keys|supplier_pack|super_admin|viewer|INSERT INTO|DELETE FROM/i);
@@ -35,4 +35,16 @@ test("0122 keeps per-user grants untouched and verifies its postconditions", () 
   assert.match(body, /tag_read_role_defaults_requires_0096/);
   assert.match(body, /tag_read_role_defaults_not_applied/);
   assert.match(body, /tag_read_role_defaults_unexpected_tag_write/);
+});
+
+test("0124 only adds schema: no drops, renames, deletes or data rewrites, and is the latest", async () => {
+  const name = "20261130110000_0124_production_schema_catch_up.sql";
+  const files = (await readdir(new URL("../db/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort();
+  assert.equal(files.at(-1), name);
+  const body = (await readFile(new URL(`../db/migrations/${name}`, import.meta.url), "utf8")).replace(/^--.*$/gm, "");
+  assert.doesNotMatch(body, /\bDROP\b|\bRENAME\b|DELETE FROM|TRUNCATE|UPDATE public\.|ALTER COLUMN/i);
+  assert.match(body, /ADD COLUMN IF NOT EXISTS product_id text/);
+  assert.match(body, /CREATE TABLE IF NOT EXISTS public\.experiences/);
+  assert.match(body, /schema_catch_up_columns_missing/);
+  assert.match(body, /schema_catch_up_base_tables_missing/);
 });
