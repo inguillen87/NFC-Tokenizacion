@@ -56,7 +56,7 @@ test("risk analytics is tenant-bound and exposes all requested dimensions and KP
   assert.match(risk, /NULLIF\(tag\.carrier_profile_code, ''\)/);
   assert.doesNotMatch(risk, /AS uid_hash|SELECT \* FROM filtered/);
   assert.match(risk, /risk_profile_version = 'nexid-risk-v1' AND COALESCE\(triggered_rules/);
-  assert.match(risk, /NULLIF\(profile\.sku, ''\), NULLIF\(batch\.sku, ''\)/);
+  assert.match(risk, /NULLIF\(profile\.sku, ''\), NULLIF\(to_jsonb\(batch\)->>'sku', ''\)/);
   assert.match(risk, /RFC3339_WITH_ZONE/);
   assert.match(risk, /new Set\(CARRIER_PROFILES\.map\(\(profile\) => profile\.code\)\)/);
   assert.match(risk, /CARRIER_CODES\.has\(filters\.carrier\.toLowerCase\(\)\)/);

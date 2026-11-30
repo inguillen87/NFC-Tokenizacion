@@ -465,7 +465,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     ? `Fuente billing: ${billingSource}${data?.billing?.period ? ` · ${data.billing.period}` : ""}`
     : extra.resellerPerformanceDelta;
   const validityDisplay = scansTotal > 0 && validRate != null && invalidRate != null
-    ? `${validRate} / ${invalidRate}`
+    ? `${Math.round(validRate)}% / ${Math.round(invalidRate)}%`
     : "N/D";
   const riskRate = scansTotal > 0 ? pct(riskSignals, scansTotal) : "sin base";
   const journeyCoverage = products.length > 0 ? Math.min(100, (tagJourney.length / products.length) * 100) : null;

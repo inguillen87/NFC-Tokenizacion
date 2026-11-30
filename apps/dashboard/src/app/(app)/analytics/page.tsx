@@ -185,6 +185,9 @@ async function getAnalytics({
   }
 }
 
+const SOURCE_LABEL_ES: Readonly<Record<string, string>> = { production: "producción", real: "producción", demo: "demostración", imported: "importados", mixed: "mixta", all: "todas" };
+const RANGE_LABEL_ES: Readonly<Record<string, string>> = { "24h": "últimas 24 horas", "7d": "últimos 7 días", "30d": "últimos 30 días" };
+
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale } = await getDashboardI18n();
   const session = await requireDashboardDestination("analytics");
@@ -214,8 +217,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <main className={`${ws.workspace} ${room.historical}`} data-testid="historical-analytics">
       <header className={room.header}><div><h1>Analítica histórica</h1><p>Tendencias y resultados del período · sin seguimiento continuo</p></div><nav aria-label="Espacios de trabajo">{canReadPilotReport(session)&&<Link prefetch={false} href={`/analytics/pilot${tenantScope?`?tenant=${encodeURIComponent(tenantScope)}`:""}`}>Informe del piloto</Link>}{dashboardSessionCanOpenDestination(session,"map") && <Link prefetch={false} href={`/analytics/map${tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`}>Abrir mapa</Link>}<Link prefetch={false} href="/">Centro en vivo</Link></nav></header>
       <div id="analytics-active-scope" className="rounded-xl border border-white/10 bg-slate-900/40 px-3 py-2 text-xs text-slate-300">
-        Alcance actual: <b className="text-white">{tenantScope ? `tenant ${tenantScope}` : "global / multi-tenant"}</b>.
-        <span className="ml-2">Fuente confirmada: <b className="text-white">{confirmedSourceLabel}</b> · Filtro solicitado: <b className="text-white">{source}</b> · Rango: <b className="text-white">{range}</b> · País: <b className="text-white">{country || "todos"}</b>.</span>
+        Empresa: <b className="text-white">{tenantScope || "todas"}</b>
+        <span className="ml-2">· Fuente confirmada: <b className="text-white">{SOURCE_LABEL_ES[confirmedSourceLabel] ?? confirmedSourceLabel}</b>{adminContext.canSelectTenant ? <> · Filtro solicitado: <b className="text-white">{SOURCE_LABEL_ES[source] ?? source}</b></> : null} · Período: <b className="text-white">{RANGE_LABEL_ES[range] ?? range}</b> · País: <b className="text-white">{country || "todos"}</b></span>
         {analyticsData.meta.demoMode ? (
           <span className="ml-2 inline-flex rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-100">
             DEMO DATA · source={analyticsData.meta.demoSource}

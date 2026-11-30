@@ -128,6 +128,8 @@ export async function GET(req: Request) {
     }
     const tenantId = await tenantIdFor(req, tenantSelector);
     if (tenantId === undefined) return json({ ok: false, reason: "tenant_not_found" }, 404, NO_STORE);
+    // Optional catalog columns (tags.product_id, batches.sku) are read through
+    // to_jsonb so deployments whose schema predates them still answer.
     const rows = await sql/*sql*/`
       WITH event_base AS MATERIALIZED (
         SELECT
@@ -138,8 +140,8 @@ export async function GET(req: Request) {
           event.batch_id,
           event.tag_id,
           batch.bid,
-          COALESCE(NULLIF(profile.sku, ''), NULLIF(batch.sku, ''), NULLIF(event.meta->>'sku', '')) AS sku,
-          COALESCE(NULLIF(tag.product_id, ''), NULLIF(event.meta->>'product_id', ''), NULLIF(event.product_name, '')) AS product_id,
+          COALESCE(NULLIF(profile.sku, ''), NULLIF(to_jsonb(batch)->>'sku', ''), NULLIF(event.meta->>'sku', '')) AS sku,
+          COALESCE(NULLIF(to_jsonb(tag)->>'product_id', ''), NULLIF(event.meta->>'product_id', ''), NULLIF(event.product_name, '')) AS product_id,
           COALESCE(NULLIF(event.meta->>'lot_number', ''), NULLIF(event.meta->>'lot', '')) AS lot_number,
           COALESCE(NULLIF(event.meta->>'region', ''), NULLIF(profile.region, ''), NULLIF(event.city, '')) AS region,
           NULLIF(event.meta->>'distributor_id', '') AS distributor_id,
@@ -202,8 +204,8 @@ export async function GET(req: Request) {
          AND risk_projection.tenant_id = event.tenant_id
          AND risk_projection.risk_profile_version = 'nexid-risk-v1'
         WHERE (${tenantId}::uuid IS NULL OR event.tenant_id = ${tenantId}::uuid)
-          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(profile.sku, ''), NULLIF(batch.sku, ''), NULLIF(event.meta->>'sku', ''), '')) = lower(${filters.sku}))
-          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(tag.product_id, ''), NULLIF(event.meta->>'product_id', ''), NULLIF(event.product_name, ''), '')) = lower(${filters.product}))
+          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(profile.sku, ''), NULLIF(to_jsonb(batch)->>'sku', ''), NULLIF(event.meta->>'sku', ''), '')) = lower(${filters.sku}))
+          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(to_jsonb(tag)->>'product_id', ''), NULLIF(event.meta->>'product_id', ''), NULLIF(event.product_name, ''), '')) = lower(${filters.product}))
           AND (${filters.batch}::text IS NULL OR batch.bid = ${filters.batch} OR batch.id::text = ${filters.batch})
           AND (${filters.lot}::text IS NULL OR lower(COALESCE(NULLIF(event.meta->>'lot_number', ''), NULLIF(event.meta->>'lot', ''), '')) = lower(${filters.lot}))
           AND (${filters.region}::text IS NULL OR lower(COALESCE(NULLIF(event.meta->>'region', ''), NULLIF(profile.region, ''), NULLIF(event.city, ''), '')) = lower(${filters.region}))
@@ -227,8 +229,8 @@ export async function GET(req: Request) {
         JOIN batches batch ON batch.id = tag.batch_id
         LEFT JOIN tag_profiles profile ON profile.tag_id = tag.id
         WHERE (${tenantId}::uuid IS NULL OR batch.tenant_id = ${tenantId}::uuid)
-          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(profile.sku, ''), NULLIF(batch.sku, ''), '')) = lower(${filters.sku}))
-          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(tag.product_id, ''), NULLIF(profile.product_name, ''), '')) = lower(${filters.product}))
+          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(profile.sku, ''), NULLIF(to_jsonb(batch)->>'sku', ''), '')) = lower(${filters.sku}))
+          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(to_jsonb(tag)->>'product_id', ''), NULLIF(profile.product_name, ''), '')) = lower(${filters.product}))
           AND (${filters.batch}::text IS NULL OR batch.bid = ${filters.batch} OR batch.id::text = ${filters.batch})
           AND (${filters.region}::text IS NULL OR lower(COALESCE(NULLIF(profile.region, ''), '')) = lower(${filters.region}))
           AND (${filters.carrier}::text IS NULL OR lower(COALESCE(
@@ -247,8 +249,8 @@ export async function GET(req: Request) {
          AND tag.batch_id = batch.id
         LEFT JOIN tag_profiles profile ON profile.tag_id = tag.id
         WHERE (${tenantId}::uuid IS NULL OR external_event.tenant_id = ${tenantId}::uuid)
-          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(external_event.sku, ''), NULLIF(profile.sku, ''), NULLIF(batch.sku, ''), '')) = lower(${filters.sku}))
-          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(external_event.product_id, ''), NULLIF(tag.product_id, ''), NULLIF(profile.product_name, ''), '')) = lower(${filters.product}))
+          AND (${filters.sku}::text IS NULL OR lower(COALESCE(NULLIF(external_event.sku, ''), NULLIF(profile.sku, ''), NULLIF(to_jsonb(batch)->>'sku', ''), '')) = lower(${filters.sku}))
+          AND (${filters.product}::text IS NULL OR lower(COALESCE(NULLIF(external_event.product_id, ''), NULLIF(to_jsonb(tag)->>'product_id', ''), NULLIF(profile.product_name, ''), '')) = lower(${filters.product}))
           AND (${filters.batch}::text IS NULL OR external_event.bid = ${filters.batch} OR external_event.batch_id::text = ${filters.batch})
           AND (${filters.lot}::text IS NULL OR lower(COALESCE(NULLIF(external_event.lot_number, ''), '')) = lower(${filters.lot}))
           AND (${filters.region}::text IS NULL OR lower(COALESCE(NULLIF(external_event.approximate_location->>'region', ''), '')) = lower(${filters.region}))
