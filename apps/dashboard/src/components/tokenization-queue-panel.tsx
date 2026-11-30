@@ -96,6 +96,32 @@ function formatDate(value?: string | null) {
   return date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
+const TOKENIZATION_ERROR_LABEL: Record<string, string> = {
+  tokenization_historical_anchor_scope_unverified: "Emisión anterior sin vínculo verificado con esta unidad: queda en revisión y no se reintenta sola.",
+  tokenization_anchor_evidence_not_verified: "La evidencia del anclaje todavía no está verificada.",
+  tokenization_asset_identity_mismatch: "La identidad del producto no coincide con la solicitud.",
+  tokenization_auto_opt_in_required: "Falta habilitar la emisión automática para esta empresa.",
+  tokenization_auto_policy_not_authorized: "La política de emisión automática no está autorizada.",
+  tokenization_commercial_scope_migration_required: "Falta actualizar el alcance comercial de la cuenta.",
+  tokenization_disabled: "La emisión de certificados está desactivada.",
+  tokenization_disabled_by_tenant_policy: "La empresa tiene desactivada la emisión de certificados.",
+  tokenization_event_identity_incomplete: "La lectura no tiene todos los datos de identidad necesarios.",
+  tokenization_event_time_identity_missing: "La lectura no tiene fecha verificable.",
+  tokenization_execution_simulation_only: "Este entorno solo permite simular la emisión.",
+  tokenization_execution_reconciliation_required: "Hay que conciliar el estado con la red antes de reintentar.",
+  tokenization_execution_unavailable: "El emisor no está disponible en este momento.",
+  tokenization_request_recipient_mismatch: "El destinatario del certificado no coincide.",
+  tokenization_request_network_class_mismatch: "La red solicitada no coincide con la configurada.",
+};
+function tokenizationErrorLabel(code: string) {
+  return TOKENIZATION_ERROR_LABEL[String(code).trim()] ?? "Requiere revisión técnica antes de emitir.";
+}
+function networkLabel(network?: string | null) {
+  const value = String(network || "").trim().toLowerCase();
+  if (!value) return "-";
+  return ({ "polygon-amoy": "Polygon Amoy (red de prueba)", amoy: "Polygon Amoy (red de prueba)", polygon: "Polygon", "polygon-mainnet": "Polygon" } as Record<string, string>)[value] ?? String(network);
+}
+
 function polygonExplorerUrl(network?: string, txHash?: string | null) {
   if (!txHash) return null;
   const normalized = String(network || "").toLowerCase();
@@ -459,7 +485,7 @@ function QueueRow({
       <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
           <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Red</dt>
-          <dd className="mt-1 break-words font-semibold text-slate-200">{status === "simulated" ? "Sin blockchain" : row.network || "-"}</dd>
+          <dd className="mt-1 break-words font-semibold text-slate-200">{status === "simulated" ? "Sin blockchain" : networkLabel(row.network)}</dd>
         </div>
         <div>
           <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Intentos</dt>
@@ -500,7 +526,7 @@ function QueueRow({
         ) : null}
       </div>
 
-      {row.last_error ? <p className="min-w-0 break-words text-xs leading-5 text-rose-200 lg:col-span-3">{row.last_error}</p> : null}
+      {row.last_error ? <p className="min-w-0 break-words text-xs leading-5 text-amber-100 lg:col-span-3">{tokenizationErrorLabel(row.last_error)} <span className="font-mono text-[10px] text-slate-500">({row.last_error})</span></p> : null}
       {status === "simulated" && row.external_ref ? <p className="min-w-0 break-all font-mono text-[10px] text-violet-200 lg:col-span-3">Referencia interna: {row.external_ref}</p> : null}
     </article>
   );
