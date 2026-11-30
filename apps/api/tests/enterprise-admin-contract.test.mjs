@@ -51,7 +51,7 @@ test("risk analytics is tenant-bound and exposes all requested dimensions and KP
   assert.match(risk, /WITH event_base AS MATERIALIZED[\s\S]*filtered AS MATERIALIZED/);
   assert.match(risk, /'risk_coverage_pct', CASE WHEN count\(\*\) = 0 THEN NULL/);
   assert.doesNotMatch(risk, /ensureSdkSchema/);
-  assert.match(risk, /tag\.id = event\.tag_id AND tag\.batch_id = batch\.id/);
+  assert.match(risk, /tag\.id::text = event\.tag_id::text AND tag\.batch_id = batch\.id/);
   assert.match(risk, /tag\.id = external_event\.tag_id[\s\S]*tag\.batch_id = batch\.id/);
   assert.match(risk, /NULLIF\(tag\.carrier_profile_code, ''\)/);
   assert.doesNotMatch(risk, /AS uid_hash|SELECT \* FROM filtered/);

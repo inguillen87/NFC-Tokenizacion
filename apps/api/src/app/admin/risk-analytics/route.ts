@@ -196,7 +196,7 @@ export async function GET(req: Request) {
         FROM events event
         JOIN tenants tenant ON tenant.id = event.tenant_id
         JOIN batches batch ON batch.id = event.batch_id AND batch.tenant_id = event.tenant_id
-        LEFT JOIN tags tag ON tag.id = event.tag_id AND tag.batch_id = batch.id
+        LEFT JOIN tags tag ON tag.id::text = event.tag_id::text AND tag.batch_id = batch.id
         LEFT JOIN tag_profiles profile ON profile.tag_id = tag.id
         LEFT JOIN event_risk_projections risk_projection
           ON risk_projection.event_id = event.id
