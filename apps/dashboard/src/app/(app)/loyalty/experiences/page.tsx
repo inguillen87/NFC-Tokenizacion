@@ -21,7 +21,7 @@ const clubControls = [
   },
   {
     title: "Cómo se protege la marca",
-    body: "Moderación previa, filtro de lenguaje, score anti-spam, derecho de respuesta y bloqueo por riesgo.",
+    body: "Moderación previa, filtro de lenguaje, filtro anti-spam, derecho de respuesta y bloqueo por riesgo.",
     status: "Brand-safe",
   },
   {
@@ -44,7 +44,7 @@ const eventClubExamples = [
     product: "Cosmética y perfume",
     members: "Membresía configurable",
     signal: "Compra: señal opcional",
-    body: "Ejemplo de política: comentarios visibles sólo con evidencia aceptada por el tenant.",
+    body: "Ejemplo de política: comentarios visibles sólo con evidencia aceptada por tu empresa.",
   },
   {
     name: "VIP Access",
@@ -127,16 +127,16 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
     return (
       <main className="space-y-8" data-experiences-availability="access_denied" data-experiences-source="unavailable">
         <SectionHeading
-          eyebrow="Loyalty + social proof"
+          eyebrow="Fidelización y reseñas"
           title="Experiencias verificadas"
           description="La cola de experiencias contiene identidad y contacto del consumidor, por lo que requiere una capacidad explícita."
         />
         <EnterpriseOpsState
           variant="warning"
           title="Acceso restringido a experiencias con PII"
-          description="Esta sesión no tiene la capacidad consumer_experiences.read_pii. El servidor no consultó reviews, emails, teléfonos ni metadata de consumidores."
+          description="Tu perfil no tiene permiso para ver datos personales de consumidores. No se consultaron reseñas, emails, teléfonos ni otros datos de personas."
           checklist={[
-            "Solicitá acceso al administrador del tenant.",
+            "Pedile acceso al administrador de tu empresa.",
             "Una denegación explícita mantiene esta superficie cerrada.",
           ]}
           testId="consumer-experiences-access-denied"
@@ -163,10 +163,10 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
   return (
     <main className="space-y-8" data-experiences-availability={experiencesResult.availability} data-experiences-source={experiencesResult.source}>
       <SectionHeading
-        eyebrow="Loyalty + social proof"
+        eyebrow="Fidelización y reseñas"
         title="Experiencias verificadas"
         description={experiencesResult.availability === "ready"
-          ? "Fuente conectada: experiencias y moderación se muestran sólo desde la respuesta del tenant."
+          ? "Fuente conectada: experiencias y moderación se muestran sólo desde la respuesta de tu empresa."
           : "La fuente no está disponible; esta vista no reemplaza la falla con reviews ni métricas ficticias."}
       />
 

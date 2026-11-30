@@ -37,10 +37,10 @@ type VerifiedExperiencesPanelProps = {
 
 const rules = [
   { step: "01", title: "Evento NFC", body: "La persona presenta un mensaje NFC asociado. Replay o señales de riesgo bloquean según policy; no prueba el producto físico." },
-  { step: "02", title: "Identidad", body: "Email, celular, wallet o cuenta nexID validada antes de publicar." },
-  { step: "03", title: "Vínculo", body: "Producto guardado, club activo, ticket, retailer u ownership según política." },
-  { step: "04", title: "Review segura", body: "Estrellas, comentario, fotos opcionales, idioma y país aproximado." },
-  { step: "05", title: "Marca protegida", body: "Moderación, respuesta de marca, score anti-spam y privacidad." },
+  { step: "02", title: "Identidad", body: "Email, celular, billetera o cuenta nexID validada antes de publicar." },
+  { step: "03", title: "Vínculo", body: "Producto guardado, club activo, entrada, comercio o titularidad según política." },
+  { step: "04", title: "Reseña segura", body: "Estrellas, comentario, fotos opcionales, idioma y país aproximado." },
+  { step: "05", title: "Marca protegida", body: "Moderación, respuesta de marca, filtro anti-spam y privacidad." },
 ];
 
 const exampleExperiences = [
@@ -132,7 +132,7 @@ function normalizeExperience(item: VerifiedExperienceItem) {
 function buildStats(items: VerifiedExperienceItem[], moderation: VerifiedExperiencesPanelProps["moderation"], availability: ExperienceAvailability) {
   if (availability === "fixture") {
     return [
-      { label: "Vista", value: "Ejemplo", detail: "Fixture de producto; no es actividad del tenant" },
+      { label: "Vista", value: "Ejemplo", detail: "Ejemplo de producto; no es actividad de tu empresa" },
       { label: "Regla propuesta", value: "Tap + ID", detail: "Política configurable antes de publicar" },
       { label: "Moderación", value: "Diseñada", detail: "Capacidad del módulo, no una cola activa" },
       { label: "Privacidad", value: "Hash/DB", detail: "Arquitectura propuesta para eventos y comentarios" },
@@ -209,13 +209,13 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
             <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">nexID Club · {sourceLabel}</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-white">{heading}</h2>
             <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-300">
-              El contrato exige evidencia, identidad y política del tenant antes de publicar. Esta pantalla distingue registros confirmados,
+              El contrato exige evidencia, identidad y política de tu empresa antes de publicar. Esta pantalla distingue registros confirmados,
               respuestas vacías, fallas de fuente y ejemplos visuales.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Badge tone="green">brand-safe</Badge>
-            <Badge tone="cyan">owner-only</Badge>
+            <Badge tone="green">Cuida la marca</Badge>
+            <Badge tone="cyan">Solo dueños verificados</Badge>
             <Badge>moderado</Badge>
           </div>
         </div>
@@ -279,7 +279,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
               <div className="rounded-2xl border border-dashed border-white/15 bg-slate-950/35 p-5 text-sm leading-6 text-slate-300 lg:col-span-3">
                 {availability === "ready"
                   ? "La fuente confirmó que todavía no hay experiencias para mostrar."
-                  : "No se muestran reviews de ejemplo como si fueran registros del tenant mientras la fuente no está disponible."}
+                  : "No se muestran reviews de ejemplo como si fueran registros de tu empresa mientras la fuente no está disponible."}
               </div>
             ) : null}
           </div>
@@ -288,7 +288,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
         <aside className="space-y-4">
           <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Ejemplo de cola de moderación</p>
-            <p className="mt-2 text-xs leading-5 text-slate-400">Fixture de UX; no representa tickets abiertos.</p>
+            <p className="mt-2 text-xs leading-5 text-slate-400">Ejemplo de diseño; no son casos abiertos.</p>
             <div className="mt-4 space-y-3">
               {moderationQueueExamples.map((item) => (
                 <div key={item.item} className={`rounded-2xl border p-3 text-xs ${toneClass(item.tone)}`}>

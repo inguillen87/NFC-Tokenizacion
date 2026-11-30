@@ -634,30 +634,36 @@ html.theme-light .helpbot-voice {
   border-color: rgba(15, 23, 42, 0.2) !important;
 }
 
+html.theme-light .text-cyan-50,
+html.theme-light .text-sky-50,
 html.theme-light .text-cyan-100,
 html.theme-light .text-cyan-200,
 html.theme-light .text-cyan-300 {
   color: #0e7490 !important;
 }
 
+html.theme-light .text-emerald-50,
 html.theme-light .text-emerald-100,
 html.theme-light .text-emerald-200,
 html.theme-light .text-emerald-300 {
   color: #047857 !important;
 }
 
+html.theme-light .text-violet-50,
 html.theme-light .text-violet-100,
 html.theme-light .text-violet-200,
 html.theme-light .text-violet-300 {
   color: #6d28d9 !important;
 }
 
+html.theme-light .text-amber-50,
 html.theme-light .text-amber-100,
 html.theme-light .text-amber-200,
 html.theme-light .text-amber-300 {
   color: #92400e !important;
 }
 
+html.theme-light .text-rose-50,
 html.theme-light .text-rose-100,
 html.theme-light .text-rose-200,
 html.theme-light .text-rose-300 {
