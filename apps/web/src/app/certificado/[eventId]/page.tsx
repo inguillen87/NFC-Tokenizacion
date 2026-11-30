@@ -56,7 +56,7 @@ function fmtDate(value?: string | null) {
   if (!value) return "Sin fecha";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Sin fecha";
-  return date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function chainLabel(status?: string | null) {
