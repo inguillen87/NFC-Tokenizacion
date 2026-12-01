@@ -101,7 +101,7 @@
   :global(html[data-theme]) .hero:global(.landing-hero-section)::before { display: none; }
   .hero :global(.hero-signal-field) { background: none !important; }
   .hero .grid { min-height: 0; padding-block: 2.5rem calc(18rem + 2.25rem); }
-  .copy { width: 100%; max-width: 42rem; box-shadow: none; }
+  .copy { width: 100%; max-width: 42rem; background: transparent; box-shadow: none; }
   .copy::before { display: none; }
   .hero .media { top: auto !important; bottom: .75rem; right: .75rem !important; left: .75rem !important; height: 17rem !important; overflow: hidden; border-radius: 1.4rem; }
   .hero .media :global(.hero-immersive-image) { object-fit: contain !important; object-position: center !important; }
