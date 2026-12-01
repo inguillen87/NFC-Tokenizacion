@@ -77,3 +77,10 @@
 @media (min-width: 640px) { .proofGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .quickLinks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .explainerGrid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } .reviewGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.levelCard { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--experiences-border); border-radius: 1.25rem; background: var(--experiences-surface) !important; }
+.levelBody { flex: 1 1 18rem; min-width: 0; }
+.levelCard .heading { margin-top: .15rem; }
+.levelTrack { position: relative; height: .55rem; margin-top: .75rem; overflow: hidden; border-radius: 999px; background: var(--experiences-subtle) !important; }
+.levelTrack > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0d9488, #14b8a6); transition: width .4s ease; }
+.levelNext { margin: .5rem 0 0; color: var(--experiences-muted, inherit); font-size: .85rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .levelTrack > span { transition: none; } }

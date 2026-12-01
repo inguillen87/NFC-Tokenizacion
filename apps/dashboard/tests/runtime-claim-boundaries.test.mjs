@@ -173,7 +173,7 @@ test("realtime, growth and onboarding copy require source-backed NFC events", ()
   assert.match(customerGrowth, /Indicadores independientes/);
   assert.doesNotMatch(customerGrowth, /UIDs con eventos reportados|segmento para evaluar club|UIDs con evidencia real|tap físico listos/);
 
-  assert.match(loyaltyExperiences, /Mensaje NFC fresco con veredicto válido/);
+  assert.match(loyaltyExperiences, /a partir de una lectura NFC válida/);
   assert.match(onboardingPage, /readPilotSource/); assert.doesNotMatch(onboardingPage, /qaPassed|confirmedAnchors|tokenizedAssets/);
   assert.match(salesPlaybook, /mensaje criptográfico NFC fresco/);
   assert.doesNotMatch(`${loyaltyExperiences}\n${salesPlaybook}`, /Tap físico fresco|tap físico fresco/);

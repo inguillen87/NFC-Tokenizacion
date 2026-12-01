@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, MessageSquareText, Sparkles, Star, Store, TicketCheck } from "lucide-react";
+import { ArrowRight, Award, MessageSquareText, Sparkles, Star, Store, TicketCheck } from "lucide-react";
 import { buildConsumerNextPath, fetchConsumerPath, readConsumerSession } from "../_components/consumer-api";
 import { ConsumerPortalUnavailable } from "../_components/consumer-portal-recovery";
 import { ConsumerDataRetryButton } from "../_components/me-portal-interactive-client";
 import { PortalShell } from "../_components/portal-shell";
 import { VerifiedExperienceForm } from "./verified-experience-form";
-import { buildExperienceModel, experienceBrandName, experienceEventId, experienceReadingContext, experienceTenant } from "./experience-model";
+import { buildExperienceModel, experienceBrandName, experienceReviewer, experienceEventId, experienceReadingContext, experienceTenant } from "./experience-model";
 import styles from "./experiences.module.css";
 
 export default async function ConsumerExperiencesPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -18,6 +18,8 @@ export default async function ConsumerExperiencesPage({ searchParams }: { search
     eventId ? fetchConsumerPath(`taps/${encodeURIComponent(eventId)}`) : Promise.resolve(null),
   ]);
   const model = buildExperienceModel(experiencesPayload);
+  const reviewer = experienceReviewer(experiencesPayload);
+  const progress = reviewer?.nextAt ? Math.min(100, Math.round((reviewer.published / reviewer.nextAt) * 100)) : 100;
   const brandName = (slug: unknown) => experienceBrandName(brandsPayload, slug);
   const context = experienceReadingContext(readingPayload, eventId);
   const tenant = eventId ? experienceTenant(context?.tenantSlug) : experienceTenant(params.tenant);
@@ -34,6 +36,19 @@ export default async function ConsumerExperiencesPage({ searchParams }: { search
           <div><h2 id="experience-start-title" className={styles.heading}>¿Cómo fue tu experiencia?</h2><p className={styles.description}>Elegí un producto guardado para contarle a la marca qué te gustó o qué puede mejorar.</p></div>
           <Link className={styles.actionLink} href="/me/products" prefetch={false}>Elegir un producto<ArrowRight className={styles.icon} aria-hidden="true" /></Link>
         </section>}
+
+      {reviewer ? <section className={styles.levelCard} aria-labelledby="reviewer-level-title" data-testid="reviewer-level">
+        <span className={styles.startIcon}><Award aria-hidden="true" /></span>
+        <div className={styles.levelBody}>
+          <p className={styles.brand}>Tu nivel como opinante</p>
+          <h2 id="reviewer-level-title" className={styles.heading}>{reviewer.label}</h2>
+          <p className={styles.description}>{reviewer.published === 1 ? "1 opinión publicada" : `${reviewer.published} opiniones publicadas`} sobre unidades registradas a tu nombre{reviewer.points ? ` · ${reviewer.points} puntos ganados por opinar` : ""}.</p>
+          {reviewer.nextAt && reviewer.nextLabel ? <>
+            <div className={styles.levelTrack} role="progressbar" aria-valuemin={0} aria-valuemax={reviewer.nextAt} aria-valuenow={reviewer.published} aria-label={`Progreso hacia ${reviewer.nextLabel}`}><span style={{ width: `${progress}%` }} /></div>
+            <p className={styles.levelNext}>{reviewer.nextAt - reviewer.published === 1 ? "Te falta 1 opinión" : `Te faltan ${reviewer.nextAt - reviewer.published} opiniones`} para llegar a «{reviewer.nextLabel}».</p>
+          </> : <p className={styles.levelNext}>Llegaste al nivel más alto. Gracias por ayudar a otras personas a elegir.</p>}
+        </div>
+      </section> : null}
 
       <section aria-labelledby="experience-reviews-title">
         <div className={styles.sectionHeader}><div><h2 id="experience-reviews-title" className={styles.sectionTitle}>Tus opiniones y respuestas</h2><p className={styles.description}>El estado de cada comentario, sin perder de vista el producto.</p></div></div>

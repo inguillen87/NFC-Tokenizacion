@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { maskReviewerContact, reviewerLevel } from "../../../lib/review-auto-moderation";
 import { awardPublishedReviewPoints } from "../../../lib/review-points";
 import { checkAdminWithPermission, getAdminTenantScope } from "../../../lib/auth";
 import { ensureConsumerPortalSchema } from "../../../lib/commercial-runtime-schema";
@@ -45,6 +46,49 @@ function formatExperience(row: Record<string, unknown>) {
     photo_urls: readJsonArray(row.photo_urls_json),
     verification_badges: readJsonArray(row.verification_badges_json),
   };
+}
+
+async function loadTopReviewers(tenant: string) {
+  const rows = await sql/*sql*/`
+    SELECT
+      c.email,
+      c.phone,
+      count(*)::int AS published,
+      round(avg(e.rating)::numeric, 1)::float AS average_rating,
+      count(*) FILTER (WHERE jsonb_typeof(e.photo_urls_json) = 'array' AND jsonb_array_length(e.photo_urls_json) > 0)::int AS with_photo,
+      max(e.country) AS country,
+      to_char(max(e.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS last_review_at,
+      COALESCE((
+        SELECT sum(pl.delta)::int
+        FROM points_ledger pl
+        JOIN loyalty_members lm ON lm.id = pl.member_id
+        WHERE lm.consumer_id = e.consumer_id AND lm.tenant_id = e.tenant_id AND pl.source::text = 'REVIEW_PUBLISHED'
+      ), 0) AS review_points
+    FROM consumer_product_experiences e
+    JOIN tenants t ON t.id = e.tenant_id
+    JOIN consumers c ON c.id = e.consumer_id
+    JOIN consumer_product_ownerships o ON o.id = e.ownership_id AND o.consumer_id = e.consumer_id AND o.status = 'claimed'
+    WHERE t.slug = ${tenant}
+      AND e.moderation_status = 'approved'
+      AND e.visibility = 'public'
+    GROUP BY e.consumer_id, e.tenant_id, c.email, c.phone
+    ORDER BY published DESC, with_photo DESC, max(e.created_at) DESC
+    LIMIT 5
+  ` as Array<Record<string, unknown>>;
+  return rows.map((row, index) => {
+    const published = Number(row.published) || 0;
+    return {
+      rank: index + 1,
+      reviewer: maskReviewerContact(row.email, row.phone),
+      published,
+      withPhoto: Number(row.with_photo) || 0,
+      averageRating: typeof row.average_rating === "number" ? row.average_rating : null,
+      country: typeof row.country === "string" && /^[A-Za-z]{2}$/.test(row.country) ? row.country.toUpperCase() : null,
+      lastReviewAt: typeof row.last_review_at === "string" ? row.last_review_at : null,
+      reviewPoints: Number(row.review_points) || 0,
+      level: reviewerLevel(published),
+    };
+  });
 }
 
 export async function GET(req: Request) {
@@ -102,11 +146,14 @@ export async function GET(req: Request) {
     needsBrandResponse: rows.filter((row) => row.moderation_status === "needs_brand_response").length,
   };
 
+  const topReviewers = tenant ? await loadTopReviewers(tenant).catch(() => null) : null;
+
   return json({
     ok: true,
     tenant: tenant || null,
     count: rows.length,
     moderation,
+    topReviewers,
     items: rows.map(formatExperience),
   });
 }

@@ -2,7 +2,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 import { awardPublishedReviewPoints } from "../../../lib/review-points";
-import { decideReviewAutoModeration } from "../../../lib/review-auto-moderation";
+import { decideReviewAutoModeration, reviewerLevel } from "../../../lib/review-auto-moderation";
 import { getConsumerFromRequest } from "../../../lib/consumer-auth";
 import { ensureConsumerPortalSchema } from "../../../lib/commercial-runtime-schema";
 import { sql } from "../../../lib/db";
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
   const consumer = (await getConsumerFromRequest(req)) as ConsumerSession | null;
   if (!consumer) return json({ ok: false, error: "unauthorized" }, 401);
 
-  const [rewardRows, experienceRows] = await Promise.all([
+  const [rewardRows, experienceRows, reviewerRows] = await Promise.all([
     sql/*sql*/`
       SELECT r.id, r.title, t.slug AS tenant_slug
       FROM rewards r
@@ -118,7 +118,20 @@ export async function GET(req: Request) {
       ORDER BY e.created_at DESC
       LIMIT 50
     `,
+    sql/*sql*/`
+      SELECT
+        (SELECT count(*)::int
+           FROM consumer_product_experiences e
+           JOIN consumer_product_ownerships o ON o.id = e.ownership_id AND o.consumer_id = e.consumer_id AND o.status = 'claimed'
+          WHERE e.consumer_id = ${consumer.id} AND e.moderation_status = 'approved' AND e.visibility = 'public') AS published,
+        (SELECT COALESCE(sum(pl.delta), 0)::int
+           FROM points_ledger pl
+           JOIN loyalty_members lm ON lm.id = pl.member_id
+          WHERE lm.consumer_id = ${consumer.id} AND pl.source::text = 'REVIEW_PUBLISHED') AS review_points
+    `.catch(() => [] as Array<{ published: number; review_points: number }>),
   ]);
+  const reviewerRow = (reviewerRows as Array<{ published: number; review_points: number }>)[0];
+  const publishedOwnerReviews = Number(reviewerRow?.published) || 0;
 
   return json({
     ok: true,
@@ -130,6 +143,11 @@ export async function GET(req: Request) {
       photo_urls: readJsonArray(row.photo_urls_json),
       verification_badges: readJsonArray(row.verification_badges_json),
     })),
+    reviewer: reviewerRow ? {
+      publishedOwnerReviews,
+      reviewPoints: Number(reviewerRow.review_points) || 0,
+      level: reviewerLevel(publishedOwnerReviews),
+    } : null,
   });
 }
 

@@ -73,3 +73,21 @@ test('photo bonus is separate, idempotent and only on top of base review points'
  const route=await readFile(new URL('../src/app/public/product-reviews/route.ts',import.meta.url),'utf8');
  assert.match(route,/incentive,/);assert.doesNotMatch(route,/consumer_id AS|email|display_name/);
 });
+
+import {reviewerLevel,maskReviewerContact} from '../src/lib/review-auto-moderation.ts';
+test('reviewer levels progress and never claim certification',()=>{
+ assert.equal(reviewerLevel(0).key,'none');assert.equal(reviewerLevel(0).nextAt,1);
+ assert.equal(reviewerLevel(1).key,'first');assert.equal(reviewerLevel(1).nextAt,3);
+ assert.equal(reviewerLevel(5).key,'trusted');assert.equal(reviewerLevel(5).nextAt,10);
+ assert.equal(reviewerLevel(12).key,'reference');assert.equal(reviewerLevel(12).nextAt,null);
+ assert.equal(reviewerLevel(-3).key,'none');assert.equal(reviewerLevel(1.5).key,'none');
+ for(const n of [1,3,10])assert.doesNotMatch(reviewerLevel(n).label,/certific/i);
+});
+test('reviewer ranking masks contact data',async()=>{
+ assert.equal(maskReviewerContact('Marcelo@Gmail.com',null),'ma•••@gmail.com');
+ assert.equal(maskReviewerContact('',' +54 9 261 555-1234'),'•••• 234');
+ assert.equal(maskReviewerContact(null,null),'Titular verificado');
+ const route=await readFile(new URL('../src/app/admin/consumer-experiences/route.ts',import.meta.url),'utf8');
+ assert.match(route,/reviewer: maskReviewerContact\(row\.email, row\.phone\)/);assert.match(route,/o\.status = 'claimed'/);
+ assert.doesNotMatch(route,/^export (function|const) (mask|load)/m);
+});

@@ -11,8 +11,8 @@ import type { ExperienceAvailability, ExperienceSource } from "../../../../compo
 const clubControls = [
   {
     title: "Quién puede opinar",
-    body: "Mensaje NFC fresco con veredicto válido, contacto validado y acción digital confirmada por la fuente según política del lote.",
-    status: "Según política",
+    body: "Sólo quien registró a su nombre una unidad del lote (titularidad digital) a partir de una lectura NFC válida. Cada unidad admite un solo titular.",
+    status: "Titular verificado",
   },
   {
     title: "Qué puede publicar",
@@ -21,12 +21,12 @@ const clubControls = [
   },
   {
     title: "Cómo se protege la marca",
-    body: "Moderación previa, filtro de lenguaje, filtro anti-spam, derecho de respuesta y bloqueo por riesgo.",
+    body: "Publicación automática sólo si pasa los filtros de lenguaje, spam y datos personales; lo demás queda en revisión. Derecho de respuesta y bloqueo por riesgo.",
     status: "Marca protegida",
   },
   {
     title: "Qué gana el negocio",
-    body: "Prueba social sujeta a evidencia, feedback por lote, club VIP y una experiencia de marketplace más confiable.",
+    body: "Prueba social con evidencia, feedback por lote, puntos por opinar (extra con foto) y niveles que premian a quien más aporta.",
     status: "Crecimiento",
   },
 ];
@@ -55,8 +55,21 @@ const eventClubExamples = [
   },
 ];
 
+type TopReviewer = {
+  rank?: number;
+  reviewer?: string;
+  published?: number;
+  withPhoto?: number;
+  averageRating?: number | null;
+  country?: string | null;
+  lastReviewAt?: string | null;
+  reviewPoints?: number;
+  level?: { label?: string };
+};
+
 type AdminExperiencesPayload = {
   items?: VerifiedExperienceItem[];
+  topReviewers?: TopReviewer[] | null;
   moderation?: {
     pending?: number;
     approved?: number;
@@ -149,6 +162,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
   const experiencesResult = await adminGet(adminContext, "/admin/consumer-experiences?limit=50");
   const experiencesRaw = experiencesResult.payload;
   const experiences = Array.isArray(experiencesRaw?.items) ? experiencesRaw.items : [];
+  const topReviewers = experiencesResult.availability === "ready" && Array.isArray(experiencesRaw?.topReviewers) ? experiencesRaw.topReviewers.slice(0, 5) : null;
   const pendingReviews = experiencesResult.availability === "ready" && experiences.length
     ? experiences.slice(0, 8).map((review) => ({
         product: String(review.product_name || review.product || "Producto sin nombre reportado"),
@@ -177,6 +191,44 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
         availability={experiencesResult.availability}
         source={experiencesResult.source}
       />
+
+      {topReviewers ? (
+        <Card className="p-5 sm:p-6" data-testid="top-reviewers">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-black uppercase tracking-[0.16em] text-cyan-200">Quiénes más opinan</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+                Titulares verificados con más opiniones publicadas. El contacto se muestra enmascarado; el ranking es interno y no se publica.
+              </p>
+            </div>
+            <Badge tone="cyan">Sólo uso interno</Badge>
+          </div>
+          {topReviewers.length === 0 ? (
+            <p className="mt-5 rounded-2xl border border-white/10 bg-slate-950/55 p-4 text-sm text-slate-300">
+              Todavía no hay opiniones publicadas por titulares verificados. Cuando lleguen, vas a ver acá a quienes más aportan.
+            </p>
+          ) : (
+            <ol className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+              {topReviewers.map((reviewer, index) => (
+                <li key={`${reviewer.reviewer || "titular"}-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-2xl font-black text-white">#{reviewer.rank || index + 1}</span>
+                    {reviewer.country ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-black text-slate-300">{reviewer.country}</span> : null}
+                  </div>
+                  <p className="mt-2 truncate text-sm font-bold text-white" title={reviewer.reviewer || "Titular verificado"}>{reviewer.reviewer || "Titular verificado"}</p>
+                  <p className="mt-1 text-xs font-semibold text-cyan-200">{reviewer.level?.label || "Titular verificado"}</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-400">
+                    <div><dt>Opiniones</dt><dd className="text-base font-black text-white">{reviewer.published ?? 0}</dd></div>
+                    <div><dt>Con foto</dt><dd className="text-base font-black text-white">{reviewer.withPhoto ?? 0}</dd></div>
+                    <div><dt>Promedio</dt><dd className="text-base font-black text-white">{typeof reviewer.averageRating === "number" ? `${reviewer.averageRating.toFixed(1)}/5` : "—"}</dd></div>
+                    <div><dt>Puntos ganados</dt><dd className="text-base font-black text-white">{reviewer.reviewPoints ?? 0}</dd></div>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Card>
+      ) : null}
 
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">

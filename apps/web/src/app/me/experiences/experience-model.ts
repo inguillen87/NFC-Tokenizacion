@@ -57,6 +57,24 @@ export function buildExperienceModel(payload: unknown) {
     })),
   };
 }
+export type ReviewerProgress = { published: number; points: number; label: string; nextAt: number | null; nextLabel: string | null };
+/** Progreso de quien opina. Sólo se muestra si la API lo informó; nunca se infiere del listado. */
+export function experienceReviewer(payload: unknown): ReviewerProgress | null {
+  const reviewer = record(record(payload)?.reviewer);
+  const level = record(reviewer?.level);
+  if (!reviewer || !level) return null;
+  const published = reviewer.publishedOwnerReviews, points = reviewer.reviewPoints, nextAt = level.nextAt;
+  if (typeof published !== "number" || !Number.isSafeInteger(published) || published < 0) return null;
+  const label = text(level.label);
+  if (!label) return null;
+  return {
+    published,
+    points: typeof points === "number" && Number.isSafeInteger(points) && points > 0 ? points : 0,
+    label: label.slice(0, 60),
+    nextAt: typeof nextAt === "number" && Number.isSafeInteger(nextAt) && nextAt > published ? nextAt : null,
+    nextLabel: text(level.nextLabel)?.slice(0, 60) || null,
+  };
+}
 export function experienceModeration(value: unknown): string {
   return value === "pending" ? "En revisión" : value === "approved" ? "Aprobada por la marca" : value === "needs_brand_response" ? "Respuesta de marca pendiente" : value === "rejected" ? "No publicada" : value === "private" ? "Se mantiene privada" : "Estado no informado";
 }
