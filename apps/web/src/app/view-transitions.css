@@ -1,0 +1,10 @@
+/* Transición entre páginas (View Transitions). El header queda quieto; el contenido sube y aparece. */
+::view-transition-group(*.nexid-route) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(*.nexid-route) { animation: 220ms cubic-bezier(.4, 0, 1, 1) both nexid-route-out; }
+::view-transition-new(*.nexid-route) { animation: 420ms cubic-bezier(.2, .8, .2, 1) 60ms both nexid-route-in; }
+::view-transition-old(*.nexid-header), ::view-transition-new(*.nexid-header) { animation: none; mix-blend-mode: normal; }
+@keyframes nexid-route-out { to { opacity: 0; transform: translateY(-10px); filter: blur(4px); } }
+@keyframes nexid-route-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}

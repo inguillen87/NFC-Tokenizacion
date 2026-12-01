@@ -132,7 +132,7 @@ test("CSRF rejection blocks both channels before code creation and offers only a
     assert.match(official[0].props["aria-label"], /abre una pestaña nueva/);
     assert.equal(official[0].props.className, "primary");
     assert.equal(official[0].props["aria-describedby"], "consumer-access-feedback");
-    assert.equal(official[0].props.children, "Abrir el acceso oficial de NexID");
+    assert.equal(official[0].props.children, "Abrir el acceso oficial de nexID");
     const retry = panel.find(element => element.type === "button" && element.props.type === "submit")[0];
     assert.equal(retry.props.className, "secondary");
     assert.equal(retry.props.children, "Reintentar acceso");

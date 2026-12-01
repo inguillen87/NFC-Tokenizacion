@@ -95,7 +95,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[var(--portal-accent)]">
-              {selectedTenant ? `${selectedTenant}` : "Tu colección NexID"}
+              {selectedTenant ? `${selectedTenant}` : "Tu colección nexID"}
             </p>
             <h3 className="mt-1 text-sm font-black text-[var(--portal-text)]">Productos guardados</h3>
             <p className="text-xs text-[var(--portal-muted)]">Buscá un producto y volvé a su lectura o a su registro digital.</p>

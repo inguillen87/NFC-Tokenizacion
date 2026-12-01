@@ -8,8 +8,8 @@ import { BrandHomeLink } from "./brand-home-link";
 import styles from "./public-legal-shell.module.css";
 
 export const privacyContactEmail = "info@nexid.lat";
-export const privacyContactHref = `mailto:${privacyContactEmail}?subject=${encodeURIComponent("Consulta de privacidad NexID")}`;
-export const deletionContactHref = `mailto:${privacyContactEmail}?subject=${encodeURIComponent("Solicitud de eliminación de datos NexID")}`;
+export const privacyContactHref = `mailto:${privacyContactEmail}?subject=${encodeURIComponent("Consulta de privacidad nexID")}`;
+export const deletionContactHref = `mailto:${privacyContactEmail}?subject=${encodeURIComponent("Solicitud de eliminación de datos nexID")}`;
 
 type LegalSection = { id: string; title: string; content: ReactNode };
 
@@ -36,7 +36,7 @@ export async function PublicLegalShell({ title, description, page, sections, chi
         </div>
       </header>
       <main id="legal-content" tabIndex={-1} className={styles.main}>
-        <Link href="/" className={styles.backLink}><ArrowLeft aria-hidden="true" size={16} />Volver a NexID</Link>
+        <Link href="/" className={styles.backLink}><ArrowLeft aria-hidden="true" size={16} />Volver a nexID</Link>
         <div className={styles.hero}>
           <p className={styles.eyebrow}>Tus datos, con claridad</p>
           <h1>{title}</h1>
@@ -64,12 +64,12 @@ export async function PublicLegalShell({ title, description, page, sections, chi
         </div>
         <aside className={styles.contact} aria-labelledby="legal-contact-title">
           <Mail aria-hidden="true" size={24} />
-          <div><h2 id="legal-contact-title">¿Querés consultar sobre tus datos?</h2><p>El contacto público de NexID es <a href={privacyContactHref}>{privacyContactEmail}</a>. No envíes contraseñas ni códigos de acceso.</p></div>
-          <a className={styles.contactAction} href={page === "data-deletion" ? deletionContactHref : privacyContactHref}>Escribir a NexID<ArrowUpRight aria-hidden="true" size={18} /></a>
+          <div><h2 id="legal-contact-title">¿Querés consultar sobre tus datos?</h2><p>El contacto público de nexID es <a href={privacyContactHref}>{privacyContactEmail}</a>. No envíes contraseñas ni códigos de acceso.</p></div>
+          <a className={styles.contactAction} href={page === "data-deletion" ? deletionContactHref : privacyContactHref}>Escribir a nexID<ArrowUpRight aria-hidden="true" size={18} /></a>
         </aside>
       </main>
       <footer className={styles.footer}>
-        <p>NexID · Marca comercial operada por GUILLEN MARCELO ARIEL.</p>
+        <p>nexID · Marca comercial operada por GUILLEN MARCELO ARIEL.</p>
         <nav aria-label="Más información"><Link href="/about">Quiénes somos</Link><Link href="/privacy">Privacidad</Link><Link href="/data-deletion">Eliminar mis datos</Link></nav>
       </footer>
     </div>

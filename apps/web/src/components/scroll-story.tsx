@@ -108,7 +108,7 @@ const COPY: Record<StoryLocale, {
     servicesTitle: "Servicios habilitados por la marca",
     tabs: ["Resumen", "Origen", "Estado", "Servicios"],
     scope: "Productos ilustrativos · datos de ejemplo",
-    about: "Conocé NexID",
+    about: "Conocé nexID",
     platform: "Cómo funciona en detalle",
     products: {
       wine: { chip: "Vino", brand: "Bodega de muestra", name: "Reserva Andina", detail: "Malbec · Valle de Uco, Mendoza", rows: [["Lote", "RA-2407"], ["Origen declarado", "Mendoza, AR"]], services: ["Historia", "Club", "Contacto"] },
@@ -146,7 +146,7 @@ const COPY: Record<StoryLocale, {
     servicesTitle: "Services enabled by the brand",
     tabs: ["Summary", "Origin", "Status", "Services"],
     scope: "Illustrative products · sample data",
-    about: "About NexID",
+    about: "About nexID",
     platform: "How it works in detail",
     products: {
       wine: { chip: "Wine", brand: "Sample winery", name: "Reserva Andina", detail: "Malbec · Uco Valley, Mendoza", rows: [["Batch", "RA-2407"], ["Declared origin", "Mendoza, AR"]], services: ["Story", "Club", "Contact"] },
@@ -184,7 +184,7 @@ const COPY: Record<StoryLocale, {
     servicesTitle: "Serviços habilitados pela marca",
     tabs: ["Resumo", "Origem", "Estado", "Serviços"],
     scope: "Produtos ilustrativos · dados de exemplo",
-    about: "Conheça a NexID",
+    about: "Conheça a nexID",
     platform: "Como funciona em detalhe",
     products: {
       wine: { chip: "Vinho", brand: "Vinícola de amostra", name: "Reserva Andina", detail: "Malbec · Vale de Uco, Mendoza", rows: [["Lote", "RA-2407"], ["Origem declarada", "Mendoza, AR"]], services: ["História", "Clube", "Contato"] },

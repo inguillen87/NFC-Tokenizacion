@@ -934,8 +934,8 @@ export function AboutInmovarSection({ locale }: { locale: string }) {
   const copy = isEn
     ? {
       eyebrow: "Who builds it",
-      title: "NexID is an Inmovar product for brands that need trust after the sale.",
-      body: "Inmovar builds technology for AI, automation, integrations, blockchain, tokenization and operational platforms. NexID applies that stack to premium products, export goods, limited editions, credentials and assets where authenticity matters.",
+      title: "nexID is an Inmovar product for brands that need trust after the sale.",
+      body: "Inmovar builds technology for AI, automation, integrations, blockchain, tokenization and operational platforms. nexID applies that stack to premium products, export goods, limited editions, credentials and assets where authenticity matters.",
       founder: "Led by Marcelo Guillen, computer and telecommunications engineer, CEO and founder of Inmovar.",
       bullets: ["Pilot by product line, batch or edition.", "White-label experience for each brand.", "API, dashboard, portal, marketplace and optional wallet in the same operating layer."],
       cta: "Talk about a pilot",
@@ -943,16 +943,16 @@ export function AboutInmovarSection({ locale }: { locale: string }) {
     : isBr
     ? {
       eyebrow: "Quem constroi",
-      title: "NexID e um produto da Inmovar para marcas que precisam de confianca depois da venda.",
-      body: "A Inmovar desenvolve tecnologia com IA, automacao, integracoes, blockchain, tokenizacao e plataformas operacionais. NexID aplica essa experiencia a produtos premium, exportacao, edicoes limitadas, credenciais e ativos onde autenticidade importa.",
+      title: "nexID e um produto da Inmovar para marcas que precisam de confianca depois da venda.",
+      body: "A Inmovar desenvolve tecnologia com IA, automacao, integracoes, blockchain, tokenizacao e plataformas operacionais. nexID aplica essa experiencia a produtos premium, exportacao, edicoes limitadas, credenciais e ativos onde autenticidade importa.",
       founder: "Liderado por Marcelo Guillen, engenheiro informatico e de telecomunicacoes, CEO e fundador da Inmovar.",
       bullets: ["Piloto por linha, lote ou edicao.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace e wallet opcional na mesma camada."],
       cta: "Falar sobre piloto",
     }
     : {
       eyebrow: "Quienes somos",
-      title: "NexID es un producto de Inmovar para marcas que necesitan confianza después de la venta.",
-      body: "Inmovar desarrolla tecnología con inteligencia artificial, automatización, integraciones, blockchain, tokenización y plataformas operativas. NexID lleva esa experiencia a productos premium, exportación, ediciones limitadas, credenciales y activos donde la autenticidad importa.",
+      title: "nexID es un producto de Inmovar para marcas que necesitan confianza después de la venta.",
+      body: "Inmovar desarrolla tecnología con inteligencia artificial, automatización, integraciones, blockchain, tokenización y plataformas operativas. nexID lleva esa experiencia a productos premium, exportación, ediciones limitadas, credenciales y activos donde la autenticidad importa.",
       founder: "Liderado por Marcelo Guillen, ingeniero informatico y de telecomunicaciones, CEO y fundador de Inmovar.",
       bullets: ["Piloto por linea, lote o edicion.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace y wallet opcional en una misma capa operativa."],
       cta: "Hablar de un piloto",

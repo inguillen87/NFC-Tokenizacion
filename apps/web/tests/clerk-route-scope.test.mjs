@@ -148,6 +148,7 @@ test("root layout renders public/consumer content and theme without importing or
   const Empty = () => null;
   const mocks = {
     "../components/site-motion-config": { SiteMotionConfig: ({ children }) => children },
+    "../components/route-view-transition": { RouteViewTransition: ({ children }) => children },
     "../styles/fonts": { nexidFontVariables: "qa-fonts" },
     "next/headers": { cookies: async () => ({ get: name => ({ value: name === "theme" ? "light" : "white-first-v2" }) }) },
     "@product/config": { siteConfig: {} },

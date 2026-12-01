@@ -51,7 +51,7 @@ const DEMO_PROFILE_BY_INDUSTRY: Readonly<Record<SimpleTrustIndustry, "wine" | "p
 const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   "es-AR": {
     selectorLabel: "Elegí un rubro",
-    aboutNexid: "Conocé NexID",
+    aboutNexid: "Conocé nexID",
     railLabel: "Pasos del recorrido del producto",
     previous: "Paso anterior",
     next: "Paso siguiente",
@@ -87,7 +87,7 @@ const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   },
   en: {
     selectorLabel: "Choose an industry",
-    aboutNexid: "About NexID",
+    aboutNexid: "About nexID",
     railLabel: "Steps in the product journey",
     previous: "Previous step",
     next: "Next step",
@@ -123,7 +123,7 @@ const JOURNEY_COPY: Record<JourneyLocale, JourneyCopy> = {
   },
   "pt-BR": {
     selectorLabel: "Escolha um setor",
-    aboutNexid: "Conheça a NexID",
+    aboutNexid: "Conheça a nexID",
     railLabel: "Etapas da jornada do produto",
     previous: "Etapa anterior",
     next: "Próxima etapa",

@@ -789,7 +789,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
   }
   function toggleExpanded() {
     setExpanded(value => !value);
-    setControlNotice(expanded ? "Mapa reducido dentro del pasaporte." : "Mapa ampliado dentro de NexID. Los puntos conservan su ubicación.");
+    setControlNotice(expanded ? "Mapa reducido dentro del pasaporte." : "Mapa ampliado dentro de nexID. Los puntos conservan su ubicación.");
   }
 
   const renderLocation = (kind: "origin" | "tap", point: SunPassportMapLocation | null) => {
@@ -977,7 +977,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           {tapTimeLabel ? <p><strong>Lectura informada:</strong> {tapTimeLabel}.</p> : null}
           {tapPresentation.kind === "demo_browser" ? <p>{locale === "en" ? "The shaded area includes rounding of the area shown in this demo and the browser's reported uncertainty." : locale === "pt-BR" ? "A área sombreada inclui o arredondamento da área mostrada nesta demo e a incerteza informada pelo navegador." : "El área sombreada incluye el redondeo de la zona mostrada en esta demo y la incertidumbre informada por el navegador."}</p> : tapPresentation.kind === "consented_browser" ? <p>El área alrededor del tap incluye como mínimo el redondeo de la coordenada pública; la fuente puede ser menos precisa.</p> : null}
           <p className={styles.attribution}>
-            <span>Cartografía:</span> {cartography === "reference" ? <><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Natural Earth</a>. Mapa general servido desde NexID; sin consultas cartográficas externas.</> : <>{USE_CONFIGURED_RASTER ? TRUST_MAP_SOURCE.attribution : FALLBACK_WORLD_STREET_MAP_ATTRIBUTION}. <span>El proveedor cartográfico recibe la IP de red y el área de las teselas solicitadas. La URL y el identificador del pasaporte no se envían mediante la política no-referrer.</span></>}
+            <span>Cartografía:</span> {cartography === "reference" ? <><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Natural Earth</a>. Mapa general servido desde nexID; sin consultas cartográficas externas.</> : <>{USE_CONFIGURED_RASTER ? TRUST_MAP_SOURCE.attribution : FALLBACK_WORLD_STREET_MAP_ATTRIBUTION}. <span>El proveedor cartográfico recibe la IP de red y el área de las teselas solicitadas. La URL y el identificador del pasaporte no se envían mediante la política no-referrer.</span></>}
           </p>
         </div>
       </details>

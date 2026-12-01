@@ -118,7 +118,7 @@ export default async function WalletLedgerPage({ searchParams }: { searchParams?
             <MetamaskSandboxCard initialWallet={wallet?.blockchainWallet} autoConnect={shouldAutoConnectMetaMask} />
             <details className="rounded-2xl border border-[color:var(--portal-border)] bg-[var(--portal-subtle)] p-4">
               <summary className="min-h-11 cursor-pointer text-sm font-semibold">Qué significa un registro en Polygon</summary>
-              <p className="mt-3 text-sm leading-6 text-[var(--portal-muted)]">Cuando la política lo habilita, NexID puede registrar una titularidad digital en Polygon. La transacción prueba ese registro y el control de la billetera; no prueba autenticidad física, procedencia ni custodia del producto.</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--portal-muted)]">Cuando la política lo habilita, nexID puede registrar una titularidad digital en Polygon. La transacción prueba ese registro y el control de la billetera; no prueba autenticidad física, procedencia ni custodia del producto.</p>
             </details>
           </div>
         </details>

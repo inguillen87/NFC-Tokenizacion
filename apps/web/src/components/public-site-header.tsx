@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { RouteViewTransition } from "./route-view-transition";
 import { productUrls, schedulingUrls } from "@product/config";
 import { resolveThemePreference, THEME_PREFERENCE_VERSION_COOKIE } from "@product/ui/theme-preference";
 import { getWebI18n } from "../lib/locale";
@@ -24,6 +25,7 @@ export async function PublicSiteHeader() {
   return (
     <>
       <a href="#main-content" className={styles.skipLink}>{skipLabel}</a>
+      <RouteViewTransition name="nexid-site-header" variant="nexid-header">
       <header className={styles.header}>
         <div className={styles.row}>
           <MarketingHeaderBrand locale={locale} theme={initialTheme} />
@@ -36,6 +38,7 @@ export async function PublicSiteHeader() {
           />
         </div>
       </header>
+      </RouteViewTransition>
       <PublicRouteContext locale={locale} />
     </>
   );

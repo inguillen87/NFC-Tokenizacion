@@ -489,13 +489,13 @@ test("passport recovers failed or malformed account reads after a confirmed sess
 test("passport labels describe the existing read destinations without claiming redemption, NFTs or legal identity", async () => {
   const h = loadPassportPage({ status: "ready", data: { ok: true, consumer: { id: "synthetic-passport", status: "registered", display_name: "Nombre reportado", email: "qa@example.invalid" } } });
   const html = renderToStaticMarkup(await h.page({ searchParams: Promise.resolve({ tenant: "bodega & prueba" }) }));
-  assert.match(html, /Mi pasaporte NexID/);
+  assert.match(html, /Mi pasaporte nexID/);
   assert.match(html, /Datos de tu cuenta/);
   assert.match(html, /Membresías/);
   assert.match(html, /Registros digitales/);
   assert.match(html, /Tu cuenta, tus productos y las marcas que elegís/);
   assert.match(html, /Consultá los registros digitales disponibles de tus productos/);
-  assert.match(html, /Estado informado por NexID/);
+  assert.match(html, /Estado informado por nexID/);
   assert.match(html, /href="\/me\/products"/);
   assert.match(html, /href="\/me\/wallet\?tenant=bodega%20%26%20prueba"/);
   assert.match(html, /href="\/me\/marketplace\?tenant=bodega%20%26%20prueba"/);

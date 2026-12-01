@@ -1,10 +1,12 @@
 import { SiteMotionConfig } from "../components/site-motion-config";
+import { RouteViewTransition } from "../components/route-view-transition";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/tokens.css";
 import "./generated/root-base.css";
+import "./view-transitions.css";
 import { nexidFontVariables } from "../styles/fonts";
 import { siteConfig } from "@product/config";
 import { ContextualHelpBot } from "../components/contextual-helpbot";
@@ -198,7 +200,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <MisconfigurationBanner />
       <PwaSetup />
       <WalletExtensionGuard />
-      {children}
+      <RouteViewTransition>{children}</RouteViewTransition>
       <div data-nav-inert><PwaInstallPrompt locale={locale} /></div>
       <ContextualHelpBot locale={locale} />
     </>

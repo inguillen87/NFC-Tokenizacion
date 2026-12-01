@@ -32,7 +32,7 @@ async function renderPublicPage(page, theme = "light") {
     "lucide-react": { ArrowLeft: icon, ArrowUpRight: icon, Mail: icon },
     "@product/ui": { ThemeToggle: ({ initialTheme }) => React.createElement("button", { type: "button", "aria-label": "Cambiar apariencia" }, initialTheme) },
     "@product/ui/theme-preference": { resolveThemePreference: (value) => value === "dark" ? "dark" : "light", THEME_PREFERENCE_VERSION_COOKIE: "nexid_theme_preference" },
-    "./brand-home-link": { BrandHomeLink: () => React.createElement("a", { href: "/", "aria-label": "Inicio de NexID" }, "nexID") },
+    "./brand-home-link": { BrandHomeLink: () => React.createElement("a", { href: "/", "aria-label": "Inicio de nexID" }, "nexID") },
     "./public-legal-shell.module.css": { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) },
   });
   const loaded = await compile(`../src/app/${page}/page.tsx`, {
@@ -63,7 +63,7 @@ test("request links use the documented public email and make deletion an explici
   const requestLinks = [...html.matchAll(/href="(mailto:[^"]+)"/g)].map((match) => match[1].replaceAll("&amp;", "&"));
   assert.ok(requestLinks.length >= 2);
   for (const href of requestLinks) assert.equal(new URL(href).pathname, "info@nexid.lat");
-  assert.ok(requestLinks.some((href) => new URL(href).searchParams.get("subject") === "Solicitud de eliminación de datos NexID"));
+  assert.ok(requestLinks.some((href) => new URL(href).searchParams.get("subject") === "Solicitud de eliminación de datos nexID"));
   assert.ok(html.includes("la solicitud se envía cuando vos enviás el mensaje"));
   assert.ok(html.includes("no ejecuta una eliminación automática"));
   assert.ok(html.includes("No envíes códigos de verificación"));

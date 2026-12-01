@@ -12,7 +12,7 @@ import {
   type ConsumerContactDraft,
 } from "../../../components/consumer-contact-input";
 
-// Public NexID contacts already published on the landing; independent of the
+// Public nexID contacts already published on the landing; independent of the
 // signed-in consumer and separate from the outbound authentication sender.
 const NEXID_CONTACT = {
   email: "info@nexid.lat",
@@ -23,17 +23,17 @@ const NEXID_CONTACT = {
 function NexidContactCard() {
   return (
     <section className={`${styles.card} ${styles.supportCard}`} aria-labelledby="security-nexid-contact-title">
-      <h2 id="security-nexid-contact-title">Contactar a NexID</h2>
+      <h2 id="security-nexid-contact-title">Contactar a nexID</h2>
       <p>Consultas sobre tu cuenta y la plataforma.</p>
       <a href={`mailto:${NEXID_CONTACT.email}`} className={styles.supportPrimary}>
         <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
         <span>{NEXID_CONTACT.email}</span>
       </a>
       <div className={styles.supportChannels}>
-        <a href={NEXID_CONTACT.argentina} target="_blank" rel="noopener noreferrer" aria-label="Contactar a NexID por WhatsApp Argentina (abre una pestaña nueva)">
+        <a href={NEXID_CONTACT.argentina} target="_blank" rel="noopener noreferrer" aria-label="Contactar a nexID por WhatsApp Argentina (abre una pestaña nueva)">
           <Phone aria-hidden="true" className="h-4 w-4 shrink-0" /><span>WhatsApp Argentina</span>
         </a>
-        <a href={NEXID_CONTACT.chile} target="_blank" rel="noopener noreferrer" aria-label="Contactar a NexID por WhatsApp Chile (abre una pestaña nueva)">
+        <a href={NEXID_CONTACT.chile} target="_blank" rel="noopener noreferrer" aria-label="Contactar a nexID por WhatsApp Chile (abre una pestaña nueva)">
           <Phone aria-hidden="true" className="h-4 w-4 shrink-0" /><span>WhatsApp Chile</span>
         </a>
       </div>

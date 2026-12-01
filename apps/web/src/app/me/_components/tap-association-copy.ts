@@ -43,7 +43,7 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
     },
     outcomes: {
       saved: "Producto guardado y vinculado a tu cuenta y a la empresa.", linked: "Vínculo con la empresa confirmado; el producto quedó guardado.",
-      claimed: "Titularidad digital registrada en NexID. No se ejecutó una transferencia NFT ni se activó garantía.", enrolled: "Inscripción confirmada. No se realizó un canje ni se confirmaron puntos nuevos.",
+      claimed: "Titularidad digital registrada en nexID. No se ejecutó una transferencia NFT ni se activó garantía.", enrolled: "Inscripción confirmada. No se realizó un canje ni se confirmaron puntos nuevos.",
       recorded_pending: "La titularidad quedó registrada, pero falta completar su confirmación técnica. Revisá tu colección; no volveremos a enviar esta acción.",
       committed_unknown: "El servidor informó un registro realizado, pero el resultado completo no está confirmado. Revisá tu colección antes de continuar.",
       review_required: "La empresa exige una revisión adicional. Esta respuesta no creó una solicitud de revisión ni registró titularidad.",
@@ -86,7 +86,7 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
       rewards: { label: "Enroll in benefits", detail: "Requests enrollment in the available program. Does not redeem rewards or confirm new points.", button: "Request benefits enrollment", title: "Request benefits enrollment", subtitle: "Confirm if you want to participate. The brand checks its requirements." },
     },
     outcomes: {
-      saved: "Product saved and linked to your account and the company.", linked: "Company connection confirmed; the product was saved.", claimed: "Digital title registered in NexID. No NFT transfer or warranty activation took place.", enrolled: "Enrollment confirmed. No redemption or new points were confirmed.",
+      saved: "Product saved and linked to your account and the company.", linked: "Company connection confirmed; the product was saved.", claimed: "Digital title registered in nexID. No NFT transfer or warranty activation took place.", enrolled: "Enrollment confirmed. No redemption or new points were confirmed.",
       recorded_pending: "Digital title was recorded, but technical confirmation is incomplete. Review your collection; we will not resend this action.", committed_unknown: "The server reported a committed record, but the full result is unconfirmed. Review your collection before continuing.",
       review_required: "The company requires additional review. This response did not create a review request or register title.", fresh_required: "To request this action again, make a new tap and complete the brand's requirements on that screen. A new reading does not remove its restrictions. Your session remains active.", session_required: "Your session is not active. Sign in and confirm this action again.", no_program: "The company has no active benefits program for this reading.",
       pin_required: "Title was not registered. Ask the brand for the PIN. This reading was already used for the request: have the PIN ready and tap the tag again before confirming.",
@@ -125,7 +125,7 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
       rewards: { label: "Inscrever-me em benefícios", detail: "Solicita inscrição no programa disponível. Não resgata prêmios nem confirma novos pontos.", button: "Solicitar inscrição em benefícios", title: "Solicite a inscrição em benefícios", subtitle: "Confirme se deseja participar. A marca verifica os requisitos." },
     },
     outcomes: {
-      saved: "Produto guardado e vinculado à sua conta e à empresa.", linked: "Vínculo com a empresa confirmado; o produto foi guardado.", claimed: "Titularidade digital registrada no NexID. Não houve transferência NFT nem ativação de garantia.", enrolled: "Inscrição confirmada. Nenhum resgate ou novo ponto foi confirmado.",
+      saved: "Produto guardado e vinculado à sua conta e à empresa.", linked: "Vínculo com a empresa confirmado; o produto foi guardado.", claimed: "Titularidade digital registrada no nexID. Não houve transferência NFT nem ativação de garantia.", enrolled: "Inscrição confirmada. Nenhum resgate ou novo ponto foi confirmado.",
       recorded_pending: "A titularidade foi registrada, mas falta a confirmação técnica. Revise sua coleção; não enviaremos esta ação novamente.", committed_unknown: "O servidor informou um registro realizado, mas o resultado completo não foi confirmado. Revise sua coleção antes de continuar.",
       review_required: "A empresa exige análise adicional. Esta resposta não criou uma solicitação de análise nem registrou titularidade.", fresh_required: "Para solicitar esta ação novamente, faça um novo toque e conclua os requisitos da marca nessa tela. Uma nova leitura não elimina suas restrições. Sua sessão continua ativa.", session_required: "A sessão não está ativa. Entre e confirme esta ação novamente.", no_program: "A empresa não tem um programa de benefícios ativo para esta leitura.",
       pin_required: "A titularidade não foi registrada. Peça o PIN à marca. Esta leitura já foi usada na solicitação: tenha o PIN em mãos e aproxime o celular da etiqueta novamente antes de confirmar.",

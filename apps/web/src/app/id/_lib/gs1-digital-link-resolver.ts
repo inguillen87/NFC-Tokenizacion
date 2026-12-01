@@ -220,7 +220,7 @@ function canonicalIdentityUrl(
   return new URL(pathname, incoming.origin).toString();
 }
 
-function linkEntry(href: string, title = "NexID digital product passport") {
+function linkEntry(href: string, title = "nexID digital product passport") {
   return {
     href,
     title,
@@ -250,9 +250,9 @@ export function buildGs1Linkset(
     [DEFAULT_LINK_REL]: [linkEntry(href)],
     [PRODUCT_INFO_REL]: [linkEntry(href)],
     [TRACEABILITY_REL]: [linkEntry(href)],
-    [NEXID_DPP_REL]: [linkEntry(href, "NexID digital product passport")],
+    [NEXID_DPP_REL]: [linkEntry(href, "nexID digital product passport")],
     [NEXID_PRODUCT_REL]: [linkEntry(canonicalIdentityUrl(requestUrl, params, "product"), "GS1 product identity")],
-    [NEXID_OFFLINE_PUBLIC_CERTIFICATE_REL]: [linkEntry(offlineCertificateHref, "NexID signed public offline certificate")],
+    [NEXID_OFFLINE_PUBLIC_CERTIFICATE_REL]: [linkEntry(offlineCertificateHref, "nexID signed public offline certificate")],
   };
   const lot = cleanPathValue(params.lot);
   const serial = cleanPathValue(params.serial);
@@ -274,7 +274,7 @@ export function buildGs1ResolverDescription(requestUrl: string | URL) {
     ? incoming.origin
     : new URL("/id", incoming.origin).toString().replace(/\/$/, "");
   return {
-    name: "NexID GS1 Digital Link Resolver",
+    name: "nexID GS1 Digital Link Resolver",
     resolverRoot,
     supportedPrimaryKeys: ["01"],
     supportedLinkType: [
@@ -328,7 +328,7 @@ function linksetResponse(request: Request, linkset: ReturnType<typeof buildGs1Li
       return `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.title)}</a><small>${escapeHtml(relation)}</small></li>`;
     })
     .join("");
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NexID GS1 links</title></head><body><main><h1>Recursos del producto</h1><p>La identidad GS1/QR no equivale a autenticación criptográfica NFC.</p><ul>${links}</ul></main></body></html>`;
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nexID GS1 links</title></head><body><main><h1>Recursos del producto</h1><p>La identidad GS1/QR no equivale a autenticación criptográfica NFC.</p><ul>${links}</ul></main></body></html>`;
   return response(html, 200, { "content-type": "text/html; charset=utf-8", link: contextHeader }, head);
 }
 

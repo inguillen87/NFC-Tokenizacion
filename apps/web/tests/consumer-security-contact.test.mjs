@@ -38,7 +38,7 @@ function corporate(html) {
   assert.deepEqual(all.map(link => link.href), [
     "mailto:info@nexid.lat", "https://api.whatsapp.com/send?phone=5492613168608", "https://api.whatsapp.com/send?phone=56988689095",
   ]);
-  assert.match(support, /Contactar a NexID/);
+  assert.match(support, /Contactar a nexID/);
   assert.match(support, /info@nexid.lat/);
   assert.ok(all.slice(1).every(link => /target="_blank"/.test(link.attributes) && /rel="noopener noreferrer"/.test(link.attributes)));
   assert.doesNotMatch(support, /5553631961|363-1961|24\s*(?:h|hs)|SLA/);
@@ -48,7 +48,7 @@ function truthful(html) {
   assert.doesNotMatch(html, /recuperación|dos factores|MFA activo|Doble factor activo|Bono 2FA/i);
 }
 
-test("security separates the consumer's linked access details from public NexID contacts", () => {
+test("security separates the consumer's linked access details from public nexID contacts", () => {
   const html = render({ id: "synthetic-account", email: "reader@example.test", phone: "+15550001111" });
   const access = region(html, "security-access-title"), support = corporate(html);
   assert.match(access, /Tus medios de acceso/); assert.match(access, /Tu email/); assert.match(access, /Tu WhatsApp/);
@@ -86,7 +86,7 @@ test("missing personal lookup shows a retry and corporate contact without invent
   corporate(html); truthful(html);
 });
 
-test("a personal number matching a public NexID line does not change the corporate contact source", () => {
+test("a personal number matching a public nexID line does not change the corporate contact source", () => {
   const html = render({ id: "synthetic-account", email: "another@example.test", phone: "+5492613168608" });
   assert.match(region(html, "security-access-title"), /\+5492613168608/);
   assert.doesNotMatch(corporate(html), /another@example.test/);

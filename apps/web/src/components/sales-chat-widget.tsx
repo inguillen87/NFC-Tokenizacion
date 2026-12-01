@@ -48,7 +48,7 @@ type WidgetCopy = {
 
 const copy: Record<AppLocale, WidgetCopy> = {
   "es-AR": {
-    title: "NexID Sales AI",
+    title: "nexID Sales AI",
     subtitle: "215 vs 424 - muestras - cotizacion - reseller",
     input: "Escribi tu consulta",
     send: "Enviar",
@@ -86,7 +86,7 @@ const copy: Record<AppLocale, WidgetCopy> = {
     leadMissing: "Falta contacto para convertir el lead",
   },
   "pt-BR": {
-    title: "NexID Sales AI",
+    title: "nexID Sales AI",
     subtitle: "215 vs 424 - amostras - proposta - revenda",
     input: "Escreva sua pergunta",
     send: "Enviar",
@@ -124,7 +124,7 @@ const copy: Record<AppLocale, WidgetCopy> = {
     leadMissing: "Ainda falta contato para converter o lead",
   },
   en: {
-    title: "NexID Sales AI",
+    title: "nexID Sales AI",
     subtitle: "215 vs 424 - samples - quote - reseller",
     input: "Ask your question",
     send: "Send",

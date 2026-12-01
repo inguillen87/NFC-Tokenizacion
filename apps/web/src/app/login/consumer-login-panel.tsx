@@ -37,8 +37,8 @@ function preparationFailure(response: Awaited<ReturnType<typeof requestConsumerJ
   } else if (response.httpStatus === 403 || response.httpStatus === 401) {
     officialAccess = true;
     message = response.httpStatus === 403 && response.payload?.error === "cross_site_request_blocked"
-      ? `Esta página no está habilitada para iniciar el acceso. Abrí el sitio oficial de NexID para continuar. ${preserved}`
-      : `El servicio rechazó preparar tu acceso. Volvé a intentar desde el sitio oficial de NexID. ${preserved}`;
+      ? `Esta página no está habilitada para iniciar el acceso. Abrí el sitio oficial de nexID para continuar. ${preserved}`
+      : `El servicio rechazó preparar tu acceso. Volvé a intentar desde el sitio oficial de nexID. ${preserved}`;
   } else if (response.httpStatus === 429) {
     message = `Hay demasiados intentos de acceso. Esperá unos minutos antes de volver a probar. ${preserved}`;
   } else if (response.httpStatus >= 500) {
@@ -260,7 +260,7 @@ export function ConsumerLoginPanel({ nextPath }: { nextPath: string }) {
           invalid={feedback.field === "contact" && feedback.tone === "error"} describedBy={feedback.field === "contact" ? "consumer-access-feedback" : undefined} />
         <p id="consumer-access-feedback" role="status" aria-live="polite" aria-atomic="true" hidden={!status} className={styles.feedback} data-tone={feedback.tone}>{status}</p>
         {feedback.officialAccess ? <a href="https://nexid.lat/login?consumer=1&next=%2Fme" target="_blank" rel="noopener noreferrer" className={styles.primary}
-          aria-label="Abrir el acceso oficial de NexID (abre una pestaña nueva)" aria-describedby="consumer-access-feedback">Abrir el acceso oficial de NexID</a> : null}
+          aria-label="Abrir el acceso oficial de nexID (abre una pestaña nueva)" aria-describedby="consumer-access-feedback">Abrir el acceso oficial de nexID</a> : null}
         {preferEmailRecovery ? <button ref={emailRecoveryRef} type="button" disabled={pending} onClick={changeChannel} className={styles.primary} data-consumer-email-recovery="primary" aria-describedby="consumer-access-feedback">
           Continuar con email
         </button> : null}

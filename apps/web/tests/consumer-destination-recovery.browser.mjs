@@ -31,7 +31,7 @@ const destinations=[
  ['/me/brands?tenant=loading-qa','Mis marcas y clubes'],
  ['/me/experiences?tenant=loading-qa&eventId=900001','Tus experiencias'],
  ['/me/wallet?fromTap=1&eventId=900001&tenant=loading-qa&action=wallet','Mi billetera'],
- ['/me/passport?fromTap=1&eventId=900001&tenant=loading-qa&action=passport','Mi pasaporte NexID'],
+ ['/me/passport?fromTap=1&eventId=900001&tenant=loading-qa&action=passport','Mi pasaporte nexID'],
  ['/me/sommelier?tenant=loading-qa&eventId=900001','Asistente de vinos'],
  ['/me/cork-analyzer?eventId=900001','Simulación visual de corcho y cápsula'],
  ['/me/privacy?tenant=loading-qa','Tus permisos con las marcas'],
@@ -221,7 +221,7 @@ async function securityNavigation(width,theme){
   await page.waitForURL(url=>url.pathname==='/me/security');
   await page.getByRole('heading',{name:'Seguridad de tu cuenta',exact:true}).waitFor();
   await geometry('next-link');
-  const access=page.getByRole('region',{name:'Tus medios de acceso',exact:true}),support=page.getByRole('region',{name:'Contactar a NexID',exact:true});
+  const access=page.getByRole('region',{name:'Tus medios de acceso',exact:true}),support=page.getByRole('region',{name:'Contactar a nexID',exact:true});
   check(await access.getByText('Tu email',{exact:true}).count()===1&&await access.getByText('Tu WhatsApp',{exact:true}).count()===1,name+': access labels explicitly describe personal details');
   check(await support.getByRole('link').count()===3&&await support.getByRole('link',{name:'info@nexid.lat',exact:true}).getAttribute('href')==='mailto:info@nexid.lat',name+': corporate contact is a separate region with primary public email');
   check(await support.getByRole('link').evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().height>=44)),name+': corporate contacts have44px targets');

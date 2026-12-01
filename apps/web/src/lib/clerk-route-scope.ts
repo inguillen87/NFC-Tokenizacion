@@ -1,4 +1,4 @@
-// Consumer email/phone sessions and public NFC reads use NexID's own API.
+// Consumer email/phone sessions and public NFC reads use nexID's own API.
 // Clerk is needed only for the optional Web3 UI, its verified token bridge,
 // and the SDK's reserved support routes. Match complete path segments.
 export function requiresClerkMiddleware(pathname: string) {

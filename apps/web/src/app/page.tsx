@@ -37,7 +37,7 @@ export default async function HomePage() {
     ? {
         home: "nexID home",
         summary: "Connected products. Closer brands.",
-        legalIdentity: "NexID is a commercial brand operated by GUILLEN MARCELO ARIEL, the service's legal owner.",
+        legalIdentity: "nexID is a commercial brand operated by GUILLEN MARCELO ARIEL, the service's legal owner.",
         product: "Product",
         how: "How it works",
         demoLab: "Demo Lab",
@@ -62,7 +62,7 @@ export default async function HomePage() {
     ? {
         home: "Início da nexID",
         summary: "Produtos conectados. Marcas mais próximas.",
-        legalIdentity: "NexID é uma marca comercial operada por GUILLEN MARCELO ARIEL, titular legal do serviço.",
+        legalIdentity: "nexID é uma marca comercial operada por GUILLEN MARCELO ARIEL, titular legal do serviço.",
         product: "Produto",
         how: "Como funciona",
         demoLab: "Demo Lab",
@@ -86,7 +86,7 @@ export default async function HomePage() {
     : {
         home: "Inicio de nexID",
         summary: "Productos conectados. Marcas más cerca.",
-        legalIdentity: "NexID es una marca comercial operada por GUILLEN MARCELO ARIEL, titular legal del servicio.",
+        legalIdentity: "nexID es una marca comercial operada por GUILLEN MARCELO ARIEL, titular legal del servicio.",
         product: "Producto",
         how: "Cómo funciona",
         demoLab: "Demo Lab",

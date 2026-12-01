@@ -3,22 +3,22 @@ import Link from "next/link";
 import { PublicLegalShell, privacyContactEmail, privacyContactHref } from "../../components/public-legal-shell";
 
 export const metadata: Metadata = {
-  title: "Privacidad | NexID",
-  description: "Qué datos utiliza NexID para el pasaporte de producto, el acceso a tu cuenta y los servicios de las marcas. Ubicación opcional y solicitudes sobre tus datos.",
+  title: "Privacidad | nexID",
+  description: "Qué datos utiliza nexID para el pasaporte de producto, el acceso a tu cuenta y los servicios de las marcas. Ubicación opcional y solicitudes sobre tus datos.",
   alternates: { canonical: "https://nexid.lat/privacy" },
-  openGraph: { title: "Privacidad | NexID", description: "Conocé cómo se utilizan tus datos y cómo contactar a NexID.", url: "https://nexid.lat/privacy", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
+  openGraph: { title: "Privacidad | nexID", description: "Conocé cómo se utilizan tus datos y cómo contactar a nexID.", url: "https://nexid.lat/privacy", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
 };
 
 export default function PrivacyPage() {
   return (
     <PublicLegalShell
       page="privacy"
-      title="Tu privacidad en NexID."
+      title="Tu privacidad en nexID."
       description="Esta política explica qué información usamos cuando consultás un producto, accedés a tu cuenta o elegís un servicio de una marca."
       sections={[
         { id: "responsable", title: "Quién opera el servicio", content: <>
-          <p><strong>NexID es una marca comercial operada por GUILLEN MARCELO ARIEL, titular legal del servicio.</strong> El contacto público para consultas sobre datos es <a href={privacyContactHref}>{privacyContactEmail}</a>.</p>
-          <p>Esta política cubre las experiencias de NexID: sitio web, pasaporte de producto por NFC o QR y portal de usuario. Una empresa que publica productos y servicios en NexID también administra la información y las acciones que le corresponden. Sus sitios externos y canales propios pueden tener políticas adicionales.</p>
+          <p><strong>nexID es una marca comercial operada por GUILLEN MARCELO ARIEL, titular legal del servicio.</strong> El contacto público para consultas sobre datos es <a href={privacyContactHref}>{privacyContactEmail}</a>.</p>
+          <p>Esta política cubre las experiencias de nexID: sitio web, pasaporte de producto por NFC o QR y portal de usuario. Una empresa que publica productos y servicios en nexID también administra la información y las acciones que le corresponden. Sus sitios externos y canales propios pueden tener políticas adicionales.</p>
         </> },
         { id: "datos", title: "Qué información utilizamos", content: <>
           <ul>
@@ -40,16 +40,16 @@ export default function PrivacyPage() {
           <p>La ubicación de origen publicada por la marca es distinta de la ubicación de quien consulta. Las demos identifican los datos simulados. Los enlaces a mapas externos pueden incluir las coordenadas que elegís abrir.</p>
         </> },
         { id: "empresas", title: "Información para las marcas", content: <>
-          <p>La empresa correspondiente puede consultar los eventos y las acciones de sus productos dentro de los permisos de NexID. Las vistas de gestión distinguen lecturas anónimas, productos vinculados y personas con consentimiento de contacto.</p>
+          <p>La empresa correspondiente puede consultar los eventos y las acciones de sus productos dentro de los permisos de nexID. Las vistas de gestión distinguen lecturas anónimas, productos vinculados y personas con consentimiento de contacto.</p>
           <p>La identificación de una etiqueta no se toma como autorización para contactar a su usuario. Los consentimientos se registran por empresa y finalidad. En <Link href="/me/privacy">Privacidad de mi cuenta</Link> podés consultar los registros disponibles; necesitás iniciar sesión.</p>
         </> },
         { id: "proveedores", title: "Servicios que intervienen", content: <>
-          <p>NexID utiliza servicios de infraestructura y comunicaciones para alojar la plataforma, almacenar datos y entregar mensajes. Entre las integraciones del servicio se encuentran Vercel, Neon, Resend, WhatsApp de Meta y Twilio. El proveedor utilizado depende del canal y de la configuración activa.</p>
+          <p>nexID utiliza servicios de infraestructura y comunicaciones para alojar la plataforma, almacenar datos y entregar mensajes. Entre las integraciones del servicio se encuentran Vercel, Neon, Resend, WhatsApp de Meta y Twilio. El proveedor utilizado depende del canal y de la configuración activa.</p>
           <p>Si elegís WhatsApp para acceder, tu número y el mensaje de autenticación se procesan mediante el proveedor configurado y WhatsApp. Elegir email utiliza el servicio de correo configurado. Esto no constituye autorización para campañas comerciales.</p>
           <p>Estos proveedores pueden procesar información fuera de tu país. Las consultas a asistentes pueden utilizar proveedores de IA configurados. Podés solicitar información sobre los servicios que intervienen en tu caso.</p>
         </> },
         { id: "cookies", title: "Cookies y preferencias", content: <>
-          <p>NexID utiliza cookies para mantener el acceso y preferencias como idioma o modo claro y oscuro. La preferencia de apariencia también puede guardarse en el almacenamiento local del navegador.</p>
+          <p>nexID utiliza cookies para mantener el acceso y preferencias como idioma o modo claro y oscuro. La preferencia de apariencia también puede guardarse en el almacenamiento local del navegador.</p>
           <p>Podés borrar estos datos desde tu navegador o cerrar sesión. Eliminar la cookie de acceso cierra ese acceso en el navegador; no elimina tu cuenta ni el historial asociado.</p>
         </> },
         { id: "conservacion", title: "Conservación y eliminación", content: <>

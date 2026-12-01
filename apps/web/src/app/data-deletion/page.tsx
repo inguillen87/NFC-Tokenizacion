@@ -3,10 +3,10 @@ import Link from "next/link";
 import { PublicLegalShell, privacyContactEmail, deletionContactHref } from "../../components/public-legal-shell";
 
 export const metadata: Metadata = {
-  title: "Solicitud de eliminación de datos | NexID",
-  description: "Cómo solicitar la eliminación de datos o la baja de una cuenta NexID, sin necesidad de iniciar sesión. Contacto, alcance y verificación de identidad.",
+  title: "Solicitud de eliminación de datos | nexID",
+  description: "Cómo solicitar la eliminación de datos o la baja de una cuenta nexID, sin necesidad de iniciar sesión. Contacto, alcance y verificación de identidad.",
   alternates: { canonical: "https://nexid.lat/data-deletion" },
-  openGraph: { title: "Eliminar mis datos | NexID", description: "Instrucciones públicas para solicitar la revisión y eliminación de tus datos.", url: "https://nexid.lat/data-deletion", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
+  openGraph: { title: "Eliminar mis datos | nexID", description: "Instrucciones públicas para solicitar la revisión y eliminación de tus datos.", url: "https://nexid.lat/data-deletion", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
 };
 
 export default function DataDeletionPage() {
@@ -18,8 +18,8 @@ export default function DataDeletionPage() {
       sections={[
         { id: "como-solicitar", title: "Cómo hacer la solicitud", content: <>
           <ol>
-            <li>Escribí a <a href={deletionContactHref}>{privacyContactEmail}</a> con el asunto <strong>Solicitud de eliminación de datos NexID</strong>.</li>
-            <li>Indicá el email o teléfono que usaste en NexID y si querés dar de baja la cuenta, eliminar datos concretos o revisar un consentimiento.</li>
+            <li>Escribí a <a href={deletionContactHref}>{privacyContactEmail}</a> con el asunto <strong>Solicitud de eliminación de datos nexID</strong>.</li>
+            <li>Indicá el email o teléfono que usaste en nexID y si querés dar de baja la cuenta, eliminar datos concretos o revisar un consentimiento.</li>
             <li>Si se trata de una marca o producto, indicá cuál. Si podés, enviá la solicitud desde el email asociado a tu cuenta.</li>
           </ol>
           <p><strong>No envíes códigos de verificación, contraseñas, datos de tarjeta ni imágenes de documentos de identidad en el primer mensaje.</strong> Es necesario verificar la titularidad antes de entregar datos o modificar una cuenta.</p>
@@ -44,7 +44,7 @@ export default function DataDeletionPage() {
         </> },
         { id: "seguimiento", title: "Alcance y seguimiento", content: <>
           <p>Enviar un email inicia una solicitud; no ejecuta una eliminación automática. Conservá tu mensaje para poder consultar su estado y el alcance de la revisión.</p>
-          <p>Si necesitás saber qué datos podrían permanecer y por qué, incluí esa pregunta en tu solicitud. La información sobre el uso de los datos está en la <Link href="/privacy">política de privacidad de NexID</Link>.</p>
+          <p>Si necesitás saber qué datos podrían permanecer y por qué, incluí esa pregunta en tu solicitud. La información sobre el uso de los datos está en la <Link href="/privacy">política de privacidad de nexID</Link>.</p>
         </> },
       ]}
     >

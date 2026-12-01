@@ -28,7 +28,7 @@ export default async function PassportPage({ searchParams }: { searchParams?: Pr
   const tenant = typeof params.tenant === "string" ? params.tenant : "";
 
   return (
-    <PortalShell title="Mi pasaporte NexID" subtitle="Tu cuenta, tus productos y las marcas que elegís.">
+    <PortalShell title="Mi pasaporte nexID" subtitle="Tu cuenta, tus productos y las marcas que elegís.">
       
       <div className={styles.root}>
       {/* Datos de cuenta informados por API. */}
@@ -54,7 +54,7 @@ export default async function PassportPage({ searchParams }: { searchParams?: Pr
         </div>
 
         <div className={styles.detailGrid+" mt-4 grid gap-3 text-xs sm:grid-cols-2"}>
-          <p><span className={styles.muted+" block text-[9px] uppercase tracking-wider font-bold mb-0.5"}>Tipo de cuenta</span>Cuenta NexID</p>
+          <p><span className={styles.muted+" block text-[9px] uppercase tracking-wider font-bold mb-0.5"}>Tipo de cuenta</span>Cuenta nexID</p>
           <p><span className={styles.muted+" block text-[9px] uppercase tracking-wider font-bold mb-0.5"}>Estado de tu cuenta</span>{accountStatusLabel}</p>
         </div>
       </section>
@@ -64,7 +64,7 @@ export default async function PassportPage({ searchParams }: { searchParams?: Pr
         {[
           { title: "Membresías", value: "Condiciones por marca", desc: "Consultá tus marcas para revisar las membresías y condiciones que informa cada una.", Icon: Award, colorClass: styles.amber },
           { title: "Registros digitales", value: "Consultar en tu wallet", desc: "Consultá los registros digitales disponibles de tus productos.", Icon: WalletCards, colorClass: styles.cyan },
-          { title: "Estado de cuenta", value: accountStatusLabel, desc: "Estado informado por NexID.", Icon: ShieldCheck, colorClass: styles.emerald }
+          { title: "Estado de cuenta", value: accountStatusLabel, desc: "Estado informado por nexID.", Icon: ShieldCheck, colorClass: styles.emerald }
         ].map(({ title, value, desc, Icon, colorClass }) => {
           const FeatureIcon = Icon;
           return (
