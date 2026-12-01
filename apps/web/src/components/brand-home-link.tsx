@@ -72,7 +72,6 @@ export function BrandHomeLink({
       ref={linkRef}
       href="/"
       prefetch={false}
-      aria-label={ariaLabel || homeLabel(locale)}
       className={linkClassName}
       data-brand-home-link
       data-brand-motion={restoredIdentity ? variant : undefined}
@@ -92,6 +91,7 @@ export function BrandHomeLink({
           <BrandLockup key={visibleVariant} size={size} variant={visibleVariant} theme={theme} className={[styles.originalLockup, brandClassName].filter(Boolean).join(" ")} />
         )}
       </div>
+      <span className={styles.srOnly}>{ariaLabel || homeLabel(locale)}</span>
     </Link>
   );
 }

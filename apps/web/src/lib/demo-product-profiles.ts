@@ -118,10 +118,10 @@ export const DEMO_PRODUCT_PROFILES: Readonly<Record<DemoProductProfileKey, DemoP
     sampleTap: { city: "Mendoza", country: "AR", lat: -32.8895, lng: -68.8458 },
     // Licensed reference photography, not a photograph of this fictional brand.
     images: [
-      "/demo/cosmetics-secure/real-luxury-perfume-pexels.jpg",
+      "/demo/cosmetics-secure/real-luxury-perfume-pexels.webp",
       "/demo/cosmetics-secure/real-perfume-bottle-pexels.jpg",
       "/demo/cosmetics-secure/real-cosmetic-bottles-pexels.jpg",
-      "/demo/cosmetics-secure/real-luxury-perfume-pexels.jpg",
+      "/demo/cosmetics-secure/real-luxury-perfume-pexels.webp",
     ],
   },
 };

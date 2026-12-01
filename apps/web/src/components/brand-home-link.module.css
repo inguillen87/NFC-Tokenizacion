@@ -138,3 +138,6 @@
     color: CanvasText;
   }
 }
+
+/* Nombre accesible como texto (no aria-label): así coincide con lo que se ve y con el control por voz. */
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }

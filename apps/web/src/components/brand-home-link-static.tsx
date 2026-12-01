@@ -22,8 +22,7 @@ export function StaticBrandHomeLink({
     <Link
       href="/"
       prefetch={false}
-      aria-label={ariaLabel || homeLabel(locale)}
-      className={[styles.homeLink, className].filter(Boolean).join(" ")}
+            className={[styles.homeLink, className].filter(Boolean).join(" ")}
       data-brand-home-link
       onClick={() => onNavigate?.()}
     >
@@ -42,6 +41,7 @@ export function StaticBrandHomeLink({
         </svg>
         {!markOnly && <span className={styles.word}>nex<span>ID</span></span>}
       </span>
+      <span className={styles.srOnly}>{ariaLabel || homeLabel(locale)}</span>
     </Link>
   );
 }

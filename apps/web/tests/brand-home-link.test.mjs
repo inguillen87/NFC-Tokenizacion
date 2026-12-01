@@ -62,12 +62,19 @@ function loadBrand(hooks = React, brandSource = source, options = {}) {
   return compile(brandSource, "brand-home-link.tsx", dependency)[options.exportName || "BrandHomeLink"];
 }
 
+// The published markup used aria-label; the accessible name now lives in visually hidden text so it matches
+// what voice-control users see (WCAG 2.5.3). Everything else in the published markup must stay identical.
+const withTextName = (html) => {
+  const label = /^<a [^>]*aria-label="([^"]*)"/.exec(html)?.[1];
+  return label === undefined ? html : html.replace(` aria-label="${label}"`, "").replace(/<\/a>$/, `<span class="srOnly">${label}</span></a>`);
+};
+
 test("compact static identity preserves the published SUN/account markup exactly", () => {
   const published = JSON.parse(readFileSync(new URL("fixtures/brand-home-link-static-79b864d3.json", import.meta.url), "utf8"));
   assert.equal(published.sourceCommit, "79b864d3de593919f1913e9d42e0b880760ff737");
   const current = loadBrand();
   for (const { props, html } of published.cases) {
-    assert.equal(renderToStaticMarkup(React.createElement(current, props)), html);
+    assert.equal(renderToStaticMarkup(React.createElement(current, props)), withTextName(html));
   }
 });
 
@@ -76,12 +83,14 @@ test("the SUN static entry preserves published markup without evaluating UI or a
   const runtimeDependencies = [];
   const StaticBrand = loadBrand(React, staticSource, { exportName: "StaticBrandHomeLink", forbidHeavy: true, runtimeDependencies });
   for (const { props, html } of published.cases) {
-    assert.equal(renderToStaticMarkup(React.createElement(StaticBrand, props)), html);
+    assert.equal(renderToStaticMarkup(React.createElement(StaticBrand, props)), withTextName(html));
   }
   assert.ok(runtimeDependencies.includes("next/link"));
   assert.ok(runtimeDependencies.includes("./brand-home-link.module.css"));
   assert.ok(!runtimeDependencies.some(request => /framer-motion|@product\/ui|brand-(?:dot|mark|lockup|wordmark)/.test(request)));
 });
+
+const accessibleText = (node) => typeof node === "string" ? node : Array.isArray(node) ? node.map(accessibleText).join("") : node?.props?.["aria-hidden"] === "true" ? "" : node?.props ? accessibleText(node.props.children) : "";
 
 test("the static entry keeps native home navigation and callbacks without hooks", () => {
   const StaticBrand = loadBrand({ ...React,
@@ -94,7 +103,7 @@ test("the static entry keeps native home navigation and callbacks without hooks"
     const link = StaticBrand({ locale, onNavigate: () => called++ });
     assert.equal(link.props.href, "/");
     assert.equal(link.props.prefetch, false);
-    assert.equal(link.props["aria-label"], label);
+    assert.equal(link.props["aria-label"], undefined); assert.ok(accessibleText(link).includes(label));
     assert.equal(link.props["data-brand-motion"], undefined);
     assert.equal(link.props["data-brand-motion-active"], undefined);
     link.props.onClick();
@@ -122,7 +131,7 @@ test("home links retain native destinations, localized names, callback and disab
     const link = Brand({ locale, variant: "pulse", onNavigate: () => called++ });
     assert.equal(link.props.href, "/");
     assert.equal(link.props.prefetch, false);
-    assert.equal(link.props["aria-label"], label);
+    assert.equal(link.props["aria-label"], undefined); assert.ok(accessibleText(link).includes(label));
     link.props.onClick();
     assert.equal(called, 1);
   }

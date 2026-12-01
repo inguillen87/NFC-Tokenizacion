@@ -1,0 +1,24 @@
+/* Lenguaje de hover único para superficies que viven en globals.css (presupuesto congelado):
+   los botones se levantan con sombra; los links secundarios dibujan el borde y empujan la flecha. */
+.nexid-pricing-roi__scenarios button {
+  transition: transform 180ms ease, box-shadow 220ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.nexid-pricing-roi__scenarios button:not(.is-active):hover {
+  transform: translateY(-2px);
+  border-color: #0d9488;
+  box-shadow: 0 10px 24px -16px rgb(13 148 136 / 0.8);
+}
+.nexid-pricing-roi__actions a {
+  transition: transform 180ms ease, box-shadow 220ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.nexid-pricing-roi__actions a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -16px rgb(13 148 136 / 0.85);
+}
+.nexid-pricing-roi__actions a:not(.is-primary):hover {
+  border-color: #0d9488;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexid-pricing-roi__scenarios button:not(.is-active):hover,
+  .nexid-pricing-roi__actions a:hover { transform: none; }
+}

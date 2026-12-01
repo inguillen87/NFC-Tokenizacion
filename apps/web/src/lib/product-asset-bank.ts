@@ -67,7 +67,7 @@ const demoStockAssets: Partial<Record<AssetVisualKind, { productImageUrl: string
     sourceLabel: "Pexels / mskin pro",
   },
   perfume: {
-    productImageUrl: "/demo/cosmetics-secure/real-luxury-perfume-pexels.jpg",
+    productImageUrl: "/demo/cosmetics-secure/real-luxury-perfume-pexels.webp",
     sourceLabel: "Pexels / Suhashan Jar",
   },
   seeds: {
