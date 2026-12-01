@@ -295,6 +295,7 @@ export function ScrollStory({ locale }: { locale: string }) {
     <section
       ref={sectionRef}
       id="como-funciona"
+      data-pause-offscreen
       className={styles.story}
       data-static={isStatic || undefined}
       data-product={product.key}

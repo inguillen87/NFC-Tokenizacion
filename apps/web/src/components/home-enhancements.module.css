@@ -38,27 +38,27 @@
   width: 46vmax;
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(70px);
   opacity: 0.34;
   will-change: transform;
+  /* Sin filter: blur. El degradado radial ya da el borde suave y evita repintar un blur enorme en cada frame. */
 }
 .aurora span:nth-child(1) {
   top: -22vmax;
   left: -12vmax;
-  background: radial-gradient(circle, #2fe1c3, transparent 68%);
+  background: radial-gradient(closest-side, #2fe1c3 0%, color-mix(in srgb, #2fe1c3 45%, transparent) 45%, transparent 100%);
   animation: auroraDrift 19s ease-in-out infinite alternate;
 }
 .aurora span:nth-child(2) {
   right: -16vmax;
   bottom: -26vmax;
-  background: radial-gradient(circle, #60a5fa, transparent 68%);
+  background: radial-gradient(closest-side, #60a5fa 0%, color-mix(in srgb, #60a5fa 45%, transparent) 45%, transparent 100%);
   animation: auroraDrift 23s ease-in-out infinite alternate-reverse;
 }
 .aurora span:nth-child(3) {
   left: 34%;
   bottom: -30vmax;
   width: 34vmax;
-  background: radial-gradient(circle, #8b5cf6, transparent 68%);
+  background: radial-gradient(closest-side, #8b5cf6 0%, color-mix(in srgb, #8b5cf6 45%, transparent) 45%, transparent 100%);
   opacity: 0.2;
   animation: auroraDrift 27s ease-in-out infinite alternate;
 }
@@ -402,7 +402,7 @@
 
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
-  .aurora span { width: 70vmax; filter: blur(54px); }
+  .aurora span { width: 70vmax; }
   .depth { translate: none; }
   .tap {
     right: 50%;

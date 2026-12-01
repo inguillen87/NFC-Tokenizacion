@@ -123,6 +123,10 @@
   /* Small phones: tighter rhythm so the hero visual starts inside the first screen. */
   .hero .grid { padding-block: 1.5rem calc(16rem + 1.5rem); }
   .hero .media { height: 16rem !important; }
+  /* La lista de claves repite lo que ya dice la bajada: en teléfonos se oculta para que la imagen entre en el primer pantallazo. */
+  .proof { display: none; }
+  .eyebrow { margin-bottom: .9rem; }
+  .body { line-height: 1.65; }
 }
 @media (prefers-reduced-motion: reduce) { .copy > *, .copy > .title, .copy > .body { animation: none; } .secondary { transition: color 180ms ease; } .primary, .secondary, .primary::after, .primary svg { transition: none; } .primary:hover { transform: none; } .primary:active, .secondary:active { transform: none; } }
 @media (forced-colors: active) { .primary { border: 1px solid ButtonText; } .primary:focus-visible, .secondary:focus-visible { outline-color: Highlight; } }

@@ -1,0 +1,10 @@
+/* Secciones fuera de pantalla (o pestaña oculta): sus animaciones infinitas quedan congeladas. */
+[data-offscreen="true"],
+[data-offscreen="true"] *,
+[data-offscreen="true"] *::before,
+[data-offscreen="true"] *::after,
+html[data-page-hidden] *,
+html[data-page-hidden] *::before,
+html[data-page-hidden] *::after {
+  animation-play-state: paused !important;
+}

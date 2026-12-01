@@ -696,3 +696,11 @@
   .headerCta::before { display: none; }
   .headerCta:hover, .accountLink:hover, .loginLink:hover { transform: none; }
 }
+
+/* Header de escritorio: idioma y tema forman un solo control segmentado, y el tema queda como ícono
+   (el texto sigue disponible para lectores de pantalla). Menos ruido visual al lado de los CTA. */
+.desktopUtility:has(> .locale) .locale { border-radius: 8px 0 0 8px; }
+.desktopUtility:has(> .theme) { margin-left: -0.42rem; }
+.desktopUtility > .theme { width: 44px; padding-inline: 0; border-left: 0; border-radius: 0 8px 8px 0; font-size: 1rem; }
+.desktopUtility > .theme > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.desktopUtility > .theme:hover { transform: none; }

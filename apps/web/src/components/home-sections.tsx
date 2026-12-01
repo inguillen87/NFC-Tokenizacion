@@ -41,7 +41,7 @@ export function HeroSection({ content, locale }: { content: Content; locale: str
       : ["Identidad por modelo, lote o unidad", "Información e historia disponibles", "NFC + QR, sin app"];
 
   return (
-    <section className={`landing-hero-section ${styles.hero}`} data-hero-presentation="immersive" aria-labelledby="home-title">
+    <section className={`landing-hero-section ${styles.hero}`} data-hero-presentation="immersive" data-pause-offscreen aria-labelledby="home-title">
       <div className={fx.aurora} aria-hidden="true"><span /><span /><span /></div>
       <div className={`hero-immersive-media ${styles.media} ${fx.depth}`} aria-hidden="true">
         <Image src={nexIdDppHero} alt="" fill priority placeholder="blur" sizes="100vw" className="hero-immersive-image" />
