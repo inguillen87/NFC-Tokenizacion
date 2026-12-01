@@ -1,20 +1,20 @@
 "use client";
 import {useEffect,useState} from 'react';
-import {Star,MessageSquareQuote} from 'lucide-react';
+import {Star,MessageSquareQuote,PenLine} from 'lucide-react';
 import {useSunLocale} from './sun-locale-provider';
 import styles from './product-reviews.module.css';
 
 type Review={id:string;rating:number;title:string|null;body:string;country:string|null;brandResponse:string|null;createdAt:string;product:string};
 type Payload={ok:true;summary:{count:number;average:number|null};reviews:Review[]};
 const copy={
- 'es-AR':{title:'Opiniones verificadas',subtitle:'Cada opinión está ligada a una unidad de este lote y la marca la revisó antes de publicarla.',brand:'Respuesta de la marca',of:'de 5',count:(n:number)=>n===1?'1 opinión':`${n} opiniones`},
- 'en':{title:'Verified reviews',subtitle:'Each review is linked to a unit from this batch and was reviewed by the brand before publishing.',brand:'Brand response',of:'out of 5',count:(n:number)=>n===1?'1 review':`${n} reviews`},
- 'pt-BR':{title:'Opiniões verificadas',subtitle:'Cada opinião está ligada a uma unidade deste lote e foi revisada pela marca antes de ser publicada.',brand:'Resposta da marca',of:'de 5',count:(n:number)=>n===1?'1 opinião':`${n} opiniões`},
+ 'es-AR':{cta:'Dejá tu opinión',first:'Sé la primera persona en opinar sobre este producto.',ctaHint:'Tu opinión queda ligada a este escaneo y la marca la revisa antes de publicarla.',title:'Opiniones verificadas',subtitle:'Cada opinión está ligada a una unidad de este lote y la marca la revisó antes de publicarla.',brand:'Respuesta de la marca',of:'de 5',count:(n:number)=>n===1?'1 opinión':`${n} opiniones`},
+ 'en':{cta:'Write a review',first:'Be the first to review this product.',ctaHint:'Your review is linked to this scan and the brand reviews it before publishing.',title:'Verified reviews',subtitle:'Each review is linked to a unit from this batch and was reviewed by the brand before publishing.',brand:'Brand response',of:'out of 5',count:(n:number)=>n===1?'1 review':`${n} reviews`},
+ 'pt-BR':{cta:'Deixe sua opinião',first:'Seja a primeira pessoa a opinar sobre este produto.',ctaHint:'Sua opinião fica ligada a esta leitura e a marca a revisa antes de publicar.',title:'Opiniões verificadas',subtitle:'Cada opinião está ligada a uma unidade deste lote e foi revisada pela marca antes de ser publicada.',brand:'Resposta da marca',of:'de 5',count:(n:number)=>n===1?'1 opinião':`${n} opiniões`},
 } as const;
 const COUNTRY:Record<string,string>={AR:'🇦🇷',BR:'🇧🇷',CL:'🇨🇱',UY:'🇺🇾',US:'🇺🇸',ES:'🇪🇸',MX:'🇲🇽',PY:'🇵🇾',PE:'🇵🇪',CO:'🇨🇴'};
 
 /** Muestra opiniones públicas aprobadas por la marca. Si no hay o la fuente falla, no ocupa lugar. */
-export function ProductReviews({tenant,bid,product,enabled}:{tenant:string;bid:string;product:string;enabled:boolean}){
+export function ProductReviews({tenant,bid,product,enabled,eventId=''}:{tenant:string;bid:string;product:string;enabled:boolean;eventId?:string}){
  const {locale}=useSunLocale();
  const t=copy[locale as keyof typeof copy]??copy['es-AR'];
  const [data,setData]=useState<Payload|null>(null);
@@ -25,7 +25,13 @@ export function ProductReviews({tenant,bid,product,enabled}:{tenant:string;bid:s
   fetch(`/api/product-reviews?${q}`,{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then((value)=>{if(value?.ok===true&&Array.isArray(value.reviews))setData(value as Payload);}).catch(()=>{});
   return()=>controller.abort();
  },[enabled,tenant,bid,product]);
- if(!enabled||!data||!data.reviews.length)return null;
+ const reviewHref=/^\d{1,18}$/.test(eventId)?`/me/experiences?eventId=${encodeURIComponent(eventId)}`:null;
+ const cta=reviewHref?<a className={styles.cta} href={reviewHref} data-testid="sun-review-cta"><PenLine size={16} aria-hidden="true"/>{t.cta}</a>:null;
+ if(!enabled)return null;
+ if(!data||!data.reviews.length){
+  if(!cta)return null;
+  return(<section className={`${styles.panel} ${styles.invite}`} data-testid="sun-product-reviews-invite"><div><p className={styles.title}>{t.first}</p><p className={styles.subtitle}>{t.ctaHint}</p></div>{cta}</section>);
+ }
  const format=(value:string)=>{try{return new Intl.DateTimeFormat(locale,{month:'short',year:'numeric'}).format(new Date(value));}catch{return '';}};
  return(
   <section className={styles.panel} data-testid="sun-product-reviews" aria-labelledby="sun-product-reviews-title">
@@ -50,6 +56,7 @@ export function ProductReviews({tenant,bid,product,enabled}:{tenant:string;bid:s
      </li>
     ))}
    </ul>
+   {cta?<div className={styles.footer}>{cta}<span>{t.ctaHint}</span></div>:null}
   </section>
  );
 }

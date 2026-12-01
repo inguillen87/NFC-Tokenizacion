@@ -17,3 +17,9 @@
 .brand { margin: 0.55rem 0 0; padding-left: 0.6rem; border-left: 2px solid var(--passport-accent, #0d9488); font-size: 0.8rem; opacity: 0.9; }
 @keyframes reviewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .review { animation: none; } }
+
+.invite { display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; }
+.footer { margin-top: 0.85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.72rem; opacity: 0.9; }
+.cta { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; border-radius: 999px; padding: 0.55rem 0.95rem; font-weight: 800; font-size: 0.85rem; text-decoration: none; color: #fff; background: var(--passport-accent, #0d9488); box-shadow: 0 6px 18px color-mix(in srgb, var(--passport-accent, #0d9488) 30%, transparent); transition: transform 0.15s ease; }
+.cta:hover { transform: translateY(-1px); }
+.cta:focus-visible { outline: 3px solid color-mix(in srgb, var(--passport-accent, #0d9488) 45%, transparent); outline-offset: 2px; }
