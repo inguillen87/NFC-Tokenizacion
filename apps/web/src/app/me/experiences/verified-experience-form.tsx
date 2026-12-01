@@ -223,7 +223,7 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
     setState("success");
     setCreatedTrust(item.trust_score_status === "computed" && typeof item.trust_score === "number" && Number.isFinite(item.trust_score) ? item.trust_score : null);
     setMessage(item.moderation_status === "approved"
-      ? "¡Listo! Como sos dueño verificado de esta unidad, tu opinión ya está publicada en el pasaporte del producto."
+      ? "¡Listo! Como esta unidad está registrada a tu nombre, tu opinión ya está publicada en el pasaporte del producto."
       : "Listo. Tu opinión quedó guardada y la marca la revisa antes de publicarla.");
     setTitle("");
     setBody("");
