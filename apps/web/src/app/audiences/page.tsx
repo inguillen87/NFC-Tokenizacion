@@ -194,7 +194,7 @@ export default async function AudiencesPage() {
       />
 
       <Card className="p-6">
-        <h3 className="text-lg font-semibold text-white">{copy.intentTitle}</h3>
+        <h2 className="text-lg font-semibold text-white">{copy.intentTitle}</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {copy.intentCards.map((card) => {
             const content = (
@@ -269,10 +269,10 @@ export default async function AudiencesPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Card className="p-6">
-          <h3 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
             <Rocket className="h-5 w-5 text-emerald-300" />
             {copy.investorTitle}
-          </h3>
+          </h2>
           <ul className="mt-4 v3-space-y-2 text-sm text-emerald-200">
             {copy.investorBullets.map((item) => <li key={item}>• {item}</li>)}
           </ul>
@@ -280,10 +280,10 @@ export default async function AudiencesPage() {
         </Card>
 
         <Card className="p-6">
-          <h3 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-white">
             <ShieldCheck className="h-5 w-5 text-cyan-300" />
             {copy.buyerFlowTitle}
-          </h3>
+          </h2>
           <div className="mt-4 grid gap-3">
             {copy.buyerFlow.map((item) => (
               <div key={item} className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-200">

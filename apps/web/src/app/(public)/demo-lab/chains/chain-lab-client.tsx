@@ -265,7 +265,7 @@ function EvidenceCard({ chain }: { chain: LabChain }) {
                 <code title={item.value}>{item.displayValue}</code>
               </div>
               {item.href ? (
-                <a href={item.href} target="_blank" rel="noreferrer" aria-label={`Abrir ${item.label} en explorer`}>
+                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${item.label} en explorer`}>
                   Abrir <ExternalLink aria-hidden="true" />
                 </a>
               ) : null}
@@ -294,8 +294,8 @@ function EvidenceCard({ chain }: { chain: LabChain }) {
                 </div>
                 <p>{sample.claim}</p>
                 <div className={styles.sampleActions}>
-                  {sample.anchorExplorerUrl ? <a href={sample.anchorExplorerUrl} target="_blank" rel="noreferrer">Anchor <ExternalLink aria-hidden="true" /></a> : <span>Anchor no disponible</span>}
-                  {sample.receiptExplorerUrl ? <a href={sample.receiptExplorerUrl} target="_blank" rel="noreferrer">Recibo <ExternalLink aria-hidden="true" /></a> : <span>Recibo no disponible</span>}
+                  {sample.anchorExplorerUrl ? <a href={sample.anchorExplorerUrl} target="_blank" rel="noopener noreferrer">Anchor <ExternalLink aria-hidden="true" /></a> : <span>Anchor no disponible</span>}
+                  {sample.receiptExplorerUrl ? <a href={sample.receiptExplorerUrl} target="_blank" rel="noopener noreferrer">Recibo <ExternalLink aria-hidden="true" /></a> : <span>Recibo no disponible</span>}
                 </div>
               </article>
             ))}
@@ -500,7 +500,7 @@ export function ChainLabClient({ model, initialGoal }: ChainLabClientProps) {
                       <ArrowRight aria-hidden="true" />
                     </Link>
                     {chain.actions.secondary ? (
-                      <a href={chain.actions.secondary.href} target="_blank" rel="noreferrer" className={styles.secondaryAction}>
+                      <a href={chain.actions.secondary.href} target="_blank" rel="noopener noreferrer" className={styles.secondaryAction}>
                         {chain.actions.secondary.label}
                         <ExternalLink aria-hidden="true" />
                       </a>

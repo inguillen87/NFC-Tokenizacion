@@ -1727,7 +1727,7 @@ const heroRealAssets: Record<Vertical, {
     sourceUrl: "#",
   },
   wine: {
-    imageUrl: "/sdk/verticals/wine-spirits-424-tt.png",
+    imageUrl: "/sdk/verticals/wine-spirits-424-tt.webp",
     imageLightUrl: "/sdk/verticals/light/premium-wine-light.webp",
     alt: "Botella premium de Vinos & Spirits con tag NFC nexID.",
     bank: "nexID",
@@ -1735,7 +1735,7 @@ const heroRealAssets: Record<Vertical, {
     sourceUrl: "#",
   },
   bottle: {
-    imageUrl: "/sdk/verticals/beverages-bottle-nfc-qr.png",
+    imageUrl: "/sdk/verticals/beverages-bottle-nfc-qr.webp",
     imageLightUrl: "/sdk/verticals/light/premium-bottle-light-enterprise.webp",
     alt: "Envase retornable premium con identidad GS1/QR y NFC opcional nexID.",
     bank: "nexID",
@@ -1751,7 +1751,7 @@ const heroRealAssets: Record<Vertical, {
     sourceUrl: "#",
   },
   sneaker: {
-    imageUrl: "/sdk/verticals/sneaker-nfc-qr-tamper.png",
+    imageUrl: "/sdk/verticals/sneaker-nfc-qr-tamper.webp",
     imageLightUrl: "/sdk/verticals/light/premium-sneaker-light-enterprise.webp",
     alt: "Zapatillas premium de colección con chip NFC nexID.",
     bank: "nexID",

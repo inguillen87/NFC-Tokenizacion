@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Solicitud de eliminación de datos | NexID",
   description: "Cómo solicitar la eliminación de datos o la baja de una cuenta NexID, sin necesidad de iniciar sesión. Contacto, alcance y verificación de identidad.",
   alternates: { canonical: "https://nexid.lat/data-deletion" },
-  openGraph: { title: "Eliminar mis datos | NexID", description: "Instrucciones públicas para solicitar la revisión y eliminación de tus datos.", url: "https://nexid.lat/data-deletion", type: "website", locale: "es_AR" },
+  openGraph: { title: "Eliminar mis datos | NexID", description: "Instrucciones públicas para solicitar la revisión y eliminación de tus datos.", url: "https://nexid.lat/data-deletion", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
 };
 
 export default function DataDeletionPage() {

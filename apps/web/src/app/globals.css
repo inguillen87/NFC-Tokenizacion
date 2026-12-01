@@ -54919,7 +54919,7 @@ html[data-theme="light"] .site-footer .site-footer-whatsapp-link {
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.7rem;
+  gap: 0.25rem;
 }
 
 .site-footer-columns h2 {
@@ -54932,6 +54932,9 @@ html[data-theme="light"] .site-footer .site-footer-whatsapp-link {
 }
 
 .site-footer-columns a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
   color: #aebdd0;
   font-size: 0.83rem;
   font-weight: 620;

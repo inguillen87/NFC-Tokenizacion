@@ -699,7 +699,7 @@ export function CommercialContactModal({ initialLocale = "es-AR" }: { initialLoc
             <a
               href={schedulingUrls.meeting}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="contact-modal-calendar rounded-lg border border-emerald-300/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/20"
             >
               {t.meeting}

@@ -234,7 +234,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: copy.metaTitle,
     description: copy.metaDescription,
     alternates: { canonical: "/compare" },
-    openGraph: { title: copy.metaTitle, description: copy.metaDescription, url: "/compare" },
+    openGraph: { title: copy.metaTitle, description: copy.metaDescription, url: "/compare" , images: [{ url: "/opengraph-image?surface=compare&campaign=default", width: 1200, height: 630 }] },
   };
 }
 

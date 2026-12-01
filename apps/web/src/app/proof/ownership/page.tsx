@@ -163,7 +163,7 @@ function ExternalButton({ href, children, tone = "cyan" }: { href?: string | nul
     neutral: "border-slate-300 bg-white/70 text-slate-800 hover:bg-white dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-100",
   };
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-xs font-black uppercase ${tones[tone]}`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-xs font-black uppercase ${tones[tone]}`}>
       {children} <ExternalLink className="h-4 w-4" aria-hidden="true" />
     </a>
   );
@@ -232,7 +232,7 @@ export default async function PolygonOwnershipPage() {
           </div>
 
           <div className={`${styles.mediaFrame} relative min-h-[360px] overflow-hidden rounded-lg border`}>
-            <img src="/demo/wine-secure/real-malbec-bottle-pexels.jpg" alt="Producto premium usado en el piloto de ownership" className="absolute inset-0 h-full w-full object-cover" />
+            <img src="/demo/wine-secure/real-malbec-bottle-pexels.jpg" alt="Producto premium usado en el piloto de ownership" width={1024} height={1024} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className={`${styles.mediaOverlay} absolute inset-x-0 bottom-0 p-5 backdrop-blur-md`}>
               <div className="flex items-end justify-between gap-4">
                 <div>

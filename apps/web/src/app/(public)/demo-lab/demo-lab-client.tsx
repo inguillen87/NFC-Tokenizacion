@@ -539,7 +539,7 @@ function verticalTo3DIndustry(vertical: Vertical): string {
 }
 
 const demoLabRealAssets: Record<Vertical, { imageUrl: string; imageLightUrl: string; credit: string }> = {
-  wine: { imageUrl: "/sdk/verticals/wine-spirits-424-tt.png", imageLightUrl: "/sdk/verticals/light/premium-wine-light.webp", credit: "nexID generated asset" },
+  wine: { imageUrl: "/sdk/verticals/wine-spirits-424-tt.webp", imageLightUrl: "/sdk/verticals/light/premium-wine-light.webp", credit: "nexID generated asset" },
   seeds: { imageUrl: "/sdk/verticals/agro-nfc-qr-traceability.webp", imageLightUrl: "/sdk/verticals/light/premium-agro-light.webp", credit: "nexID generated asset" },
   pharma: { imageUrl: "/sdk/pharma-authentication-pack.webp", imageLightUrl: "/sdk/verticals/light/premium-pharma-agro-light-enterprise.webp", credit: "nexID generated asset" },
   creamJar: { imageUrl: "/sdk/verticals/cosmetics-nfc-qr-tamper.webp", imageLightUrl: "/sdk/verticals/light/premium-beauty-light.webp", credit: "nexID generated asset" },
@@ -547,9 +547,9 @@ const demoLabRealAssets: Record<Vertical, { imageUrl: string; imageLightUrl: str
   creamTube: { imageUrl: "/sdk/verticals/cosmetics-nfc-qr-tamper.webp", imageLightUrl: "/sdk/verticals/light/premium-beauty-light.webp", credit: "nexID generated asset" },
   bracelet: { imageUrl: "/sdk/verticals/events-nfc-qr-access.webp", imageLightUrl: "/sdk/verticals/light/premium-events-light-enterprise.webp", credit: "nexID generated asset" },
   ticket: { imageUrl: "/sdk/verticals/events-nfc-qr-access.webp", imageLightUrl: "/sdk/verticals/light/premium-events-light-enterprise.webp", credit: "nexID generated asset" },
-  sneaker: { imageUrl: "/sdk/verticals/sneaker-nfc-qr-tamper.png", imageLightUrl: "/sdk/verticals/light/premium-sneaker-light-enterprise.webp", credit: "nexID generated asset" },
+  sneaker: { imageUrl: "/sdk/verticals/sneaker-nfc-qr-tamper.webp", imageLightUrl: "/sdk/verticals/light/premium-sneaker-light-enterprise.webp", credit: "nexID generated asset" },
   luxury: { imageUrl: "/sdk/verticals/luxury-nfc-qr-tamper.webp", imageLightUrl: "/sdk/verticals/light/premium-beauty-light.webp", credit: "nexID generated asset" },
-  bottle: { imageUrl: "/sdk/verticals/beverages-bottle-nfc-qr.png", imageLightUrl: "/sdk/verticals/light/premium-bottle-light-enterprise.webp", credit: "nexID generated asset" },
+  bottle: { imageUrl: "/sdk/verticals/beverages-bottle-nfc-qr.webp", imageLightUrl: "/sdk/verticals/light/premium-bottle-light-enterprise.webp", credit: "nexID generated asset" },
   logistics: { imageUrl: "/sdk/verticals/logistics-uhf-nfc-qr.webp", imageLightUrl: "/sdk/verticals/light/premium-logistics-light-enterprise.webp", credit: "nexID generated asset" },
   electronics: { imageUrl: "/sdk/verticals/electronics-warranty-nfc-qr.webp", imageLightUrl: "/sdk/verticals/light/premium-electronics-light-enterprise.webp", credit: "nexID generated asset" },
   textile: { imageUrl: "/sdk/verticals/textile-dpp-nfc-qr.webp", imageLightUrl: "/sdk/verticals/light/premium-textile-light-enterprise.webp", credit: "nexID generated asset" },
@@ -2458,7 +2458,7 @@ function DemoSimulationReceiptCard({
                 ? isEn ? "Write reported; proof pending" : isBr ? "Escrita reportada; prova pendente" : "Escritura reportada; prueba pendiente"
                 : isEn ? "No chain write" : isBr ? "Sem escrita on-chain" : "Sin escritura on-chain"}
           </dd>
-          {hasVerifiedEvidence && receipt.evidenceUrl ? <dd className="mt-1"><a className="text-[10px] font-bold underline" href={receipt.evidenceUrl} target="_blank" rel="noreferrer">Explorer</a></dd> : null}
+          {hasVerifiedEvidence && receipt.evidenceUrl ? <dd className="mt-1"><a className="text-[10px] font-bold underline" href={receipt.evidenceUrl} target="_blank" rel="noopener noreferrer">Explorer</a></dd> : null}
         </div>
         <div className="col-span-2 min-w-0 text-slate-400 sm:col-span-3">
           <dd className="flex flex-wrap gap-x-3 gap-y-1">

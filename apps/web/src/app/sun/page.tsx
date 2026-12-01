@@ -2591,7 +2591,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                     <a 
                       href={tokenExplorerHref} 
                       target="_blank" 
-                      rel="noreferrer" 
+                      rel="noopener noreferrer" 
                       className="text-cyan-400 font-mono underline hover:text-cyan-300"
                     >
                       {tokenTx.substring(0, 12)}...

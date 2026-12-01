@@ -243,7 +243,7 @@ export default async function ResellersPage() {
           <Link href="/?assistant=open" className="inline-flex items-center gap-2 rounded-lg border border-cyan-300/35 bg-cyan-500/15 px-4 py-2 text-sm text-cyan-100 transition-transform duration-200 hover:-translate-y-0.5">{t.assistant}<ArrowRight className="h-4 w-4" /></Link>
           <Link href="/?contact=demo#contact-modal" className="inline-flex items-center gap-2 rounded-lg border border-emerald-300/35 bg-emerald-500/15 px-4 py-2 text-sm text-emerald-100 transition-transform duration-200 hover:-translate-y-0.5">{t.schedule}<ArrowRight className="h-4 w-4" /></Link>
           <Link href="/?contact=sales#contact-modal" className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-100 transition-transform duration-200 hover:-translate-y-0.5">{t.sales}</Link>
-          <a href="https://wa.me/5492613168608?text=Hola%20quiero%20programa%20reseller%20nexID" target="_blank" rel="noreferrer" className="rounded-lg border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-sm text-violet-100 transition-transform duration-200 hover:-translate-y-0.5">{t.whats}</a>
+          <a href="https://wa.me/5492613168608?text=Hola%20quiero%20programa%20reseller%20nexID" target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-sm text-violet-100 transition-transform duration-200 hover:-translate-y-0.5">{t.whats}</a>
         </div>
       </Card>
       </main>

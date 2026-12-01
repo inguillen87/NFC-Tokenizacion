@@ -99,7 +99,7 @@ const copyByLocale: Record<AppLocale, AboutCopy> = {
     rolesEyebrow: "Información según el rol",
     rolesTitle: "Una misma identidad. La vista adecuada para cada actor.",
     rolesIntro:
-      "No todos necesitan —ni deben— ver lo mismo. nexID aplica permisos y contexto sin duplicar el pasaporte.",
+      "No todos necesitan ni deben ver lo mismo. nexID aplica permisos y contexto sin duplicar el pasaporte.",
     roles: [
       { title: "Persona que usa o compra", question: "¿Qué es, cómo lo uso y qué hago al final de su vida útil?", body: "Consulta únicamente la información publicada y los servicios disponibles para ese producto, sin exponer datos internos de operación." },
       { title: "Marca y operación", question: "¿Qué dato falta, quién lo mantiene y qué versión está vigente?", body: "Administra modelos, lotes, unidades, responsables, documentos y permisos desde una fuente gobernada." },
@@ -167,7 +167,7 @@ const copyByLocale: Record<AppLocale, AboutCopy> = {
     rolesEyebrow: "Informação conforme o papel",
     rolesTitle: "Uma mesma identidade. A visão certa para cada ator.",
     rolesIntro:
-      "Nem todos precisam —ou devem— ver a mesma coisa. A nexID aplica permissões e contexto sem duplicar o passaporte.",
+      "Nem todos precisam nem devem ver a mesma coisa. A nexID aplica permissões e contexto sem duplicar o passaporte.",
     roles: [
       { title: "Pessoa que usa ou compra", question: "O que é, como uso e o que faço no fim da vida útil?", body: "Consulta somente as informações publicadas e os serviços disponíveis para esse produto, sem expor dados internos da operação." },
       { title: "Marca e operação", question: "Qual dado falta, quem o mantém e qual versão está vigente?", body: "Administra modelos, lotes, unidades, responsáveis, documentos e permissões a partir de uma fonte governada." },
@@ -235,7 +235,7 @@ const copyByLocale: Record<AppLocale, AboutCopy> = {
     rolesEyebrow: "Information by role",
     rolesTitle: "One identity. The right view for each actor.",
     rolesIntro:
-      "Not everyone needs —or should— see the same information. nexID applies permissions and context without duplicating the passport.",
+      "Not everyone needs, or should, see the same information. nexID applies permissions and context without duplicating the passport.",
     roles: [
       { title: "Person using or buying", question: "What is it, how do I use it and what happens at end of life?", body: "They see only published information and services available for that product, without exposure to internal operating data." },
       { title: "Brand and operations", question: "What data is missing, who maintains it and which version is current?", body: "They manage models, batches, units, owners, documents and permissions from a governed source." },

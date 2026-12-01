@@ -94,7 +94,7 @@ export function MobileNavSheet({
 
   const navLinkClass = "mobile-nav-link flex min-h-11 items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-300/30 hover:bg-cyan-500/10";
   const renderNavItem = (item: NavItem) => item.external ? (
-    <a key={item.href + item.label} href={item.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className={navLinkClass}>
+    <a key={item.href + item.label} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={navLinkClass}>
       {item.label}
     </a>
   ) : (
@@ -168,7 +168,7 @@ export function MobileNavSheet({
               <MessageCircle className="h-4 w-4" />
               Hablar con ventas
             </Link>
-            <a href={meetingHref} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="mobile-nav-action-link flex min-h-11 items-center gap-2 rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 text-sm font-semibold text-violet-100">
+            <a href={meetingHref} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="mobile-nav-action-link flex min-h-11 items-center gap-2 rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 text-sm font-semibold text-violet-100">
               <CalendarDays className="h-4 w-4" />
               {meetingLabel}
             </a>

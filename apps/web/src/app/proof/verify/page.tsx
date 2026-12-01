@@ -775,7 +775,7 @@ function decodeProofInputLocally(input: string): DecodeResponse {
 function explorerLink(url: string | null | undefined, label: string) {
   if (!url) return null;
   return (
-    <a href={url} className="proof-explorer-link inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.1em]" target="_blank" rel="noreferrer">
+    <a href={url} className="proof-explorer-link inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.1em]" target="_blank" rel="noopener noreferrer">
       {label} <ArrowRight className="h-3.5 w-3.5" />
     </a>
   );
@@ -1844,7 +1844,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             <a
               href={ENTERPRISE_PROOF_CONSOLE_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="proof-top-cta proof-top-cta--enterprise inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.12em] shadow-xs transition"
             >
               Consola privada <ExternalLink className="h-4 w-4" />
@@ -2123,7 +2123,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                   Abrir certificado legible <ArrowRight className="h-4 w-4" />
                 </Link>
                 {demoCatalog.testnet?.polygon?.metadata_url ? (
-                  <a href={demoCatalog.testnet.polygon.metadata_url} target="_blank" rel="noreferrer" className="proof-nav-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 text-xs font-black uppercase tracking-[0.1em]">
+                  <a href={demoCatalog.testnet.polygon.metadata_url} target="_blank" rel="noopener noreferrer" className="proof-nav-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 text-xs font-black uppercase tracking-[0.1em]">
                     Ver metadata HTTPS <ExternalLink className="h-4 w-4" />
                   </a>
                 ) : null}
@@ -2247,7 +2247,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 </Link>
               ) : null}
               {receiptExplorerUrl ? (
-                <a data-proof-explorer="receipt" href={receiptExplorerUrl} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                <a data-proof-explorer="receipt" href={receiptExplorerUrl} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                   Abrir receipt tx con Raw input <ArrowRight className="h-4 w-4" />
                 </a>
               ) : (
@@ -2256,7 +2256,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 </Link>
               )}
               {separateAnchorExplorerUrl ? (
-                <a data-proof-explorer="anchor" href={separateAnchorExplorerUrl} className="proof-explorer-link inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                <a data-proof-explorer="anchor" href={separateAnchorExplorerUrl} className="proof-explorer-link inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                   Abrir anchor tx (Merkle root) <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
@@ -2392,7 +2392,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                       <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-emerald-800">Transaccion memo</p>
                       <p className="mt-2 break-all font-mono text-[0.72rem] font-bold text-slate-900">{shortHash(guidedDemo.public_receipt.tx_hash)}</p>
                       {guidedDemo.public_receipt.explorer_url ? (
-                        <a href={guidedDemo.public_receipt.explorer_url} className="proof-receipt-action-link mt-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                        <a href={guidedDemo.public_receipt.explorer_url} className="proof-receipt-action-link mt-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                           Abrir tx con memo en IOTA Explorer <ArrowRight className="h-4 w-4" />
                         </a>
                       ) : null}
@@ -2471,7 +2471,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </details>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {receiptExplorerUrl ? (
-                <a data-proof-explorer="receipt" href={receiptExplorerUrl} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                <a data-proof-explorer="receipt" href={receiptExplorerUrl} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                   Abrir receipt tx donde esta el memo <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
@@ -2481,7 +2481,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 </Link>
               ) : null}
               {separateAnchorExplorerUrl ? (
-                <a data-proof-explorer="anchor" href={separateAnchorExplorerUrl} className="proof-explorer-link inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                <a data-proof-explorer="anchor" href={separateAnchorExplorerUrl} className="proof-explorer-link inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                   Abrir anchor tx sin memo <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
@@ -2534,7 +2534,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                     </div>
                   </div>
                   {match.explorer_url ? (
-                    <a data-proof-explorer="anchor" href={match.explorer_url} className="proof-explorer-link mt-4 inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.1em]" target="_blank" rel="noreferrer">
+                    <a data-proof-explorer="anchor" href={match.explorer_url} className="proof-explorer-link mt-4 inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.1em]" target="_blank" rel="noopener noreferrer">
                       Abrir anchor tx (Merkle root) <ArrowRight className="h-4 w-4" />
                     </a>
                   ) : null}
@@ -2711,19 +2711,19 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 ) : null}
 
                 {decoderReceiptVerified && decodedProof?.publication_explorer_url ? (
-                  <a href={decodedProof.publication_explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                  <a href={decodedProof.publication_explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                     Abrir tx verificada del recibo <ArrowRight className="h-4 w-4" />
                   </a>
                 ) : null}
 
                 {!decoderReceiptVerified && decodedProof?.publication_explorer_url ? (
-                  <a href={decodedProof.publication_explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                  <a href={decodedProof.publication_explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                     Inspeccionar tx configurada <ArrowRight className="h-4 w-4" />
                   </a>
                 ) : null}
 
                 {guidedDemo?.public_receipt.explorer_url ? (
-                  <a href={guidedDemo.public_receipt.explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noreferrer">
+                  <a href={guidedDemo.public_receipt.explorer_url} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
                     {guidedDemo.network_verification?.receipt?.verified === true ? "Abrir tx con memo real, RPC confirmado" : "Inspeccionar memo configurado"} <ArrowRight className="h-4 w-4" />
                   </a>
                 ) : null}

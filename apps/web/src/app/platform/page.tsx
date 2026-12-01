@@ -8,6 +8,13 @@ import { LandingMotion } from "../../components/landing-motion";
 import { PublicSiteHeader } from "../../components/public-site-header";
 import { SecurityExplainer } from "../../components/security-explainer";
 import { getWebI18n } from "../../lib/locale";
+import styles from "./platform.module.css";
+
+const introByLocale = {
+  "es-AR": { eyebrow: "Plataforma nexID", title: "Del producto físico a un pasaporte digital que se puede verificar", lead: "Cada unidad lleva una etiqueta NFC segura. Al acercar el celular, la plataforma valida la lectura, muestra el pasaporte del producto y le da a la marca datos reales de origen, canal y comunidad." },
+  "pt-BR": { eyebrow: "Plataforma nexID", title: "Do produto físico a um passaporte digital verificável", lead: "Cada unidade leva uma etiqueta NFC segura. Ao aproximar o celular, a plataforma valida a leitura, mostra o passaporte do produto e entrega à marca dados reais de origem, canal e comunidade." },
+  en: { eyebrow: "nexID platform", title: "From a physical product to a digital passport anyone can verify", lead: "Every unit carries a secure NFC tag. A phone tap is validated, the product passport opens, and the brand gets real data on origin, channel and community." },
+} as const;
 
 const metadataByLocale = {
   "es-AR": {
@@ -31,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: copy.title,
     description: copy.description,
     alternates: { canonical: "/platform" },
-    openGraph: { title: copy.title, description: copy.description, url: "/platform" },
+    openGraph: { title: copy.title, description: copy.description, url: "/platform" , images: [{ url: "/opengraph-image?surface=platform&campaign=default", width: 1200, height: 630 }] },
   };
 }
 
@@ -45,6 +52,11 @@ export default async function PlatformPage() {
       <PublicSiteHeader />
       <main id="main-content" tabIndex={-1} data-nav-inert className={`landing-root ${homeStyles.landing}`}>
         <LandingMotion />
+        <header className={styles.intro} data-testid="platform-intro">
+          <p className={styles.eyebrow}>{introByLocale[locale].eyebrow}</p>
+          <h1 className={styles.title}>{introByLocale[locale].title}</h1>
+          <p className={styles.lead}>{introByLocale[locale].lead}</p>
+        </header>
         <ConnectedProductIndustryProvider>
           <SimpleTrustFlowSection locale={locale} />
           <ReadingOutcomesSection locale={locale} />

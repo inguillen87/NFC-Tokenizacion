@@ -181,7 +181,7 @@ export default async function StackPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Card className="min-w-0 p-6">
-          <h3 className="text-lg font-semibold text-white">{copy.compareTitle}</h3>
+          <h2 className="text-lg font-semibold text-white">{copy.compareTitle}</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
@@ -207,7 +207,7 @@ export default async function StackPage() {
         </Card>
 
         <Card className="min-w-0 p-6">
-          <h3 className="text-lg font-semibold text-white">{copy.explainTitle}</h3>
+          <h2 className="text-lg font-semibold text-white">{copy.explainTitle}</h2>
           <div className="mt-4 grid gap-3">
             {copy.explainBullets.map((item) => (
               <div key={item} className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-50">

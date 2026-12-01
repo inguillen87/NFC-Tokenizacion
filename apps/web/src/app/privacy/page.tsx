@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Privacidad | NexID",
   description: "Qué datos utiliza NexID para el pasaporte de producto, el acceso a tu cuenta y los servicios de las marcas. Ubicación opcional y solicitudes sobre tus datos.",
   alternates: { canonical: "https://nexid.lat/privacy" },
-  openGraph: { title: "Privacidad | NexID", description: "Conocé cómo se utilizan tus datos y cómo contactar a NexID.", url: "https://nexid.lat/privacy", type: "website", locale: "es_AR" },
+  openGraph: { title: "Privacidad | NexID", description: "Conocé cómo se utilizan tus datos y cómo contactar a NexID.", url: "https://nexid.lat/privacy", type: "website", locale: "es_AR" , images: [{ url: "/opengraph-image?surface=privacy&campaign=default", width: 1200, height: 630 }] },
 };
 
 export default function PrivacyPage() {

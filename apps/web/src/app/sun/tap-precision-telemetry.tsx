@@ -381,7 +381,7 @@ export function TapPrecisionTelemetry({
           </p>
         </details>
         {mapHref ? (
-          <a href={mapHref} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-200/15 bg-emerald-400/10 px-3 text-xs font-black text-emerald-50 transition hover:bg-emerald-400/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-200">
+          <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-200/15 bg-emerald-400/10 px-3 text-xs font-black text-emerald-50 transition hover:bg-emerald-400/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-200">
             <MapPinned className="h-4 w-4" aria-hidden="true" />
             Abrir zona aproximada en OpenStreetMap (sitio externo)
           </a>

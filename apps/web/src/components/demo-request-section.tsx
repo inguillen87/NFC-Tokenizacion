@@ -182,7 +182,7 @@ export function DemoRequestSection({ locale }: { locale: AppLocale }) {
 
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={submit} disabled={status === "loading"}>{status === "loading" ? t.loading : t.submit}</Button>
-              <a href={schedulingUrls.meeting} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/20">
+              <a href={schedulingUrls.meeting} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/20">
                 {t.meeting}
               </a>
               <p className="text-xs text-slate-400">{t.meetingHint}</p>

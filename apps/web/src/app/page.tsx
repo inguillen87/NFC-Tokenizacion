@@ -175,9 +175,9 @@ export default async function HomePage() {
             <section>
               <h2>{footerCopy.contact}</h2>
               <a href="mailto:info@nexid.lat">info@nexid.lat</a>
-              <a href="https://api.whatsapp.com/send?phone=5492613168608" target="_blank" rel="noreferrer">WhatsApp Argentina</a>
-              <a href="https://api.whatsapp.com/send?phone=56988689095" target="_blank" rel="noreferrer">WhatsApp Chile</a>
-              <a href={meetingHref} target="_blank" rel="noreferrer" className="site-footer-demo-link">{footerCopy.schedule}</a>
+              <a href="https://api.whatsapp.com/send?phone=5492613168608" target="_blank" rel="noopener noreferrer">WhatsApp Argentina</a>
+              <a href="https://api.whatsapp.com/send?phone=56988689095" target="_blank" rel="noopener noreferrer">WhatsApp Chile</a>
+              <a href={meetingHref} target="_blank" rel="noopener noreferrer" className="site-footer-demo-link">{footerCopy.schedule}</a>
             </section>
           </nav>
         </div>
@@ -190,10 +190,10 @@ export default async function HomePage() {
                 <p>{footerCopy.inmovarBody}</p>
               </div>
               <nav aria-label="Inmovar Latam">
-                <a href="https://www.inmov.ar/" target="_blank" rel="noreferrer"><Globe2 aria-hidden="true" />{footerCopy.website}</a>
-                <a href="https://www.instagram.com/inmov.ar/" target="_blank" rel="noreferrer"><Instagram aria-hidden="true" />Instagram</a>
-                <a href="https://www.linkedin.com/company/inmovar/" target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" />LinkedIn</a>
-                <a href="https://www.facebook.com/inmovar.oficial/" target="_blank" rel="noreferrer"><Facebook aria-hidden="true" />Facebook</a>
+                <a href="https://www.inmov.ar/" target="_blank" rel="noopener noreferrer"><Globe2 aria-hidden="true" />{footerCopy.website}</a>
+                <a href="https://www.instagram.com/inmov.ar/" target="_blank" rel="noopener noreferrer"><Instagram aria-hidden="true" />Instagram</a>
+                <a href="https://www.linkedin.com/company/inmovar/" target="_blank" rel="noopener noreferrer"><Linkedin aria-hidden="true" />LinkedIn</a>
+                <a href="https://www.facebook.com/inmovar.oficial/" target="_blank" rel="noopener noreferrer"><Facebook aria-hidden="true" />Facebook</a>
               </nav>
             </article>
             <article className="site-footer-about-card">

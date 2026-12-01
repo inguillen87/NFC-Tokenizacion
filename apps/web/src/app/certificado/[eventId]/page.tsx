@@ -318,7 +318,7 @@ export default async function PublicCertificatePage({
                 </span>
               )}
               {actionEligible && token.explorerUrl ? (
-                <a href={token.explorerUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-violet-300/30 bg-violet-500/15 px-4 text-sm font-black text-violet-100 transition hover:bg-violet-500/25">
+                <a href={token.explorerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-violet-300/30 bg-violet-500/15 px-4 text-sm font-black text-violet-100 transition hover:bg-violet-500/25">
                   Polygonscan <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               ) : (

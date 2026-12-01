@@ -42,7 +42,7 @@ const COPY = {
   en: {
     eyebrow: "Enterprise scope configurator",
     title: "Turn an operating requirement into a reviewable rollout brief.",
-    body: "Configure media, security, packaging and integrations together. The result is a budgetary range for discovery—not a public tag tariff, invoice or supplier commitment.",
+    body: "Configure media, security, packaging and integrations together. The result is a budgetary range for discovery, not a public tag tariff, invoice or supplier commitment.",
     formLabel: "Rollout requirements",
     fields: {
       vertical: "Vertical",
@@ -75,8 +75,8 @@ const COPY = {
     modules: "Recommended modules",
     proofTitle: "Chain policy",
     proofNone: "Keep routine NFC/QR validation and trace events off-chain. Add a public proof only when the business case needs it.",
-    proofIota: "IOTA is optional and event-driven: anchor grouped hashes at milestones or an agreed cadence—not on every tap.",
-    proofPolygon: "Polygon is optional and event-driven: use it for approved ownership, warranty or certificate actions—not on every tap.",
+    proofIota: "IOTA is optional and event-driven: anchor grouped hashes at milestones or an agreed cadence, not on every tap.",
+    proofPolygon: "Polygon is optional and event-driven: use it for approved ownership, warranty or certificate actions, not on every tap.",
     proofBoth: "IOTA anchors grouped integrity evidence; Polygon handles approved ownership or certificate actions. Neither network is called on every tap.",
     disclaimer: "USD planning bands only. Final pricing requires supplier quotes and technical discovery. Tax, freight, duties, financing, reader infrastructure, carrier certification, live-network fees and out-of-scope work are excluded unless the final proposal states otherwise.",
     cta: "Request a scoped quote",

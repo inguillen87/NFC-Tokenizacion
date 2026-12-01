@@ -237,7 +237,7 @@ export default async function PublicDemoPage() {
 
         <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold text-white">{copy.howTitle}</h3>
+            <h2 className="text-lg font-semibold text-white">{copy.howTitle}</h2>
             <div className="mt-4 grid gap-3">
               {copy.howSteps.map((step, index) => (
                 <div key={step} className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-50">
@@ -249,7 +249,7 @@ export default async function PublicDemoPage() {
           </Card>
 
           <Card className="p-6">
-            <h3 className="text-lg font-semibold text-white">{copy.proofTitle}</h3>
+            <h2 className="text-lg font-semibold text-white">{copy.proofTitle}</h2>
             <div className="mt-4 grid gap-3">
               {copy.proofBullets.map((item) => (
                 <div key={item} className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-200">
@@ -266,7 +266,7 @@ export default async function PublicDemoPage() {
         <DemoReadinessBoard locale={locale} />
 
         <Card className="p-6">
-          <h3 className="text-lg font-semibold text-white">{copy.nextTitle}</h3>
+          <h2 className="text-lg font-semibold text-white">{copy.nextTitle}</h2>
           <p className="mt-2 max-w-3xl text-sm text-slate-300">{copy.nextLead}</p>
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
             {copy.nextCards.map((card) => {

@@ -224,7 +224,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
                         <a
                           href={explorerHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--portal-accent)] transition hover:text-[var(--portal-text)]"
                         >
                           Ver registro digital <ExternalLink className="h-3 w-3" aria-hidden="true" />

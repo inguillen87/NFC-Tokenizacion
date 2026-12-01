@@ -567,10 +567,10 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
               <Link href="/docs" className={buttonClassName()}>
                 <Code2 className="mr-2 h-4 w-4" />Explorar documentacion
               </Link>
-              <a href={NEXID_SDK_OPENAPI_URL} target="_blank" rel="noreferrer" className={buttonClassName("secondary")}>
+              <a href={NEXID_SDK_OPENAPI_URL} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary")}>
                 <ExternalLink className="mr-2 h-4 w-4" />OpenAPI v1
               </a>
-              <a href={NEXID_SDK_ASYNCAPI_URL} target="_blank" rel="noreferrer" className={buttonClassName("secondary")}>
+              <a href={NEXID_SDK_ASYNCAPI_URL} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary")}>
                 <Webhook className="mr-2 h-4 w-4" />AsyncAPI webhooks v1
               </a>
               <Link href={demoLabHrefForVertical(activeVertical.demoVertical)} className={buttonClassName("secondary")}>

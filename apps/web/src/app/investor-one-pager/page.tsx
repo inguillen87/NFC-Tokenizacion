@@ -659,7 +659,7 @@ export default async function InvestorOnePagerPage() {
       <section className="investor-brief-hero" aria-labelledby="investor-brief-title">
         <img
           className="investor-brief-hero__image investor-brief-hero__image--dark"
-          src="/sdk/verticals/wine-spirits-424-tt.png"
+          src="/sdk/verticals/wine-spirits-424-tt.webp"
           alt="Botella premium con sello NFC nexID"
           width={1024}
           height={1024}

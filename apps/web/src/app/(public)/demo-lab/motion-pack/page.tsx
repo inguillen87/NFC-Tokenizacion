@@ -421,7 +421,7 @@ export default async function MotionPackPage() {
         </div>
         <div className="nexid-motion-benchmark-grid">
           {copy.benchmark.map((item) => (
-            <a key={item.source} href={item.href} target="_blank" rel="noreferrer" className="nexid-motion-benchmark-card">
+            <a key={item.source} href={item.href} target="_blank" rel="noopener noreferrer" className="nexid-motion-benchmark-card">
               <small>{item.source}</small>
               <strong>{item.move}</strong>
               <span>{item.upgrade}</span>

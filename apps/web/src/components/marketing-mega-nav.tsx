@@ -310,7 +310,7 @@ function MenuLink({ item, currentPath, featured = false, onNavigate }: { item: N
   );
 
   if (item.external) {
-    return <a href={item.href} target="_blank" rel="noreferrer" className={className} data-menu-link onClick={onNavigate}>{content}</a>;
+    return <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} data-menu-link onClick={onNavigate}>{content}</a>;
   }
 
   return (

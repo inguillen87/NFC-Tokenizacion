@@ -78,9 +78,9 @@ test("about page explains the DPP model by data and role with progressive disclo
 
   assert.match(page, /<details key=\{role\.title\} className=\{styles\.roleCard\} open=\{index === 0\}>/);
   assert.match(page, /<summary>/);
-  assert.match(page, /No todos necesitan —ni deben— ver lo mismo/);
-  assert.match(page, /Nem todos precisam —ou devem— ver a mesma coisa/);
-  assert.match(page, /Not everyone needs —or should— see the same information/);
+  assert.match(page, /No todos necesitan ni deben ver lo mismo/);
+  assert.match(page, /Nem todos precisam nem devem ver a mesma coisa/);
+  assert.match(page, /Not everyone needs, or should, see the same information/);
 });
 
 test("about page keeps claims bounded and the home only adds navigation access", async () => {

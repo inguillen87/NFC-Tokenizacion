@@ -3125,6 +3125,9 @@ export function InvestorSnapshotClient() {
                       {slides.map((_, idx) => (
                         <button
                           key={idx}
+                          type="button"
+                          aria-label={`Ir a la diapositiva ${idx + 1}`}
+                          aria-current={currentSlide === idx ? "step" : undefined}
                           onClick={() => {
                             setCurrentSlide(idx);
                             triggerNfcBeep();
