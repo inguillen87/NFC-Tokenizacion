@@ -250,3 +250,7 @@
 .header .accountLink { transition: transform 180ms ease, box-shadow 220ms ease, background-color 180ms ease; }
 .header .accountLink:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--header-accent) 16%, var(--header-control)); box-shadow: 0 10px 24px -14px var(--header-accent); }
 @media (prefers-reduced-motion: reduce) { .homeLink:hover, .header .accountLink:hover { transform: none; } }
+
+/* Skip link: invisible hasta recibir foco con teclado. */
+.skipLink { position: absolute; left: 0.75rem; top: 0.75rem; z-index: 100; padding: 0.6rem 0.9rem; border-radius: 0.6rem; background: #0f766e; color: #fff; font-weight: 800; text-decoration: none; transform: translateY(-200%); transition: transform 160ms ease; }
+.skipLink:focus-visible, .skipLink:focus { transform: none; outline: 3px solid #5eead4; outline-offset: 2px; }

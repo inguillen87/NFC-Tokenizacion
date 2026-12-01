@@ -315,8 +315,10 @@
   max-width: 38rem;
   margin: 0.7rem 0 0;
   font-size: clamp(1.45rem, 2.7vw, 2.25rem);
+  font-weight: 800;
   line-height: 1.08;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
 .rolesHeader > p {

@@ -42,7 +42,7 @@ export function SunDemoGallery() {
   const localized = (href: string) => `${href}&lang=${encodeURIComponent(locale)}`;
 
   return (
-    <main className={styles.gallery} data-testid="sun-demo-gallery">
+    <main id="sun-content" tabIndex={-1} className={styles.gallery} data-testid="sun-demo-gallery">
       <div className={styles.shell}>
         <SunPassportHeader isQrScan={false} livePillLabel="Muestra demo" pulseClass="bg-amber-400" />
         <section className={styles.intro} aria-labelledby="sun-demo-gallery-title">

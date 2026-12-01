@@ -153,7 +153,7 @@ test("SUN stacks product media and copy only in narrow containers", () => {
 test("SUN light mode moves dark passport surfaces and status accents to an accessible light palette", () => {
   const summary = firstViewportSummary();
 
-  assert.match(page, /<main className="sun-tap-experience /);
+  assert.match(page, /<main id="sun-content" tabIndex={-1} className="sun-tap-experience /);
   assert.match(summary, /sun-summary-panel/);
   assert.match(css, /html\.theme-light \.sun-tap-experience,[\s\S]*?linear-gradient\(180deg, #f8fcff/);
   assert.match(css, /html\.theme-light \.sun-tap-experience \.sun-summary-panel,[\s\S]*?rgba\(255, 255, 255, 0\.98\)/);

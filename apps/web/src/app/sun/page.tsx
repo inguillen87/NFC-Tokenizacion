@@ -1714,7 +1714,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     <SunLocaleProvider initialLocale={locale}>
     <SunLocationProvider key={`${bid}:${eventId}:${telemetryReadCounter}`}>
     <ProductNoticeProvider key={`${tenantSlug}:${bid}`} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}>
-    <main className="sun-tap-experience relative flex min-h-screen flex-col items-center overflow-x-clip bg-[#060813] px-4 pb-[calc(env(safe-area-inset-bottom)+8.5rem)] pt-4 font-sans text-slate-100 sm:pt-8">
+    <main id="sun-content" tabIndex={-1} className="sun-tap-experience relative flex min-h-screen flex-col items-center overflow-x-clip bg-[#060813] px-4 pb-[calc(env(safe-area-inset-bottom)+8.5rem)] pt-4 font-sans text-slate-100 sm:pt-8">
       <FreshHandoffUrlCleaner enabled={Boolean(isFreshHandoff && freshToken)} />
       <WineExperienceEvents
         enabled={isWineProduct

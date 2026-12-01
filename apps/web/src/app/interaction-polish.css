@@ -32,7 +32,7 @@ html.theme-light .nexid-pricing-roi__breakeven span, html[data-theme="light"] .n
 
 /* Un solo sistema de títulos: todos los h1 editoriales usan el mismo peso, interletrado y respiración
    que el hero de la portada (antes /pricing, /proof, /login y /sdk usaban black con tracking normal). */
-h1.brand-editorial-gradient {
+html body h1.brand-editorial-gradient {
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1.03;
@@ -48,3 +48,19 @@ h1.brand-editorial-gradient {
 .nexid-pricing-roi .nexid-pricing-roi__actions a.is-primary:hover {
   background: linear-gradient(135deg, #065e59 0%, #075553 52%, #0a4c62 100%);
 }
+
+/* Tarjetas de planes: mismo peso de título y mismo CTA teal que el resto del sitio (antes cian, mayúsculas y peso 950). */
+html body .nexid-pricing-card h2,
+html body .nexid-pricing-card > strong { font-weight: 800; letter-spacing: -0.02em; }
+html body .nexid-pricing-card > a {
+  color: #ffffff;
+  text-transform: none;
+  font-weight: 750;
+  letter-spacing: 0;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #076f69 0%, #08605f 52%, #0b5770 100%);
+  box-shadow: 0 10px 26px -14px rgb(8 127 120 / 0.75);
+  transition: transform 180ms ease, box-shadow 220ms ease;
+}
+html body .nexid-pricing-card > a:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgb(8 127 120 / 0.85); }
+@media (prefers-reduced-motion: reduce) { html body .nexid-pricing-card > a:hover { transform: none; } }

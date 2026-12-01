@@ -23,6 +23,8 @@ export function SunPassportHeader({
   const translatedLivePillLabel = text(livePillLabel);
 
   return (
+    <>
+    <a href="#sun-content" className={styles.skipLink}>{locale === "en" ? "Skip to content" : locale === "pt-BR" ? "Ir para o conteúdo" : "Ir al contenido"}</a>
     <header
       role="group"
       className={`sun-passport-header sun-topbar ${styles.header}`}
@@ -56,5 +58,6 @@ export function SunPassportHeader({
         </div>
       </div>
     </header>
+    </>
   );
 }

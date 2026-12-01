@@ -253,11 +253,11 @@ export function HelpBot({ locale = "es-AR", mode = "sales", className }: Props) 
           {t.hints[hintIndex]}
         </div>
       ) : null}
-      <button suppressHydrationWarning type="button" title={open ? t.close : t.open} aria-label={open ? t.close : t.open} className="helpbot-surface helpbot-trigger fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[90] inline-flex items-center justify-center gap-2 rounded-full border border-cyan-300/40 bg-slate-950/95 px-4 py-2 text-sm text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,.35)] sm:bottom-5 sm:right-5 lg:h-11 lg:w-11 lg:px-0" onClick={() => setOpen((v) => !v)}>
+      <button suppressHydrationWarning type="button" title={open ? t.close : t.open} aria-label={open ? t.close : t.open} className="helpbot-surface helpbot-trigger fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[90] inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full border border-cyan-300/40 bg-slate-950/95 p-0 text-sm text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,.35)] sm:bottom-5 sm:right-5" onClick={() => setOpen((v) => !v)}>
         <span className="relative inline-flex">
-          <BrandDot size={10} variant="ripple" theme="dark" />
+          <BrandDot size={14} variant="ripple" theme="dark" />
         </span>
-        <span className="lg:sr-only">{open ? t.close : t.open}</span>
+        <span className="sr-only">{open ? t.close : t.open}</span>
       </button>
 
       {open ? (
