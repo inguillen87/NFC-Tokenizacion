@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';import {gzipSync} from 'node:zlib';
 import {splitPublicStyles} from './public-style-split.mjs';
 import {traceRouteSources} from './route-style-trace.mjs';
 import {purgeRouteStyles} from './route-style-purge.mjs';
+// Rutas cuyo layout importa su hoja trazada en lugar de globals.css completo.
+export const ROUTE_STYLE_FOLDERS=Object.freeze(['platform','about','pricing','compare']);
 export async function sourceFiles(folder){const list=[];for(const item of await readdir(folder,{withFileTypes:true})){const path=join(folder,item.name);if(item.isDirectory())list.push(...await sourceFiles(path));else if(/\.(ts|tsx)$/.test(item.name))list.push(path);}return list;}
 function rebaseGeneratedTailwindDirectives(css){
  const tree=postcss.parse(css);
@@ -36,20 +38,29 @@ export async function preparePublicStyles(){
  for(const sourcePath of paths)sunTree.prepend(postcss.atRule({name:'source',params:JSON.stringify(relative(folder,sourcePath).replaceAll('\\','/'))}));
  await writeFile(join(folder,'sun-root.css'),'/* Generated from globals.css; do not edit. Full source remains on all non-SUN page routes. */\n'+sunTree.toString());
  const report={schema:'nexid.public-css-split.v1',sourceHash:hash,sourceBytes:Buffer.byteLength(input),commonBytes:Buffer.byteLength(result.css),sourceGzip:gzipSync(input).length,commonGzip:gzipSync(result.css).length,rootBaseBytes:Buffer.byteLength(rootBase),rootBaseGzip:gzipSync(rootBase).length,removedRules:result.removed.length,excludedFamilies:result.families,conservativelyRetainedFamilies:result.retainedFamilies};
- // Portada: sólo las reglas de globals.css cuyas clases usa la portada (y lo compartido del layout).
- const homeEntries=[join(web,'src/app/page.tsx'),join(web,'src/app/layout.tsx'),...shared.map(name=>join(web,'src/components',name+'.tsx'))];
- const homePaths=await traceRouteSources(homeEntries,repo);
- const homeSources=(await Promise.all(homePaths.map(path=>readFile(path,'utf8')))).join('\n');
- const home=purgeRouteStyles(input,homeSources);
- const homeTree=postcss.parse(rebaseGeneratedTailwindDirectives(home.css));
- homeTree.walkAtRules(node=>{
-  if(node.name==='import'&&node.params.startsWith('"tailwindcss/utilities.css"'))node.params='"tailwindcss/utilities.css" source(none)';
-  if(node.name==='source')node.remove();
- });
- for(const sourcePath of homePaths)homeTree.prepend(postcss.atRule({name:'source',params:JSON.stringify(relative(folder,sourcePath).replaceAll('\\','/'))}));
- const homeCss='/* Generated from globals.css for the home route; do not edit. */\n'+homeTree.toString();
- await writeFile(join(folder,'home-root.css'),homeCss);
- report.homeBytes=Buffer.byteLength(home.css);report.homeGzip=gzipSync(home.css).length;report.homeRemovedRules=home.removed.length;report.homeSources=homePaths.length;
+ // Rutas de marketing: cada una recibe sólo las reglas de globals.css cuyas clases usa su código trazado
+ // (más lo compartido del layout raíz). globals.css sigue siendo la única hoja editable.
+ const rootEntries=[join(web,'src/app/layout.tsx'),...shared.map(name=>join(web,'src/components',name+'.tsx'))];
+ async function routeStyles(name,entries){
+  const paths=await traceRouteSources([...entries,...rootEntries],repo);
+  const sources=(await Promise.all(paths.map(path=>readFile(path,'utf8')))).join('\n');
+  const purged=purgeRouteStyles(input,sources);
+  const tree=postcss.parse(rebaseGeneratedTailwindDirectives(purged.css));
+  tree.walkAtRules(node=>{
+   if(node.name==='import'&&node.params.startsWith('"tailwindcss/utilities.css"'))node.params='"tailwindcss/utilities.css" source(none)';
+   if(node.name==='source')node.remove();
+  });
+  for(const sourcePath of paths)tree.prepend(postcss.atRule({name:'source',params:JSON.stringify(relative(folder,sourcePath).replaceAll('\\','/'))}));
+  await writeFile(join(folder,name+'-root.css'),'/* Generated from globals.css for the '+name+' route; do not edit. */\n'+tree.toString());
+  return {bytes:Buffer.byteLength(purged.css),gzip:gzipSync(purged.css).length,removedRules:purged.removed.length,sources:paths.length};
+ }
+ const home=await routeStyles('home',[join(web,'src/app/page.tsx')]);
+ report.homeBytes=home.bytes;report.homeGzip=home.gzip;report.homeRemovedRules=home.removedRules;report.homeSources=home.sources;
+ report.routes={};
+ for(const route of ROUTE_STYLE_FOLDERS){
+  const folderPath=join(web,'src/app',route);
+  report.routes[route]=await routeStyles(route,await sourceFiles(folderPath));
+ }
  await writeFile(join(folder,'manifest.json'),JSON.stringify(report,null,2)+'\n');
  return {...result,report,paths};
 }

@@ -1,4 +1,4 @@
-import "../globals.css";
+import "../generated/compare-root.css";
 import type { ReactNode } from "react";
 import "../../styles/pro-motion.css";
 
