@@ -6,7 +6,8 @@ import {splitPublicStyles} from './public-style-split.mjs';
 import {traceRouteSources} from './route-style-trace.mjs';
 import {purgeRouteStyles} from './route-style-purge.mjs';
 // Rutas cuyo layout importa su hoja trazada en lugar de globals.css completo.
-export const ROUTE_STYLE_FOLDERS=Object.freeze(['platform','about','pricing','compare']);
+export const ROUTE_STYLE_FOLDERS=Object.freeze(['platform','about','pricing','compare','docs','sdk','audiences','demo','stack','resellers','glossary','(public)']);
+export const styleFileName=route=>route.replace(/[()]/g,'')+'-root.css';
 export async function sourceFiles(folder){const list=[];for(const item of await readdir(folder,{withFileTypes:true})){const path=join(folder,item.name);if(item.isDirectory())list.push(...await sourceFiles(path));else if(/\.(ts|tsx)$/.test(item.name))list.push(path);}return list;}
 function rebaseGeneratedTailwindDirectives(css){
  const tree=postcss.parse(css);
@@ -51,7 +52,7 @@ export async function preparePublicStyles(){
    if(node.name==='source')node.remove();
   });
   for(const sourcePath of paths)tree.prepend(postcss.atRule({name:'source',params:JSON.stringify(relative(folder,sourcePath).replaceAll('\\','/'))}));
-  await writeFile(join(folder,name+'-root.css'),'/* Generated from globals.css for the '+name+' route; do not edit. */\n'+tree.toString());
+  await writeFile(join(folder,styleFileName(name)),'/* Generated from globals.css for the '+name+' route; do not edit. */\n'+tree.toString());
   return {bytes:Buffer.byteLength(purged.css),gzip:gzipSync(purged.css).length,removedRules:purged.removed.length,sources:paths.length};
  }
  const home=await routeStyles('home',[join(web,'src/app/page.tsx')]);
