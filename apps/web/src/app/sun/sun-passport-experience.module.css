@@ -667,3 +667,4 @@
 :global(.sun-tap-experience) .passport :global(.sun-result-card__primary):hover {
   background: color-mix(in srgb, var(--passport-accent, #0f766e) 10%, transparent) !important;
 }
+

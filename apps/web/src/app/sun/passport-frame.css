@@ -1,0 +1,21 @@
+/* Marco de nexID alineado con el sitio: en pantallas anchas el pasaporte flota sobre la misma aurora teal/violeta
+   de la portada. En el celular, donde el pasaporte ocupa todo el ancho, el fondo no cambia.
+   La especificidad alta es intencional: supera los fondos por tema de globals.css sólo en esta superficie. */
+@media (min-width: 900px) {
+  html:is([data-theme], :not([data-theme])) body main.sun-tap-experience.sun-tap-experience {
+    background:
+      radial-gradient(48rem 34rem at 18% -6%, rgb(47 225 195 / 0.16), transparent 70%),
+      radial-gradient(42rem 32rem at 86% 18%, rgb(139 92 246 / 0.14), transparent 70%),
+      radial-gradient(40rem 30rem at 50% 108%, rgb(96 165 250 / 0.12), transparent 70%),
+      #0b1a22 !important;
+    background-attachment: fixed !important;
+  }
+  html:is(.theme-light, [data-theme="light"]) body main.sun-tap-experience.sun-tap-experience {
+    background:
+      radial-gradient(48rem 34rem at 18% -6%, rgb(47 225 195 / 0.2), transparent 70%),
+      radial-gradient(42rem 32rem at 86% 18%, rgb(139 92 246 / 0.1), transparent 70%),
+      radial-gradient(40rem 30rem at 50% 108%, rgb(96 165 250 / 0.12), transparent 70%),
+      #f7faf9 !important;
+    background-attachment: fixed !important;
+  }
+}

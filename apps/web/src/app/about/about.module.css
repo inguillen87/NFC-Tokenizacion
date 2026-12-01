@@ -748,3 +748,31 @@
 
 /* Identidad legal: dato de cumplimiento, al pie y con peso de nota (no en el hero). */
 .legalNote { margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--about-line-strong); color: var(--about-muted, inherit); font-size: 0.78rem; line-height: 1.6; opacity: 0.85; }
+
+/* Retrato con tratamiento editorial: recorte sobre un fondo de estudio con el degradé de marca y un anillo de señal. */
+.portrait {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.55), transparent 42%),
+    radial-gradient(circle at 18% 12%, rgb(47 225 195 / 0.55), transparent 55%),
+    radial-gradient(circle at 88% 88%, rgb(139 92 246 / 0.45), transparent 55%),
+    linear-gradient(155deg, #d8f3ef, #e8e4ff);
+  box-shadow: 0 30px 60px -32px rgb(8 127 120 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 12% 14% auto;
+  aspect-ratio: 1;
+  border: 2px solid rgb(8 127 120 / 0.22);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgb(8 127 120 / 0.06), 0 0 0 38px rgb(8 127 120 / 0.04);
+  pointer-events: none;
+}
+.portrait img { object-fit: cover; object-position: 50% 30%; transform: scale(1.08); transform-origin: 50% 100%; }
+:global(html[data-theme="dark"]) .portrait {
+  background:
+    radial-gradient(circle at 50% 38%, rgb(47 225 195 / 0.25), transparent 45%),
+    radial-gradient(circle at 88% 88%, rgb(139 92 246 / 0.4), transparent 55%),
+    linear-gradient(155deg, #0f3a3d, #1c1a3f);
+}
