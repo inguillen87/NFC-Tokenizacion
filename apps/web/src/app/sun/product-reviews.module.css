@@ -25,3 +25,10 @@
 .cta:focus-visible { outline: 3px solid color-mix(in srgb, var(--passport-accent, #0d9488) 45%, transparent); outline-offset: 2px; }
 .reward { margin-left: 0.35rem; border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.75rem; font-weight: 900; background: rgba(255,255,255,0.22); }
 .photoHint { display: inline-block; margin-top: 0.3rem; font-size: 0.78rem; font-weight: 700; color: var(--passport-accent, #0d9488); }
+.helpful { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.78rem; opacity: 0.85; }
+.helpfulButton { display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 999px; padding: 0.25rem 0.65rem; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.helpfulButton:hover { border-color: var(--passport-accent, #0d9488); }
+.helpfulButton:focus-visible { outline: 3px solid color-mix(in srgb, var(--passport-accent, #0d9488) 45%, transparent); outline-offset: 2px; }
+.helpfulButton b { font-weight: 900; }
+.helpfulOn { border-color: var(--passport-accent, #0d9488); background: color-mix(in srgb, var(--passport-accent, #0d9488) 16%, transparent); }
+.helpfulNote { font-weight: 600; }

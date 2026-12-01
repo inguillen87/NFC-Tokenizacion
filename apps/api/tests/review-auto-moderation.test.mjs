@@ -91,3 +91,14 @@ test('reviewer ranking masks contact data',async()=>{
  assert.match(route,/reviewer: maskReviewerContact\(row\.email, row\.phone\)/);assert.match(route,/o\.status = 'claimed'/);
  assert.doesNotMatch(route,/^export (function|const) (mask|load)/m);
 });
+
+test('helpful votes need a consumer session, one vote per person and never on own review',async()=>{
+ const route=await readFile(new URL('../src/app/consumer/review-helpful/route.ts',import.meta.url),'utf8');
+ assert.match(route,/error: "unauthorized" \}, 401/);assert.match(route,/error: "own_review" \}, 403/);
+ assert.match(route,/ON CONFLICT \(experience_id, consumer_id\) DO NOTHING/);assert.match(route,/enforceCriticalRateLimit/);
+ assert.match(route,/o\.status = 'claimed'/);
+ const pub=await readFile(new URL('../src/app/public/product-reviews/route.ts',import.meta.url),'utf8');
+ assert.match(pub,/ORDER BY helpful_count DESC, e\.created_at DESC/);
+ const migration=await readFile(new URL('../db/migrations/20261201100000_0127_review_helpful_votes.sql',import.meta.url),'utf8');
+ assert.match(migration,/PRIMARY KEY \(experience_id, consumer_id\)/);
+});

@@ -18,6 +18,7 @@ type ReviewRow = {
   brand_response: string | null;
   created_at: string;
   product: string;
+  helpful_count: number | null;
 };
 
 /**
@@ -43,7 +44,8 @@ export async function GET(req: Request) {
         e.original_locale,
         e.brand_response,
         to_char(e.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
-        COALESCE(NULLIF(tp.product_name, ''), e.product_name) AS product
+        COALESCE(NULLIF(tp.product_name, ''), e.product_name) AS product,
+        (SELECT count(*)::int FROM consumer_review_helpful_votes v WHERE v.experience_id = e.id) AS helpful_count
       FROM consumer_product_experiences e
       JOIN tenants t ON t.id = e.tenant_id
       JOIN batches b ON b.tenant_id = t.id AND upper(b.bid) = upper(${bid})
@@ -54,7 +56,7 @@ export async function GET(req: Request) {
         AND e.moderation_status = 'approved'
         AND e.visibility = 'public'
         AND (${product} = '' OR lower(COALESCE(NULLIF(tp.product_name, ''), e.product_name)) = lower(${product}))
-      ORDER BY e.created_at DESC
+      ORDER BY helpful_count DESC, e.created_at DESC
       LIMIT 6
     ` as ReviewRow[];
     const reviews = rows.map((row) => ({
@@ -67,6 +69,7 @@ export async function GET(req: Request) {
       brandResponse: row.brand_response ? String(row.brand_response).slice(0, 1200) : null,
       createdAt: row.created_at,
       product: String(row.product || "").slice(0, 160),
+      helpfulCount: Math.max(0, Number(row.helpful_count) || 0),
     }));
     let incentive: { pointsPerReview: number; photoBonus: number | null; pointsName: string | null; programName: string | null } | null = null;
     try {
