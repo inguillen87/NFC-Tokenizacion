@@ -124,6 +124,11 @@
 @media (prefers-reduced-motion: reduce) {
   .originalIdentity, .originalIdentity *, .originalIdentity *::before, .originalIdentity *::after { animation: none !important; transition: none !important; }
   .originalIdentity :global(.brand-mark) { transform: none !important; }
+  /* Sin movimiento, las órbitas y barridos sólo dejan trazos fantasma: el logo queda quieto y nítido. */
+  .originalIdentity :global(.brand-wordmark-orbit),
+  .originalIdentity :global(.brand-wordmark-scanline),
+  .originalIdentity :global(.brand-wordmark-satellite),
+  .originalIdentity :global(.brand-i-head-orbit) { display: none !important; }
 }
 @media (forced-colors: active) {
   .originalIdentity .originalLockup, .originalIdentity .originalMark {

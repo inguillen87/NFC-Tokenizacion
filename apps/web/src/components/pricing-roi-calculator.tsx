@@ -129,6 +129,10 @@ const COPY = {
     net: "Net modeled value",
     roi: "Hypothetical ROI",
     payback: "Modeled payback",
+    breakEvenTitle: "Break-even point",
+    breakEvenBelow: (target: string, current: string) => `It pays for itself once preventable incidents reach ${target} of units. You entered ${current}.`,
+    breakEvenAbove: (current: string) => `With ${current} preventable incidents, the first year already pays for itself.`,
+    breakEvenNone: "Add an incident cost and an addressable share to see when it pays for itself.",
     months: "months",
     noPayback: "Not reached in modeled year 1",
     architectureEyebrow: "Operating footprint",
@@ -173,6 +177,10 @@ const COPY = {
     net: "Valor liquido modelado",
     roi: "ROI hipotetico",
     payback: "Payback modelado",
+    breakEvenTitle: "Ponto de equilíbrio",
+    breakEvenBelow: (target: string, current: string) => `Se paga sozinho quando os incidentes evitáveis chegam a ${target} das unidades. Você informou ${current}.`,
+    breakEvenAbove: (current: string) => `Com ${current} de incidentes evitáveis, o primeiro ano já se paga.`,
+    breakEvenNone: "Informe um custo por incidente e uma parcela evitável para ver quando se paga.",
     months: "meses",
     noPayback: "Nao atingido no ano 1 modelado",
     architectureEyebrow: "Carga operacional",
@@ -217,6 +225,10 @@ const COPY = {
     net: "Valor neto modelado",
     roi: "ROI hipotético",
     payback: "Repago modelado",
+    breakEvenTitle: "Punto de equilibrio",
+    breakEvenBelow: (target: string, current: string) => `Se paga solo cuando los incidentes evitables llegan al ${target} de las unidades. Cargaste ${current}.`,
+    breakEvenAbove: (current: string) => `Con ${current} de incidentes evitables, el primer año ya se paga solo.`,
+    breakEvenNone: "Cargá un costo por incidente y una parte evitable para ver cuándo se paga solo.",
     months: "meses",
     noPayback: "No alcanzado en el año 1 modelado",
     architectureEyebrow: "Carga operativa",
@@ -410,6 +422,14 @@ export function PricingRoiCalculator({ locale }: { locale: PricingLocale }) {
             <Calculator className="h-5 w-5" aria-hidden="true" />
             <span>{copy.resultsEyebrow}</span>
             <h3>{copy.resultsTitle}</h3>
+          </div>
+          <div className={`nexid-pricing-roi__breakeven ${modeled.breakEvenIncidentRate != null && inputs.incidentRate >= modeled.breakEvenIncidentRate ? "is-positive" : ""}`} data-testid="pricing-breakeven">
+            <span>{copy.breakEvenTitle}</span>
+            <p>{modeled.breakEvenIncidentRate == null
+              ? copy.breakEvenNone
+              : inputs.incidentRate >= modeled.breakEvenIncidentRate
+                ? copy.breakEvenAbove(`${number.format(inputs.incidentRate)}%`)
+                : copy.breakEvenBelow(`${number.format(modeled.breakEvenIncidentRate)}%`, `${number.format(inputs.incidentRate)}%`)}</p>
           </div>
           <dl className="nexid-pricing-roi__metrics">
             <div>

@@ -12,6 +12,8 @@ export type PricingScenarioInputs = {
 
 export type PricingScenarioModel = {
   addressableValue: number;
+  /** Tasa de incidentes (%) a partir de la cual lo evitable cubre la inversión del año 1; null si no hay forma de cubrirla. */
+  breakEvenIncidentRate: number | null;
   annualAnchors: number;
   annualIotaAnchors: number;
   annualPolygonActions: number;
@@ -75,9 +77,12 @@ export function modelPricingScenario(inputs: PricingScenarioInputs): PricingScen
   const annualAnchors = annualIotaAnchors + annualPolygonActions;
   const offChainEvents = iotaAnchorEvery === 1 ? 0 : annualTraceEvents;
   const costPerUnit = annualUnits > 0 ? totalFirstYearInvestment / annualUnits : 0;
+  const valuePerIncidentPoint = annualUnits * (1 / 100) * inputs.incidentCost * (inputs.addressableRate / 100);
+  const breakEvenIncidentRate = valuePerIncidentPoint > 0 ? totalFirstYearInvestment / valuePerIncidentPoint : null;
 
   return {
     addressableValue,
+    breakEvenIncidentRate,
     annualAnchors,
     annualIotaAnchors,
     annualPolygonActions,

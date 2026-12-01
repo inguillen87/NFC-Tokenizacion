@@ -22,3 +22,29 @@
   .nexid-pricing-roi__scenarios button:not(.is-active):hover,
   .nexid-pricing-roi__actions a:hover { transform: none; }
 }
+
+/* Simulador de precios: el punto de equilibrio va primero; el ROI negativo queda como dato, no como titular. */
+.nexid-pricing-roi__breakeven { margin: 0 0 1rem; padding: 0.95rem 1.1rem; border: 1px solid rgb(13 148 136 / 0.35); border-radius: 1rem; background: linear-gradient(135deg, rgb(13 148 136 / 0.12), rgb(109 93 245 / 0.08)); }
+.nexid-pricing-roi__breakeven span { display: block; color: #2dd4bf; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
+.nexid-pricing-roi__breakeven p { margin: 0.35rem 0 0; font-size: 1rem; font-weight: 700; line-height: 1.45; }
+.nexid-pricing-roi__breakeven.is-positive { border-color: rgb(34 197 94 / 0.45); background: linear-gradient(135deg, rgb(34 197 94 / 0.14), rgb(13 148 136 / 0.08)); }
+html.theme-light .nexid-pricing-roi__breakeven span, html[data-theme="light"] .nexid-pricing-roi__breakeven span { color: #0f766e; }
+
+/* Un solo sistema de títulos: todos los h1 editoriales usan el mismo peso, interletrado y respiración
+   que el hero de la portada (antes /pricing, /proof, /login y /sdk usaban black con tracking normal). */
+h1.brand-editorial-gradient {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+/* CTA primario del simulador con el mismo teal sólido de la portada (antes cian #22d3ee). */
+.nexid-pricing-roi .nexid-pricing-roi__actions a.is-primary {
+  border-color: #076f69;
+  background: linear-gradient(135deg, #076f69 0%, #08605f 52%, #0b5770 100%);
+  color: #ffffff;
+}
+.nexid-pricing-roi .nexid-pricing-roi__actions a.is-primary:hover {
+  background: linear-gradient(135deg, #065e59 0%, #075553 52%, #0a4c62 100%);
+}

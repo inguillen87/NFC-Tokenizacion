@@ -6,7 +6,8 @@ export const nexidInterfaceFont = localFont({
   weight: "400 600",
   style: "normal",
   display: "swap",
-  preload: false,
+  // Precargada: es la tipografía de los títulos y del texto del primer pantallazo (LCP). Pesa 30 KB.
+  preload: true,
   adjustFontFallback: "Arial",
   fallback: ["Arial", "sans-serif"],
 });

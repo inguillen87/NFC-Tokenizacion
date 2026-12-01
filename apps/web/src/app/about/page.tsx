@@ -348,7 +348,6 @@ export default async function AboutPage() {
             <p className={styles.eyebrow}>{copy.eyebrow}</p>
             <h1 id="about-title" className="brand-editorial-gradient">{copy.title}</h1>
             <p className={styles.heroLead}>{copy.lead}</p>
-            <p>{copy.legalIdentity}</p>
 
             <div className={styles.relationship}>
               <article>
@@ -553,6 +552,7 @@ export default async function AboutPage() {
             </Link>
           </div>
         </section>
+          <p className={styles.legalNote}>{copy.legalIdentity}</p>
         </div>
       </main>
     </div>
