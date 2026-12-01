@@ -222,8 +222,10 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
 
     setState("success");
     setCreatedTrust(item.trust_score_status === "computed" && typeof item.trust_score === "number" && Number.isFinite(item.trust_score) ? item.trust_score : null);
+    const points = payload?.points && typeof payload.points === "object" && !Array.isArray(payload.points) ? payload.points as Record<string, unknown> : null;
+    const earned = points?.awarded === true && typeof points.amount === "number" && Number.isSafeInteger(points.amount) && points.amount > 0 ? points.amount : 0;
     setMessage(item.moderation_status === "approved"
-      ? "¡Listo! Como esta unidad está registrada a tu nombre, tu opinión ya está publicada en el pasaporte del producto."
+      ? `¡Listo! Como esta unidad está registrada a tu nombre, tu opinión ya está publicada en el pasaporte del producto.${earned ? ` Sumaste +${earned} puntos en el club de la marca.` : ""}`
       : "Listo. Tu opinión quedó guardada y la marca la revisa antes de publicarla.");
     setTitle("");
     setBody("");

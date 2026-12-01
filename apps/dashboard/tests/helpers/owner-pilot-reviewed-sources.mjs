@@ -103,6 +103,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/lib/dashboard-task-navigation.ts":Object.freeze({before:'37450ec2a4897e6cf7ff6b801498288e16cd0f888f76e4b3ca1bfdee004d6163',after:'7ca373f63d3a0c2fff2f050a0cc8cbd82118b3095e21344db43f8331d4813b3e'}),
  "apps/dashboard/src/lib/permission-policy.ts":Object.freeze({before:'57eab8597c1be95e611f41590e9008aeb957b6e83423384501ebecbe574951d3',after:'73a4c25dc8b5ed7196fb42802b644b985f5fd8639f62dfc007f711bb34025d7a'}),
  "apps/dashboard/src/lib/sdk-developer-experience.ts":Object.freeze({before:'fe6be8a6dc4a57b0201f6f8320f0824b14f858d53c871771ae672f68671d8022',after:'40581f9e9a37dcb4bcc73b92f033dfcc688bf75f1fc579f3d2cfa4fd7172585c'}),
+ "apps/dashboard/src/lib/tenant-engagement-view.ts":Object.freeze({before:'36571de3cd0f2c95b74b926a7c863d2cd8a336c1b02bb2e0505c7dee24f7747d',after:'16d18027fa0e380f447a49d55b214573059e68d9c79a4a63090c8e21ec6c2201'}),
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',

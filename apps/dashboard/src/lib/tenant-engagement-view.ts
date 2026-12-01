@@ -277,6 +277,7 @@ export function readableEngagementEvent(value: unknown) {
     WARRANTY_REGISTERED: "Garantía registrada",
     TICKET_CREATED: "Caso de soporte creado",
     OWNERSHIP_ACTIVATED: "Titularidad reclamada",
+    REVIEW_PUBLISHED: "Opinión verificada publicada",
   };
   if (labels[key]) return labels[key];
   if (!key) return "Actividad registrada";
