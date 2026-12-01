@@ -5,6 +5,7 @@ import { PassportEssentialSignals } from "./passport-essential-signals";
 import { PassportEvidenceResources } from "./passport-evidence-resources";
 import { ConsumerPassportLink } from "./consumer-passport-link";
 import { ProductNotices } from "./product-notices";
+import { ProductReviews } from "./product-reviews";
 import { SunLocationQuickAction } from "./sun-location-quick-action";
 import { SunProductImage } from "./sun-product-image";
 import type { Metadata } from "next";
@@ -2392,6 +2393,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           )}
 
           {/* Las aclaraciones de alcance quedan juntas y plegadas: se leen a pedido, no interrumpen. */}
+          <ProductReviews tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} product={productDisplayName} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
           <details data-testid="sun-proof-scope" className="sun-proof-scope group rounded-2xl border border-white/10 bg-slate-950/30 p-3 pt-2">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
               Qué prueba este escaneo

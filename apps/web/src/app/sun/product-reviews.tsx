@@ -1,0 +1,55 @@
+"use client";
+import {useEffect,useState} from 'react';
+import {Star,MessageSquareQuote} from 'lucide-react';
+import {useSunLocale} from './sun-locale-provider';
+import styles from './product-reviews.module.css';
+
+type Review={id:string;rating:number;title:string|null;body:string;country:string|null;brandResponse:string|null;createdAt:string;product:string};
+type Payload={ok:true;summary:{count:number;average:number|null};reviews:Review[]};
+const copy={
+ 'es-AR':{title:'Opiniones verificadas',subtitle:'Cada opinión está ligada a una unidad de este lote y la marca la revisó antes de publicarla.',brand:'Respuesta de la marca',of:'de 5',count:(n:number)=>n===1?'1 opinión':`${n} opiniones`},
+ 'en':{title:'Verified reviews',subtitle:'Each review is linked to a unit from this batch and was reviewed by the brand before publishing.',brand:'Brand response',of:'out of 5',count:(n:number)=>n===1?'1 review':`${n} reviews`},
+ 'pt-BR':{title:'Opiniões verificadas',subtitle:'Cada opinião está ligada a uma unidade deste lote e foi revisada pela marca antes de ser publicada.',brand:'Resposta da marca',of:'de 5',count:(n:number)=>n===1?'1 opinião':`${n} opiniões`},
+} as const;
+const COUNTRY:Record<string,string>={AR:'🇦🇷',BR:'🇧🇷',CL:'🇨🇱',UY:'🇺🇾',US:'🇺🇸',ES:'🇪🇸',MX:'🇲🇽',PY:'🇵🇾',PE:'🇵🇪',CO:'🇨🇴'};
+
+/** Muestra opiniones públicas aprobadas por la marca. Si no hay o la fuente falla, no ocupa lugar. */
+export function ProductReviews({tenant,bid,product,enabled}:{tenant:string;bid:string;product:string;enabled:boolean}){
+ const {locale}=useSunLocale();
+ const t=copy[locale as keyof typeof copy]??copy['es-AR'];
+ const [data,setData]=useState<Payload|null>(null);
+ useEffect(()=>{
+  if(!enabled)return;
+  const controller=new AbortController();
+  const q=new URLSearchParams({tenant,bid,product});
+  fetch(`/api/product-reviews?${q}`,{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then((value)=>{if(value?.ok===true&&Array.isArray(value.reviews))setData(value as Payload);}).catch(()=>{});
+  return()=>controller.abort();
+ },[enabled,tenant,bid,product]);
+ if(!enabled||!data||!data.reviews.length)return null;
+ const format=(value:string)=>{try{return new Intl.DateTimeFormat(locale,{month:'short',year:'numeric'}).format(new Date(value));}catch{return '';}};
+ return(
+  <section className={styles.panel} data-testid="sun-product-reviews" aria-labelledby="sun-product-reviews-title">
+   <header className={styles.header}>
+    <span className={styles.icon} aria-hidden="true"><MessageSquareQuote size={18}/></span>
+    <div>
+     <h2 id="sun-product-reviews-title" className={styles.title}>{t.title}</h2>
+     <p className={styles.subtitle}>{t.subtitle}</p>
+    </div>
+    {data.summary.average!==null?<p className={styles.average}><b>{data.summary.average.toFixed(1)}</b><span>{t.of} · {t.count(data.summary.count)}</span></p>:null}
+   </header>
+   <ul className={styles.list}>
+    {data.reviews.map((review)=>(
+     <li key={review.id} className={styles.review}>
+      <div className={styles.meta}>
+       <span className={styles.stars} aria-label={`${review.rating} ${t.of}`}>{Array.from({length:5},(_,index)=><Star key={index} size={14} aria-hidden="true" className={index<review.rating?styles.starOn:styles.starOff}/>)}</span>
+       <span>{review.country?COUNTRY[review.country]??review.country:''} {format(review.createdAt)}</span>
+      </div>
+      {review.title?<p className={styles.reviewTitle}>{review.title}</p>:null}
+      <p className={styles.body}>“{review.body}”</p>
+      {review.brandResponse?<p className={styles.brand}><b>{t.brand}:</b> {review.brandResponse}</p>:null}
+     </li>
+    ))}
+   </ul>
+  </section>
+ );
+}
