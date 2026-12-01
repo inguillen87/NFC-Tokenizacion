@@ -130,3 +130,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .copy > *, .copy > .title, .copy > .body { animation: none; } .secondary { transition: color 180ms ease; } .primary, .secondary, .primary::after, .primary svg { transition: none; } .primary:hover { transform: none; } .primary:active, .secondary:active { transform: none; } }
 @media (forced-colors: active) { .primary { border: 1px solid ButtonText; } .primary:focus-visible, .secondary:focus-visible { outline-color: Highlight; } }
+/* Modo oscuro: sin panel sólido detrás del texto (dejaba un borde duro sobre la escena); la viñeta radial da la lectura. */
+:global(html[data-theme="dark"]) .copy { background: transparent; box-shadow: none; }
+:global(html[data-theme="dark"]) .copy::before { inset: -6rem -12rem -6rem -8rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--hero-paper) 88%, transparent) 55%, transparent); }
