@@ -127,7 +127,9 @@ function normalizeExperience(item: VerifiedExperienceItem) {
     tenant: String(item.tenant_slug || item.tenant || "Tenant no informado"),
     stars: rating === null ? "Sin rating" : rating.toFixed(1),
     location: [item.city, item.country].filter(Boolean).join(", ") || "Ubicación no reportada",
-    badge: badges.includes("dueno_verificado")
+    badge: badges.includes("verified_owner_auto_published")
+      ? "Titularidad digital confirmada · publicada automáticamente"
+      : badges.includes("digital_ownership_record_claimed") || badges.includes("dueno_verificado")
       ? "Titularidad digital confirmada"
       : badges.includes("tap_fisico_confirmado")
         ? "Evento NFC registrado"
@@ -174,7 +176,7 @@ function buildStats(items: VerifiedExperienceItem[], moderation: VerifiedExperie
   return [
     { label: "Experiencias con evidencia", value: String(counted.length), detail: counted.length === items.length ? "Solo con mensaje NFC, identidad o titularidad digital según la política" : `Sin contar ${items.length - counted.length} rechazada${items.length - counted.length === 1 ? "" : "s"} en moderación` },
     { label: "Promedio club", value: avgRating === null ? "—" : `${avgRating.toFixed(1)}/5`, detail: avgTrust === null ? "Confianza no informada" : `Confianza media ${Math.round(avgTrust)}/100` },
-    { label: "Moderación pendiente", value: pendingModeration === null ? "—" : String(pendingModeration), detail: pendingModeration === null ? "Estado no informado por la fuente" : "Nada se publica sin política de marca" },
+    { label: "Moderación pendiente", value: pendingModeration === null ? "—" : String(pendingModeration), detail: pendingModeration === null ? "Estado no informado por la fuente" : "Las de titulares digitales con texto limpio se publican solas; acá queda el resto" },
     { label: "Idiomas activos", value: locales.size ? String(locales.size) : "—", detail: locales.size ? "Idiomas informados por la fuente" : "Idioma no informado" },
   ];
 }

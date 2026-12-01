@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { decideReviewAutoModeration } from "../../../lib/review-auto-moderation";
 import { getConsumerFromRequest } from "../../../lib/consumer-auth";
 import { ensureConsumerPortalSchema } from "../../../lib/commercial-runtime-schema";
 import { sql } from "../../../lib/db";
@@ -154,13 +155,33 @@ export async function POST(req: Request) {
   const title = cleanText(body.title, 96);
   const reviewBody = cleanText(body.body || body.comment || body.review, 1200);
   const locale = cleanLocale(body.locale || body.originalLocale);
-  const ownershipId = cleanUuid(body.ownershipId || body.ownership_id);
+  let ownershipId = cleanUuid(body.ownershipId || body.ownership_id);
   const eventId = cleanEventId(body.eventId || body.event_id);
   const photoUrls = cleanPhotoUrls(body.photoUrls || body.photo_urls);
 
   if (!rating) return json({ ok: false, error: "rating_required" }, 400);
   if (reviewBody.length < 12) return json({ ok: false, error: "body_too_short" }, 400);
   if (!ownershipId && !eventId) return json({ ok: false, error: "verified_evidence_required" }, 400);
+
+  // Sólo opina quien tiene la unidad reclamada a su nombre: un escaneo en góndola no alcanza.
+  if (!ownershipId && eventId) {
+    const owned = await sql/*sql*/`
+      SELECT o.id
+      FROM consumer_tap_history h
+      JOIN events e ON e.id = h.tap_event_id
+      JOIN consumer_product_ownerships o
+        ON o.consumer_id = h.consumer_id
+       AND o.tenant_id = h.tenant_id
+       AND upper(o.uid_hex) = upper(e.uid_hex)
+       AND o.status = 'claimed'
+      WHERE h.consumer_id = ${consumer.id}
+        AND h.tap_event_id = ${eventId}
+      ORDER BY o.claimed_at DESC
+      LIMIT 1
+    `;
+    if (!owned[0]?.id) return json({ ok: false, error: "ownership_required" }, 403);
+    ownershipId = String(owned[0].id);
+  }
 
   const evidenceRows = ownershipId
     ? await sql/*sql*/`
@@ -218,6 +239,7 @@ export async function POST(req: Request) {
   }
 
   const hasOwnership = Boolean(evidence.ownership_id) && String(evidence.status || "") === "claimed";
+  if (!hasOwnership) return json({ ok: false, error: "ownership_required" }, 403);
   const badges = [
     "nfc_event_linked",
     "consumer_session_authenticated",
@@ -237,6 +259,14 @@ export async function POST(req: Request) {
     photo_content_verified: false,
   };
 
+  const autoModeration = decideReviewAutoModeration({
+    title: title || "",
+    body: reviewBody,
+    hasOwnership,
+    nfcValidated: evidenceCompleteness.nfc_message_validated,
+  });
+  if (autoModeration.publish) badges.push("verified_owner_auto_published");
+
   const existingRows = evidence.ownership_id
     ? await sql/*sql*/`
         SELECT id
@@ -250,7 +280,8 @@ export async function POST(req: Request) {
   const payload = {
     source: evidence.evidence_type,
     tenant_slug: evidence.tenant_slug,
-    review_policy: "evidence_scoped_experience_v2",
+    review_policy: "verified_owner_auto_publish_v1",
+    auto_moderation: { decision: autoModeration.moderationStatus, reasons: autoModeration.reasons },
     evidence_completeness: evidenceCompleteness,
     trust_score_status: "not_computed",
   };
@@ -268,8 +299,8 @@ export async function POST(req: Request) {
           photo_urls_json = ${JSON.stringify(photoUrls)}::jsonb,
           verification_badges_json = ${JSON.stringify(badges)}::jsonb,
           trust_score = NULL,
-          moderation_status = 'pending',
-          visibility = 'private',
+          moderation_status = ${autoModeration.moderationStatus},
+          visibility = ${autoModeration.visibility},
           metadata_json = ${JSON.stringify(payload)}::jsonb,
           updated_at = now()
         WHERE id = ${existingRows[0].id}
@@ -311,8 +342,8 @@ export async function POST(req: Request) {
           ${JSON.stringify(photoUrls)}::jsonb,
           ${JSON.stringify(badges)}::jsonb,
           NULL,
-          'pending',
-          'private',
+          ${autoModeration.moderationStatus},
+          ${autoModeration.visibility},
           ${JSON.stringify(payload)}::jsonb
         )
         RETURNING *
@@ -326,6 +357,7 @@ export async function POST(req: Request) {
       trust_score: null,
       trust_score_status: "not_computed",
       evidence_completeness: evidenceCompleteness,
+      auto_moderation: { published: autoModeration.publish, reasons: autoModeration.reasons },
       photo_urls: readJsonArray(item.photo_urls_json),
       verification_badges: readJsonArray(item.verification_badges_json),
     },

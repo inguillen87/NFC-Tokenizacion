@@ -25,6 +25,7 @@ const errorCopy: Record<string, string> = {
   body_too_short: "Contanos un poco mas. Una experiencia util necesita al menos una frase clara.",
   verified_evidence_required: "Abrilo desde un producto guardado o desde un tap validado para asociar evidencia real.",
   verified_evidence_not_found: "No encontramos ese tap dentro de tu cuenta. Volve al producto y toca Dejar experiencia.",
+  ownership_required: "Solo pueden opinar quienes registraron esta unidad a su nombre. Volvé al pasaporte del producto y tocá \"Solicitar vínculo o gestionar\" para registrarla; después vas a poder opinar.",
   review_blocked_by_risk_policy: "Este producto tiene una alerta de riesgo. La marca debe revisarlo antes de aceptar experiencias.",
   invalid_json: "No se pudo leer la experiencia. Revisa los campos e intenta de nuevo.",
 };
@@ -212,7 +213,8 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
     if (payload?.ok !== true || !item || typeof item.id !== "string"
       || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id)
       || item.id === "00000000-0000-0000-0000-000000000000"
-      || String(item.event_id) !== eventId || item.visibility !== "private" || item.moderation_status !== "pending") {
+      || String(item.event_id) !== eventId
+      || !((item.visibility === "private" && item.moderation_status === "pending") || (item.visibility === "public" && item.moderation_status === "approved"))) {
       setState("error");
       setMessage("No pudimos confirmar que se haya guardado. Conservamos tu comentario y foto. Revisa Mis experiencias antes de volver a enviar.");
       return;
@@ -220,7 +222,9 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
 
     setState("success");
     setCreatedTrust(item.trust_score_status === "computed" && typeof item.trust_score === "number" && Number.isFinite(item.trust_score) ? item.trust_score : null);
-    setMessage("Lista. Quedo guardada como experiencia privada y pasa a moderacion de la marca.");
+    setMessage(item.moderation_status === "approved"
+      ? "¡Listo! Como sos dueño verificado de esta unidad, tu opinión ya está publicada en el pasaporte del producto."
+      : "Listo. Tu opinión quedó guardada y la marca la revisa antes de publicarla.");
     setTitle("");
     setBody("");
     clearPhoto();

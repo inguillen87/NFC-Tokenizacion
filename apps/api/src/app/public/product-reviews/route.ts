@@ -20,8 +20,8 @@ type ReviewRow = {
 };
 
 /**
- * Opiniones públicas de un lote. Sólo devuelve reseñas que la marca aprobó y marcó como públicas,
- * ligadas a una unidad del lote. Nunca expone identidad del consumidor, UID, ciudad ni evento.
+ * Opiniones públicas de un lote. Sólo devuelve reseñas aprobadas y públicas escritas por el dueño
+ * registrado (titularidad 'claimed') de una unidad del lote. Nunca expone identidad del consumidor, UID, ciudad ni evento.
  */
 export async function GET(req: Request) {
   const query = new URL(req.url).searchParams;
@@ -46,6 +46,7 @@ export async function GET(req: Request) {
       FROM consumer_product_experiences e
       JOIN tenants t ON t.id = e.tenant_id
       JOIN batches b ON b.tenant_id = t.id AND upper(b.bid) = upper(${bid})
+      JOIN consumer_product_ownerships o ON o.id = e.ownership_id AND o.consumer_id = e.consumer_id AND o.status = 'claimed'
       JOIN tags tg ON upper(tg.uid_hex) = upper(e.uid_hex) AND tg.batch_id = b.id
       LEFT JOIN tag_profiles tp ON tp.tag_id = tg.id
       WHERE t.slug = ${tenant}
