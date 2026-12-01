@@ -16,7 +16,8 @@ export function SunDemoScenarioSelector({ profile, scenario, compact = false }: 
   const copy = COPY[locale];
   return (
     <div className={`${styles.scenarioSelector} ${compact ? styles.compactSelector : ""}`} data-testid={compact ? undefined : "sun-demo-scenario-selector"}>
-      <p className={styles.scenarioTitle}>{copy.title}</p>
+      {/* En las tarjetas de la galería el título se repetiría en cada una: queda sólo como nombre accesible del grupo. */}
+      {!compact ? <p className={styles.scenarioTitle}>{copy.title}</p> : null}
       <nav className={styles.scenarioLinks} aria-label={copy.title}>
         {(["closed", "opened", "invalid"] as const).map((state) => (
           <a key={state} href={`${sunDemoScenarioHref(profile, state)}&lang=${encodeURIComponent(locale)}`} data-demo-scenario-profile={profile} data-demo-scenario={state} aria-current={scenario === state ? "page" : undefined} referrerPolicy="no-referrer">

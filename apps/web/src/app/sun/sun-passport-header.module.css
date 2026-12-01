@@ -243,3 +243,10 @@
   .header:global(.sun-passport-header) { --header-ink: CanvasText; --header-muted: CanvasText; --header-accent: Highlight; --header-line: CanvasText; --header-control: Canvas; --header-surface: Canvas; box-shadow: none; }
   .header, .header * { animation: none !important; transition: none !important; }
 }
+
+/* Respuesta al puntero coherente con el sitio: el logo se ilumina y "Mi cuenta" se levanta. */
+.homeLink { transition: transform 200ms ease, filter 200ms ease; }
+.homeLink:hover { transform: translateY(-1px); filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--header-accent) 45%, transparent)); }
+.header .accountLink { transition: transform 180ms ease, box-shadow 220ms ease, background-color 180ms ease; }
+.header .accountLink:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--header-accent) 16%, var(--header-control)); box-shadow: 0 10px 24px -14px var(--header-accent); }
+@media (prefers-reduced-motion: reduce) { .homeLink:hover, .header .accountLink:hover { transform: none; } }
