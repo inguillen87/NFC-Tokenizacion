@@ -62,3 +62,14 @@ test('points are awarded once per published owner review and only from publish p
  const migration=await readFile(new URL('../db/migrations/20261201090000_0126_review_published_points_source.sql',import.meta.url),'utf8');
  assert.match(migration,/ALTER TYPE points_source ADD VALUE IF NOT EXISTS 'REVIEW_PUBLISHED'/);
 });
+
+import {readReviewPhotoBonusPolicy} from '../src/lib/review-points.ts';
+test('photo bonus is separate, idempotent and only on top of base review points',async()=>{
+ assert.equal(readReviewPhotoBonusPolicy({rules_json:{pointsPerReviewPhotoBonus:10}}),10);
+ assert.equal(readReviewPhotoBonusPolicy({rules_json:{pointsPerReviewPhotoBonus:0}}),null);
+ const lib=await readFile(new URL('../src/lib/review-points.ts',import.meta.url),'utf8');
+ assert.match(lib,/idempotencyKey: `review-photo:\$\{review\.id\}`/);
+ assert.match(lib,/bonus && \(result\.awarded \|\| result\.duplicate\)/);
+ const route=await readFile(new URL('../src/app/public/product-reviews/route.ts',import.meta.url),'utf8');
+ assert.match(route,/incentive,/);assert.doesNotMatch(route,/consumer_id AS|email|display_name/);
+});

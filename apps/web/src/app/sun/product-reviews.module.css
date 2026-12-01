@@ -23,3 +23,5 @@
 .cta { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; border-radius: 999px; padding: 0.55rem 0.95rem; font-weight: 800; font-size: 0.85rem; text-decoration: none; color: #fff; background: var(--passport-accent, #0d9488); box-shadow: 0 6px 18px color-mix(in srgb, var(--passport-accent, #0d9488) 30%, transparent); transition: transform 0.15s ease; }
 .cta:hover { transform: translateY(-1px); }
 .cta:focus-visible { outline: 3px solid color-mix(in srgb, var(--passport-accent, #0d9488) 45%, transparent); outline-offset: 2px; }
+.reward { margin-left: 0.35rem; border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.75rem; font-weight: 900; background: rgba(255,255,255,0.22); }
+.photoHint { display: inline-block; margin-top: 0.3rem; font-size: 0.78rem; font-weight: 700; color: var(--passport-accent, #0d9488); }

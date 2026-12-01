@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 import { sql } from "../../../lib/db";
+import { readReviewPhotoBonusPolicy, readReviewPointsPolicy } from "../../../lib/review-points";
 
 const HEADERS = { "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" };
 const TENANT_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
@@ -67,6 +68,31 @@ export async function GET(req: Request) {
       createdAt: row.created_at,
       product: String(row.product || "").slice(0, 160),
     }));
+    let incentive: { pointsPerReview: number; photoBonus: number | null; pointsName: string | null; programName: string | null } | null = null;
+    try {
+      const program = (await sql/*sql*/`
+        SELECT p.name, p.points_name, p.rules_json
+        FROM loyalty_programs p
+        JOIN tenants t ON t.id = p.tenant_id
+        WHERE t.slug = ${tenant}
+          AND p.status = 'active'
+          AND p.start_at <= now()
+          AND (p.end_at IS NULL OR p.end_at >= now())
+        ORDER BY p.start_at DESC
+        LIMIT 1
+      `)[0] as { name: string | null; points_name: string | null; rules_json: unknown } | undefined;
+      const pointsPerReview = readReviewPointsPolicy(program);
+      if (program && pointsPerReview) {
+        incentive = {
+          pointsPerReview,
+          photoBonus: readReviewPhotoBonusPolicy(program),
+          pointsName: program.points_name ? String(program.points_name).slice(0, 40) : null,
+          programName: program.name ? String(program.name).slice(0, 80) : null,
+        };
+      }
+    } catch {
+      incentive = null;
+    }
     const average = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : null;
     return Response.json({
       ok: true,
@@ -74,6 +100,7 @@ export async function GET(req: Request) {
       scope: { tenant, bid, product: product || null },
       summary: { count: reviews.length, average: average === null ? null : Math.round(average * 10) / 10 },
       reviews,
+      incentive,
       moderatedByBrand: true,
     }, { headers: HEADERS });
   } catch {
