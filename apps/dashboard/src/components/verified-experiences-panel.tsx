@@ -17,6 +17,7 @@ export type VerifiedExperienceItem = {
   country?: string | null;
   trust_score?: number | string | null;
   moderation_status?: string | null;
+  brand_response?: string | null;
   title?: string | null;
   body?: string | null;
   quote?: string | null;
@@ -121,6 +122,7 @@ function normalizeExperience(item: VerifiedExperienceItem) {
   return {
     id: typeof item.id === "string" && /^[0-9a-f-]{36}$/i.test(item.id) ? item.id : null,
     rawStatus: String(item.moderation_status || ""),
+    brandResponse: typeof item.brand_response === "string" ? item.brand_response : "",
     product: String(item.product_name || item.product || "Producto sin nombre reportado"),
     tenant: String(item.tenant_slug || item.tenant || "Tenant no informado"),
     stars: rating === null ? "Sin rating" : rating.toFixed(1),
@@ -190,7 +192,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
   const experiences = availability === "ready"
     ? items.slice().sort((left, right) => moderationRank(left.moderation_status) - moderationRank(right.moderation_status)).slice(0, 3).map(normalizeExperience)
     : availability === "fixture"
-      ? exampleExperiences.map((example) => ({ ...example, id: null as string | null, rawStatus: "" }))
+      ? exampleExperiences.map((example) => ({ ...example, id: null as string | null, rawStatus: "", brandResponse: "" }))
       : [];
   const sourceLabel = availability === "fixture"
     ? "VISTA EJEMPLO"
@@ -281,7 +283,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
                   </span>
                   <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-slate-300">{experience.status}</span>
                 </div>
-                {availability === "ready" && experience.id ? <ExperienceModerationActions id={experience.id} status={experience.rawStatus} /> : null}
+                {availability === "ready" && experience.id ? <ExperienceModerationActions id={experience.id} status={experience.rawStatus} brandResponse={experience.brandResponse} /> : null}
               </article>
             ))}
             {experiences.length === 0 ? (

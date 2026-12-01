@@ -20,11 +20,14 @@ const ERROR_LABEL: Record<string, string> = {
 };
 
 /** Decisión de moderación sobre una reseña real: llama al endpoint existente y recarga los datos del servidor. */
-export function ExperienceModerationActions({ id, status }: { id: string; status: string }) {
+export function ExperienceModerationActions({ id, status, brandResponse = "" }: { id: string; status: string; brandResponse?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [current, setCurrent] = useState(status);
+  const [reply, setReply] = useState(brandResponse);
+  const [savedReply, setSavedReply] = useState(brandResponse);
+  const [replyOpen, setReplyOpen] = useState(false);
 
   async function decide(decision: Decision) {
     setBusy(decision.moderationStatus);
@@ -33,7 +36,7 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
       const response = await fetch("/api/admin/consumer-experiences", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id, moderationStatus: decision.moderationStatus, visibility: decision.visibility }),
+        body: JSON.stringify({ id, moderationStatus: decision.moderationStatus, visibility: decision.visibility, brandResponse: savedReply }),
       });
       const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!response.ok || !data?.ok) {
@@ -42,6 +45,34 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
       }
       setCurrent(decision.moderationStatus);
       setMessage(`Decisión guardada: ${STATUS_LABEL[decision.moderationStatus]}.`);
+      router.refresh();
+    } catch {
+      setMessage("No se pudo conectar. Probá de nuevo.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function saveReply() {
+    const moderationStatus = current === "approved" || current === "rejected" || current === "private" ? current : "approved";
+    const visibility = moderationStatus === "approved" ? "public" : "private";
+    setBusy("reply");
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/consumer-experiences", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id, moderationStatus, visibility, brandResponse: reply.trim() }),
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!response.ok || !data?.ok) {
+        setMessage(response.status === 403 ? "Tu usuario no tiene permiso para responder reseñas." : ERROR_LABEL[String(data?.error)] ?? "No se pudo guardar la respuesta.");
+        return;
+      }
+      setCurrent(moderationStatus);
+      setSavedReply(reply.trim());
+      setReplyOpen(false);
+      setMessage(reply.trim() ? (moderationStatus === "approved" ? "Respuesta publicada junto a la reseña." : "Respuesta guardada.") : "Respuesta eliminada.");
       router.refresh();
     } catch {
       setMessage("No se pudo conectar. Probá de nuevo.");
@@ -64,7 +95,23 @@ export function ExperienceModerationActions({ id, status }: { id: string; status
             {busy === decision.moderationStatus ? "Guardando…" : decision.label}
           </button>
         ))}
+        <button type="button" disabled={busy !== null} onClick={() => setReplyOpen((open) => !open)} className="rounded-lg border border-cyan-300/40 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-bold text-cyan-100 transition hover:bg-cyan-400/20 disabled:opacity-50">
+          {savedReply ? "Editar respuesta" : "Responder como marca"}
+        </button>
       </div>
+      {savedReply && !replyOpen ? <p className="mt-2 border-l-2 border-cyan-300/50 pl-2 text-[11px] leading-5 text-slate-300"><b className="text-white">Respuesta de la marca:</b> {savedReply}</p> : null}
+      {replyOpen ? (
+        <div className="mt-2 grid gap-2">
+          <label className="grid gap-1 text-[11px] font-bold text-slate-300">
+            Respuesta pública de la marca
+            <textarea value={reply} onChange={(event) => setReply(event.target.value.slice(0, 1200))} rows={3} maxLength={1200} placeholder="Ej.: ¡Gracias por elegirnos! Te esperamos en la bodega." className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-2 text-xs font-normal text-white placeholder:text-slate-500 focus:border-cyan-300 focus:outline-none" />
+          </label>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] text-slate-500">{reply.length}/1200 · {current === "approved" ? "se muestra en el pasaporte" : "al guardar, la reseña queda aprobada y pública"}</span>
+            <button type="button" disabled={busy !== null} onClick={() => void saveReply()} className="rounded-lg border border-emerald-300/40 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-bold text-emerald-100 hover:bg-emerald-400/20 disabled:opacity-50">{busy === "reply" ? "Guardando…" : "Guardar respuesta"}</button>
+          </div>
+        </div>
+      ) : null}
       {message ? <p className="mt-2 text-[11px] text-slate-400" role="status">{message}</p> : null}
     </div>
   );
