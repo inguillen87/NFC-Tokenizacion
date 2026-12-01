@@ -1,4 +1,4 @@
-import "./globals.css";
+import "./generated/home-root.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
