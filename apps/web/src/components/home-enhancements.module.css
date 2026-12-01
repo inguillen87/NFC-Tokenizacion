@@ -431,3 +431,12 @@
   .audiencePrimary:focus-visible, .audienceSecondary:focus-visible { outline-color: Highlight; }
 }
 :global(html[data-theme="dark"]) .launcherPhone { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 0 24px -4px color-mix(in srgb, var(--launcher-accent) 45%, transparent), 0 18px 28px -12px rgb(0 0 0 / .6); }
+/* Hover con lenguaje de "tap": cuando el celular se acerca al producto, salen dos ondas NFC desde su borde. */
+.launcherPhone::before,
+.launcherPhone::after { content: ""; position: absolute; top: 46%; left: -0.4rem; width: 2.6rem; aspect-ratio: 1; border: 2px solid var(--launcher-accent); border-right-color: transparent; border-bottom-color: transparent; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) scale(0.4); pointer-events: none; }
+.launcherCard:hover .launcherPhone::before,
+.launcherCard:focus-visible .launcherPhone::before { animation: launcherTap 1.4s cubic-bezier(.2, .8, .2, 1) infinite; }
+.launcherCard:hover .launcherPhone::after,
+.launcherCard:focus-visible .launcherPhone::after { animation: launcherTap 1.4s cubic-bezier(.2, .8, .2, 1) .45s infinite; }
+@keyframes launcherTap { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) scale(.4); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .launcherCard:hover .launcherPhone::before { animation: none; opacity: .8; transform: translate(-50%, -50%) rotate(-45deg) scale(1); } .launcherCard:hover .launcherPhone::after { animation: none; } }

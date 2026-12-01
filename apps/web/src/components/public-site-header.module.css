@@ -66,7 +66,11 @@
 .brandWide, .brandCompact { display: inline-flex; }
 .brandCompact { display: none; }
 .brandWide svg, .brandCompact svg { width: auto; height: auto; }
+/* En celular se mantiene el logo completo (más chico); sólo en pantallas muy angostas queda el ícono. */
 @media (max-width: 640px) {
+  .brandWide { zoom: 0.78; }
+}
+@media (max-width: 359px) {
   .brandWide { display: none; }
   .brandCompact { display: inline-flex; }
 }
