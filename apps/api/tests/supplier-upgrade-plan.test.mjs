@@ -3,7 +3,10 @@ import test from 'node:test';
 import {readFile,readdir} from 'node:fs/promises';
 import {planSupplierUpgrade,SUPPLIER_UPGRADE_DELTA} from '../scripts/lib/supplier-upgrade-plan.mjs';
 import {readEnterpriseEphemeralE2eConfig} from '../scripts/lib/enterprise-ephemeral-e2e-safety.mjs';
-const files=(await readdir(new URL('../db/migrations/',import.meta.url))).filter(n=>n.endsWith('.sql'));
+// Escenario fijo de la actualización de proveedores: el repositorio tal como estaba al cerrar la 0121.
+// Las migraciones posteriores (0122+) ya pertenecen a otros cambios y no forman parte de este escenario.
+const SCENARIO_END=SUPPLIER_UPGRADE_DELTA.at(-1);
+const files=(await readdir(new URL('../db/migrations/',import.meta.url))).filter(n=>n.endsWith('.sql')&&n<=SCENARIO_END);
 const fixture=JSON.parse(await readFile(new URL('./fixtures/supplier-upgrade-ledger.json',import.meta.url),'utf8'));
 const ledger=fixture.ledgerIds;
 test('observed migration IDs define a selective delta, never approval to run all historical gaps',()=>{const plan=planSupplierUpgrade(files,ledger);assert.equal(plan.baselineFiles.length,127);assert.equal(plan.historicalGaps.length,48);assert.deepEqual(plan.pending,SUPPLIER_UPGRADE_DELTA);assert.equal(plan.productionExecutionAllowed,false);assert.equal(plan.liveBaselineVerified,false);assert.ok(plan.pending.every(id=>!plan.historicalGaps.includes(id)));assert.deepEqual(ledger,fixture.ledgerIds);});
