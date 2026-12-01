@@ -162,12 +162,12 @@
   .chapters h3 { font-size: 1rem; }
   .chapters p { font-size: .84rem; line-height: 1.45; }
   .rail { margin-top: .6rem; }
-  .stage { min-height: 0; height: min(52svh, 25rem); order: 2; }
+  .stage { min-height: 0; height: min(52svh, 25rem); order: 2; margin-top: .9rem; }
   .phone { width: auto; height: 100%; }
   .holo { display: none; }
   .screen > .view, .screen > .statusBar { zoom: .76; }
   .product { right: -3%; width: 5.6rem; }
-  .picker { flex-wrap: nowrap; margin-top: .6rem; overflow-x: auto; scrollbar-width: none; }
+  .picker { flex-wrap: nowrap; margin-top: .6rem; overflow-x: auto; scrollbar-width: none; padding: 2px 2.5rem 2px 2px; scroll-padding-inline: 1rem; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
   .pick { flex: none; min-height: 34px; padding: .3rem .7rem; font-size: .72rem; }
   .beam { left: 34%; width: 44%; }
   .credit { margin-top: .45rem; font-size: .58rem; }
