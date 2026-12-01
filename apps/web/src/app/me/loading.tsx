@@ -11,7 +11,7 @@ export default function ConsumerPortalLoading() {
         </header>
         <section className={styles.card} aria-labelledby="consumer-loading-title">
           <span className={styles.eyebrow}>Tu pasaporte</span>
-          <h1 id="consumer-loading-title">Abriendo tu espacio</h1>
+          <h2 id="consumer-loading-title">Abriendo tu espacio</h2>
           <p role="status">Estamos consultando tu cuenta y tus productos.</p>
           <div className={styles.skeleton} aria-hidden="true">
             <div className={styles.preview}><span /><div><i /><i /><i /></div></div>

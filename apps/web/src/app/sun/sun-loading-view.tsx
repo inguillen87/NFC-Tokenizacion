@@ -24,13 +24,13 @@ export function SunLoadingView({locale='es-AR',mode='passport'}:{locale?:string;
  return <><main className={styles.root} data-testid={loadingId} aria-busy="true"><div className={styles.card}>
  <div className={styles.brand}><SunBrandIdentity/><span className={styles.caption}>{isAccount?(locale==='en'?'My account':locale==='pt-BR'?'Minha conta':'Mi cuenta'):(locale==='en'?'Product passport':locale==='pt-BR'?'Passaporte digital':'Pasaporte digital')}</span></div>
  {!isAccount&&<div className={styles.preview} aria-hidden="true"><div className={styles.tag}>N</div><div><i/><i/><i/></div></div>}
- <h1>{text[0]}</h1><p role="status">{text[1]}</p><div className={styles.progress} aria-hidden="true"><span/></div>
+<h2>{text[0]}</h2><p role="status">{text[1]}</p><div className={styles.progress} aria-hidden="true"><span/></div>
  {!isAccount&&<><p className={styles.note}>{text[2]}</p><p className={styles.location}>{text[3]}</p></>}</div></main>
  <noscript>
   <style>{'[data-testid='+loadingId+'] { display: none !important; }'}</style>
   <section className={styles.root} data-testid={fallbackId} aria-labelledby={titleId}>
    <div className={styles.card}><div className={styles.brand}><SunBrandIdentity/></div>
-    <h1 id={titleId}>{fallback[0]}</h1><p>{fallback[1]}</p>
+    <h2 id={titleId}>{fallback[0]}</h2><p>{fallback[1]}</p>
     {!isAccount&&<a className={styles.accountLink} href="/me" referrerPolicy="no-referrer" data-testid="sun-nojs-account-link">{fallback[2]}</a>}
    </div>
   </section>

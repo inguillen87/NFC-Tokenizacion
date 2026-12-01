@@ -27,7 +27,7 @@
 .preview i { display: block; height: 10px; border-radius: 8px; background: #31454e; margin: 12px 0; }
 .preview i:nth-child(2) { width: 85%; }
 .preview i:nth-child(3) { width: 55%; }
-.card h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; letter-spacing: -0.03em; }
+.card h1, .card h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; letter-spacing: -0.03em; }
 .card p { margin: 8px 0; font-size: 14px; line-height: 1.7; color: #c1d4e1; }
 .progress { height: 3px; overflow: hidden; border-radius: 5px; background: #31454e; margin: 24px 0; }
 .progress > span { display: block; height: 100%; width: 32%; background: #8bd8c3; animation: waiting 1.8s ease-in-out infinite; }
@@ -46,4 +46,4 @@
 :global(html[data-theme=light]) .accountLink:focus-visible { outline-color: #086f62; }
 @keyframes waiting { from { transform: translateX(-100%); } to { transform: translateX(415%); } }
 @media (prefers-reduced-motion: reduce) { .progress > span { animation: none; width: 100%; opacity: 0.55; } }
-@media (max-width: 350px) { .card { padding: 20px; } .card h1 { font-size: 22px; } }
+@media (max-width: 350px) { .card { padding: 20px; } .card h1, .card h2 { font-size: 22px; } }
