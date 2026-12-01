@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { awardPublishedReviewPoints } from "../../../lib/review-points";
 import { checkAdminWithPermission, getAdminTenantScope } from "../../../lib/auth";
 import { ensureConsumerPortalSchema } from "../../../lib/commercial-runtime-schema";
 import { sql } from "../../../lib/db";
@@ -166,5 +167,6 @@ export async function PATCH(req: Request) {
 
   const item = rows[0];
   if (!item) return json({ ok: false, error: "experience_not_found" }, 404);
-  return json({ ok: true, item: formatExperience(item) });
+  const reviewPoints = moderationStatus === "approved" && visibility === "public" ? await awardPublishedReviewPoints(String(item.id)) : null;
+  return json({ ok: true, item: formatExperience(item), points: reviewPoints ? { awarded: reviewPoints.awarded, amount: reviewPoints.points, reason: reviewPoints.reason } : null });
 }

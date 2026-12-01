@@ -42,3 +42,23 @@ test('the public passport feed only shows approved public reviews from a claimed
  assert.match(route,/e\.moderation_status = 'approved'/);assert.match(route,/e\.visibility = 'public'/);
  assert.doesNotMatch(route,/consumer_id AS|e\.city|uid_hex AS/);
 });
+
+import {readReviewPointsPolicy} from '../src/lib/review-points.ts';
+test('review points are opt-in per program and bounded',()=>{
+ assert.equal(readReviewPointsPolicy({rules_json:{pointsPerValidTap:10}}),null);
+ assert.equal(readReviewPointsPolicy({rules_json:{pointsPerPublishedReview:20}}),20);
+ assert.equal(readReviewPointsPolicy({rules_json:'{"pointsPerPublishedReview":5}'}),5);
+ for(const bad of [0,-1,1.5,10001,'20',null])assert.equal(readReviewPointsPolicy({rules_json:{pointsPerPublishedReview:bad}}),null);
+ assert.equal(readReviewPointsPolicy({rules_json:'{broken'}),null);
+});
+test('points are awarded once per published owner review and only from publish paths',async()=>{
+ const lib=await readFile(new URL('../src/lib/review-points.ts',import.meta.url),'utf8');
+ assert.match(lib,/idempotencyKey: `review:\$\{review\.id\}`/);
+ assert.match(lib,/o\.status = 'claimed'/);assert.match(lib,/e\.moderation_status = 'approved'/);assert.match(lib,/source: "REVIEW_PUBLISHED"/);
+ const consumer=await readFile(new URL('../src/app/consumer/experiences/route.ts',import.meta.url),'utf8');
+ assert.match(consumer,/autoModeration\.publish && item\?\.id \? await awardPublishedReviewPoints/);
+ const admin=await readFile(new URL('../src/app/admin/consumer-experiences/route.ts',import.meta.url),'utf8');
+ assert.match(admin,/moderationStatus === "approved" && visibility === "public" \? await awardPublishedReviewPoints/);
+ const migration=await readFile(new URL('../db/migrations/20261201090000_0126_review_published_points_source.sql',import.meta.url),'utf8');
+ assert.match(migration,/ALTER TYPE points_source ADD VALUE IF NOT EXISTS 'REVIEW_PUBLISHED'/);
+});

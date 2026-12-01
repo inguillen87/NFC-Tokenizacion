@@ -9,7 +9,7 @@ async function migrateLoyaltySchema() {
   await sql/*sql*/`DO $$ BEGIN CREATE TYPE loyalty_member_status AS ENUM ('anonymous', 'enrolled', 'verified', 'blocked', 'deleted'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`;
   await sql/*sql*/`DO $$ BEGIN CREATE TYPE reward_type AS ENUM ('DISCOUNT', 'EXPERIENCE', 'TASTING', 'TOUR', 'FREE_SHIPPING', 'EARLY_ACCESS', 'DIGITAL_COLLECTIBLE', 'CONTENT_UNLOCK', 'GIFT', 'SERVICE', 'WARRANTY_EXTENSION', 'REFILL', 'VIP_ACCESS', 'WINE_BOTTLE', 'WINE_BOX'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`;
   await sql/*sql*/`DO $$ BEGIN CREATE TYPE reward_redemption_status AS ENUM ('pending', 'confirmed', 'fulfilled', 'cancelled', 'expired', 'reversed'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`;
-  await sql/*sql*/`DO $$ BEGIN CREATE TYPE points_source AS ENUM ('TAP_VALID', 'PROVENANCE_VIEWED', 'OWNERSHIP_ACTIVATED', 'WARRANTY_REGISTERED', 'QUIZ_COMPLETED', 'EXPERIENCE_ATTENDED', 'REFERRAL_SIGNUP', 'REWARD_REDEEMED', 'ADMIN_ADJUSTMENT', 'FRAUD_REVERSAL', 'EXPIRATION'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`;
+  await sql/*sql*/`DO $$ BEGIN CREATE TYPE points_source AS ENUM ('TAP_VALID', 'PROVENANCE_VIEWED', 'OWNERSHIP_ACTIVATED', 'WARRANTY_REGISTERED', 'QUIZ_COMPLETED', 'EXPERIENCE_ATTENDED', 'REFERRAL_SIGNUP', 'REWARD_REDEEMED', 'ADMIN_ADJUSTMENT', 'FRAUD_REVERSAL', 'EXPIRATION', 'REVIEW_PUBLISHED'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`;
 
   await sql/*sql*/`
     CREATE TABLE IF NOT EXISTS loyalty_programs (

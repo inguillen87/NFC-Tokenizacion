@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { awardPublishedReviewPoints } from "../../../lib/review-points";
 import { decideReviewAutoModeration } from "../../../lib/review-auto-moderation";
 import { getConsumerFromRequest } from "../../../lib/consumer-auth";
 import { ensureConsumerPortalSchema } from "../../../lib/commercial-runtime-schema";
@@ -350,8 +351,10 @@ export async function POST(req: Request) {
       `;
 
   const item = rows[0];
+  const reviewPoints = autoModeration.publish && item?.id ? await awardPublishedReviewPoints(String(item.id)) : null;
   return json({
     ok: true,
+    points: reviewPoints ? { awarded: reviewPoints.awarded, amount: reviewPoints.points, reason: reviewPoints.reason } : null,
     item: {
       ...item,
       trust_score: null,
