@@ -727,3 +727,19 @@
     transition: none;
   }
 }
+
+/* Hover consistente con la portada: los CTA se levantan con sombra; los links dibujan su subrayado y empujan el ícono. */
+.primaryAction,
+.secondaryAction,
+.portfolioLink { transition: transform 180ms ease, box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+.primaryAction:hover { transform: translateY(-2px); background: #076f7a; box-shadow: 0 14px 30px -14px rgb(8 127 140 / 0.75); }
+.secondaryAction:hover { transform: translateY(-2px); border-color: #087f8c; box-shadow: 0 12px 26px -16px rgb(8 127 140 / 0.6); }
+.portfolioLink:hover { border-bottom-color: currentColor; }
+.portfolioLink svg:last-child,
+.primaryAction svg { transition: transform 220ms ease; }
+.portfolioLink:hover svg:last-child,
+.primaryAction:hover svg { transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) {
+  .primaryAction:hover, .secondaryAction:hover { transform: none; }
+  .portfolioLink:hover svg:last-child, .primaryAction:hover svg { transform: none; }
+}

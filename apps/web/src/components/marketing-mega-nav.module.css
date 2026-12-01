@@ -256,7 +256,11 @@
   background: var(--nav-surface);
   border: 0;
 }
-.theme { cursor: pointer; }
+.theme { cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 220ms ease; }
+.theme:hover { border-color: var(--nav-accent, #0d9488); transform: translateY(-1px); box-shadow: 0 8px 20px -14px rgb(13 148 136 / .7); }
+.locale { transition: border-color 180ms ease; }
+.locale:hover, .locale:focus-within { border-color: var(--nav-accent, #0d9488); }
+@media (prefers-reduced-motion: reduce) { .theme:hover { transform: none; } }
 
 .accountLink,
 .loginLink,
