@@ -6,7 +6,7 @@ import {splitPublicStyles} from './public-style-split.mjs';
 import {traceRouteSources} from './route-style-trace.mjs';
 import {purgeRouteStyles} from './route-style-purge.mjs';
 // Rutas cuyo layout importa su hoja trazada en lugar de globals.css completo.
-export const ROUTE_STYLE_FOLDERS=Object.freeze(['platform','about','pricing','compare','docs','sdk','audiences','demo','stack','resellers','glossary','(public)']);
+export const ROUTE_STYLE_FOLDERS=Object.freeze(['platform','about','pricing','compare','docs','sdk','audiences','demo','stack','resellers','glossary','(public)','me']);
 export const styleFileName=route=>route.replace(/[()]/g,'')+'-root.css';
 export async function sourceFiles(folder){const list=[];for(const item of await readdir(folder,{withFileTypes:true})){const path=join(folder,item.name);if(item.isDirectory())list.push(...await sourceFiles(path));else if(/\.(ts|tsx)$/.test(item.name))list.push(path);}return list;}
 function rebaseGeneratedTailwindDirectives(css){

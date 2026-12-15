@@ -33,3 +33,9 @@ test('an id or slug built with a template is not a dynamic class family',()=>{
 test('the SUN stylesheet is traced from its own code and stays light for the first paint after a tap',()=>{
  assert.ok(compiled.report.sunGzip<45_000,`sun-root gzip ${compiled.report.sunGzip}`);assert.ok(compiled.report.sunSources>60);
 });
+test('the consumer portal (/me) gets its traced stylesheet instead of the full site sheet',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const layout=await readFile(new URL('../src/app/me/layout.tsx',import.meta.url),'utf8');
+ assert.match(layout,/import "\.\.\/generated\/me-root\.css";/);assert.doesNotMatch(layout,/globals\.css/);
+ assert.ok(compiled.report.routes.me.gzip<40_000,`me-root gzip ${compiled.report.routes.me.gzip}`);
+});
