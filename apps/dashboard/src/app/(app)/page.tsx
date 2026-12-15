@@ -225,6 +225,8 @@ export default async function DashboardHome({
     searchParams ?? Promise.resolve<Record<string, string | string[] | undefined>>({}),
   ]);
   const initialCrmView = resolveDashboardCrmView(resolvedSearchParams.view);
+  const requestedTapRange = String(resolvedSearchParams.tapRange || "");
+  const physicalTapsRange = (["24h", "7d", "30d", "90d"] as const).find((value) => value === requestedTapRange) || "24h";
   const fallbackLocale = "es-AR" as const;
   const t = messages[locale] || messages[fallbackLocale];
   const kpis = t?.dashboard?.kpis || FALLBACK_KPIS;
@@ -253,7 +255,7 @@ export default async function DashboardHome({
     getBatchRows(adminContext, allowDemoFallback),
     readPhysicalTaps({
       context: adminContext,
-      range: "24h",
+      range: physicalTapsRange,
       isDemoSession: Boolean(session.isDemo),
     }),
   ]);

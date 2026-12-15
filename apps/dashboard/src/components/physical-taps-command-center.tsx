@@ -285,6 +285,13 @@ function timeZoneLabel(zone: string | null | undefined) {
   return `Hora de ${city}`;
 }
 
+const PHYSICAL_TAP_RANGE_LINKS = [
+  { value: "24h", label: "24 horas" },
+  { value: "7d", label: "7 días" },
+  { value: "30d", label: "30 días" },
+  { value: "90d", label: "90 días" },
+] as const;
+
 export function PhysicalTapsCommandCenter({
   result,
   compact = false,
@@ -550,6 +557,24 @@ export function PhysicalTapsCommandCenter({
           <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--taps-text)] sm:text-3xl">Lecturas NFC de tu empresa</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--taps-muted)]">Revisá el estado reportado del sello, la zona y la evidencia de cada lectura.</p>
           {rangeLabel ? <p className="mt-2 text-xs font-bold text-[var(--taps-muted)]">Período consultado: {rangeLabel}. Lecturas recientes del período, no un total histórico.</p> : null}
+          {/* The API already accepts 7, 30 and 90 days; a pilot with occasional reads should not be stuck on 24 h. */}
+          <nav aria-label="Período de lecturas" className="mt-3 flex flex-wrap gap-1.5" data-testid="physical-taps-range">
+            {PHYSICAL_TAP_RANGE_LINKS.map((option) => {
+              const active = (payload.scope.range || "24h") === option.value;
+              const href = `/?view=physical-taps&tapRange=${option.value}${tenantSlug ? `&tenant=${encodeURIComponent(tenantSlug)}` : ""}`;
+              return (
+                <Link
+                  key={option.value}
+                  href={href}
+                  prefetch={false}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-black transition ${active ? "border-[var(--taps-accent-border)] bg-[var(--taps-accent-bg)] text-[var(--taps-accent)]" : "border-[var(--taps-border)] text-[var(--taps-muted)] hover:text-[var(--taps-text)]"}`}
+                >
+                  {option.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
         <div data-testid="physical-taps-last-evidence" className="rounded-2xl border border-[var(--taps-border)] bg-[var(--taps-surface)] px-4 py-3 text-right">
           <p className="flex items-center justify-end gap-1.5 text-xs font-black uppercase tracking-[0.14em] text-[var(--taps-muted)]"><Clock3 className="h-3.5 w-3.5" /> Última lectura</p>

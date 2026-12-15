@@ -16,3 +16,12 @@ test("an empty window offers the narrowest wider window that has reads before se
   assert.match(crm, /if \(option\.ms <= currentMs\) continue;/);
   assert.match(crm, /if \(widerRangeWithEvents\) \{ selectTimeRange\(widerRangeWithEvents\.value\); return; \} router\.push\(DASHBOARD_DESTINATIONS\.events\.href\);/);
 });
+
+test("physical TAPs can be read over 7, 30 or 90 days through the existing API ranges", async () => {
+  const center = await readFile(new URL("../src/components/physical-taps-command-center.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../src/app/(app)/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /\["24h", "7d", "30d", "90d"\] as const\)\.find\(\(value\) => value === requestedTapRange\) \|\| "24h"/);
+  assert.match(page, /range: physicalTapsRange,/);
+  assert.match(center, /data-testid="physical-taps-range"/);
+  assert.match(center, /\/\?view=physical-taps&tapRange=\$\{option\.value\}/);
+});
