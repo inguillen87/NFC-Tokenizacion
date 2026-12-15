@@ -88,7 +88,7 @@ type MapMode = "tenant" | "global";
 type CrmSection = "summary" | "infra" | "loyalty";
 export type ExecutiveCrmView = "overview" | "physical-taps";
 type MapView = "heat" | "points" | "nearby";
-type TimeRange = "5m" | "1h" | "24h";
+type TimeRange = "5m" | "1h" | "24h" | "7d" | "30d";
 
 type CrmRailItem = {
   icon: ReactNode;
@@ -109,6 +109,10 @@ const TIME_RANGE_OPTIONS: Array<{ value: TimeRange; label: string; ms: number }>
   { value: "5m", label: "Últimos 5m", ms: 5 * 60_000 },
   { value: "1h", label: "Última 1h", ms: 60 * 60_000 },
   { value: "24h", label: "Últimas 24h", ms: 24 * 60 * 60_000 },
+  // A pilot with occasional reads must not land on an empty CRM: the stream already
+  // carries the latest 50 events with no date limit, so wider windows only widen the cutoff.
+  { value: "7d", label: "Últimos 7 días", ms: 7 * 24 * 60 * 60_000 },
+  { value: "30d", label: "Últimos 30 días", ms: 30 * 24 * 60 * 60_000 },
 ];
 
 const BASEMAP_OPTIONS: Array<{ value: BaseMapLayer; label: string; title: string }> = [
@@ -151,7 +155,7 @@ function timeRangeLabel(value: TimeRange) {
 }
 
 function timeRangeMs(value: TimeRange) {
-  return TIME_RANGE_OPTIONS.find((item) => item.value === value)?.ms || TIME_RANGE_OPTIONS[2].ms;
+  return TIME_RANGE_OPTIONS.find((item) => item.value === value)?.ms || 24 * 60 * 60_000;
 }
 
 function preferredDashboardBaseMap(): BaseMapLayer {
@@ -919,6 +923,22 @@ export function ExecutiveRealtimeCrm({
     },
     [effectiveSelectedTenant, events, freshnessNow, timeRange, valuesUnavailable],
   );
+  // When the active window is empty, offer the narrowest wider window that has reads.
+  const widerRangeWithEvents = useMemo(() => {
+    if (valuesUnavailable || visibleEvents.length) return null;
+    const scoped = effectiveSelectedTenant === "all" ? events : events.filter((event) => String(event.tenantSlug || "unknown").toLowerCase() === effectiveSelectedTenant);
+    const currentMs = timeRangeMs(timeRange);
+    for (const option of TIME_RANGE_OPTIONS) {
+      if (option.ms <= currentMs) continue;
+      const cutoff = freshnessNow - option.ms;
+      const count = scoped.filter((event) => {
+        const at = safeDate(event.occurredAt);
+        return Boolean(at && at >= cutoff);
+      }).length;
+      if (count) return { value: option.value, label: option.label, count };
+    }
+    return null;
+  }, [effectiveSelectedTenant, events, freshnessNow, timeRange, valuesUnavailable, visibleEvents.length]);
   const commercialActivityEvents = useMemo(
     () => visibleEvents.filter(isCommercialActivitySignal),
     [visibleEvents],
@@ -958,7 +978,10 @@ export function ExecutiveRealtimeCrm({
 
   const cycleTimeRange = () => {
     setIncidentSelection(null);
-    setTimeRange((current) => current === "5m" ? "1h" : current === "1h" ? "24h" : "5m");
+    setTimeRange((current) => {
+      const index = TIME_RANGE_OPTIONS.findIndex((option) => option.value === current);
+      return TIME_RANGE_OPTIONS[(index + 1) % TIME_RANGE_OPTIONS.length].value;
+    });
   };
 
   const metrics = useMemo(() => {
@@ -1360,10 +1383,10 @@ export function ExecutiveRealtimeCrm({
                     ? ["Esperar la respuesta del scope seleccionado", "No usar los indicadores hasta completar la sincronización"]
                     : streamDataUnconfirmed
                       ? ["Esperar reconexión o revisar la fuente antes de decidir", `Última actualización: ${timeAgo(lastUpdateAt)}`]
-                      : [timeRange === "24h" ? "Revisar el historial completo de lecturas" : "Ampliar el rango temporal", "Cambiar tenant o realizar un tap NFC de control"]}
+                      : [widerRangeWithEvents ? `${widerRangeWithEvents.count} ${widerRangeWithEvents.count === 1 ? "lectura" : "lecturas"} en ${widerRangeWithEvents.label.toLowerCase()}` : "Revisar el historial completo de lecturas", "Cambiar tenant o realizar un tap NFC de control"]}
                   action={!requestTransitionPending && !streamDataUnconfirmed ? (
-                    <button type="button" data-testid="crm-empty-history-action" title="Abrir el historial completo de eventos de la empresa" onClick={() => { if (timeRange !== "24h") { selectTimeRange("24h"); return; } router.push(DASHBOARD_DESTINATIONS.events.href); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
-                      {timeRange === "24h" ? "Ver historial de lecturas" : "Ver últimas 24h"}
+                    <button type="button" data-testid="crm-empty-history-action" title={widerRangeWithEvents ? `Ampliar la ventana a ${widerRangeWithEvents.label.toLowerCase()}` : "Abrir el historial completo de eventos de la empresa"} onClick={() => { if (widerRangeWithEvents) { selectTimeRange(widerRangeWithEvents.value); return; } router.push(DASHBOARD_DESTINATIONS.events.href); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                      {widerRangeWithEvents ? `Ver ${widerRangeWithEvents.label.toLowerCase()}` : "Ver historial de lecturas"}
                     </button>
                   ) : undefined}
                   testId="crm-realtime-data-state"
