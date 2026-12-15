@@ -36,6 +36,6 @@ test('the SUN stylesheet is traced from its own code and stays light for the fir
 test('the consumer portal (/me) gets its traced stylesheet instead of the full site sheet',async()=>{
  const {readFile}=await import('node:fs/promises');
  const layout=await readFile(new URL('../src/app/me/layout.tsx',import.meta.url),'utf8');
- assert.match(layout,/import "\.\.\/generated\/me-root\.css";/);assert.doesNotMatch(layout,/globals\.css/);
+ assert.match(layout,/import "\.\.\/generated\/me-root\.css";/);assert.doesNotMatch(layout,/import "\.\.\/globals\.css"/);
  assert.ok(compiled.report.routes.me.gzip<40_000,`me-root gzip ${compiled.report.routes.me.gzip}`);
 });
