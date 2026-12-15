@@ -653,10 +653,26 @@ export function RealtimeMapLibreMap({
       map.on("mouseenter", "tap-clusters", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "tap-clusters", () => { map.getCanvas().style.cursor = ""; });
 
+      // If the layout settles after the first fit (side panels, fonts), re-frame the reads
+      // until the user pans or zooms by hand; after that, a resize keeps their view.
+      let userMoved = false;
+      const markUserMoved = (event: { originalEvent?: unknown }) => { if (event.originalEvent) userMoved = true; };
+      map.on("dragstart", markUserMoved);
+      map.on("zoomstart", markUserMoved);
+      map.on("rotatestart", markUserMoved);
       if ("ResizeObserver" in window && containerRef.current) {
-        const observer = new ResizeObserver(() => map.resize());
+        let refit = 0;
+        const observer = new ResizeObserver(() => {
+          map.resize();
+          if (userMoved || !map.isStyleLoaded()) return;
+          window.clearTimeout(refit);
+          refit = window.setTimeout(() => fitData(maplibre, map, geojsonRef.current, zoomRef.current), 180);
+        });
         observer.observe(containerRef.current);
-        cleanupResize = () => observer.disconnect();
+        cleanupResize = () => {
+          window.clearTimeout(refit);
+          observer.disconnect();
+        };
       }
     };
 

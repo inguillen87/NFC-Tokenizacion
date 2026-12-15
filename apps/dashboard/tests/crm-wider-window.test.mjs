@@ -40,3 +40,10 @@ test("physical TAPs and the professional map widen an empty default 24 h in one 
   assert.match(map, /if \(!query\.range && result\.availability === "ready"/);
   assert.match(map, /\{widened \? " \(sin lecturas en 24 h\)" : ""\}/);
 });
+
+test("the live map re-frames the reads when its container settles, until the user moves it by hand", async () => {
+  const map = await readFile(new URL("../src/components/realtime-maplibre-map.tsx", import.meta.url), "utf8");
+  assert.match(map, /const markUserMoved = \(event: \{ originalEvent\?: unknown \}\) => \{ if \(event\.originalEvent\) userMoved = true; \};/);
+  assert.match(map, /if \(userMoved \|\| !map\.isStyleLoaded\(\)\) return;/);
+  assert.match(map, /fitData\(maplibre, map, geojsonRef\.current, zoomRef\.current\), 180\)/);
+});
