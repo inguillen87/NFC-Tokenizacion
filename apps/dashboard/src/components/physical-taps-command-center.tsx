@@ -568,7 +568,8 @@ export function PhysicalTapsCommandCenter({
                   href={href}
                   prefetch={false}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-black transition ${active ? "border-transparent bg-[var(--taps-accent)] text-[var(--taps-surface)] shadow-[0_8px_20px_-10px_var(--taps-accent)]" : "border-[var(--taps-border)] bg-[var(--taps-surface)] text-[var(--taps-muted)] hover:border-[var(--taps-accent-border)] hover:text-[var(--taps-text)]"}`}
+                  // rounded-[999px], not rounded-full: a light-theme rule forces a white background on header a.rounded-full.
+                  className={`inline-flex min-h-9 items-center rounded-[999px] border px-3 text-xs font-black transition ${active ? "border-transparent bg-[var(--taps-accent)] text-[var(--taps-surface)] shadow-[0_8px_20px_-10px_var(--taps-accent)]" : "border-[var(--taps-border)] bg-[var(--taps-surface)] text-[var(--taps-muted)] hover:border-[var(--taps-accent-border)] hover:text-[var(--taps-text)]"}`}
                 >
                   {option.label}
                 </Link>
