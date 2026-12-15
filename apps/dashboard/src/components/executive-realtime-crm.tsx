@@ -939,6 +939,15 @@ export function ExecutiveRealtimeCrm({
     }
     return null;
   }, [effectiveSelectedTenant, events, freshnessNow, timeRange, valuesUnavailable, visibleEvents.length]);
+  // First visit only: if the default 24 h is empty but the stream has reads in a wider
+  // window, open there instead of an all-zero CRM. A user's own choice is never overridden.
+  const rangeChosenRef = useRef(false);
+  useEffect(() => {
+    if (!valuesUnavailable && visibleEvents.length) rangeChosenRef.current = true;
+    if (rangeChosenRef.current || !widerRangeWithEvents || timeRange !== "24h") return;
+    rangeChosenRef.current = true;
+    setTimeRange(widerRangeWithEvents.value);
+  }, [timeRange, valuesUnavailable, visibleEvents.length, widerRangeWithEvents]);
   const commercialActivityEvents = useMemo(
     () => visibleEvents.filter(isCommercialActivitySignal),
     [visibleEvents],
@@ -971,12 +980,14 @@ export function ExecutiveRealtimeCrm({
   };
 
   const selectTimeRange = (nextTimeRange: TimeRange) => {
+    rangeChosenRef.current = true;
     if (nextTimeRange === timeRange) return;
     setIncidentSelection(null);
     setTimeRange(nextTimeRange);
   };
 
   const cycleTimeRange = () => {
+    rangeChosenRef.current = true;
     setIncidentSelection(null);
     setTimeRange((current) => {
       const index = TIME_RANGE_OPTIONS.findIndex((option) => option.value === current);

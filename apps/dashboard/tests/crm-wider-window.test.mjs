@@ -25,3 +25,9 @@ test("physical TAPs can be read over 7, 30 or 90 days through the existing API r
   assert.match(center, /data-testid="physical-taps-range"/);
   assert.match(center, /\/\?view=physical-taps&tapRange=\$\{option\.value\}/);
 });
+
+test("the CRM opens on the narrowest window with reads only on first load and never overrides a user choice", () => {
+  assert.match(crm, /if \(!valuesUnavailable && visibleEvents\.length\) rangeChosenRef\.current = true;/);
+  assert.match(crm, /if \(rangeChosenRef\.current \|\| !widerRangeWithEvents \|\| timeRange !== "24h"\) return;/);
+  assert.match(crm, /const selectTimeRange = \(nextTimeRange: TimeRange\) => \{\n    rangeChosenRef\.current = true;/);
+});
