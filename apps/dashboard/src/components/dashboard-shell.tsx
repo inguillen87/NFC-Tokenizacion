@@ -17,7 +17,6 @@ import { AdminNotificationBell } from "./admin-notification-bell";
 import { DashboardRealtimeProvider } from "./dashboard-realtime-provider";
 import { TenantAccountMenu } from "./tenant-account-menu";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
-import { motion, useReducedMotion } from "framer-motion";
 import headerStyles from "./dashboard-shell-header.module.css";
 import { dashboardTaskCopy, groupTaskNavigation, pickFrequentDestinations, readNavUsage, recordNavUsage, taskDestinationLabel } from "../lib/dashboard-task-navigation";
 import { useMobileNavigation } from "./use-mobile-navigation";
@@ -189,7 +188,6 @@ export function DashboardShellInner({
   const searchRef = useRef<HTMLInputElement>(null);
   const { mode, setMode } = useAudienceMode();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const taskCopy = dashboardTaskCopy(locale);
   const navigationRef = useRef<HTMLElement>(null);
   const navigationTriggerRef = useRef<HTMLButtonElement>(null);
@@ -454,20 +452,17 @@ export function DashboardShellInner({
         aria-current={isActive ? "page" : undefined}
         className="relative block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
       >
-        <motion.div
-          whileHover={shouldReduceMotion ? undefined : { x: 4 }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-[13px] font-extrabold tracking-[-0.01em] transition duration-200 ${
+        {/* Plain CSS hover and indicator: a framer layoutId here made every render of the
+            shell re-measure the whole page (projection), on every admin screen. */}
+        <div
+          className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-[13px] font-extrabold tracking-[-0.01em] transition duration-200 ease-out motion-safe:hover:translate-x-1 ${
             isActive
               ? "border-cyan-500/35 bg-cyan-500/10 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]"
               : "border-transparent text-slate-400 hover:bg-white/[0.02] hover:text-white"
           }`}
         >
           {isActive && (
-            <motion.div
-              layoutId="activeSidebarIndicator"
-              className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-cyan-400"
-            />
+            <div className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-cyan-400 motion-safe:animate-[nexid-nav-indicator_260ms_ease-out]" />
           )}
           <div className={`shrink-0 rounded-lg p-1.5 ${isActive ? "bg-cyan-500/20 text-cyan-300" : "bg-slate-900 text-slate-500 border border-white/5"}`}>
             <IconComponent className="h-4 w-4" />
@@ -484,7 +479,7 @@ export function DashboardShellInner({
               </span>
             )}
           </div>
-        </motion.div>
+        </div>
       </Link>
     );
   };

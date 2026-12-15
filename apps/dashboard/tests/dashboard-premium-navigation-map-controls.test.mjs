@@ -67,8 +67,10 @@ test("the CRM header grows with content and adapts its columns without fixed ver
 });
 
 test("map and shell motion honor the user's reduced-motion preference", () => {
-  assert.match(shell, /useReducedMotion\(\)/);
-  assert.match(shell, /whileHover=\{shouldReduceMotion \? undefined : \{ x: 4 \}\}/);
+  // Sidebar motion is CSS gated by motion-safe; no shared-layout measurement on every render.
+  assert.match(shell, /motion-safe:hover:translate-x-1/);
+  assert.match(shell, /motion-safe:animate-\[nexid-nav-indicator/);
+  assert.doesNotMatch(shell, /layoutId=/);
   assert.match(map, /window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches \? 0 : duration/);
   assert.match(map, /duration: mapMotionDuration\(650\)/);
   assert.match(globals, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?transition-duration: 0\.01ms !important/);

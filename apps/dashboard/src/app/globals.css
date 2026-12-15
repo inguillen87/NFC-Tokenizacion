@@ -250,6 +250,11 @@ select {
   pointer-events: none;
 }
 
+@keyframes nexid-nav-indicator {
+  from { opacity: 0; transform: scaleY(.4); }
+  to { opacity: 1; transform: none; }
+}
+
 @keyframes brandDotPulse {
   0%,
   100% {
