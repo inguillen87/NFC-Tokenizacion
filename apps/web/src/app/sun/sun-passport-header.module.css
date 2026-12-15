@@ -254,3 +254,23 @@
 /* Skip link: invisible hasta recibir foco con teclado. */
 .skipLink { position: absolute; left: 0.75rem; top: 0.75rem; z-index: 100; padding: 0.6rem 0.9rem; border-radius: 0.6rem; background: #0f766e; color: #fff; font-weight: 800; text-decoration: none; transform: translateY(-200%); transition: transform 160ms ease; }
 .skipLink:focus-visible, .skipLink:focus { transform: none; outline: 3px solid #5eead4; outline-offset: 2px; }
+
+/* Encabezado más compacto desde 360px: el estado (muestra demo, tap físico…) sube a la esquina
+   del renglón de la marca y los controles quedan en un solo renglón. El producto aparece antes. */
+@media (min-width: 360px) {
+  .header:global(.sun-passport-header) { position: relative; }
+  .header .status {
+    position: absolute;
+    grid-area: auto;
+    top: 0.7rem;
+    right: 0.75rem;
+    max-width: calc(100% - 13.5rem);
+    min-height: 1.5rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border-color: var(--header-line) !important;
+    background: var(--header-control) !important;
+    white-space: nowrap;
+  }
+  .header .status > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+}
