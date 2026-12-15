@@ -142,7 +142,9 @@ test("events controls are labeled, keyboard-visible, touch-sized and retain quer
   assert.doesNotMatch(source, /ModuleAudienceHero|CEO \/ Investor|Buyer \/ Client/);
   assert.match(source, /<label>Tipo de actividad<select[^>]+name="filter"/);
   assert.match(source, /<label>Período<select[^>]+name="range"/);
-  for (const field of ["uid", "bid", "result", "tenant"]) assert.match(source, new RegExp(`<label>[^<]+<input[^>]+name="${field}"`));
+  for (const field of ["uid", "bid", "tenant"]) assert.match(source, new RegExp(`<label>[^<]+<input[^>]+name="${field}"`));
+  // The reading result is chosen from Spanish labels instead of typing API codes.
+  assert.match(source, /<label>Resultado de la lectura<select[^>]+name="result"/);
   assert.match(source, /type="hidden" name="source" value=\{source\}/);
   assert.match(source, /<form action="\/events" method="get"/);
   assert.match(css, /:focus-visible/);

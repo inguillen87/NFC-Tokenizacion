@@ -33,6 +33,9 @@ const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
   UNKNOWN: "Sin resultado",
 };
 
+/** Results a person filters by, in plain Spanish instead of typing API codes. */
+const EVENT_RESULT_FILTER_OPTIONS: readonly string[] = ["VALID_CLOSED", "VALID_OPENED", "VALID_OPENED_PREVIOUSLY", "REPLAY_SUSPECT", "TAMPER", "INVALID"];
+
 /** Known API reason phrases, shown in Spanish; anything else stays as sent. */
 const EVENT_STATUS_LABEL: Readonly<Record<string, string>> = {
   RISK: "Riesgo explícito",
@@ -225,7 +228,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <label>Período<select suppressHydrationWarning name="range" defaultValue={range}><option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option><option value="30d">Últimos 30 días</option>{!["24h", "7d", "30d"].includes(range) ? <option value={range}>{range}</option> : null}</select></label>
           <label>Identificador del tag<input suppressHydrationWarning name="uid" defaultValue={query.uid || ""} placeholder="UID completo" autoComplete="off" /></label>
           <label>Lote<input suppressHydrationWarning name="bid" defaultValue={query.bid || ""} placeholder="Identificador del lote" autoComplete="off" /></label>
-          <label>Resultado técnico<input suppressHydrationWarning name="result" defaultValue={query.result || ""} placeholder="Ej.: VALID, TAMPER" autoComplete="off" /></label>
+          <label>Resultado de la lectura<select suppressHydrationWarning name="result" defaultValue={String(query.result || "").toUpperCase()}>
+            <option value="">Todos</option>
+            {EVENT_RESULT_FILTER_OPTIONS.map((code) => <option key={code} value={code}>{EVENT_RESULT_LABEL[code]}</option>)}
+            {query.result && !EVENT_RESULT_FILTER_OPTIONS.includes(String(query.result).toUpperCase()) ? <option value={String(query.result).toUpperCase()}>{EVENT_RESULT_LABEL[String(query.result).toUpperCase()] ?? String(query.result)}</option> : null}
+          </select></label>
           {!isTenantAdmin ? <label>Empresa<input suppressHydrationWarning name="tenant" defaultValue={tenantScope} placeholder="Identificador de empresa" autoComplete="off" /></label> : <input suppressHydrationWarning type="hidden" name="tenant" value={tenantScope} />}
           <input suppressHydrationWarning type="hidden" name="source" value={source} />
           <div className={styles.filterActions}>
