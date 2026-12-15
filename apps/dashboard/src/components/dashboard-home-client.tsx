@@ -31,6 +31,16 @@ import {
 // Only the CRM tab (the default) ships with the first load. The other workspace tabs
 // load their code when opened: the loyalty panel alone pulled charts and an animation
 // library into every admin's first visit.
+const TOKENIZATION_STATUS_LABEL: Record<string, string> = {
+  anchored: "Anclado", minted: "Emitido", pending: "Pendiente", requested: "Solicitado", queued: "En cola",
+  submitted: "Enviado", reconciling: "Conciliando", anchoring: "Anclando", failed: "Falló", error: "Falló",
+};
+
+/** 0x84e7c1…a37929fc: the full hash stays in the tooltip and the explorer link. */
+function shortHash(hash: string) {
+  return hash.length > 18 ? `${hash.slice(0, 8)}…${hash.slice(-6)}` : hash;
+}
+
 const tabLoading = () => <div className="min-h-48 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" aria-busy="true" />;
 const OpsCommandCenter = dynamic(() => import("./ops-command-center").then((m) => m.OpsCommandCenter), { loading: tabLoading });
 const AdminActionForms = dynamic(() => import("./admin-action-forms").then((m) => m.AdminActionForms), { loading: tabLoading });
@@ -318,16 +328,16 @@ export default function DashboardHomeClient({
               
               <div className="mt-4 grid gap-3 grid-cols-2 md:grid-cols-4">
                 <div className="rounded-xl border border-white/5 bg-slate-900/50 p-3 text-xs text-slate-300">
-                  Autenticación verificada<br /><b className="text-sm font-black text-emerald-300">{realtimeAvailable ? authenticatedInteractions : "no disponible"}</b>
+                  Autenticación verificada<br /><b className="mt-1 block text-2xl font-black tabular-nums tracking-tight text-emerald-300">{realtimeAvailable ? authenticatedInteractions : "no disponible"}</b>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-900/50 p-3 text-xs text-slate-300">
-                  Riesgo explícito<br /><b className="text-sm font-black text-rose-300">{realtimeAvailable ? riskInteractions : "no disponible"}</b>
+                  Riesgo explícito<br /><b className="mt-1 block text-2xl font-black tabular-nums tracking-tight text-rose-300">{realtimeAvailable ? riskInteractions : "no disponible"}</b>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-900/50 p-3 text-xs text-slate-300">
-                  Anclados / emitidos<br /><b className="text-sm font-black text-cyan-200">{tokenizationAvailable ? Number(tokenizationByStatus.anchored || 0) + Number(tokenizationByStatus.minted || 0) : "no disponible"}</b>
+                  Anclados / emitidos<br /><b className="mt-1 block text-2xl font-black tabular-nums tracking-tight text-cyan-200">{tokenizationAvailable ? Number(tokenizationByStatus.anchored || 0) + Number(tokenizationByStatus.minted || 0) : "no disponible"}</b>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-900/50 p-3 text-xs text-slate-300">
-                  Pendientes / Cola<br /><b className="text-sm font-black text-amber-200">{tokenizationAvailable ? Number(tokenizationByStatus.pending || 0) : "no disponible"}</b>
+                  Pendientes / Cola<br /><b className="mt-1 block text-2xl font-black tabular-nums tracking-tight text-amber-200">{tokenizationAvailable ? Number(tokenizationByStatus.pending || 0) : "no disponible"}</b>
                 </div>
               </div>
 
@@ -335,14 +345,24 @@ export default function DashboardHomeClient({
                 {tokenizationAvailable && scopedTokenizationRows.slice(0, 5).map((row: any) => {
                   const status = String(row.status || "unknown").toLowerCase();
                   const tone = status === "anchored" || status === "minted" ? "good" : status === "failed" ? "risk" : "warn";
-                  const statusLabel = status === "anchored" ? "anclado" : status === "minted" ? "emitido" : status === "pending" ? "pendiente" : status === "failed" ? "fallido" : status;
+                  const statusLabel = TOKENIZATION_STATUS_LABEL[status] || "Estado sin clasificar";
+                  const txHash = typeof row.tx_hash === "string" ? row.tx_hash : "";
+                  const explorer = /^0x[0-9a-fA-F]{64}$/.test(txHash)
+                    ? String(row.network || "").toLowerCase().includes("amoy") ? `https://amoy.polygonscan.com/tx/${txHash}` : String(row.network || "").toLowerCase().includes("polygon") ? `https://polygonscan.com/tx/${txHash}` : null
+                    : null;
                   return (
                     <div key={String(row.id)} className="rounded-xl border border-white/5 bg-slate-900/30 px-3 py-2 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <StatusChip label={statusLabel} tone={tone} />
                         <span className="font-mono">{displayBatchId(row.bid)} · {row.uid_hex}</span>
                       </div>
-                      <span className="text-[10px] text-slate-500 break-all">{row.tx_hash || "Sin hash de transacción registrado"}</span>
+                      {txHash ? (
+                        explorer ? (
+                          <a href={explorer} target="_blank" rel="noreferrer" title={`Ver transacción ${txHash} en el explorador de Polygon`} className="font-mono text-[11px] font-bold text-cyan-200 underline decoration-cyan-300/30 underline-offset-4 hover:decoration-cyan-300">{shortHash(txHash)} ↗</a>
+                        ) : (
+                          <span className="font-mono text-[11px] text-slate-400" title={txHash}>{shortHash(txHash)}</span>
+                        )
+                      ) : <span className="text-[11px] text-slate-500">Sin hash de transacción registrado</span>}
                     </div>
                   );
                 })}

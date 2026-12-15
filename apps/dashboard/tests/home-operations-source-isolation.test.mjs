@@ -166,7 +166,7 @@ test("operation scope is fixed by the caller and exposes no simulated role or te
     assert.equal(elements(tree, (element) => element.props?.href === "/?tenant=offline-fixture").length, mode === "global" ? 1 : 0);
     for (const href of ["/tags", "/events"]) assert.ok(elements(tree, (element) => element.props?.href === href).length > 0);
     if (mode !== "global") assert.ok(elements(tree, (element) => element.props?.href === "/batches").length > 0);
-    assert.ok(elements(tree, (element) => element.props?.label === "healthy").length > 0, "tenant status stays source-backed");
+    assert.ok(elements(tree, (element) => element.props?.label === "Con señales").length > 0, "tenant status stays source-backed, shown in Spanish");
   }
 });
 

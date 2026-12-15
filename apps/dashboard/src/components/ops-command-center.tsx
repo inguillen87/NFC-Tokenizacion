@@ -70,6 +70,10 @@ function riskTone(value: number): "good" | "warn" | "risk" | "neutral" {
   return "neutral";
 }
 
+const TENANT_STATUS_LABEL: Record<string, string> = {
+  risk: "Requiere revisión", pending: "En marcha", healthy: "Con señales", active: "Estable",
+};
+
 export function OpsCommandCenter({
   title = "Operación NFC",
   subtitle = "Consultá la actividad informada y abrí los módulos habilitados para tu cuenta.",
@@ -227,7 +231,7 @@ export function OpsCommandCenter({
                     <th scope="row"><span>{tenant.name}</span><span className={styles.tenantSlug}>{tenantSlugLabel(tenant.slug)}</span></th>
                     <td>{formatNumber(tenant.scans)}</td><td>{formatNumber(tenant.batches)}</td><td>{formatNumber(tenant.tags)}</td>
                     <td><StatusChip label={hasRiskBase ? `${tenant.riskScore}/100` : "Sin base"} tone={hasRiskBase ? riskTone(tenant.riskScore) : "neutral"} /></td>
-                    <td><StatusChip label={tenant.status} tone={tenant.status === "risk" ? "risk" : tenant.status === "pending" ? "warn" : "neutral"} /></td>
+                    <td><StatusChip label={TENANT_STATUS_LABEL[tenant.status] || "Sin clasificar"} tone={tenant.status === "risk" ? "risk" : tenant.status === "pending" ? "warn" : "neutral"} /></td>
                     <td>
                       <div className={styles.rowActions}>
                         {mode === "global" ? (canOpen("overview") ? (
