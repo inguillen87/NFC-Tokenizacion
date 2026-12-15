@@ -714,7 +714,8 @@ html.theme-light [class*="bg-rose-500/"] {
   border-color: rgba(190, 18, 60, 0.22) !important;
 }
 
-html.theme-light header a.rounded-full {
+/* The active pill of a header nav keeps its own filled state. */
+html.theme-light header a.rounded-full:not([aria-current="page"]) {
   background: rgba(255,255,255,0.95) !important;
   border-color: rgba(15,23,42,0.2) !important;
   box-shadow: 0 6px 14px rgba(15,23,42,0.08);
