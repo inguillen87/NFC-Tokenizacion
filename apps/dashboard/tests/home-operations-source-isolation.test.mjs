@@ -18,6 +18,9 @@ const operationsSource = (await readFile(operationsUrl, "utf8")).replace(/\r\n/g
 const stubs = {
   react: 'export function useState(initial){return [initial === "summary" ? "infra" : initial, () => {}]};export function useMemo(compute){return compute()}',
   "next/link": "export default function Link(){return null}",
+  // Tabs load lazily with next/dynamic; the stub names the placeholder after the loaded export
+  // so the tree assertions still find e.g. OpsCommandCenter with its props.
+  "next/dynamic": 'export default function dynamic(loader){const name=(String(loader).match(/m\\.([A-Za-z]+)/)||[])[1]||"Dynamic";const C=function(){return null};Object.defineProperty(C,"name",{value:name});return C}',
   "next/navigation": 'export function useSearchParams(){return new URLSearchParams("section=operations")}',
   "@product/ui": "export function Badge(){return null};export function Card(){return null};export function StatusChip(){return null}",
   "./ops-command-center.module.css": "export default {workspace:'fixture-workspace',hero:'fixture-hero',iconRail:'fixture-icon-rail'}",

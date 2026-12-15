@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import room from "./control-room.module.css";
 import { useControlRoom } from "./use-control-room";
 import { MapSourceControls } from "./map-source-controls";
@@ -30,7 +31,6 @@ import {
   Truck,
   Users,
 } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { RealtimeMapLibreMap, type BaseMapLayer } from "./realtime-maplibre-map";
 import { TenantAccountMenu } from "./tenant-account-menu";
 import { EnterpriseOpsState } from "./enterprise-ops-state";
@@ -101,13 +101,9 @@ type CrmRailItem = {
   disabledReason?: string;
 };
 
-const tooltipStyle = {
-  backgroundColor: "var(--dashboard-chart-tooltip-bg)",
-  border: "1px solid var(--dashboard-chart-tooltip-border)",
-  borderRadius: "10px",
-  color: "var(--dashboard-chart-tooltip-text)",
-  fontSize: "12px",
-};
+// The chart library loads after the CRM is interactive; each slot keeps its size meanwhile.
+const CrmSparklineChart = dynamic(() => import("./crm-charts").then((m) => m.CrmSparklineChart), { ssr: false });
+const CrmVelocityChart = dynamic(() => import("./crm-charts").then((m) => m.CrmVelocityChart), { ssr: false });
 
 const TIME_RANGE_OPTIONS: Array<{ value: TimeRange; label: string; ms: number }> = [
   { value: "5m", label: "Últimos 5m", ms: 5 * 60_000 },
@@ -384,11 +380,7 @@ function MiniSparkline({ data, color, dataKey = "taps" }: { data: Array<Record<s
   if (!data.length) return <div className="h-6 w-full rounded border border-dashed border-white/8 bg-slate-950/25" aria-hidden="true" />;
   return (
     <div className="h-6 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
-          <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={false} />
-        </LineChart>
-      </ResponsiveContainer>
+      <CrmSparklineChart data={data} color={color} dataKey={dataKey} />
     </div>
   );
 }
@@ -1301,21 +1293,7 @@ export function ExecutiveRealtimeCrm({
             <div className="mt-2 h-[92px] 2xl:h-[112px]">
               {valuesUnavailable ? (
                 <div data-testid="crm-velocity-pending" className="grid h-full place-items-center rounded-lg border border-dashed border-cyan-300/15 bg-slate-950/35 text-xs font-semibold text-slate-500">Esperando datos confirmados</div>
-              ) : <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={velocitySeries} margin={{ top: 8, right: 12, left: -22, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="execTaps" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="var(--crm-chart-cyan)" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="var(--crm-chart-cyan)" stopOpacity={0.03} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="rgba(148,163,184,.1)" vertical={false} />
-                  <XAxis dataKey="label" stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Area type="monotone" dataKey="taps" stroke="var(--crm-chart-cyan)" strokeWidth={2} fill="url(#execTaps)" dot={{ r: 2, fill: "var(--crm-chart-cyan)" }} />
-                </AreaChart>
-              </ResponsiveContainer>}
+              ) : <CrmVelocityChart data={velocitySeries} />}
             </div>
           </div>
 

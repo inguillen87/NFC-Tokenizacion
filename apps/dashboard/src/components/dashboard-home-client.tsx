@@ -2,16 +2,13 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { dashboardWorkspaceHref, dashboardWorkspaceTab, type DashboardWorkspaceTab } from "../lib/dashboard-workspace-navigation";
 import { Badge, Card, StatusChip } from "@product/ui";
-import { AdminActionForms } from "./admin-action-forms";
 import { DataTable } from "./data-table";
 import { ModuleGrid } from "./module-grid";
-import { MultirubroOpsPanel } from "./multirubro-ops-panel";
-import { OpsCommandCenter, type OpsCommandStep, type OpsCommandTenantRow } from "./ops-command-center";
+import { type OpsCommandStep, type OpsCommandTenantRow } from "./ops-command-center";
 import { ExecutiveRealtimeCrm } from "./executive-realtime-crm";
-import { VerifiedExperiencesPanel } from "./verified-experiences-panel";
-import { CustomerGrowthCommandCenter } from "./customer-growth-command-center";
 import { EnterpriseOpsState } from "./enterprise-ops-state";
 import type { PhysicalTapsResult } from "../lib/physical-taps-contract";
 import type { OpsDestinationAccess } from "../lib/ops-destination-access";
@@ -30,6 +27,17 @@ import {
   Sparkles,
   ShieldCheck
 } from "lucide-react";
+
+// Only the CRM tab (the default) ships with the first load. The other workspace tabs
+// load their code when opened: the loyalty panel alone pulled charts and an animation
+// library into every admin's first visit.
+const tabLoading = () => <div className="min-h-48 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" aria-busy="true" />;
+const OpsCommandCenter = dynamic(() => import("./ops-command-center").then((m) => m.OpsCommandCenter), { loading: tabLoading });
+const AdminActionForms = dynamic(() => import("./admin-action-forms").then((m) => m.AdminActionForms), { loading: tabLoading });
+const MultirubroOpsPanel = dynamic(() => import("./multirubro-ops-panel").then((m) => m.MultirubroOpsPanel), { loading: tabLoading });
+const VerifiedExperiencesPanel = dynamic(() => import("./verified-experiences-panel").then((m) => m.VerifiedExperiencesPanel), { loading: tabLoading });
+const CustomerGrowthCommandCenter = dynamic(() => import("./customer-growth-command-center").then((m) => m.CustomerGrowthCommandCenter), { loading: tabLoading });
+
 
 type DashboardTab = DashboardWorkspaceTab;
 
