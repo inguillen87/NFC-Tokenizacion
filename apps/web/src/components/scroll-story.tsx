@@ -35,7 +35,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { STORY_PRODUCTS, StoryProduct, type StoryProductKey } from "./story-products";
 import styles from "./scroll-story.module.css";
 
@@ -219,6 +219,15 @@ function useChapterOpacity(progress: MotionValue<number>, index: number, floor =
 // pointer; its screens replay what a real tap shows. Under reduced motion the
 // section becomes a static list with the final passport screen.
 // MotionConfig local: framer-motion only loads on the pages that render this.
+function ScrollProgressDriver({ target, progress }: { target: RefObject<HTMLElement | null>; progress: MotionValue<number> }) {
+  const { scrollYProgress } = useScroll({ target, offset: ["start start", "end end"] });
+  useEffect(() => {
+    progress.set(scrollYProgress.get());
+    return scrollYProgress.on("change", (value) => progress.set(value));
+  }, [progress, scrollYProgress]);
+  return null;
+}
+
 export function ScrollStory({ locale }: { locale: string }) {
   return (
     <MotionConfig reducedMotion="user">
@@ -247,7 +256,30 @@ function ScrollStoryScene({ locale }: { locale: string }) {
   const productCopy = copy.products[product.key];
   const serviceIcons = SERVICE_ICONS[product.key];
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  // Scroll tracking starts only when the section approaches the viewport: framer's
+  // useScroll re-measures the target on every layout change, and during the home's
+  // first seconds (fonts, images) that cost ~200 ms of main thread on a mid phone.
+  const scrollYProgress = useMotionValue(0);
+  const [tracking, setTracking] = useState(false);
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setTracking(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio > 0)) {
+          setTracking(true);
+          observer.disconnect();
+        }
+      },
+      // Progress stays 0 until the section top reaches the viewport top, so starting on first visibility loses nothing.
+      { rootMargin: "0px", threshold: [0, 0.01] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, restDelta: 0.0005 });
 
   const pointerX = useMotionValue(0);
@@ -312,6 +344,7 @@ function ScrollStoryScene({ locale }: { locale: string }) {
       style={{ "--story-accent": product.accent } as CSSProperties}
       aria-labelledby="home-scroll-story"
     >
+      {tracking ? <ScrollProgressDriver target={sectionRef} progress={scrollYProgress} /> : null}
       <div className={styles.sticky}>
         <div className={styles.backdrop} aria-hidden="true"><span /><span /></div>
         <div className={`container-shell ${styles.layout}`}>
@@ -323,7 +356,8 @@ function ScrollStoryScene({ locale }: { locale: string }) {
               {STORY_PRODUCTS.map((entry) => (
                 <label key={entry.key} className={styles.pick} data-active={entry.key === product.key}>
                   <input type="radio" name={groupId} value={entry.key} checked={entry.key === product.key} onChange={() => setProductKey(entry.key)} />
-                  {entry.key === product.key ? <motion.span layoutId={`${groupId}-pick`} className={styles.pickPill} transition={swap} /> : null}
+                  {/* CSS crossfade instead of a shared-layout pill: layoutId made framer re-measure the whole page on every render. */}
+                  <span className={styles.pickPill} aria-hidden="true" />
                   <span>{copy.products[entry.key].chip}</span>
                 </label>
               ))}

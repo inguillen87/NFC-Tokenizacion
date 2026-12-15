@@ -37,8 +37,9 @@
 .pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .pick > span:last-child { position: relative; z-index: 1; }
 .pick[data-active="true"] { border-color: transparent; color: #06211e; }
+.pick[data-active="true"] .pickPill { opacity: 1; transform: none; }
 .pick:has(input:focus-visible) { outline: 3px solid #2fe1c3; outline-offset: 3px; }
-.pickPill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(135deg, var(--story-accent, #2fe1c3), #7dd3fc); box-shadow: 0 0 24px color-mix(in srgb, var(--story-accent, #2fe1c3) 55%, transparent); }
+.pickPill { position: absolute; inset: 0; border-radius: 999px; opacity: 0; transform: scale(.82); transition: opacity 220ms ease, transform 380ms cubic-bezier(.34, 1.4, .64, 1); background: linear-gradient(135deg, var(--story-accent, #2fe1c3), #7dd3fc); box-shadow: 0 0 24px color-mix(in srgb, var(--story-accent, #2fe1c3) 55%, transparent); }
 .chapters { display: grid; gap: 1.1rem; margin: clamp(1.4rem, 3vw, 2.4rem) 0 0; padding: 0; list-style: none; }
 .chapters li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: start;  opacity: var(--dim, 1); }
 .step { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .85rem; font-size: .82rem; font-weight: 800; color: #06211e; background: linear-gradient(135deg, #2fe1c3, #7dd3fc); box-shadow: 0 8px 22px rgb(47 225 195 / .3); }
@@ -198,7 +199,7 @@
 .story[data-static] .backdrop span, .story[data-static] .rings i, .story[data-static] .tag i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .backdrop span, .rings i, .tag i, .beam path, .scan { animation: none; }
-  .pick, .halo { transition: none; }
+  .pick, .halo, .pickPill { transition: none; }
 }
 @media (forced-colors: active) {
   .backdrop, .halo { display: none; }
