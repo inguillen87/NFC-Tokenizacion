@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Nfc, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import styles from "./home-enhancements.module.css";
@@ -72,7 +72,16 @@ function normalizeLocale(locale: string): TapLocale {
 // An illustrative tap for the landing hero. It never calls the API and never
 // claims a validation result: the card is labelled as sample data and links to
 // the real guided demo for the complete passport.
+// MotionConfig local: framer-motion only loads on the pages that render this.
 export function HeroTapDemo({ locale }: { locale: string }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <HeroTapDemoScene locale={locale} />
+    </MotionConfig>
+  );
+}
+
+function HeroTapDemoScene({ locale }: { locale: string }) {
   const copy = COPY[normalizeLocale(locale)];
   const [phase, setPhase] = useState<TapPhase>("idle");
   const reducedMotion = useReducedMotion();

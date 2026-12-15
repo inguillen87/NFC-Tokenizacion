@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 const [home, content, signal, journey, visuals, css] = await Promise.all([
-  readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
   readFile(new URL("../src/lib/landing-content.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/components/hero-immersive-signal.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/simple-trust-industry-journey.tsx", import.meta.url), "utf8"),

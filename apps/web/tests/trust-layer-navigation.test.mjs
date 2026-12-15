@@ -65,7 +65,7 @@ test("landing trust layer cards open related proof experiences", async () => {
 });
 
 test("landing hero uses one commercial CTA and one passport discovery CTA", async () => {
-  const sections = await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8");
+  const sections = await readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`);
   const hero = await readFile(new URL("../src/components/hero-scene.tsx", import.meta.url), "utf8");
 
   assert.match(sections, /href="\/demo-lab"[^>]*data-demo-entry="demo-lab"[^>]*>[\s\S]*"Probar demo"/);
@@ -110,7 +110,7 @@ test("home mega navigation exposes product depth without duplicating a technical
 });
 
 test("landing hero exposes two clear actions without repeating an institutional video", async () => {
-  const sections = await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8");
+  const sections = await readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`);
   const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
   const mobileActionsIndex = sections.indexOf("styles.actions");

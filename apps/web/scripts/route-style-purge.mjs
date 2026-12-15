@@ -6,7 +6,15 @@ import selectorParser from 'postcss-selector-parser';
 // se arma dinámicamente (`prefijo-${...}`). Keyframes, @font-face y reglas sin clases se conservan siempre.
 export function purgeRouteStyles(css,sources){
  const dynamic=new Set();
- for(const match of sources.matchAll(/([A-Za-z0-9_-]+-)\$\{/g))dynamic.add(match[1]);
+ // Un `prefijo-${...}` en una línea que arma un id o un slug (id: `chat-${n}`, tenantSlug: `demo-${k}`) no es una clase:
+ // contarlo como dinámico conservaba familias enteras (demo-* sumaba ~400 KB a /sun).
+ const identifierLine=/\b(?:id|tenantSlug|key)\s*:/;
+ for(const match of sources.matchAll(/([A-Za-z0-9_-]+-)\$\{/g)){
+  const lineStart=sources.lastIndexOf('\n',match.index)+1,lineEnd=sources.indexOf('\n',match.index);
+  const line=sources.slice(lineStart,lineEnd<0?undefined:lineEnd);
+  if(identifierLine.test(line)&&!/class/i.test(line))continue;
+  dynamic.add(match[1]);
+ }
  for(const match of sources.matchAll(/["'`]([A-Za-z0-9_-]+-)["'`]\s*\+/g))dynamic.add(match[1]);
  const cache=new Map();
  const used=name=>{

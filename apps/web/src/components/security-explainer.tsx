@@ -1,8 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Blocks, EyeOff, Fingerprint, KeyRound, PackageOpen, Repeat2, type LucideIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import styles from "./security-explainer.module.css";
 
 type ExplainerLocale = "es-AR" | "en" | "pt-BR";
@@ -83,10 +82,12 @@ function normalizeLocale(locale: string): ExplainerLocale {
 
 // The same six facts at two reading levels. Both texts are always in the DOM
 // order a screen reader expects; only the selected level is rendered.
+// Motion is pure CSS (sliding pill, hover lift, staggered fade on switch), so
+// /platform does not ship an animation library for this section.
 export function SecurityExplainer({ locale }: { locale: string }) {
   const copy = COPY[normalizeLocale(locale)];
   const [level, setLevel] = useState<Level>("simple");
-  const reducedMotion = useReducedMotion();
+  const [switched, setSwitched] = useState(false);
   const groupId = useId();
 
   return (
@@ -96,10 +97,19 @@ export function SecurityExplainer({ locale }: { locale: string }) {
         <h2 id="security-explainer">{copy.title}</h2>
         <p>{copy.body}</p>
         <div className={styles.toggle} role="radiogroup" aria-label={copy.levelLabel}>
+          <span className={styles.pill} aria-hidden="true" />
           {(Object.keys(copy.levels) as Level[]).map((option) => (
             <label key={option} className={styles.option} data-active={level === option}>
-              <input type="radio" name={groupId} value={option} checked={level === option} onChange={() => setLevel(option)} />
-              {level === option ? <motion.span layoutId={`${groupId}-pill`} className={styles.pill} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} /> : null}
+              <input
+                type="radio"
+                name={groupId}
+                value={option}
+                checked={level === option}
+                onChange={() => {
+                  setLevel(option);
+                  setSwitched(true);
+                }}
+              />
               <span>{copy.levels[option]}</span>
             </label>
           ))}
@@ -110,25 +120,15 @@ export function SecurityExplainer({ locale }: { locale: string }) {
         {copy.topics.map((topic, index) => {
           const Icon = ICONS[topic.key] ?? KeyRound;
           return (
-            <motion.li
-              key={topic.key}
-              className={styles.card}
-              data-topic={topic.key}
-              initial={false}
-              whileHover={reducedMotion ? undefined : { y: -5 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            >
+            <li key={topic.key} className={styles.card} data-topic={topic.key}>
               <span className={styles.icon} aria-hidden="true"><Icon size={22} /></span>
               <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{topic.title}</h3>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={level}
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.2, delay: reducedMotion ? 0 : index * 0.03 }}
-                >
+              <div
+                key={level}
+                className={switched ? styles.swap : undefined}
+                style={{ "--swap-delay": `${index * 30}ms` } as CSSProperties}
+              >
                   {level === "simple" ? (
                     <>
                       <p className={styles.analogy}><em>{copy.analogyLabel}</em> {topic.analogy}.</p>
@@ -137,9 +137,8 @@ export function SecurityExplainer({ locale }: { locale: string }) {
                   ) : (
                     <p className={styles.technical}>{topic.technical}</p>
                   )}
-                </motion.div>
-              </AnimatePresence>
-            </motion.li>
+              </div>
+            </li>
           );
         })}
       </ol>

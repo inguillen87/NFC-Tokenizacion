@@ -56,6 +56,10 @@ export async function preparePublicStyles(){
   return {bytes:Buffer.byteLength(purged.css),gzip:gzipSync(purged.css).length,removedRules:purged.removed.length,sources:paths.length};
  }
  const home=await routeStyles('home',[join(web,'src/app/page.tsx')]);
+ // /sun es lo primero que ve quien toca una etiqueta: recibe sólo las reglas que usa su código trazado
+ // en lugar de la hoja "común" por familias (~95 KB gzip que bloqueaban el primer pintado).
+ const sun=await routeStyles('sun',await sourceFiles(join(web,'src/app/sun')));
+ report.sunBytes=sun.bytes;report.sunGzip=sun.gzip;report.sunRemovedRules=sun.removedRules;report.sunSources=sun.sources;
  report.homeBytes=home.bytes;report.homeGzip=home.gzip;report.homeRemovedRules=home.removedRules;report.homeSources=home.sources;
  report.routes={};
  for(const route of ROUTE_STYLE_FOLDERS){

@@ -60,7 +60,7 @@ test("the home stays short: hero, scroll story, demo launcher and audiences", ()
 });
 
 test("the home names no customer or prospect brand", () => {
-  for (const file of ["src/components/home-sections.tsx", "src/components/home-extra-sections.tsx", "src/components/hero-tap-demo.tsx", "src/components/scroll-story.tsx", "src/app/page.tsx"]) {
+  for (const file of ["src/components/home-hero.tsx", "src/components/home-sections.tsx", "src/components/home-extra-sections.tsx", "src/components/hero-tap-demo.tsx", "src/components/scroll-story.tsx", "src/app/page.tsx"]) {
     assert.doesNotMatch(read(file), /valle.secreto|syngenta|trivento|rutini/i, file);
   }
 });

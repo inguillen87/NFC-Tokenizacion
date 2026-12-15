@@ -2,6 +2,7 @@
 
 import {
   AnimatePresence,
+  MotionConfig,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -217,7 +218,16 @@ function useChapterOpacity(progress: MotionValue<number>, index: number, floor =
 // phone is a CSS 3D object turned by the scroll position and tilted by a fine
 // pointer; its screens replay what a real tap shows. Under reduced motion the
 // section becomes a static list with the final passport screen.
+// MotionConfig local: framer-motion only loads on the pages that render this.
 export function ScrollStory({ locale }: { locale: string }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ScrollStoryScene locale={locale} />
+    </MotionConfig>
+  );
+}
+
+function ScrollStoryScene({ locale }: { locale: string }) {
   const copy = COPY[normalizeLocale(locale)];
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();

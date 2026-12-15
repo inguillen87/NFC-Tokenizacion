@@ -1,4 +1,5 @@
 import { InvestorSnapshotClient } from "./investor-snapshot-client";
+import { UserMotion } from "../../components/user-motion";
 
 export const metadata = {
   title: "nexID Investor Hub - Ecosistema Interactivo",
@@ -8,7 +9,7 @@ export const metadata = {
 export default function InvestorSnapshotPage() {
   return (
     <main className="investor-snapshot-page min-h-screen bg-[#020617] text-slate-100 overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
-      <InvestorSnapshotClient />
+      <UserMotion><InvestorSnapshotClient /></UserMotion>
     </main>
   );
 }

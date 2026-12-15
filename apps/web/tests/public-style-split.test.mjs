@@ -24,3 +24,12 @@ test('home route purge keeps used, dynamic, unclassed and keyframe rules and dro
 test('the generated home stylesheet is a strict subset of globals and much lighter',()=>{
  assert.ok(compiled.report.homeGzip<compiled.report.sourceGzip*0.3);assert.ok(compiled.report.homeSources>20);
 });
+test('an id or slug built with a template is not a dynamic class family',()=>{
+ const css='.demo-lab-card{color:red}.chat-bubble{color:blue}.tone-green{color:green}';
+ const r=purgeRouteStyles(css,'id: `chat-${n}`\ntenantSlug: isDemo ? `demo-${key}` : "x"\nclassName={`tone-${kind}`}');
+ assert.ok(!r.css.includes('.demo-lab-card'));assert.ok(!r.css.includes('.chat-bubble'));assert.ok(r.css.includes('.tone-green'));
+ const kept=purgeRouteStyles(css,'{ id: "x", className: `chat-${kind}` }');assert.ok(kept.css.includes('.chat-bubble'),'a className on the same line keeps the family');
+});
+test('the SUN stylesheet is traced from its own code and stays light for the first paint after a tap',()=>{
+ assert.ok(compiled.report.sunGzip<45_000,`sun-root gzip ${compiled.report.sunGzip}`);assert.ok(compiled.report.sunSources>60);
+});

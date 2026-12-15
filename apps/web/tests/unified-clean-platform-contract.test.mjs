@@ -7,7 +7,7 @@ test("unified release preserves the approved clean home composition", async () =
   const [home, layout, sections] = await Promise.all([
     readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
   ]);
 
   assert.match(layout, /nexID \| Pasaporte digital de producto y trazabilidad/);
@@ -65,7 +65,7 @@ test("unified release keeps depth in the clean mega navigation", async () => {
 
 test("clean home keeps its CTA group semantic and readable light footer copy", async () => {
   const [sections, styles] = await Promise.all([
-    readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   ]);
 

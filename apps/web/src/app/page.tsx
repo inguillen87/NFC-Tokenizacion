@@ -1,9 +1,7 @@
 import "./generated/home-root.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import {
-  HeroSection,
-} from "../components/home-sections";
+import { HeroSection } from "../components/home-hero";
 import { AudienceSection, DemoLauncherSection } from "../components/home-extra-sections";
 import { LandingMotion, LandingScrollProgress } from "../components/landing-motion";
 import { ScrollStory } from "../components/scroll-story";

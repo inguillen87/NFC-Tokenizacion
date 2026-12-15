@@ -1,16 +1,48 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./home-enhancements.module.css";
 
 // A thin reading-progress line under the sticky header.
+// Plain rAF + transform: no animation library on the home's first render.
+// The easing mimics the previous spring so the line glides instead of jumping.
 export function LandingScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let target = 0;
+    let current = 0;
+    let frame = 0;
+    const read = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    };
+    const tick = () => {
+      current += (target - current) * 0.22;
+      if (Math.abs(target - current) < 0.001) current = target;
+      el.style.transform = `scaleX(${current})`;
+      frame = current === target ? 0 : requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      read();
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    read();
+    current = target;
+    el.style.transform = `scaleX(${current})`;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Always rendered so server and client markup match; CSS hides it under reduced motion.
-  return <motion.div className={styles.progress} style={{ scaleX }} aria-hidden="true" />;
+  return <div ref={ref} className={styles.progress} style={{ transform: "scaleX(0)" }} aria-hidden="true" />;
 }
 
 // Progressive enhancement for the landing:

@@ -12,7 +12,7 @@ function sliceBetween(source, startMarker, endMarker) {
 
 test("home hero is large, friendly and truthful without becoming a technical dashboard", async () => {
   const [sections, content, css] = await Promise.all([
-    readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
     readFile(new URL("../src/lib/landing-content.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/components/home-sections.module.css", import.meta.url), "utf8"),
   ]);
@@ -46,7 +46,7 @@ test("home hero is large, friendly and truthful without becoming a technical das
 
 test("SimpleTrustFlow keeps one progressive industry journey and one clear action", async () => {
   const [sections, journey] = await Promise.all([
-    readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
     readFile(new URL("../src/components/simple-trust-industry-journey.tsx", import.meta.url), "utf8"),
   ]);
   const flow = sliceBetween(sections, "export function SimpleTrustFlowSection", "export function CommercialValueSection");
@@ -72,7 +72,7 @@ test("SimpleTrustFlow keeps one progressive industry journey and one clear actio
 
 test("CommercialValue adds a white-first role-based DPP view instead of repeating the three-step journey", async () => {
   const [sections, explorer, styles, css] = await Promise.all([
-    readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/home-hero.tsx", import.meta.url), "utf8").then(async (hero) => `${hero}\n${await readFile(new URL("../src/components/home-sections.tsx", import.meta.url), "utf8")}`),
     readFile(new URL("../src/components/dpp-role-explorer.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/dpp-role-explorer.module.css", import.meta.url), "utf8"),
     readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
