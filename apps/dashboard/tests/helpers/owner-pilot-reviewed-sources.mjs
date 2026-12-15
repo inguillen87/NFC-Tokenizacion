@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 // Incremento del piloto Balmec aprobado por el dueño del repositorio (no es una revisión independiente).
 // Cada archivo queda fijado a bytes exactos: cualquier cambio posterior vuelve a requerir registro explícito.
 export const OWNER_PILOT_CHANGED=Object.freeze({
+ "apps/dashboard/src/app/(app)/analytics/map/page.tsx":Object.freeze({before:'0113a4314a84a1fba2e1266dc1680a7bce16ff8f51fbe7c6be8103d7aaff236e',after:'4becbb1cb7f57ec84aaa42b52bf0f0846a016552567e35622b9cdbe94b626b88'}),
  "apps/dashboard/src/app/(app)/analytics/page.tsx":Object.freeze({before:'fc408ded1bb0585339d4136aa1e9fe64a7a14f24e9935315d760a126dab7a219',after:'441ab65dfcfb92a982d0f5578029445dcbf6ccfcbfebf1d1bbd020219189bccb'}),
  "apps/dashboard/src/app/(app)/api-keys/page.tsx":Object.freeze({before:'974ffa105a3b81a386c5430721af7180abc0778f2781855efac45807a1cd8657',after:'e20af941c55a9dccc9deee35c6a54f32d8b25cf82ae88ad6acecce25fcac6fa2'}),
  "apps/dashboard/src/app/(app)/batches/page.tsx":Object.freeze({before:'fd3751777ab87c853076ef90be0e8b8a5e43f14f693a8a76a7a624c99beb5c45',after:'a3ad5e59c6d6d075bf68d35aa13108e9b8b3b0dd3c730acbd7262273bf22153a'}),
@@ -26,7 +27,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/(app)/loyalty/overview/page.tsx":Object.freeze({before:'6d57395ccb0c6da0f3da6be971567ded7ea60f8ced2322fdad0b662c952f7b5a',after:'8dc54ec31306e42b99719c0a1ed39d416d0fbc66ce70cd83741578f232c4880a'}),
  "apps/dashboard/src/app/(app)/loyalty/rewards/rewards-client.tsx":Object.freeze({before:'d804252a53d123b9b191ccf9cef73eccf3ea2ba47005a4e67599fa3187b65ce4',after:'031a4941db778872da86e260909c4156bd4151a90a910b35ac161e4f1dc76d3d'}),
  "apps/dashboard/src/app/(app)/onboarding/page.tsx":Object.freeze({before:'bd3bc258b8e25a294b0596fb195786f2e3a2e7f85d4e20b952fcd4bfb6b12084',after:'32aa192fdf074746d004e58fd309c531ebdce3a433f0c4a44783f13a88f78520'}),
- "apps/dashboard/src/app/(app)/page.tsx":Object.freeze({before:'9a27a81b5f0edaaadd910ac6bc6cb7223791dcafb40c9159a4393bfe1e891d77',after:'a7767b7bda5d4aa4f6eca61aae3e8e98154a97e1316788189c35a5d13012feb8'}),
+ "apps/dashboard/src/app/(app)/page.tsx":Object.freeze({before:'9a27a81b5f0edaaadd910ac6bc6cb7223791dcafb40c9159a4393bfe1e891d77',after:'bdd344b9dca47c15be4ace7d7abb4b45dfe137c41e6a7eec0e755ae7352b1bfd'}),
  "apps/dashboard/src/app/(app)/proof/anchor/proof-anchor-composer.tsx":Object.freeze({before:'37e35733dce8624a952f461b400f805b52205b3a7b503ab27b63c1d376be69c2',after:'28baad9495a5d56e24114789d507de877dd51523971f283109ba593c5f791fcc'}),
  "apps/dashboard/src/app/(app)/proof/page.tsx":Object.freeze({before:'7c0779123f47471107ac7abf011a20888ce6e0e8b276e46cc028d63e178ade4c',after:'ad449c34b67963b94a8e6858e3c19decd6500d1d44d254931b30bbc928427cad'}),
  "apps/dashboard/src/app/(app)/risk-analytics/page.tsx":Object.freeze({before:'df0b00d035c9a468bf7266bf7ed1ce36dd01b627a90fb74a97ff07fd81ec18de',after:'b79f8ccd5622c9048d20becf3dd2ba11c455e169294e85803221b2d1b1e5fb72'}),

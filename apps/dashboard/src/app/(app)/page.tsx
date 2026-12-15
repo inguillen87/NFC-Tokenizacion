@@ -246,7 +246,7 @@ export default async function DashboardHome({
     session.deniedPermissions,
   );
 
-  const [overviewRawResult, liveEventsResult, tokenizationRowsResult, batchRowsResult, physicalTapsResult] = await Promise.all([
+  const [overviewRawResult, liveEventsResult, tokenizationRowsResult, batchRowsResult, firstPhysicalTapsResult] = await Promise.all([
     getOverviewRows(adminContext, allowDemoFallback),
     canReadSensitiveEvents
       ? getLiveEvents(adminContext, realtimeStreamSource, allowDemoFallback)
@@ -259,6 +259,16 @@ export default async function DashboardHome({
       isDemoSession: Boolean(session.isDemo),
     }),
   ]);
+
+  // Without an explicit ?tapRange, an empty 24 h widens to 7, 30 and 90 days so the
+  // physical TAP view opens on the pilot's real reads instead of an empty state.
+  let physicalTapsResult = firstPhysicalTapsResult;
+  if (!requestedTapRange && physicalTapsResult.availability === "ready" && !(physicalTapsResult.payload?.rows.length)) {
+    // One extra round trip at most: the wider windows are read together, the narrowest with reads wins.
+    const wider = await Promise.all((["7d", "30d", "90d"] as const).map((range) => readPhysicalTaps({ context: adminContext, range, isDemoSession: Boolean(session.isDemo) })));
+    const withReads = wider.find((candidate) => candidate.availability === "ready" && (candidate.payload?.rows.length ?? 0) > 0);
+    if (withReads) physicalTapsResult = withReads;
+  }
 
   const overviewRaw = overviewRawResult.rows;
   const liveEvents = liveEventsResult.rows;

@@ -31,3 +31,12 @@ test("the CRM opens on the narrowest window with reads only on first load and ne
   assert.match(crm, /if \(rangeChosenRef\.current \|\| !widerRangeWithEvents \|\| timeRange !== "24h"\) return;/);
   assert.match(crm, /const selectTimeRange = \(nextTimeRange: TimeRange\) => \{\n    rangeChosenRef\.current = true;/);
 });
+
+test("physical TAPs and the professional map widen an empty default 24 h in one parallel round trip", async () => {
+  const page = await readFile(new URL("../src/app/(app)/page.tsx", import.meta.url), "utf8");
+  const map = await readFile(new URL("../src/app/(app)/analytics/map/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /if \(!requestedTapRange && physicalTapsResult\.availability === "ready"/);
+  assert.match(page, /\(\["7d", "30d", "90d"\] as const\)\.map\(/);
+  assert.match(map, /if \(!query\.range && result\.availability === "ready"/);
+  assert.match(map, /\{widened \? " \(sin lecturas en 24 h\)" : ""\}/);
+});
