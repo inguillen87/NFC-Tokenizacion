@@ -133,13 +133,15 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/components/verified-experiences-panel.tsx":Object.freeze({before:'6ddffe7a524047c97de9c8c71f564bd1f28e32cf5e9e5c397d4eb27f3a01c2a9',after:'ecb40d6270360b7acb9754afc8948a144610ffa34a93fcbf712bb867b27531cc'}),
  "apps/dashboard/src/lib/batch-dossier-model.ts":Object.freeze({before:'319e3cb6c26a4af773dcc7e3e883f11358c31f0df961ef28efe3ac44090911a1',after:'85d53acc1643576a76af79b963eee3bebbc4b77660eea28ce6aa18c60b9e88b4'}),
  "apps/dashboard/src/lib/batch-workbench.ts":Object.freeze({before:'1d6efe30e2aa9629ef0044e2e3a0e0bd73d78b1b36dd8612cd1801f51d7a321c',after:'00f38b2418c0910fe8a9445ca4b73803420b77261562ec5922c3163eb444ec23'}),
+ "apps/dashboard/src/lib/batch-workspace-copy.ts":Object.freeze({before:'469712f73a0b21bfa64e1ee32b1ad02624657d1addf1528cbbb3fb1257dae6aa',after:'fd984609d45962bd8de55e98111a13239887fd883583c0fb298c6eba14022de7'}),
+ "apps/dashboard/src/lib/batch-workspace-navigation.ts":Object.freeze({before:'98d8dd171da97bc0af918bf72f05c1c8decf5695ebb3aa3b60588d5318b273dd',after:'084a638266057f9b0cae529a99bde310576b9115540d216144600d0aad0c9e8f'}),
  "apps/dashboard/src/lib/consumer-network-overview-truth.ts":Object.freeze({before:'252baaa66ca1b6a8726ef1b36e46061e078ace8178791c1bdc631aaaa497ef90',after:'75b36d2ca117628e939168e587649116a33c3c5b345776b8142b48d876558269'}),
  "apps/dashboard/src/lib/crm-window-activity.ts":Object.freeze({before:'034cb2188891dbcd02b1d4ad94ca0355cf19ae3e1b559f1134564913b964b237',after:'4b4ecee1d722b96bdbc7ecfb441fbadcff7c22d169ade9e8143975f276fcef71'}),
  "apps/dashboard/src/lib/dashboard-content.ts":Object.freeze({before:'a110e57127755828b4b27ec927235344c5d4680903d74fe02a445d4d70dd7438',after:'0e041f299cf3b753af390713e95d595a3a0cf8868b0fb135a76278cca3e1aa8a'}),
  "apps/dashboard/src/lib/dashboard-release.ts":Object.freeze({before:'ec8466490ddf077ffa51bf5d6031fa7bed2e58f124f49c5cb65715d2b7384be6',after:'df9d8c9ecf1e0b1139cf72ea4127dcccbd2a2ad4bb1aea9e836f389a0ada3e1f'}),
  "apps/dashboard/src/lib/dashboard-task-navigation.ts":Object.freeze({before:'37450ec2a4897e6cf7ff6b801498288e16cd0f888f76e4b3ca1bfdee004d6163',after:'7ca373f63d3a0c2fff2f050a0cc8cbd82118b3095e21344db43f8331d4813b3e'}),
  "apps/dashboard/src/lib/enterprise-runtime-rbac.ts":Object.freeze({before:'b610b06700b0ccbd4410da160fc532f3e60ff2acac5764d33179979a8580cfe5',after:'abd3ac3aea2cb4854c35117421a8252ac75da9601e2e8ec453a1667ab5563623'}),
- "apps/dashboard/src/lib/permission-policy.ts":Object.freeze({before:'57eab8597c1be95e611f41590e9008aeb957b6e83423384501ebecbe574951d3',after:'73a4c25dc8b5ed7196fb42802b644b985f5fd8639f62dfc007f711bb34025d7a'}),
+ "apps/dashboard/src/lib/permission-policy.ts":Object.freeze({before:'57eab8597c1be95e611f41590e9008aeb957b6e83423384501ebecbe574951d3',after:'ada793310fabb79c233b557e371ce5101711b28577bb94131db0fe39fae604ad'}),
  "apps/dashboard/src/lib/runtime-readiness-contract.ts":Object.freeze({before:'738e64ef79d4a5f847a3de85dfda3597eb07d1da566be46ff7e3eceff8944640',after:'d7e4762a900169ac2c7c602d4d37639a9340de3c20c588f6fc72d9d0a45d6178'}),
  "apps/dashboard/src/lib/sdk-developer-experience.ts":Object.freeze({before:'fe6be8a6dc4a57b0201f6f8320f0824b14f858d53c871771ae672f68671d8022',after:'40581f9e9a37dcb4bcc73b92f033dfcc688bf75f1fc579f3d2cfa4fd7172585c'}),
  "apps/dashboard/src/lib/supplier-assigned-workbench.ts":Object.freeze({before:'1bb6d770984472a76da0ca08e8abc127d2d63c3173708c0ccd1cf1c6b40911c1',after:'f3f9914dfa0bc0afbd0aa174e33607fb685ca22941f3fd9edc8a2c48ede43490'}),
@@ -151,6 +153,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/lib/trace-page-export.ts":Object.freeze({before:'6c7abc92e46c21c12d4dbc802448a616286a73efb6a85e0f7b1992d1f1691b18',after:'92a33d648ba5a172cc74c63ac3b3d23ead75a75cb8286adce4ce180687fbb68c'}),
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
+ "apps/dashboard/src/app/(app)/batches/[bid]/elabel/page.tsx":'eab4de0ad000fe851448a060949e5c9b187be70c7c0e20a058c85325328dcf8d',
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
  "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
  "apps/dashboard/src/components/crm-charts.tsx":'c24b85fd184673429246d599e31d1bf14a62f96799720dd4a623257694112d04',
@@ -158,6 +161,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
+ "apps/dashboard/src/components/wine-elabel-editor.tsx":'5ef22ecd6bdc68b8863ff9e9c849e49ba637ba540b67c69b49b620249cdbccf1',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
 });
 const repoRoot=new URL('../../../../',import.meta.url);

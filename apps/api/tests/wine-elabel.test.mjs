@@ -47,3 +47,22 @@ test("la ruta pública no registra visitas ni lee cookies", () => {
     assert.doesNotMatch(source, /INSERT|cookies\(|x-forwarded-for|recordEvent|logEvent/i);
   }
 });
+
+test("el borrador del panel se limpia y publicar exige ingredientes, energía y nombre", async () => {
+  const { sanitizeWineElabelDraft, wineElabelPublishProblems } = await import("../src/lib/wine-elabel.ts");
+  const draft = sanitizeWineElabelDraft({ published: true, ingredients: ["  Uvas ", "", 5], nutrition: { energyKcal: "82,5", salt: -1 }, translations: { en: { ingredients: ["Grapes"] }, zz: { ingredients: ["x"] } } });
+  assert.deepEqual(draft.ingredients, ["Uvas", "5"]);
+  assert.equal(draft.nutrition.energyKcal, 82.5);
+  assert.equal(draft.nutrition.salt, null);
+  assert.deepEqual(Object.keys(draft.translations), ["en"]);
+  assert.deepEqual(wineElabelPublishProblems(draft, "Malbec"), []);
+  assert.deepEqual(wineElabelPublishProblems(sanitizeWineElabelDraft({}), null).sort(), ["energy_required", "ingredients_required", "product_name_required"]);
+});
+
+test("la ruta de administración exige permiso, respeta la empresa de la sesión y audita", () => {
+  const route = readFileSync(new URL("../src/app/admin/batches/[bid]/e-label/route.ts", import.meta.url), "utf8");
+  assert.match(route, /checkAdminWithPermission\(req, PERMISSION\)/);
+  assert.match(route, /PERMISSION = "batch\.product\.configure"/);
+  assert.match(route, /forcedTenantSlug/);
+  assert.match(route, /logAuditEvent/);
+});

@@ -4,10 +4,14 @@ import { resolveDashboardTenantScope } from "./dashboard-tenant-scope-policy";
 import { canReadRecallWorkspace } from "./recall-workspace";
 import { canUseEpcisIntake } from "./epcis-intake-access";
 import { traceRequestScopeAllowed } from "./batch-traceability-access";
+import { dashboardHighImpactPermissionMatches } from "./permission-policy";
 
-export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "traceability", "intake", "recalls"] as const;
+export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "elabel", "traceability", "intake", "recalls"] as const;
 export type BatchWorkspaceView = typeof BATCH_WORKSPACE_VIEWS[number];
 type Session = Pick<DashboardSession, "role" | "permissions" | "deniedPermissions" | "tenantSlug" | "isDemo">;
+function canEditElabel(session: Session) {
+  try { return !session.isDemo && dashboardHighImpactPermissionMatches(session.role, session.permissions, "batch.product.configure", session.deniedPermissions); } catch { return false; }
+}
 export type BatchWorkspaceNavigationModel = {
   bid: string; tenant: string; listHref: string | null;
   reason: "ready" | "invalid_context" | "tenant_required" | "scope_mismatch" | "access_denied";
@@ -39,7 +43,7 @@ export function buildBatchWorkspaceNavigation(bid: unknown, tenant: unknown, cur
   } catch { return unavailable("scope_mismatch"); }
   if (!dashboardCanOpenDestination("batches", session)) return unavailable("access_denied");
   const traceAllowed = traceRequestScopeAllowed(session, expectedTenant);
-  const allowed = { overview: true, passport: !session.isDemo, production: !session.isDemo, channels: !session.isDemo,
+  const allowed = { overview: true, passport: !session.isDemo, production: !session.isDemo, channels: !session.isDemo, elabel: canEditElabel(session),
     traceability: traceAllowed, intake: traceAllowed && canUseEpcisIntake(session), recalls: canReadRecallWorkspace(session) };
   return { bid: expectedBid, tenant: expectedTenant, listHref: `/batches?${new URLSearchParams({ tenant: expectedTenant })}`, reason: "ready",
     items: BATCH_WORKSPACE_VIEWS.map(view => ({ view, href: allowed[view] ? batchWorkspaceHref(expectedBid, expectedTenant, view) : null,

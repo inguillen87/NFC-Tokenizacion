@@ -1,7 +1,7 @@
 export const batchWorkspaceCopy = {
   "es-AR": {
     label: "Continuidad del lote", context: "Empresa de esta consulta", bid: "Referencia del lote", all: "Volver a lotes de esta empresa",
-    overview: "Expediente", passport: "Pasaporte", production: "Producción de etiquetas", channels: "Enlaces QR / NFC", traceability: "Trazabilidad", intake: "Registrar movimiento", recalls: "Retiros y cuarentenas",
+    overview: "Expediente", passport: "Pasaporte", production: "Producción de etiquetas", channels: "Enlaces QR / NFC", elabel: "Etiqueta electrónica UE", traceability: "Trazabilidad", intake: "Registrar movimiento", recalls: "Retiros y cuarentenas",
     permission: "Requiere autorización", demo: "No disponible en demo", current: "Pantalla actual",
     hint: "Estos accesos abren otras pantallas del mismo lote; no confirman operaciones. Guardá los cambios pendientes antes de salir.",
     tenant_required: "Seleccioná una empresa autorizada para continuar entre las pantallas del lote.",
@@ -10,7 +10,7 @@ export const batchWorkspaceCopy = {
   },
   en: {
     label: "Continue with this batch", context: "Company for this request", bid: "Batch reference", all: "Back to this company's batches",
-    overview: "Batch dossier", passport: "Passport", production: "Label production", channels: "QR / NFC links", traceability: "Traceability", intake: "Record movement", recalls: "Recalls and quarantine",
+    overview: "Batch dossier", passport: "Passport", production: "Label production", channels: "QR / NFC links", elabel: "EU e-label", traceability: "Traceability", intake: "Record movement", recalls: "Recalls and quarantine",
     permission: "Authorization required", demo: "Unavailable in demo", current: "Current page",
     hint: "These links open other pages for the same batch; they do not confirm operations. Save pending changes before leaving.",
     tenant_required: "Select an authorized company to continue between the batch pages.",
@@ -19,7 +19,7 @@ export const batchWorkspaceCopy = {
   },
   "pt-BR": {
     label: "Continuar neste lote", context: "Empresa desta consulta", bid: "Referência do lote", all: "Voltar aos lotes desta empresa",
-    overview: "Dossiê do lote", passport: "Passaporte", production: "Produção de etiquetas", channels: "Links QR / NFC", traceability: "Rastreabilidade", intake: "Registrar movimento", recalls: "Recolhimentos e quarentena",
+    overview: "Dossiê do lote", passport: "Passaporte", production: "Produção de etiquetas", channels: "Links QR / NFC", elabel: "Rótulo eletrônico UE", traceability: "Rastreabilidade", intake: "Registrar movimento", recalls: "Recolhimentos e quarentena",
     permission: "Requer autorização", demo: "Indisponível na demonstração", current: "Página atual",
     hint: "Estes links abrem outras páginas do mesmo lote; não confirmam operações. Salve alterações pendentes antes de sair.",
     tenant_required: "Selecione uma empresa autorizada para continuar entre as páginas do lote.",

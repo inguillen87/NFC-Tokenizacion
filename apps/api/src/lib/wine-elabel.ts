@@ -122,3 +122,39 @@ export async function publicWineElabel(tenant: string, bid: string) {
   if (!label) throw new WineElabelError("wine_elabel_not_published", 404);
   return { ok: true as const, protocol: WINE_ELABEL_PROTOCOL, scope: { tenant, bid }, label, declaredByProducer: true as const, recordsVisits: false as const };
 }
+
+/** Limpia lo que envía el panel. Un borrador puede estar incompleto; publicar exige lo mínimo. */
+export function sanitizeWineElabelDraft(raw: unknown) {
+  const source = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const nutritionSource = source.nutrition && typeof source.nutrition === "object" ? (source.nutrition as Record<string, unknown>) : {};
+  const translationsSource = source.translations && typeof source.translations === "object" ? (source.translations as Record<string, unknown>) : {};
+  const translations: Record<string, WineElabelTexts> = {};
+  for (const [locale, value] of Object.entries(translationsSource)) {
+    if (!isLocale(locale) || !value || typeof value !== "object") continue;
+    const entry = value as Record<string, unknown>;
+    const ingredients = textList(entry.ingredients);
+    if (ingredients.length) translations[locale] = { ingredients, allergens: textList(entry.allergens, 14) };
+  }
+  const draft = {
+    published: source.published === true,
+    productName: text(source.productName),
+    defaultLocale: isLocale(source.defaultLocale) ? source.defaultLocale : "es",
+    ingredients: textList(source.ingredients),
+    allergens: textList(source.allergens, 14),
+    translations,
+    nutrition: Object.fromEntries(WINE_NUTRIENT_KEYS.map((key) => [key, amount(nutritionSource[key], key === "energyKj" ? 4000 : key === "energyKcal" ? 1000 : 100)])),
+    negligibleFatProteinSalt: source.negligibleFatProteinSalt === true,
+    alcoholPct: amount(source.alcoholPct, 100),
+    netVolume: text(source.netVolume, 24),
+    updatedAt: new Date().toISOString(),
+  };
+  return draft;
+}
+
+export function wineElabelPublishProblems(draft: ReturnType<typeof sanitizeWineElabelDraft>, productName: unknown) {
+  const problems: string[] = [];
+  if (!draft.ingredients.length) problems.push("ingredients_required");
+  if (draft.nutrition.energyKj === null && draft.nutrition.energyKcal === null) problems.push("energy_required");
+  if (!draft.productName && !text(productName)) problems.push("product_name_required");
+  return problems;
+}
