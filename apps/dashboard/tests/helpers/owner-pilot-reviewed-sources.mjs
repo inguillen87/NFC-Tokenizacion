@@ -15,7 +15,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/(app)/consumer-network/overview/page.tsx":Object.freeze({before:'da8e98d784164ddc1971009d1deba5301068b7c4aa22be0e21aaeb5e8a19a194',after:'5a2402b459cd5c8d34d4a1313e26db089b853b0aba11972c6b81b7f7217286a5'}),
  "apps/dashboard/src/app/(app)/demo-globe/page.tsx":Object.freeze({before:'b75f1ad3a8df4379a1dd3bbb597bbd71433c7716a2b2b680744b3cdcc5f0f601',after:'f69ffd74b1bca4599193d1f68c5f5e6ec2cf5b2b6eb7253bf0b4583567dade1d'}),
  "apps/dashboard/src/app/(app)/demo-lab/mobile/[tenant]/[itemId]/page.tsx":Object.freeze({before:'60dab0623cfff6608ea5264a9539e64fdc2ee471e3d7f56c9d155e3a8ab46baa',after:'9b8539795cf326299b727f526a3b759a100ba52b3a419b8e945d24613fa3ce91'}),
- "apps/dashboard/src/app/(app)/events/page.tsx":Object.freeze({before:'acc33759fb8a4d56cf1e96615fa0bf775264316f58537c1b8342504ef3fec7e6',after:'7a01f1a03ab9053af8bf6acad206ed2d6f92e5879c03c90b7084b31a68d4c2d6'}),
+ "apps/dashboard/src/app/(app)/events/page.tsx":Object.freeze({before:'acc33759fb8a4d56cf1e96615fa0bf775264316f58537c1b8342504ef3fec7e6',after:'60c218553a59d8c80c9ebbe0d7005b205a6284d999f06f020cafe6d42b862266'}),
  "apps/dashboard/src/app/(app)/experiences/page.tsx":Object.freeze({before:'78308d69e7674e1c8e182ee8c753a542a0f2a13020225f0699d06f48ec911dc2',after:'b80b0674dcd3afefcf75beb1b96cc715cf01852e2f8748afc9711555600b7668'}),
  "apps/dashboard/src/app/(app)/investor-snapshot/page.tsx":Object.freeze({before:'613298e3ff389d81e25174141f1d5d90173da51ac577c0849b877e1c339c1313',after:'f9e57bcb9386ee29ecafa6bd12806168dcc7a23eb195a1614eb611b7f7ccfeee'}),
  "apps/dashboard/src/app/(app)/leads-tickets/page.tsx":Object.freeze({before:'b549efd70e4026deb78088fd9dcaf08ad3672e662a1b04908dae133f3d3e7b77',after:'0f8e7681e01806f4bb2e0fa3c3b6a36891d51e841a3c20cf9a6a044997b5bf1c'}),
@@ -153,6 +153,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
  "apps/dashboard/src/components/crm-charts.tsx":'c24b85fd184673429246d599e31d1bf14a62f96799720dd4a623257694112d04',
  "apps/dashboard/src/components/experience-moderation-actions.tsx":'d3d46c2ba729bef2b716b756bb181801e00013224b7f4d54236c1ab73703a721',
+ "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
 });

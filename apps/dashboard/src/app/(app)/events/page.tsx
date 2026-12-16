@@ -12,6 +12,7 @@ import { isRealtimeRisk } from "../../../lib/realtime-feed";
 import { normalizeTenantTapRealtimeEvent } from "@product/core";
 import { eventsFilterHref, filterEventsActivitySample, normalizeEventsActivityFilter } from "../../../lib/events-activity-filter";
 import styles from "./events.module.css";
+import { MobileCollapsible } from "../../../components/mobile-collapsible";
 
 /** Operator-facing reading result; unknown codes stay as sent by the API. */
 const EVENT_RESULT_LABEL: Readonly<Record<string, string>> = {
@@ -136,6 +137,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const isTenantAdmin = isTenantBound;
   const source = session.isDemo ? "demo" : isTenantBound ? "real" : String(query.source || "all");
   const range = String(query.range || "30d");
+  const rangeLabelForFilters = ({ "24h": "últimas 24 horas", "7d": "últimos 7 días", "30d": "últimos 30 días" } as Record<string, string>)[range] || range;
   const activityFilter = normalizeEventsActivityFilter(query.filter);
 
   const params = new URLSearchParams();
@@ -223,6 +225,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <h2><ListFilter aria-hidden="true" /> Buscar eventos</h2>
           <span className={styles.sourceBadge}>{sourceLabel} · {tenantScope || "Alcance global"}</span>
         </div>
+        <MobileCollapsible id="events-filters" label="Filtros" summary={rangeLabelForFilters}>
         <form action="/events" method="get" className={styles.filterGrid}>
           <label>Tipo de actividad<select suppressHydrationWarning name="filter" defaultValue={activityFilter}><option value="all">Todas</option><option value="risk">Riesgo explícito</option></select></label>
           <label>Período<select suppressHydrationWarning name="range" defaultValue={range}><option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option><option value="30d">Últimos 30 días</option>{!["24h", "7d", "30d"].includes(range) ? <option value={range}>{range}</option> : null}</select></label>
@@ -240,6 +243,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <Link href={resetHref} className={styles.secondaryAction}>Limpiar filtros</Link>
           </div>
         </form>
+        </MobileCollapsible>
       </section>
 
       {eventsResult.availability === "ready" ? <>
