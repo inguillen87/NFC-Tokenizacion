@@ -14,6 +14,7 @@ import { getDashboardI18n } from "../../../lib/locale";
 import { readDemoDataMetaFromResponse, type DemoDataMeta } from "../../../lib/demo-data-mode";
 import { requireDashboardSession } from "../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../lib/admin-page-access";
+import { MobileCollapsible } from "../../../components/mobile-collapsible";
 
 type CoordinateProvenance = {
   coordinateSource?: string;
@@ -226,6 +227,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         ) : null}
       </div>
       <div className="my-3 rounded-xl border border-white/10 bg-slate-900/40 p-3">
+        <MobileCollapsible id="analytics-filters" label="Filtros" summary={({ "24h": "últimas 24 horas", "7d": "últimos 7 días", "30d": "últimos 30 días" } as Record<string, string>)[range] || range}>
         <form aria-describedby="analytics-active-scope" aria-label="Filtros de analytics" className="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-5">
           <label className="grid gap-1.5 text-xs font-bold text-slate-300">
             Ventana temporal
@@ -262,6 +264,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </label>
           <button suppressHydrationWarning type="submit" className="min-h-11 rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-sm font-black text-cyan-100 hover:bg-cyan-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">Aplicar filtros</button>
         </form>
+        </MobileCollapsible>
       </div>
       {analyticsData.availability === "ready" && analyticsData.data ? (
         <AnalyticsPanels tenantView={!adminContext.canSelectTenant} kpis={kpis} extra={copy.analytics} data={analyticsData.data} mapMode={mapMode} dataSource={analyticsData.source} sourceDetail={analyticsData.detail} />

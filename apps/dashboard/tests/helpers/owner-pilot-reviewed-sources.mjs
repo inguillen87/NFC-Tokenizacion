@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 // Cada archivo queda fijado a bytes exactos: cualquier cambio posterior vuelve a requerir registro explícito.
 export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/(app)/analytics/map/page.tsx":Object.freeze({before:'0113a4314a84a1fba2e1266dc1680a7bce16ff8f51fbe7c6be8103d7aaff236e',after:'4becbb1cb7f57ec84aaa42b52bf0f0846a016552567e35622b9cdbe94b626b88'}),
- "apps/dashboard/src/app/(app)/analytics/page.tsx":Object.freeze({before:'fc408ded1bb0585339d4136aa1e9fe64a7a14f24e9935315d760a126dab7a219',after:'441ab65dfcfb92a982d0f5578029445dcbf6ccfcbfebf1d1bbd020219189bccb'}),
+ "apps/dashboard/src/app/(app)/analytics/page.tsx":Object.freeze({before:'fc408ded1bb0585339d4136aa1e9fe64a7a14f24e9935315d760a126dab7a219',after:'278c05bde067bb4dc8ad9930bdf9367f2884187794956641e8b411864d1db2f7'}),
  "apps/dashboard/src/app/(app)/api-keys/page.tsx":Object.freeze({before:'974ffa105a3b81a386c5430721af7180abc0778f2781855efac45807a1cd8657',after:'e20af941c55a9dccc9deee35c6a54f32d8b25cf82ae88ad6acecce25fcac6fa2'}),
  "apps/dashboard/src/app/(app)/batches/page.tsx":Object.freeze({before:'fd3751777ab87c853076ef90be0e8b8a5e43f14f693a8a76a7a624c99beb5c45',after:'a3ad5e59c6d6d075bf68d35aa13108e9b8b3b0dd3c730acbd7262273bf22153a'}),
  "apps/dashboard/src/app/(app)/billing/page.tsx":Object.freeze({before:'fa381d6ae63ca4c2ee9ff97e415bc3ff2d5390c98d02f7bcdfb53256740d3ebb',after:'2438c3b4a5ed4a3ecc10392a42d841af302f4cf592de621cd69052e935a349c7'}),
