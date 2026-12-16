@@ -135,8 +135,8 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/components/verified-experiences-panel.tsx":Object.freeze({before:'6ddffe7a524047c97de9c8c71f564bd1f28e32cf5e9e5c397d4eb27f3a01c2a9',after:'ecb40d6270360b7acb9754afc8948a144610ffa34a93fcbf712bb867b27531cc'}),
  "apps/dashboard/src/lib/batch-dossier-model.ts":Object.freeze({before:'319e3cb6c26a4af773dcc7e3e883f11358c31f0df961ef28efe3ac44090911a1',after:'8f59000cb5dc32cd68cb52df45812aee27585d090723e3ff292d66a1bdf0d1ff'}),
  "apps/dashboard/src/lib/batch-workbench.ts":Object.freeze({before:'1d6efe30e2aa9629ef0044e2e3a0e0bd73d78b1b36dd8612cd1801f51d7a321c',after:'00f38b2418c0910fe8a9445ca4b73803420b77261562ec5922c3163eb444ec23'}),
- "apps/dashboard/src/lib/batch-workspace-copy.ts":Object.freeze({before:'469712f73a0b21bfa64e1ee32b1ad02624657d1addf1528cbbb3fb1257dae6aa',after:'a2890ab1cc361bd677dcf218366385cddaeb57c7d125d1ac67decbf00b3cf828'}),
- "apps/dashboard/src/lib/batch-workspace-navigation.ts":Object.freeze({before:'98d8dd171da97bc0af918bf72f05c1c8decf5695ebb3aa3b60588d5318b273dd',after:'5e1d0f3e3de5a4ab08e76650b16c68c05964e2585a875ed64738130970773103'}),
+ "apps/dashboard/src/lib/batch-workspace-copy.ts":Object.freeze({before:'469712f73a0b21bfa64e1ee32b1ad02624657d1addf1528cbbb3fb1257dae6aa',after:'abdde153adfba31f9ac2c179d820be88aab2ca7a921a6602016f3e2dd767ca48'}),
+ "apps/dashboard/src/lib/batch-workspace-navigation.ts":Object.freeze({before:'98d8dd171da97bc0af918bf72f05c1c8decf5695ebb3aa3b60588d5318b273dd',after:'6a186c95071f993c8fcef40a3888a642c9470862e5fee88add3b6470466ef795'}),
  "apps/dashboard/src/lib/consumer-network-overview-truth.ts":Object.freeze({before:'252baaa66ca1b6a8726ef1b36e46061e078ace8178791c1bdc631aaaa497ef90',after:'75b36d2ca117628e939168e587649116a33c3c5b345776b8142b48d876558269'}),
  "apps/dashboard/src/lib/crm-window-activity.ts":Object.freeze({before:'034cb2188891dbcd02b1d4ad94ca0355cf19ae3e1b559f1134564913b964b237',after:'4b4ecee1d722b96bdbc7ecfb441fbadcff7c22d169ade9e8143975f276fcef71'}),
  "apps/dashboard/src/lib/dashboard-content.ts":Object.freeze({before:'a110e57127755828b4b27ec927235344c5d4680903d74fe02a445d4d70dd7438',after:'0e041f299cf3b753af390713e95d595a3a0cf8868b0fb135a76278cca3e1aa8a'}),
@@ -156,6 +156,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/(app)/batches/[bid]/elabel/page.tsx":'a58cbded42df6651227da9c4400ae35861e0632281b14c9527521086c285fba3',
+ "apps/dashboard/src/app/(app)/batches/[bid]/journey/page.tsx":'f63edbfafd11d9a38a9663a3b7e3a0c1e6ec862da70eccb5be52aeef9025bb59',
  "apps/dashboard/src/app/(app)/batches/[bid]/prizes/page.tsx":'543d9c13fc5433362d0e89c5d085fcdf08cc8269becdd31b2bcc4b9845c73ca0',
  "apps/dashboard/src/app/(app)/prizes/redeem/page.tsx":'1709512cf735b099c6a617fba2a1cb927eca233df00b79d0fd69b12174491b2a',
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
@@ -165,9 +166,11 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
  "apps/dashboard/src/components/prize-campaigns-workspace.tsx":'190e57d3dc3011497a84376391c8b0edb282bd5681756cdab2590f60821b2477',
  "apps/dashboard/src/components/prize-redeem-desk.tsx":'3930749f2c537a42d5c746cf2d379ab750563d8f79e8a75145cccf8e3c7ed664',
+ "apps/dashboard/src/components/product-journey-workspace.tsx":'ad383238b51434fc4d07823e0b205af7f3f30449dcbe7cdd91e0135805d97cd3',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
  "apps/dashboard/src/components/wine-elabel-editor.tsx":'78a6e9559ced21695377bc0562200df78f85992d9c8c511c45df668735bc8aa4',
+ "apps/dashboard/src/lib/product-journey-editor.ts":'5811e814bd0f6146855389e09a72ddc815d84faa3cf0dba2c794adc84915e674',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
 });
 const repoRoot=new URL('../../../../',import.meta.url);

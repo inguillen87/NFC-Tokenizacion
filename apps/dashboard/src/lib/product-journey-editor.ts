@@ -1,0 +1,159 @@
+// Editor de la historia del producto: tipos, importación de lecturas de sensores (CSV) y validación previa al guardado.
+// Todo es puro y sin dependencias para poder probarlo y usarlo en el navegador.
+
+export type JourneyPoint = { t: string; v: number };
+export type JourneyMetricDraft = { key: string; label: string; unit: string; target: { min: number; max: number } | null; targetKind: "band" | "goal"; series: JourneyPoint[] };
+export type JourneySource = "reported" | "declared" | "simulated";
+export type JourneyStageDraft = {
+  key: string; icon: string; title: string; place: string | null; lat: number | null; lng: number | null;
+  startedAt: string | null; endedAt: string | null; summary: string | null; source: JourneySource; device: string | null;
+  facts: Array<{ label: string; value: string }>; metrics: JourneyMetricDraft[];
+};
+export type JourneyDraft = { published: boolean; title: string | null; lang: "es" | "en" | "pt"; stages: JourneyStageDraft[]; updatedAt?: string | null };
+
+export const JOURNEY_ICONS = [
+  ["vineyard", "🍇", "Viñedo"], ["harvest", "🧺", "Cosecha"], ["fermentation", "🫧", "Fermentación"], ["barrel", "🛢️", "Barrica"],
+  ["bottling", "🍾", "Embotellado"], ["warehouse", "🏛️", "Depósito"], ["transport", "🚚", "Transporte"], ["retail", "🏬", "Punto de venta"],
+  ["field", "🌱", "Campo"], ["lab", "🔬", "Laboratorio"], ["factory", "🏭", "Planta"],
+] as const;
+export const JOURNEY_SOURCES: Array<[JourneySource, string, string]> = [
+  ["reported", "Sensor IoT", "Lecturas enviadas por un dispositivo conectado."],
+  ["declared", "Declarado por la empresa", "Información cargada por la empresa, sin sensor."],
+  ["simulated", "Datos de demostración", "Datos de ejemplo. El público los ve marcados como demostración."],
+];
+export const JOURNEY_LIMITS = { stages: 12, metrics: 4, facts: 6, points: 240 } as const;
+
+export function emptyStage(index: number): JourneyStageDraft {
+  return { key: `etapa${index + 1}`, icon: "field", title: "", place: null, lat: null, lng: null, startedAt: null, endedAt: null, summary: null, source: "declared", device: null, facts: [], metrics: [] };
+}
+
+/** Acepta lo que devuelve la API (o nada) y lo deja con forma editable. */
+export function draftFromStored(stored: unknown): JourneyDraft {
+  const s = stored && typeof stored === "object" ? stored as Record<string, any> : {};
+  const stages: JourneyStageDraft[] = Array.isArray(s.stages) ? s.stages.filter((x: unknown) => x && typeof x === "object").map((x: any, i: number) => ({
+    ...emptyStage(i), ...x,
+    facts: Array.isArray(x.facts) ? x.facts : [],
+    metrics: Array.isArray(x.metrics) ? x.metrics.map((m: any) => ({ key: String(m.key || ""), label: String(m.label || ""), unit: String(m.unit || ""), target: m.target && typeof m.target === "object" ? m.target : null, targetKind: m.targetKind === "goal" ? "goal" : "band", series: Array.isArray(m.series) ? m.series : [] })) : [],
+  })) : [];
+  return { published: s.published === true, title: typeof s.title === "string" ? s.title : null, lang: s.lang === "en" || s.lang === "pt" ? s.lang : "es", stages, updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : null };
+}
+
+function parseNumber(raw: string, decimalComma: boolean) {
+  let v = raw.trim().replace(/\s/g, "");
+  if (!v) return null;
+  if (decimalComma) v = v.replace(/\./g, "").replace(",", ".");
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Fechas: ISO (2024-09-02, 2024-09-02T08:00:00-03:00) o dd/mm/aaaa [hh:mm[:ss]] en hora de Argentina. */
+export function parseReadingTime(raw: string): string | null {
+  const v = raw.trim().replace(/^"|"$/g, "");
+  if (!v) return null;
+  const dmy = v.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (dmy) {
+    const [, d, m, y, hh, mm, ss] = dmy;
+    const day = Number(d), month = Number(m);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const date = `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if (!hh) return date;
+    const iso = `${date}T${String(Number(hh)).padStart(2, "0")}:${mm}:${ss || "00"}-03:00`;
+    return Number.isFinite(Date.parse(iso)) ? new Date(iso).toISOString() : null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return Number.isFinite(Date.parse(v)) ? v : null;
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(v)) {
+    const t = Date.parse(v.replace(" ", "T"));
+    return Number.isFinite(t) ? new Date(t).toISOString() : null;
+  }
+  if (/^\d{10,13}$/.test(v)) { // epoch en segundos o milisegundos (común en exportaciones de gateways)
+    const n = Number(v);
+    return new Date(v.length === 13 ? n : n * 1000).toISOString();
+  }
+  return null;
+}
+
+export type CsvImport = { points: JourneyPoint[]; skipped: number; total: number; header: string[] | null; valueColumn: string | null };
+
+/**
+ * Lee lecturas de sensores pegadas o exportadas como CSV.
+ * Primera columna: fecha y hora. Columna de valor: la elegida, o la primera numérica.
+ * Separadores: coma, punto y coma o tabulación. Con punto y coma o tabulación se aceptan decimales con coma.
+ */
+export function parseReadingsCsv(text: string, valueColumn?: string | null): CsvImport {
+  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return { points: [], skipped: 0, total: 0, header: null, valueColumn: null };
+  const first = lines[0];
+  const sep = first.includes("\t") ? "\t" : first.includes(";") ? ";" : ",";
+  const decimalComma = sep !== ",";
+  const split = (l: string) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, ""));
+  const firstCells = split(first);
+  const hasHeader = parseReadingTime(firstCells[0]) === null;
+  const header = hasHeader ? firstCells : null;
+  let col = 1;
+  if (header && valueColumn) {
+    const idx = header.findIndex((h) => h.toLowerCase() === valueColumn.toLowerCase());
+    if (idx > 0) col = idx;
+  } else if (header) {
+    const sample = split(lines[1] || "");
+    const idx = sample.findIndex((c, i) => i > 0 && parseNumber(c, decimalComma) !== null);
+    if (idx > 0) col = idx;
+  }
+  const rows = hasHeader ? lines.slice(1) : lines;
+  const points: JourneyPoint[] = [];
+  let skipped = 0;
+  for (const row of rows) {
+    const cells = split(row);
+    const t = parseReadingTime(cells[0] || "");
+    const v = parseNumber(cells[col] || "", decimalComma);
+    if (!t || v === null || Math.abs(v) > 1e6) { skipped += 1; continue; }
+    points.push({ t, v: Math.round(v * 100) / 100 });
+  }
+  points.sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  return { points: downsample(points), skipped, total: rows.length, header, valueColumn: header ? header[col] ?? null : null };
+}
+
+/** Mismo muestreo que la API: conserva primer y último punto. */
+export function downsample(points: JourneyPoint[], max: number = JOURNEY_LIMITS.points) {
+  if (points.length <= max) return points;
+  const out: JourneyPoint[] = [];
+  const step = (points.length - 1) / (max - 1);
+  for (let i = 0; i < max; i += 1) out.push(points[Math.round(i * step)]);
+  return out;
+}
+
+export function moveItem<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const copy = list.slice();
+  const [item] = copy.splice(from, 1);
+  copy.splice(to, 0, item);
+  return copy;
+}
+
+export type DraftIssue = { stage: number | null; message: string };
+
+/** Lo que conviene corregir antes de guardar. La API vuelve a validar todo. */
+export function draftIssues(draft: JourneyDraft): DraftIssue[] {
+  const issues: DraftIssue[] = [];
+  if (draft.published && !draft.stages.length) issues.push({ stage: null, message: "Para publicar la historia agregá al menos una etapa." });
+  if (draft.stages.length > JOURNEY_LIMITS.stages) issues.push({ stage: null, message: `Hay ${draft.stages.length} etapas; se publican hasta ${JOURNEY_LIMITS.stages}.` });
+  draft.stages.forEach((s, i) => {
+    if (!s.title.trim()) issues.push({ stage: i, message: `La etapa ${i + 1} no tiene título y no se va a guardar.` });
+    if (s.startedAt && s.endedAt && Date.parse(s.endedAt) < Date.parse(s.startedAt)) issues.push({ stage: i, message: `En «${s.title || `etapa ${i + 1}`}» la fecha de fin es anterior a la de inicio.` });
+    if (s.metrics.length > JOURNEY_LIMITS.metrics) issues.push({ stage: i, message: `«${s.title || `etapa ${i + 1}`}» tiene más de ${JOURNEY_LIMITS.metrics} métricas.` });
+    s.metrics.forEach((m) => {
+      if (m.series.length < 2) issues.push({ stage: i, message: `La métrica «${m.label || "sin nombre"}» necesita al menos 2 lecturas para dibujar el gráfico.` });
+      if (m.target && m.target.min >= m.target.max) issues.push({ stage: i, message: `En «${m.label}» el mínimo del rango debe ser menor que el máximo.` });
+    });
+  });
+  return issues;
+}
+
+export const JOURNEY_SAVE_ERRORS: Record<string, string> = {
+  journey_requires_stages: "Para publicar la historia agregá al menos una etapa con título.",
+  journey_too_large: "La historia es demasiado grande. Reducí la cantidad de lecturas o de etapas.",
+  batch_not_found: "No encontramos este lote para tu empresa.",
+};
+
+export function stageEmoji(icon: string) {
+  return JOURNEY_ICONS.find(([key]) => key === icon)?.[1] ?? "📍";
+}

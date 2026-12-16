@@ -7,7 +7,7 @@ import { traceRequestScopeAllowed } from "./batch-traceability-access";
 import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "./permission-policy";
 import { tenantDisplayName } from "./tenant-display-name";
 
-export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "elabel", "prizes", "traceability", "intake", "recalls"] as const;
+export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "elabel", "journey", "prizes", "traceability", "intake", "recalls"] as const;
 export type BatchWorkspaceView = typeof BATCH_WORKSPACE_VIEWS[number];
 type Session = Pick<DashboardSession, "role" | "permissions" | "deniedPermissions" | "tenantSlug" | "isDemo">;
 function canReadPrizes(session: Session) {
@@ -47,7 +47,7 @@ export function buildBatchWorkspaceNavigation(bid: unknown, tenant: unknown, cur
   } catch { return unavailable("scope_mismatch"); }
   if (!dashboardCanOpenDestination("batches", session)) return unavailable("access_denied");
   const traceAllowed = traceRequestScopeAllowed(session, expectedTenant);
-  const allowed = { overview: true, passport: !session.isDemo, production: !session.isDemo, channels: !session.isDemo, elabel: canEditElabel(session), prizes: canReadPrizes(session),
+  const allowed = { overview: true, passport: !session.isDemo, production: !session.isDemo, channels: !session.isDemo, elabel: canEditElabel(session), journey: canEditElabel(session), prizes: canReadPrizes(session),
     traceability: traceAllowed, intake: traceAllowed && canUseEpcisIntake(session), recalls: canReadRecallWorkspace(session) };
   return { bid: expectedBid, tenant: expectedTenant, tenantLabel: tenantDisplayName(expectedTenant), listHref: `/batches?${new URLSearchParams({ tenant: expectedTenant })}`, reason: "ready",
     items: BATCH_WORKSPACE_VIEWS.map(view => ({ view, href: allowed[view] ? batchWorkspaceHref(expectedBid, expectedTenant, view) : null,

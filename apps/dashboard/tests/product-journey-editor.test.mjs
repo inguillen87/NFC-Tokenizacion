@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { parseReadingsCsv, parseReadingTime, draftFromStored, draftIssues, moveItem, downsample } from "../src/lib/product-journey-editor.ts";
+import { BATCH_WORKSPACE_VIEWS, batchWorkspaceHref } from "../src/lib/batch-workspace-navigation.ts";
+import { batchWorkspaceCopy } from "../src/lib/batch-workspace-copy.ts";
+
+test("CSV de sensor: punto y coma, decimales con coma, fechas argentinas y encabezado", () => {
+  const r = parseReadingsCsv("fecha;humedad;temp\n02/09/2024 08:30;71,5;14,2\n02/09/2024 08:00;70;14\nbasura;x;y");
+  assert.equal(r.points.length, 2);
+  assert.equal(r.skipped, 1);
+  assert.equal(r.valueColumn, "humedad");
+  assert.deepEqual(r.points.map((p) => p.v), [70, 71.5]); // ordenado por fecha
+  assert.equal(r.points[0].t, "2024-09-02T11:00:00.000Z");
+  assert.equal(parseReadingsCsv("fecha;humedad;temp\n02/09/2024;71,5;14,2\n03/09/2024;70;14", "temp").points[0].v, 14.2);
+});
+
+test("CSV con coma, sin encabezado, ISO y epoch", () => {
+  const r = parseReadingsCsv("2024-09-02,14.2\n1725278400,15\n2024-09-03T10:00:00Z,13.9");
+  assert.equal(r.points.length, 3);
+  assert.equal(r.header, null);
+  assert.equal(parseReadingTime("2024-09-02"), "2024-09-02");
+  assert.equal(parseReadingTime("31/13/2024"), null);
+});
+
+test("muestreo conserva extremos y limita puntos", () => {
+  const pts = Array.from({ length: 1000 }, (_, i) => ({ t: new Date(Date.UTC(2024, 0, 1, 0, i)).toISOString(), v: i }));
+  const d = downsample(pts);
+  assert.equal(d.length, 240);
+  assert.equal(d[0].v, 0);
+  assert.equal(d.at(-1).v, 999);
+});
+
+test("borrador: forma editable, reordenar y avisos antes de guardar", () => {
+  const d = draftFromStored({ published: true, stages: [{ title: "A", metrics: [{ label: "T", series: [{ t: "2024-01-01", v: 1 }] }] }, { title: "", startedAt: "2024-02-02", endedAt: "2024-02-01" }] });
+  assert.equal(d.lang, "es");
+  assert.equal(d.stages[0].metrics[0].targetKind, "band");
+  const msgs = draftIssues(d).map((x) => x.message).join("|");
+  assert.match(msgs, /al menos 2 lecturas/);
+  assert.match(msgs, /no tiene título/);
+  assert.match(msgs, /anterior a la de inicio/);
+  assert.deepEqual(moveItem([1, 2, 3], 0, 2), [2, 3, 1]);
+  assert.match(draftIssues({ published: true, title: null, lang: "es", stages: [] })[0].message, /al menos una etapa/);
+});
+
+test("la historia es una vista del lote con texto en los 3 idiomas y guarda solo por el proxy del panel", async () => {
+  assert.ok(BATCH_WORKSPACE_VIEWS.includes("journey"));
+  assert.equal(batchWorkspaceHref("DEMO-1", "demobodega", "journey"), "/batches/DEMO-1/journey?tenant=demobodega");
+  for (const copy of Object.values(batchWorkspaceCopy)) assert.ok(copy.journey);
+  const src = await readFile(new URL("../src/components/product-journey-workspace.tsx", import.meta.url), "utf8");
+  assert.match(src, /fetch\(`\/api\/admin\/batches\/\$\{encodeURIComponent\(bid\)\}\/journey`/);
+  assert.doesNotMatch(src, /localStorage|innerHTML|dangerouslySetInnerHTML/);
+});
