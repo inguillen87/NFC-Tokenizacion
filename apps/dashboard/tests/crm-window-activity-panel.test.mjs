@@ -63,7 +63,7 @@ test("the real component renders a complete 14-event window without audiences or
 test("pending scope or source removes stale counts and rows instead of presenting operational zeros", () => {
   const html = render({ events: [event(1)], confirmed: false });
   assert.match(html, /data-state="pending"/);
-  assert.match(html, /Esperando confirmación de fuente, tenant y ventana/);
+  assert.match(html, /Esperando confirmación de fuente, empresa y período/);
   assert.doesNotMatch(html, /<strong>\d+ eventos|data-signal=|Producto de prueba|Ver lecturas/);
   assert.match(html, /Tenant de prueba · Últimas 24h/);
 });

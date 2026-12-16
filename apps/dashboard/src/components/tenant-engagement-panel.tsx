@@ -192,7 +192,7 @@ function LoadingState() {
       <span className={styles.loadingOrb}><Activity size={24} /></span>
       <div>
         <strong>Consultando actividad durable…</strong>
-        <p>Validamos alcance tenant, fuente y consentimiento antes de mostrar resultados.</p>
+        <p>Validamos empresa, fuente y consentimiento antes de mostrar resultados.</p>
       </div>
     </div>
   );
@@ -378,7 +378,7 @@ export function TenantEngagementPanel({
       <section className={styles.root} aria-labelledby="engagement-title">
         <div className={styles.permissionState} role="status">
           <Database size={24} />
-          <div><strong>Seleccioná un tenant</strong><p>La actividad no se combina entre empresas. Elegí un tenant para abrir su recorrido post-tap.</p></div>
+          <div><strong>Seleccioná una empresa</strong><p>La actividad no se combina entre empresas. Elegí una empresa para abrir su recorrido posterior al TAP.</p></div>
         </div>
       </section>
     );

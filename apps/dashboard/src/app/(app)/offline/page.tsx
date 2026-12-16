@@ -117,7 +117,7 @@ export default async function OfflineDashboardPage({
       {adminContext.canSelectTenant ? (
         <form className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4" method="get">
           <label className="grid gap-1 text-sm">
-            <span className="font-medium">Tenant</span>
+            <span className="font-medium">Empresa</span>
             <input
               name="tenant"
               defaultValue={adminContext.tenantSlug}

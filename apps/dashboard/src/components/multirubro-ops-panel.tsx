@@ -608,7 +608,7 @@ export function MultirubroOpsPanel({
       <p class="muted">Snapshot multirubro para exportación PDF.</p>
       <section class="card"><h2>KPIs</h2><table><tbody>${summaryRows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</tbody></table></section>
       <section class="card"><h2>Geo hubs (top)</h2>
-        ${points.length ? `<table><thead><tr><th>Ciudad</th><th>País</th><th>Scans</th><th>Status</th></tr></thead><tbody>${topGeoRows}</tbody></table>` : `<p class="muted">Sin hubs visibles para esta ventana.</p>`}
+        ${points.length ? `<table><thead><tr><th>Ciudad</th><th>País</th><th>Lecturas</th><th>Status</th></tr></thead><tbody>${topGeoRows}</tbody></table>` : `<p class="muted">Sin hubs visibles para esta ventana.</p>`}
       </section>
       <section class="card"><h2>Alertas críticas</h2>
         ${topAlerts.length ? `<ul>${topAlerts.map((row) => `<li>${row}</li>`).join("")}</ul>` : `<p class="muted">Sin alertas críticas en la ventana actual.</p>`}
@@ -733,7 +733,7 @@ export function MultirubroOpsPanel({
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
-          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Scans vs replay / duplicados (trend)</p>
+          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Lecturas frente a copias y duplicados (tendencia)</p>
           <div className="mt-2 h-48">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={analytics?.trend || []}>

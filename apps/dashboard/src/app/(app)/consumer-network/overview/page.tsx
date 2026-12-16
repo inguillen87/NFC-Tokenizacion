@@ -289,7 +289,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           title={sessionUnavailable ? "Sesión temporalmente no verificable" : "Error al consultar fuentes del CRM"}
           description={sessionUnavailable ? "El verificador de sesión no respondió. Conservamos la sesión, evitamos mostrar datos antiguos como actuales y reintentamos sin ampliar permisos." : "El servicio devolvió un error o no pudo establecerse la conexión. Los módulos afectados no se convierten en actividad cero."}
           checklist={errorSources.map(([name, result]) => `${name}: ${sourceStateLabel(result)}`)}
-          action={<a href={retryHref} className="rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-xs font-black text-rose-100">Reintentar con el mismo tenant</a>}
+          action={<a href={retryHref} className="rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-xs font-black text-rose-100">Reintentar con la misma empresa</a>}
           testId="consumer-network-source-errors"
         />
       ) : null}
@@ -300,7 +300,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           title="CRM parcialmente disponible"
           description="Una o más fuentes no pudieron validarse o no están autorizadas. Los módulos afectados muestran valores no disponibles en lugar de convertir la ausencia en cero actividad."
           checklist={unavailableSources.map(([name, result]) => `${name}: ${sourceStateLabel(result)}`)}
-          action={<a href={retryHref} className="rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-xs font-black text-amber-100">Reintentar con el mismo tenant</a>}
+          action={<a href={retryHref} className="rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-xs font-black text-amber-100">Reintentar con la misma empresa</a>}
           testId="consumer-network-partial-sources"
         />
       ) : null}

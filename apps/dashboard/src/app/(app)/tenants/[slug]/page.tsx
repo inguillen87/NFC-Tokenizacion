@@ -189,7 +189,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
       <main className="space-y-6">
         <SectionHeading eyebrow="Tenants" title={slug} description="Cuenta no encontrada en el directorio demo." />
         <Card className="p-6 text-sm text-rose-200">
-          <p>Tenant no encontrado. Volve a la lista y elegi una cuenta disponible.</p>
+          <p>Empresa no encontrada. Volvé a la lista y elegí una cuenta disponible.</p>
           <Link href={backHref} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-300/30 bg-rose-500/10 px-4 py-2 font-bold text-rose-100">
             <ArrowLeft className="h-4 w-4" />
             {backLabel}

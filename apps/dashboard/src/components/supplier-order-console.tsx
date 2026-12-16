@@ -1416,7 +1416,7 @@ export function SupplierOrderConsole({
 
           {subBatches.length ? (
             <div className="max-h-72 overflow-auto rounded-2xl border border-white/10 bg-slate-950/60 p-3">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Sub-batches creados</p>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Sublotes creados</p>
               <div className="mt-3 space-y-2">
                 {subBatches.map((item) => (
                   <button

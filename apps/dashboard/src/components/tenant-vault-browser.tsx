@@ -196,7 +196,7 @@ function OrderTree({ order, operator, defaultOpen }: { order: TenantVaultOrder; 
             <span className="text-xs text-slate-400">{order.sub_batches.length}</span>
           </summary>
           <div className="border-t border-white/10 p-4">
-            {order.sub_batches.length ? <ul className="space-y-3">{order.sub_batches.map((row) => <SubBatchRow key={row.id} row={row} operator={operator} />)}</ul> : <p className="text-xs text-slate-500">Sin sub-batches registrados.</p>}
+            {order.sub_batches.length ? <ul className="space-y-3">{order.sub_batches.map((row) => <SubBatchRow key={row.id} row={row} operator={operator} />)}</ul> : <p className="text-xs text-slate-500">Sin sublotes registrados.</p>}
           </div>
         </details>
         <div className="grid gap-4 xl:grid-cols-2">

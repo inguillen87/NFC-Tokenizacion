@@ -62,7 +62,7 @@ export function CrmWindowActivityPanel({
       </header>
 
       {model.state === "pending" ? (
-        <p className="nexid-crm-activity-empty" role="status">Esperando confirmación de fuente, tenant y ventana. No se calculan resultados con datos sin confirmar.</p>
+        <p className="nexid-crm-activity-empty" role="status">Esperando confirmación de fuente, empresa y período. No se calculan resultados con datos sin confirmar.</p>
       ) : (
         <>
           <div className="nexid-crm-activity-summary">

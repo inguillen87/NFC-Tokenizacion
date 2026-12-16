@@ -11,7 +11,7 @@ export function EventTable() {
       <table className="w-full text-left text-sm">
         <thead className="border-b border-white/10 text-slate-400">
           <tr>
-            <th className="px-4 py-3">Tenant</th>
+            <th className="px-4 py-3">Empresa</th>
             <th className="px-4 py-3">Result</th>
             <th className="px-4 py-3">Geo</th>
             <th className="px-4 py-3">Time</th>

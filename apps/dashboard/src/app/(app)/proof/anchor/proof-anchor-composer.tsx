@@ -385,7 +385,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
             </div>
             <div className={styles.fieldGrid}>
               <label className={styles.field}>
-                <span>Tenant</span>
+                <span>Empresa</span>
                 <input
                   autoComplete="off"
                   disabled={tenantLocked || !formInteractive}
@@ -521,7 +521,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
             <em>SHA-256 canonico</em>
           </div>
           <dl className={styles.previewFacts}>
-            <div><dt>Tenant</dt><dd>{tenantSlug || "Pendiente"}</dd></div>
+            <div><dt>Empresa</dt><dd>{tenantSlug || "Pendiente"}</dd></div>
             <div><dt>Recurso</dt><dd>{resourceType} / {resourceId || "Pendiente"}</dd></div>
             {selectedProvider === "iota" ? <div><dt>Compromiso publico</dt><dd>{publicResourceIdPending ? "Calculando..." : shortHash(publicResourceId) || "Pendiente"}</dd></div> : null}
             <div><dt>Evento</dt><dd>{eventType}</dd></div>

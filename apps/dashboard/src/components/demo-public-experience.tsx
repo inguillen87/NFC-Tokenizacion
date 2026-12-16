@@ -268,7 +268,7 @@ export function DemoPublicExperience() {
                 <p>Estado declarado: <b>{simulation.tap.product_state || "N/A"}</b></p>
                 <p>TT reportado: <b>{simulation.tap.tamper_status || "N/A"}</b></p>
                 <p>Risk / Quality: <b>{simulation.tap.risk_score ?? "-"} / {simulation.tap.quality_score ?? "-"}</b></p>
-                <p>Tenant: <b>{simulation.tap.tenant_name || simulation.tap.tenant || "-"}</b></p>
+                <p>Empresa: <b>{simulation.tap.tenant_name || simulation.tap.tenant || "-"}</b></p>
                 <p>Device: <b>{simulation.tap.device || "-"}</b></p>
               </div>
             ) : null}
