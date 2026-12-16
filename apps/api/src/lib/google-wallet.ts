@@ -1,0 +1,129 @@
+// Pase de Google Wallet para un producto autenticado por tap NFC.
+// El pase muestra lo que ya es público en el pasaporte (producto, lote, estado, prueba en cadena)
+// y nunca datos del consumidor. Se firma con la cuenta de servicio del emisor; sin credenciales, no se emite.
+import { createHash, createSign } from "node:crypto";
+
+export const GOOGLE_WALLET_SAVE_URL = "https://pay.google.com/gp/v/save/";
+export const GOOGLE_WALLET_ORIGINS = ["https://nexid.lat", "https://www.nexid.lat"];
+
+export type GoogleWalletServiceAccount = { client_email: string; private_key: string };
+export type GoogleWalletConfig = { issuerId: string; serviceAccount: GoogleWalletServiceAccount };
+
+export type WalletPassInput = {
+  tenantSlug: string;
+  tenantName: string;
+  bid: string;
+  uidHex: string;
+  productName: string;
+  subtitle: string | null;
+  verifiedAt: string;
+  authenticityLabel: string;
+  imageUrl: string | null;
+  passportUrl: string;
+  elabelUrl: string | null;
+  anchor: { network: string; txHash: string; explorerUrl: string } | null;
+  locale: "es" | "en" | "pt";
+};
+
+const ISSUER_ID_RE = /^\d{6,25}$/;
+
+/** Lee la configuración de variables de entorno. Devuelve null si falta algo: el pase no se ofrece. */
+export function readGoogleWalletConfig(env: Record<string, string | undefined> = process.env): GoogleWalletConfig | null {
+  const issuerId = String(env.GOOGLE_WALLET_ISSUER_ID || "").trim();
+  const raw = String(env.GOOGLE_WALLET_SERVICE_ACCOUNT_JSON || "").trim();
+  if (!ISSUER_ID_RE.test(issuerId) || !raw) return null;
+  try {
+    const parsed = JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8")) as Record<string, unknown>;
+    const client_email = typeof parsed.client_email === "string" ? parsed.client_email.trim() : "";
+    const private_key = typeof parsed.private_key === "string" ? parsed.private_key.replace(/\\n/g, "\n") : "";
+    if (!/^[^@\s]+@[^@\s]+\.iam\.gserviceaccount\.com$/.test(client_email) || !private_key.includes("PRIVATE KEY")) return null;
+    return { issuerId, serviceAccount: { client_email, private_key } };
+  } catch {
+    return null;
+  }
+}
+
+function idSuffix(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9_.-]/g, "_").slice(0, 60) || "x";
+}
+
+export function walletClassId(issuerId: string, tenantSlug: string) {
+  return `${issuerId}.nexid_${idSuffix(tenantSlug)}`;
+}
+
+/** Un objeto por botella: si se vuelve a guardar, se actualiza el mismo pase. */
+export function walletObjectId(issuerId: string, tenantSlug: string, bid: string, uidHex: string) {
+  const digest = createHash("sha256").update(`${tenantSlug}|${bid}|${uidHex.toUpperCase()}`).digest("hex").slice(0, 32);
+  return `${issuerId}.nx_${digest}`;
+}
+
+const COPY = {
+  es: { auth: "Autenticidad", lot: "Lote", chain: "Prueba en blockchain", passport: "Ver pasaporte del producto", elabel: "Ingredientes e información nutricional", explorer: "Ver transacción", verifiedOn: "Verificado por tap NFC el" },
+  en: { auth: "Authenticity", lot: "Batch", chain: "Blockchain proof", passport: "Open product passport", elabel: "Ingredients and nutrition", explorer: "View transaction", verifiedOn: "Verified by NFC tap on" },
+  pt: { auth: "Autenticidade", lot: "Lote", chain: "Prova em blockchain", passport: "Abrir passaporte do produto", elabel: "Ingredientes e informação nutricional", explorer: "Ver transação", verifiedOn: "Verificado por toque NFC em" },
+} as const;
+
+const localized = (value: string, language: string) => ({ defaultValue: { language, value: value.slice(0, 120) } });
+
+export function shortHash(value: string) {
+  return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
+}
+
+export function buildGoogleWalletPass(issuerId: string, input: WalletPassInput) {
+  const c = COPY[input.locale];
+  const language = input.locale === "pt" ? "pt-BR" : input.locale === "en" ? "en" : "es";
+  const date = new Date(input.verifiedAt);
+  const dateLabel = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : input.verifiedAt.slice(0, 10);
+  const classId = walletClassId(issuerId, input.tenantSlug);
+  const textModulesData = [
+    { id: "authenticity", header: c.auth, body: `${input.authenticityLabel}. ${c.verifiedOn} ${dateLabel}.` },
+    { id: "batch", header: c.lot, body: input.bid },
+    ...(input.anchor ? [{ id: "chain", header: c.chain, body: `${input.anchor.network} · ${shortHash(input.anchor.txHash)}` }] : []),
+  ];
+  const uris = [
+    { id: "passport", uri: input.passportUrl, description: c.passport },
+    ...(input.elabelUrl ? [{ id: "elabel", uri: input.elabelUrl, description: c.elabel }] : []),
+    ...(input.anchor ? [{ id: "explorer", uri: input.anchor.explorerUrl, description: c.explorer }] : []),
+  ];
+  const genericClass = { id: classId };
+  const genericObject: Record<string, unknown> = {
+    id: walletObjectId(issuerId, input.tenantSlug, input.bid, input.uidHex),
+    classId,
+    state: "ACTIVE",
+    cardTitle: localized(input.tenantName, language),
+    header: localized(input.productName, language),
+    ...(input.subtitle ? { subheader: localized(input.subtitle, language) } : {}),
+    hexBackgroundColor: "#3a0f1b",
+    logo: { sourceUri: { uri: "https://nexid.lat/nexid-mark-512.png" }, contentDescription: localized("nexID", language) },
+    ...(input.imageUrl ? { heroImage: { sourceUri: { uri: input.imageUrl }, contentDescription: localized(input.productName, language) } } : {}),
+    textModulesData,
+    linksModuleData: { uris },
+    barcode: { type: "QR_CODE", value: input.passportUrl, alternateText: input.bid.slice(0, 40) },
+  };
+  return { genericClass, genericObject };
+}
+
+function base64url(input: Buffer | string) {
+  return Buffer.from(input).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+/** Firma el JWT "savetowallet" (RS256) y devuelve el enlace para guardar el pase. */
+export function signGoogleWalletSaveUrl(config: GoogleWalletConfig, pass: ReturnType<typeof buildGoogleWalletPass>, now = Math.floor(Date.now() / 1000)) {
+  const header = { alg: "RS256", typ: "JWT" };
+  const claims = {
+    iss: config.serviceAccount.client_email,
+    aud: "google",
+    typ: "savetowallet",
+    iat: now,
+    origins: GOOGLE_WALLET_ORIGINS,
+    payload: { genericClasses: [pass.genericClass], genericObjects: [pass.genericObject] },
+  };
+  const unsigned = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(claims))}`;
+  const signature = createSign("RSA-SHA256").update(unsigned).sign(config.serviceAccount.private_key);
+  return `${GOOGLE_WALLET_SAVE_URL}${unsigned}.${base64url(signature)}`;
+}
+
+export function polygonExplorerUrl(network: string, txHash: string) {
+  const base = /amoy/i.test(network) ? "https://amoy.polygonscan.com/tx/" : "https://polygonscan.com/tx/";
+  return `${base}${txHash}`;
+}

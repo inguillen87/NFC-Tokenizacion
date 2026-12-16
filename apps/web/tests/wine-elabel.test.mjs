@@ -49,3 +49,11 @@ test("el pasaporte enlaza la etiqueta solo si la bodega la publicó y nunca fuer
   const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<WineElabelLink tenant=\{String\(result\.identity\?\.tenantSlug\|\|""\)\}[^>]*enabled=\{!isDemoPreview/);
 });
+
+test("el botón de Google Wallet solo aparece tras tap fresco y solo redirige a pay.google.com", async () => {
+  const src = await readFile(new URL("../src/app/sun/google-wallet-button.tsx", import.meta.url), "utf8");
+  assert.match(src, /if \(!enabled \|\| !available \|\| !freshToken\) return null;/);
+  assert.match(src, /body\.saveUrl\.startsWith\("https:\/\/pay\.google\.com\/gp\/v\/save\/"\)/);
+  const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<GoogleWalletButton [^>]*enabled=\{!isDemoPreview && !isQrScan && result\.ok===true && isFreshCommercialTap/);
+});

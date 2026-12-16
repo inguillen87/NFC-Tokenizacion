@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync, createVerify } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { buildGoogleWalletPass, readGoogleWalletConfig, signGoogleWalletSaveUrl, walletObjectId, polygonExplorerUrl, GOOGLE_WALLET_SAVE_URL } from "../src/lib/google-wallet.ts";
+
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const pem = privateKey.export({ type: "pkcs8", format: "pem" });
+const serviceJson = JSON.stringify({ client_email: "wallet@nexid-wallet-517911.iam.gserviceaccount.com", private_key: pem });
+const input = {
+  tenantSlug: "demobodega", tenantName: "Bodega Balmec", bid: "DEMO-2026-02", uidHex: "04a1b2c3d4e5f6",
+  productName: "Gran Reserva Malbec", subtitle: "Cosecha 2022 · Malbec", verifiedAt: "2026-12-16T10:00:00Z",
+  authenticityLabel: "Sello NFC auténtico", imageUrl: null, passportUrl: "https://nexid.lat/sun?bid=DEMO-2026-02&qr=1",
+  elabelUrl: "https://nexid.lat/e/demobodega/DEMO-2026-02",
+  anchor: { network: "Polygon Amoy", txHash: "0x" + "ab".repeat(32), explorerUrl: polygonExplorerUrl("polygon-amoy", "0x" + "ab".repeat(32)) },
+  locale: "es",
+};
+
+test("sin credenciales completas no hay configuración (el botón no aparece)", () => {
+  assert.equal(readGoogleWalletConfig({}), null);
+  assert.equal(readGoogleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: "abc", GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: serviceJson }), null);
+  assert.equal(readGoogleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: "3388000000023269652", GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: "{}" }), null);
+  const base64 = Buffer.from(serviceJson).toString("base64");
+  assert.ok(readGoogleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: "3388000000023269652", GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: base64 }));
+});
+
+test("un pase por botella, estable entre guardados", () => {
+  assert.equal(walletObjectId("1", "demobodega", "DEMO-2026-02", "04a1"), walletObjectId("1", "demobodega", "DEMO-2026-02", "04A1"));
+  assert.notEqual(walletObjectId("1", "demobodega", "DEMO-2026-02", "04a1"), walletObjectId("1", "demobodega", "DEMO-2026-02", "04a2"));
+});
+
+test("el pase muestra autenticidad, lote, prueba en Polygon y enlaces, sin datos del consumidor", () => {
+  const { genericObject } = buildGoogleWalletPass("3388000000023269652", input);
+  const text = JSON.stringify(genericObject);
+  assert.match(text, /Sello NFC auténtico/);
+  assert.match(text, /amoy\.polygonscan\.com\/tx\/0xabab/);
+  assert.match(text, /\/e\/demobodega\/DEMO-2026-02/);
+  assert.doesNotMatch(text, /04a1b2c3|email|@/i);
+});
+
+test("firma un JWT savetowallet RS256 verificable y de largo razonable", () => {
+  const config = readGoogleWalletConfig({ GOOGLE_WALLET_ISSUER_ID: "3388000000023269652", GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: serviceJson });
+  const url = signGoogleWalletSaveUrl(config, buildGoogleWalletPass(config.issuerId, input), 1_800_000_000);
+  assert.ok(url.startsWith(GOOGLE_WALLET_SAVE_URL));
+  const jwt = url.slice(GOOGLE_WALLET_SAVE_URL.length);
+  const [h, c, s] = jwt.split(".");
+  const claims = JSON.parse(Buffer.from(c, "base64url").toString());
+  assert.equal(claims.typ, "savetowallet");
+  assert.equal(claims.aud, "google");
+  assert.ok(createVerify("RSA-SHA256").update(`${h}.${c}`).verify(publicKey, Buffer.from(s, "base64url")));
+  assert.ok(url.length < 4000, `largo ${url.length}`);
+});
+
+test("la ruta exige tap fresco, valida empresa y lote y no emite sin configuración", () => {
+  const src = readFileSync(new URL("../src/app/mobile/passport/[eventId]/wallet/google/route.ts", import.meta.url), "utf8");
+  assert.ok(src.indexOf("wallet_not_configured") < src.indexOf("consumeSunFreshHandoff("));
+  assert.match(src, /consumeSunFreshHandoff\(req, body, \{/);
+  assert.match(src, /"wallet_google_pass"/);
+  assert.match(src, /matchesOwnershipTenant/);
+  assert.match(src, /matchesOwnershipBatch/);
+  assert.match(src, /readCurrentTapCommercialRights/);
+});

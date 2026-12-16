@@ -1,0 +1,77 @@
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+import { json } from "../../../../../../lib/http";
+import { sql } from "../../../../../../lib/db";
+import { getTapEvent } from "../../../../../../lib/loyalty-service";
+import { isClaimableOwnershipResult, matchesOwnershipBatch, matchesOwnershipTenant } from "../../../../../../lib/ownership-policy";
+import { enforceCriticalRateLimit } from "../../../../../../lib/critical-rate-limit";
+import { RequestBodyTooLargeError, readBoundedJsonBody } from "../../../../../../lib/bounded-request-body";
+import { consumeSunFreshHandoff } from "../../../../../../lib/sun-fresh-handoff";
+import { evaluateTapCommercialRights, readCurrentTapCommercialRights } from "../../../../../../lib/tap-commercial-rights";
+import { buildGoogleWalletPass, polygonExplorerUrl, readGoogleWalletConfig, signGoogleWalletSaveUrl } from "../../../../../../lib/google-wallet";
+
+const NO_STORE = { "cache-control": "private, no-store, max-age=0" };
+
+// Emite el enlace "Agregar a Google Wallet" solo tras un tap NFC auténtico y fresco.
+export async function POST(req: Request, { params }: { params: Promise<{ eventId: string }> }) {
+  const config = readGoogleWalletConfig();
+  if (!config) return json({ ok: false, error: "wallet_not_configured" }, 503, NO_STORE);
+  const { eventId } = await params;
+  const limited = await enforceCriticalRateLimit(req, { rateClass: "public_write", tenantId: "consumer", subjectId: `wallet-google:${eventId}` });
+  if (limited) return limited;
+  let body: Record<string, unknown>;
+  try {
+    body = await readBoundedJsonBody<Record<string, unknown>>(req, 8 * 1024);
+  } catch (error) {
+    const tooLarge = error instanceof RequestBodyTooLargeError;
+    return json({ ok: false, error: tooLarge ? "request_body_too_large" : "invalid_json" }, tooLarge ? 413 : 400, NO_STORE);
+  }
+  const tapEvent = await getTapEvent(eventId);
+  if (!tapEvent) return json({ ok: false, error: "event_not_found" }, 404, NO_STORE);
+  if (!matchesOwnershipTenant({ eventTenantId: tapEvent.tenant_id, eventTenantSlug: tapEvent.tenant_slug, requestedTenantSlug: body.tenantSlug as string | undefined, requestedTenant: body.tenant as string | undefined })) {
+    return json({ ok: false, error: "tenant_mismatch" }, 403, NO_STORE);
+  }
+  if (!matchesOwnershipBatch({ eventBid: tapEvent.bid, requestedBid: body.bid as string | undefined })) return json({ ok: false, error: "tenant_batch_mismatch" }, 403, NO_STORE);
+  if (!evaluateTapCommercialRights(tapEvent).allowed || !isClaimableOwnershipResult(String(tapEvent.result || ""))) return json({ ok: false, error: "tap_not_eligible" }, 409, NO_STORE);
+  const capability = await consumeSunFreshHandoff(req, body, {
+    eventId: String(tapEvent.id), bid: String(tapEvent.bid || ""), uidHex: String(tapEvent.uid_hex || ""), readCounter: tapEvent.sdm_read_ctr,
+  }, "wallet_google_pass");
+  if (!capability.ok) return json({ ok: false, error: "fresh_tap_capability_required", fresh_token_status: capability.reason }, 403, NO_STORE);
+  const rights = await readCurrentTapCommercialRights(tapEvent.id);
+  if (!rights.allowed) return json({ ok: false, error: rights.reason, fresh_tap_required: true }, 409, NO_STORE);
+
+  const tenantSlug = String(tapEvent.tenant_slug || "");
+  const bid = String(tapEvent.bid || "");
+  const uidHex = String(tapEvent.uid_hex || "").toUpperCase();
+  const [info] = await sql`
+    SELECT t.name AS tenant_name, b.sdm_config->'sun'->'product' AS product,
+           (b.sdm_config->'sun'->'elabel'->>'published') = 'true' AS elabel_published
+    FROM batches b JOIN tenants t ON t.id = b.tenant_id
+    WHERE b.id = ${tapEvent.batch_id} LIMIT 1`;
+  const [anchor] = await sql`
+    SELECT network, tx_hash FROM tokenization_requests
+    WHERE bid = ${bid} AND UPPER(uid_hex) = ${uidHex} AND status = 'anchored' AND tx_hash ~ '^0x[0-9a-fA-F]{64}$'
+    ORDER BY processed_at DESC NULLS LAST LIMIT 1`;
+  const product = (info?.product && typeof info.product === "object" ? info.product : {}) as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
+  const image = text(product.image || product.imageUrl || product.image_url);
+  const locale = body.locale === "en" ? "en" : body.locale === "pt" || body.locale === "pt-BR" ? "pt" : "es";
+  const pass = buildGoogleWalletPass(config.issuerId, {
+    tenantSlug, tenantName: text(info?.tenant_name) || tenantSlug, bid, uidHex,
+    productName: text(product.name) || bid,
+    subtitle: [text(product.vintage) && (locale === "en" ? `Vintage ${text(product.vintage)}` : locale === "pt" ? `Safra ${text(product.vintage)}` : `Cosecha ${text(product.vintage)}`), text(product.varietal)].filter(Boolean).join(" · ") || null,
+    verifiedAt: new Date(tapEvent.created_at || Date.now()).toISOString(),
+    authenticityLabel: locale === "en" ? "Authentic NFC seal" : locale === "pt" ? "Selo NFC autêntico" : "Sello NFC auténtico",
+    imageUrl: /^https:\/\/[^\s]{1,500}$/.test(image) ? image : null,
+    passportUrl: `https://nexid.lat/sun?${new URLSearchParams({ bid, qr: "1" })}`,
+    elabelUrl: info?.elabel_published ? `https://nexid.lat/e/${encodeURIComponent(tenantSlug)}/${encodeURIComponent(bid)}` : null,
+    anchor: anchor ? { network: /amoy/i.test(String(anchor.network)) ? "Polygon Amoy" : "Polygon", txHash: String(anchor.tx_hash), explorerUrl: polygonExplorerUrl(String(anchor.network), String(anchor.tx_hash)) } : null,
+    locale,
+  });
+  return json({ ok: true, saveUrl: signGoogleWalletSaveUrl(config, pass) }, 200, NO_STORE);
+}
+
+// El pasaporte pregunta si conviene mostrar el botón; no revela credenciales.
+export async function GET() {
+  return json({ ok: true, available: Boolean(readGoogleWalletConfig()) }, 200, { "cache-control": "public, max-age=300" });
+}

@@ -1,0 +1,10 @@
+.wrap{margin:.75rem 0}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3rem;padding:.7rem 1.1rem;border:0;border-radius:999px;background:#000;color:#fff;font:600 .95rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 10px 30px -14px rgba(0,0,0,.8);transition:transform .16s ease,box-shadow .16s ease}
+.button:hover{box-shadow:0 14px 36px -14px rgba(0,0,0,.9)}
+.button:active{transform:scale(.98)}
+.button:disabled{opacity:.65;cursor:progress}
+.button:focus-visible{outline:3px solid #8ab4f8;outline-offset:3px}
+.mark{width:22px;height:22px;flex:none}
+.note{margin:.45rem .25rem 0;font-size:.75rem;color:#94a3b8;text-align:center}
+.error{color:#fecaca}
+@media (prefers-reduced-motion:reduce){.button{transition:none}.button:active{transform:none}}
