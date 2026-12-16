@@ -5,6 +5,7 @@ import { canReadRecallWorkspace } from "./recall-workspace";
 import { canUseEpcisIntake } from "./epcis-intake-access";
 import { traceRequestScopeAllowed } from "./batch-traceability-access";
 import { dashboardHighImpactPermissionMatches } from "./permission-policy";
+import { tenantDisplayName } from "./tenant-display-name";
 
 export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "elabel", "traceability", "intake", "recalls"] as const;
 export type BatchWorkspaceView = typeof BATCH_WORKSPACE_VIEWS[number];
@@ -13,7 +14,7 @@ function canEditElabel(session: Session) {
   try { return !session.isDemo && dashboardHighImpactPermissionMatches(session.role, session.permissions, "batch.product.configure", session.deniedPermissions); } catch { return false; }
 }
 export type BatchWorkspaceNavigationModel = {
-  bid: string; tenant: string; listHref: string | null;
+  bid: string; tenant: string; tenantLabel?: string; listHref: string | null;
   reason: "ready" | "invalid_context" | "tenant_required" | "scope_mismatch" | "access_denied";
   items: { view: BatchWorkspaceView; href: string | null; current: boolean; blocked: "demo" | "permission" | null }[];
 };
@@ -45,7 +46,7 @@ export function buildBatchWorkspaceNavigation(bid: unknown, tenant: unknown, cur
   const traceAllowed = traceRequestScopeAllowed(session, expectedTenant);
   const allowed = { overview: true, passport: !session.isDemo, production: !session.isDemo, channels: !session.isDemo, elabel: canEditElabel(session),
     traceability: traceAllowed, intake: traceAllowed && canUseEpcisIntake(session), recalls: canReadRecallWorkspace(session) };
-  return { bid: expectedBid, tenant: expectedTenant, listHref: `/batches?${new URLSearchParams({ tenant: expectedTenant })}`, reason: "ready",
+  return { bid: expectedBid, tenant: expectedTenant, tenantLabel: tenantDisplayName(expectedTenant), listHref: `/batches?${new URLSearchParams({ tenant: expectedTenant })}`, reason: "ready",
     items: BATCH_WORKSPACE_VIEWS.map(view => ({ view, href: allowed[view] ? batchWorkspaceHref(expectedBid, expectedTenant, view) : null,
       current: view === current, blocked: allowed[view] ? null : session.isDemo ? "demo" : "permission" })) };
 }

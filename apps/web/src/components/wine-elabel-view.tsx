@@ -32,11 +32,11 @@ export function WineElabelView({ label, locale, basePath, sample = false }: { la
             <h1 className="mt-2 text-3xl font-black leading-tight">{label.productName}</h1>
             {label.producer ? <p className="mt-1 text-sm text-white/80">{label.producer}</p> : null}
             {facts.length ? (
-              <dl className="mt-5 grid grid-cols-3 gap-2">
+              <dl className="mt-5 grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
                 {facts.map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-white/10 px-3 py-2">
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-white/60">{k}</dt>
-                    <dd className="text-sm font-black">{v}</dd>
+                    <dd className="whitespace-nowrap text-sm font-black">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -64,7 +64,7 @@ export function WineElabelView({ label, locale, basePath, sample = false }: { la
           <section aria-labelledby="nutrition" className="border-t border-black/5 px-6 py-6">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="nutrition" className="text-xs font-black uppercase tracking-[0.18em] text-[#5b1a2b]">{copy.nutrition}</h2>
-              <span className="text-xs font-semibold text-[#6b625a]">{copy.per100}</span>
+              <span className="whitespace-nowrap text-xs font-semibold text-[#6b625a]">{copy.per100}</span>
             </div>
             <table className="mt-3 w-full text-sm">
               <tbody>

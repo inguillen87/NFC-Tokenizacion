@@ -14,7 +14,7 @@ export function BatchWorkspaceNavigation({ model, locale = "es-AR" }: {
   </aside>;
   return <nav className={styles.root} aria-label={copy.label} data-testid="batch-workspace-navigation" data-state="ready">
     <div className={styles.top}>
-      <div><p className={styles.eyebrow}>{copy.label}</p><p className={styles.context}>{copy.context}: <strong>{model.tenant}</strong></p></div>
+      <div><p className={styles.eyebrow}>{copy.label}</p><p className={styles.context}>{copy.context}: <strong>{model.tenantLabel || model.tenant}</strong></p></div>
       {model.listHref && <Link className={styles.back} href={model.listHref} prefetch={false}><ArrowLeft size={15} aria-hidden="true" />{copy.all}</Link>}
     </div>
     <p className={styles.reference}>{copy.bid}: <code>{model.bid}</code></p>
