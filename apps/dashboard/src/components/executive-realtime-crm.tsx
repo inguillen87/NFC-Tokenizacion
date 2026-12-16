@@ -1067,6 +1067,26 @@ export function ExecutiveRealtimeCrm({
     return buckets;
   }, [consoleTimezone, visibleEvents]);
 
+  // KPI sparklines follow the selected window (12 equal slices), so occasional reads over
+  // days still draw a shape instead of a flat 24-minute line.
+  const windowSeries = useMemo(() => {
+    const now = Date.now();
+    const slice = timeRangeMs(timeRange) / 12;
+    const buckets = Array.from({ length: 12 }, () => ({ taps: 0, productRecognized: 0, authenticated: 0, knownActors: 0, consented: 0 }));
+    visibleEvents.forEach((event) => {
+      const at = safeDate(event.occurredAt);
+      if (!at) return;
+      const bucket = 11 - Math.floor((now - at) / slice);
+      if (bucket < 0 || bucket > 11) return;
+      buckets[bucket].taps += 1;
+      if (event.authenticationVerified) buckets[bucket].authenticated += 1;
+      if (event.productIdentityRecognized) buckets[bucket].productRecognized += 1;
+      if (event.knownActor) buckets[bucket].knownActors += 1;
+      if (event.commercialConsentGranted && event.commercialConsentChannels.length > 0) buckets[bucket].consented += 1;
+    });
+    return buckets;
+  }, [timeRange, visibleEvents]);
+
   const mapLocations=useMemo(()=>filterMapLocations(visibleEvents,locationFilter),[visibleEvents,locationFilter]);
   const mapLocationCounts=useMemo(()=>summarizeMapLocations(visibleEvents),[visibleEvents]);
   useEffect(() => {
@@ -1320,12 +1340,12 @@ export function ExecutiveRealtimeCrm({
           </div>
 
           <div className="nexid-crm-metric-grid grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <MetricCard icon={<Radio className="h-5 w-5" />} label="Eventos recientes visibles" value={valuesUnavailable ? "—" : recentEventSample.value} delta={valuesUnavailable ? "sin confirmar" : recentEventSample.detail} help={activeDataSource === "demo" ? "Muestra de hasta 50 eventos del recorrido demo aislado; no representa actividad productiva ni un total histórico." : "Muestra de hasta 50 eventos persistidos para la empresa y la ventana activos; no representa un total histórico."} tone="cyan" data={valuesUnavailable ? [] : velocitySeries} />
-            <MetricCard icon={<BadgeCheck className="h-5 w-5" />} label="Producto reconocido" value={valuesUnavailable ? "—" : formatPercent(metrics.productRecognizedRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.productRecognized} ${metrics.productRecognized === 1 ? "interacción" : "interacciones"}`} help="Producto, lote o unidad resuelto contra registros nexID. No identifica a una persona ni equivale a autenticación física." tone="blue" data={valuesUnavailable ? [] : velocitySeries} dataKey="productRecognized" />
-            <MetricCard icon={<ShieldCheck className="h-5 w-5" />} label="Autenticación verificada" value={valuesUnavailable ? "—" : formatPercent(metrics.authenticationRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.authenticated} ${metrics.authenticated === 1 ? "evento" : "eventos"}`} help="Sólo mensajes SUN con verdict válido, CMAC correcto y UID allowlisted." tone="green" data={valuesUnavailable ? [] : velocitySeries} dataKey="authenticated" />
-            <MetricCard icon={<Users className="h-5 w-5" />} label="Actor conocido" value={valuesUnavailable ? "—" : formatPercent(metrics.knownActorRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.knownActors} ${metrics.knownActors === 1 ? "interacción" : "interacciones"}`} help="Interacciones vinculadas a un consumer/member pseudónimo persistido. No cuenta UIDs como personas ni expone el identificador del actor." tone="blue" data={valuesUnavailable ? [] : velocitySeries} dataKey="knownActors" />
-            <MetricCard icon={<Megaphone className="h-5 w-5" />} label="Consentimiento por canal" value={valuesUnavailable ? "—" : formatPercent(metrics.channelConsentRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.channelConsented} ${metrics.channelConsented === 1 ? "interacción" : "interacciones"}`} help="Actor conocido con consentimiento vigente para WhatsApp, teléfono o email. Consentimientos genéricos no habilitan contacto." tone="green" data={valuesUnavailable ? [] : velocitySeries} dataKey="consented" />
-            <MetricCard icon={<Target className="h-5 w-5" />} label="Señales comerciales" value={valuesUnavailable ? "—" : formatNumber(metrics.commercialSignals)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.geoCommercialSignals} con zona útil`} help="Actividad event-level: producto reconocido, actor asociado, tipo elegible y canal consentido. No representa audiencia, contactos ni destinatarios; éstos se resuelven server-side con permisos." tone="blue" data={valuesUnavailable ? [] : velocitySeries} dataKey="consented" />
+            <MetricCard icon={<Radio className="h-5 w-5" />} label="Eventos recientes visibles" value={valuesUnavailable ? "—" : recentEventSample.value} delta={valuesUnavailable ? "sin confirmar" : recentEventSample.detail} help={activeDataSource === "demo" ? "Muestra de hasta 50 eventos del recorrido demo aislado; no representa actividad productiva ni un total histórico." : "Muestra de hasta 50 eventos persistidos para la empresa y la ventana activos; no representa un total histórico."} tone="cyan" data={valuesUnavailable ? [] : windowSeries} />
+            <MetricCard icon={<BadgeCheck className="h-5 w-5" />} label="Producto reconocido" value={valuesUnavailable ? "—" : formatPercent(metrics.productRecognizedRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.productRecognized} ${metrics.productRecognized === 1 ? "interacción" : "interacciones"}`} help="Producto, lote o unidad resuelto contra registros nexID. No identifica a una persona ni equivale a autenticación física." tone="blue" data={valuesUnavailable ? [] : windowSeries} dataKey="productRecognized" />
+            <MetricCard icon={<ShieldCheck className="h-5 w-5" />} label="Autenticación verificada" value={valuesUnavailable ? "—" : formatPercent(metrics.authenticationRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.authenticated} ${metrics.authenticated === 1 ? "evento" : "eventos"}`} help="Sólo mensajes SUN con verdict válido, CMAC correcto y UID allowlisted." tone="green" data={valuesUnavailable ? [] : windowSeries} dataKey="authenticated" />
+            <MetricCard icon={<Users className="h-5 w-5" />} label="Actor conocido" value={valuesUnavailable ? "—" : formatPercent(metrics.knownActorRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.knownActors} ${metrics.knownActors === 1 ? "interacción" : "interacciones"}`} help="Interacciones vinculadas a un consumer/member pseudónimo persistido. No cuenta UIDs como personas ni expone el identificador del actor." tone="blue" data={valuesUnavailable ? [] : windowSeries} dataKey="knownActors" />
+            <MetricCard icon={<Megaphone className="h-5 w-5" />} label="Consentimiento por canal" value={valuesUnavailable ? "—" : formatPercent(metrics.channelConsentRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.channelConsented} ${metrics.channelConsented === 1 ? "interacción" : "interacciones"}`} help="Actor conocido con consentimiento vigente para WhatsApp, teléfono o email. Consentimientos genéricos no habilitan contacto." tone="green" data={valuesUnavailable ? [] : windowSeries} dataKey="consented" />
+            <MetricCard icon={<Target className="h-5 w-5" />} label="Señales comerciales" value={valuesUnavailable ? "—" : formatNumber(metrics.commercialSignals)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.geoCommercialSignals} con zona útil`} help="Actividad event-level: producto reconocido, actor asociado, tipo elegible y canal consentido. No representa audiencia, contactos ni destinatarios; éstos se resuelven server-side con permisos." tone="blue" data={valuesUnavailable ? [] : windowSeries} dataKey="consented" />
           </div>
           <p data-testid="crm-recent-events-sample-note" className="px-1 text-[10px] leading-4 text-slate-500">
             Indicadores calculados sobre hasta 50 eventos recientes visibles. {recentEventSample.limitReached ? "La muestra alcanzó el límite; puede haber más eventos en la ventana." : "No se presenta este recorte como un total histórico."}

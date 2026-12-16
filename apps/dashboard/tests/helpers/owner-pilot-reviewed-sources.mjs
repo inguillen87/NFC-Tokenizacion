@@ -81,7 +81,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/components/demo-ops-map.tsx":Object.freeze({before:'5b188dccab4dc346ee750429e643e6658907148a3079c5dffa57b373b6a89423',after:'f7c665a88ab7dd1bdbb5036bf7587eb5d8a7ba54f403da3fcebbfad43aa98ed0'}),
  "apps/dashboard/src/components/demo-public-experience.tsx":Object.freeze({before:'73ceec4ab03a76b9728b4055a1367b8fb32c0a2a619025a2c9c3424ebb90a311',after:'ebdaa4d6bdb1e4631dea4ddf1e59a9b39465ff6b1f06df24d987267dc0ed6391'}),
  "apps/dashboard/src/components/enterprise-role-catalog-control.tsx":Object.freeze({before:'14bbe5cbd03c48070d2213876cd66ca63d297f960090bc829edc4f416fb3596b',after:'785289f87480a3544d7ebc9317f6a861a3129ef2d5d6eca0b40474f3e1a1af67'}),
- "apps/dashboard/src/components/executive-realtime-crm.tsx":Object.freeze({before:'f2252065e89358f1cec776fa522fdc66116fb1b97f542e7d229cf6014902545a',after:'61c30eaa191597b61ea2a6675c968dfcc126a92abb94392b0d2f90abe47e1742'}),
+ "apps/dashboard/src/components/executive-realtime-crm.tsx":Object.freeze({before:'f2252065e89358f1cec776fa522fdc66116fb1b97f542e7d229cf6014902545a',after:'8f105ffd6bab7664e9534ad53df99327cfb1dd2a1ed702cb00994beea0a1abbb'}),
  "apps/dashboard/src/components/forgot-password-panel.tsx":Object.freeze({before:'6291a9893e9fa4265ca1c5d5a1ff07bd2f39e088201e6dc5b7b36ff98bcec64d',after:'ef3fdeb6813207fe71037b671463aa5060d677b3c78d5d9897db98bd16629e71'}),
  "apps/dashboard/src/components/integration-kit-console.tsx":Object.freeze({before:'0305e5dac0f5832e72d628447c83ca13f9928a68fa86d1b854d2b0c4d2e916f6',after:'6f8e850051c2bbbaaec72525c66694186d4ef375ae633fb2c32e0f85a6b5903d'}),
  "apps/dashboard/src/components/login-form-panel.tsx":Object.freeze({before:'2a2d79f86da84928efc97e073ca5794a09b94f4f217ee65dfe20ba9f14dfa319',after:'89c526e7de4135606997c3d395d81781f0ee497b93bfca570e8dd74abe9cc8e7'}),
@@ -151,7 +151,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
 export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
  "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
- "apps/dashboard/src/components/crm-charts.tsx":'b46c0e15058455db87416c4b7a6cf2a4c14d72d74c74ddedf9d5484e5216436e',
+ "apps/dashboard/src/components/crm-charts.tsx":'c24b85fd184673429246d599e31d1bf14a62f96799720dd4a623257694112d04',
  "apps/dashboard/src/components/experience-moderation-actions.tsx":'d3d46c2ba729bef2b716b756bb181801e00013224b7f4d54236c1ab73703a721',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',

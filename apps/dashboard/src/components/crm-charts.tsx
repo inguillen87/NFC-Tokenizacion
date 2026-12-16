@@ -1,6 +1,6 @@
 "use client";
 
-import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 // Charts of the live CRM, split out so the chart library loads after the CRM is
 // interactive (executive-realtime-crm imports these with next/dynamic).
@@ -14,11 +14,18 @@ const tooltipStyle = {
 };
 
 export function CrmSparklineChart({ data, color, dataKey }: { data: Array<Record<string, number | string>>; color: string; dataKey: string }) {
+  const gradientId = `crm-spark-${dataKey}-${color.replace(/[^a-z0-9]/gi, "")}`;
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
-        <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={false} />
-      </LineChart>
+      <AreaChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <Area type="monotoneX" dataKey={dataKey} stroke={color} strokeWidth={2} fill={`url(#${gradientId})`} dot={false} isAnimationActive={false} />
+      </AreaChart>
     </ResponsiveContainer>
   );
 }
