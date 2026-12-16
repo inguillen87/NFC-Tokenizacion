@@ -4,14 +4,14 @@ import { resolveDashboardTenantScope } from "./dashboard-tenant-scope-policy";
 import { canReadRecallWorkspace } from "./recall-workspace";
 import { canUseEpcisIntake } from "./epcis-intake-access";
 import { traceRequestScopeAllowed } from "./batch-traceability-access";
-import { dashboardHighImpactPermissionMatches } from "./permission-policy";
+import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "./permission-policy";
 import { tenantDisplayName } from "./tenant-display-name";
 
 export const BATCH_WORKSPACE_VIEWS = ["overview", "passport", "production", "channels", "elabel", "prizes", "traceability", "intake", "recalls"] as const;
 export type BatchWorkspaceView = typeof BATCH_WORKSPACE_VIEWS[number];
 type Session = Pick<DashboardSession, "role" | "permissions" | "deniedPermissions" | "tenantSlug" | "isDemo">;
 function canReadPrizes(session: Session) {
-  try { return !session.isDemo && dashboardHighImpactPermissionMatches(session.role, session.permissions, "rewards:read", session.deniedPermissions); } catch { return false; }
+  try { return !session.isDemo && dashboardPermissionMatches(session.permissions, "rewards:read", session.deniedPermissions); } catch { return false; }
 }
 function canEditElabel(session: Session) {
   try { return !session.isDemo && dashboardHighImpactPermissionMatches(session.role, session.permissions, "batch.product.configure", session.deniedPermissions); } catch { return false; }
