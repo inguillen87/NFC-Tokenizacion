@@ -1853,6 +1853,24 @@ html.theme-light .admin-notification-bell__badge {
     flex: 0 0 auto;
     padding-inline: 0.85rem;
   }
+
+  /* The map's source card stays a small corner note so the map itself is visible on phones. */
+  .nexid-realtime-map .nexid-map-status {
+    max-width: min(15rem, 68%);
+    padding: 0.4rem 0.55rem;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .nexid-realtime-map .nexid-map-data-badge {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+
+  .nexid-realtime-map .nexid-map-precision-details > summary {
+    min-height: 2.75rem;
+    font-size: 10px;
+  }
 }
 
 .nexid-crm-kpi-column,
