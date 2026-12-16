@@ -135,3 +135,37 @@ export function polygonExplorerUrl(network: string, txHash: string) {
   const base = /amoy/i.test(network) ? "https://amoy.polygonscan.com/tx/" : "https://polygonscan.com/tx/";
   return `${base}${txHash}`;
 }
+
+/** Cupón de premio (tipo "Oferta" de Google Wallet): se agrupa aparte de las tarjetas de pago y lleva el QR de canje. */
+export function buildGoogleWalletPrizeOffer(issuerId: string, input: {
+  tenantSlug: string; tenantName: string; campaignId: string; code: string; title: string; details: string | null;
+  redeemUntil: string | null; passportUrl: string; legalTermsUrl: string | null; locale: "es" | "en" | "pt";
+}) {
+  const language = input.locale === "pt" ? "pt-BR" : input.locale === "en" ? "en" : "es";
+  const classId = `${issuerId}.prize_${idSuffix(input.tenantSlug)}_${idSuffix(input.campaignId.replace(/-/g, "")).slice(0, 24)}`;
+  const offerClass = {
+    id: classId,
+    issuerName: input.tenantName.slice(0, 60),
+    provider: input.tenantName.slice(0, 60),
+    title: input.title.slice(0, 60),
+    redemptionChannel: "INSTORE",
+    reviewStatus: "UNDER_REVIEW",
+    ...(input.details ? { details: input.details.slice(0, 300) } : {}),
+    ...(input.legalTermsUrl ? { finePrint: input.locale === "en" ? `Terms: ${input.legalTermsUrl}` : input.locale === "pt" ? `Regulamento: ${input.legalTermsUrl}` : `Bases y condiciones: ${input.legalTermsUrl}` } : {}),
+    hexBackgroundColor: "#3a0f1b",
+    localizedTitle: localized(input.title, language),
+  };
+  const offerObject: Record<string, unknown> = {
+    id: `${issuerId}.code_${input.code.replace(/[^A-Z0-9]/g, "").toLowerCase()}`,
+    classId,
+    state: "ACTIVE",
+    barcode: { type: "QR_CODE", value: input.code, alternateText: input.code },
+    ...(input.redeemUntil ? { validTimeInterval: { end: { date: input.redeemUntil } } } : {}),
+    linksModuleData: { uris: [{ id: "passport", uri: input.passportUrl, description: COPY[input.locale].passport }] },
+  };
+  return { offerClass, offerObject };
+}
+
+export function googleWalletOfferSaveClaims(serviceAccountEmail: string, offer: ReturnType<typeof buildGoogleWalletPrizeOffer>, now = Math.floor(Date.now() / 1000)) {
+  return { iss: serviceAccountEmail, aud: "google", typ: "savetowallet", iat: now, origins: GOOGLE_WALLET_ORIGINS, payload: { offerClasses: [offer.offerClass], offerObjects: [offer.offerObject] } };
+}
