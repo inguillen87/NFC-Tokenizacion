@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardCheck,FileJson,FileUp,History,Layers,RefreshCw,ShieldCheck,Download} from 'lucide-react';
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import {guidedEpcis,parseDocumentText,parseIntakeBoard,parseIntakePreview,parseIntakeCommit,INTAKE_TYPES,type IntakeBoard,type IntakePreview,type IntakeReceipt} from '../lib/epcis-intake-model';
 import {boundedDossierJson} from '../lib/batch-dossier-readings';
 import styles from './epcis-intake-workspace.module.css';
@@ -40,7 +41,7 @@ export function EpcisIntakeWorkspace({initial,bid,tenant}:{initial:IntakeBoard|n
  }
  return <main className={styles.root} data-testid="epcis-intake-workspace">
  <nav className={styles.top}><Link prefetch={false} href={`/batches/${encodeURIComponent(bid)}/traceability?${new URLSearchParams(tenant?{tenant}:{})}`}><ArrowLeft size={16} aria-hidden="true"/>Recorrido del lote</Link><button type="button" onClick={()=>void run('read')} disabled={busy}><RefreshCw size={15} aria-hidden="true"/>Actualizar comprobantes</button></nav>
- <header className={styles.hero}><div><p className={styles.eyebrow}>DEL MOVIMIENTO A LA EVIDENCIA</p><h1>Registrar movimientos</h1><p>{board?.scope.product||bid} · {board?.scope.tenant||tenant}</p></div><span className={styles.heroIcon}><Layers size={31} aria-hidden="true"/></span></header>
+ <header className={styles.hero}><div><p className={styles.eyebrow}>DEL MOVIMIENTO A LA EVIDENCIA</p><h1>Registrar movimientos</h1><p>{board?.scope.product||bid} · {tenantDisplayName(board?.scope.tenant||tenant,"Empresa")}</p></div><span className={styles.heroIcon}><Layers size={31} aria-hidden="true"/></span></header>
  <ol className={styles.steps}>{['Preparar','Validar','Registrar'].map((label,i)=><li key={label} data-current={(receipt?2:preview?1:0)===i}><span>{receipt&&i===2?<Check size={17} aria-hidden="true"/>:String(i+1).padStart(2,'0')}</span>{label}</li>)}</ol>
  <div className={styles.tabs} role="group" aria-label="Trabajo con movimientos"><button type="button" aria-pressed={tab==='prepare'} onClick={()=>setTab('prepare')}><FileJson size={17} aria-hidden="true"/>Nuevo movimiento</button><button type="button" aria-pressed={tab==='receipts'} onClick={()=>setTab('receipts')}><History size={17} aria-hidden="true"/>Mis comprobantes</button></div>
  <p role="status" className={styles.status}>{message}</p>

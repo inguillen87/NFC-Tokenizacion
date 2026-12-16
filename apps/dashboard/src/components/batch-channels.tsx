@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';import Link from 'next/link';
 import {QrCode,ShieldCheck,Download,Link2,RefreshCw,ArrowLeft,ExternalLink} from 'lucide-react';
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import {parseBatchChannels,channelWriteBody,safeChannelUrl,type BatchChannels} from '../lib/batch-channels';
 import {boundedDossierJson} from '../lib/batch-dossier-readings';
 import styles from './batch-channels.module.css';
@@ -43,7 +44,7 @@ export function BatchChannelWorkspace({initial,bid,tenant,canOrder=false}:{initi
  }
  const mode=data?.carrier.mode;const isTT=mode==='tagtamper';
  return <main className={styles.root} data-testid="batch-channels"><div className={styles.top}><Link href={`/batches?${query}`} prefetch={false}><ArrowLeft aria-hidden="true" size={16}/>Lotes</Link><button type="button" onClick={()=>void run('read')} disabled={busy}><RefreshCw aria-hidden="true" size={15}/>Actualizar configuración</button></div>
- <header className={styles.heading}><div><p className={styles.kicker}>ETIQUETAS Y ENLACES · {bid}</p><h1>{data?.product||'Configuración del lote'}</h1><p>{data?.scope.tenant||tenant} · {data?.carrier.name||'Fuente sin confirmar'}</p></div><span className={styles.badge}>{data?.batchStatus==='active'?'Activo':data?.batchStatus||'Sin confirmar'}</span></header>
+ <header className={styles.heading}><div><p className={styles.kicker}>ETIQUETAS Y ENLACES · {bid}</p><h1>{data?.product||'Configuración del lote'}</h1><p>{tenantDisplayName(data?.scope.tenant||tenant,"Empresa")} · {data?.carrier.name||'Fuente sin confirmar'}</p></div><span className={styles.badge}>{data?.batchStatus==='active'?'Activo':data?.batchStatus||'Sin confirmar'}</span></header>
  {message&&<p role="status" className={styles.notice}>{message}</p>}
  {data&&<><div className={styles.steps}><div><span>01</span><strong>Tipo de etiqueta</strong><p>{data.carrier.name}</p></div><div><span>02</span><strong>Qué se comprueba</strong><p>{data.carrier.cryptographic?'SUN / CMAC / contador':'Identidad declarada · sin autenticación NFC'}</p></div><div><span>03</span><strong>Estado del canal</strong><p>{data.carrier.cryptographic?'Flujo NFC existente · '+(({active:'activo',inactive:'inactivo',paused:'pausado',blocked:'bloqueado',revoked:'revocado',draft:'borrador'} as Record<string,string>)[data.batchStatus]??data.batchStatus):data.publicReady?'Política y lote habilitados':'Consultar política / estado del lote'}</p></div></div>
  {['qr','gs1'].includes(data.carrier.mode)&&<section className={styles.card} style={{marginBottom:18}}><h2>Preparación por archivo e impresión</h2><p>Validá un archivo de hasta 100 identidades GS1 o prepará copias del QR del lote, sin convertir la tecnología de la etiqueta.</p><Link prefetch={false} className={styles.button} href={`/batches/${encodeURIComponent(bid)}/production?${query}`}>Abrir producción QR / GS1</Link></section>}

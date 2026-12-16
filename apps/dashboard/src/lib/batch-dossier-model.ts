@@ -1,3 +1,4 @@
+import { tenantDisplayName } from "./tenant-display-name";
 /** Approved view projection. Never send raw SDM config, keys or arbitrary unit metadata to the dossier client. */
 export type DossierTab = "overview" | "product" | "units" | "readings" | "operations";
 export const DOSSIER_TABS = ["overview", "product", "units", "readings", "operations"] as const;
@@ -5,7 +6,7 @@ export type DossierAccess = { configure:boolean; import:boolean; lifecycle:boole
 export type DossierUnit = { uidMasked:string; status:string; serial:string; lot:string; pallet:string; container:string; caseRef:string; override:boolean|null; updatedAt:string|null; sensorFields:number };
 export type DossierManifest = { type:string; status:string; rows:number|null; inserted:number|null; rejected:number|null; duplicates:number|null; createdAt:string|null };
 export type BatchDossier = {
-  bid:string; tenant:string; name:string; sku:string; brand:string; publicLot:string; region:string;
+  bid:string; tenant:string; tenantLabel?:string; name:string; sku:string; brand:string; publicLot:string; region:string;
   status:string; carrier:string; createdAt:string|null; checkedAt:string;
   imported:number|null; active:number|null; expected:number|null; pending:number|null;
   overrides:number|null; metadataUnits:number|null; sensorUnits:number|null;
@@ -30,7 +31,7 @@ export function buildBatchDossier(raw:unknown,expectedBid:string,expectedTenant:
     return {uidMasked:dossierMaskedUid(row.uid_hex),status:dossierText(row.status,60),serial:dossierText(row.serial),lot:dossierText(row.lot),pallet:dossierText(meta.pallet_id || meta.pallet),container:dossierText(meta.container_id || meta.container),caseRef:dossierText(meta.case_id || meta.box_id),override:flag(row.product_override),updatedAt:dossierTime(row.updated_at),sensorFields:Object.keys(iot).length};
   });
   const manifests=(Array.isArray(b.manifests)?b.manifests:[]).slice(0,5).map(item=>{const row=dossierRecord(item);return {type:dossierText(row.manifest_type,60),status:dossierText(row.import_status,60),rows:dossierCount(row.row_count),inserted:dossierCount(row.inserted_count),rejected:dossierCount(row.rejected_count),duplicates:dossierCount(row.duplicate_count),createdAt:dossierTime(row.created_at)};});
-  return {cover:typeof b.cover_image_url==='string'&&b.cover_image_url.length<=2048&&b.cover_image_url.startsWith('https://')?b.cover_image_url:undefined,bid,tenant,name:dossierText(p.product_name || b.product_name),sku:dossierText(p.sku || b.sku),brand:dossierText(p.winery || b.winery),publicLot:dossierText(c.public_lot_label ?? c.lot ?? c.batch_lot ?? c.lot_number,160),region:dossierText(p.region || b.region),status:dossierText(b.status,60),carrier:dossierText(b.carrier_label || b.carrier_profile_code),createdAt:dossierTime(b.created_at),checkedAt,imported,active,expected:dossierCount(b.requested_quantity),pending:countIssue || imported===null || active===null ? null : imported-active,overrides:dossierCount(u.unit_product_overrides),metadataUnits:dossierCount(u.unit_metadata_rows),sensorUnits:dossierCount(u.iot_metadata_rows),hasMetaKey:flag(b.has_meta_key),hasFileKey:flag(b.has_file_key),countIssue,units,manifests};
+  return {cover:typeof b.cover_image_url==='string'&&b.cover_image_url.length<=2048&&b.cover_image_url.startsWith('https://')?b.cover_image_url:undefined,bid,tenant,tenantLabel:tenantDisplayName(tenant),name:dossierText(p.product_name || b.product_name),sku:dossierText(p.sku || b.sku),brand:dossierText(p.winery || b.winery),publicLot:dossierText(c.public_lot_label ?? c.lot ?? c.batch_lot ?? c.lot_number,160),region:dossierText(p.region || b.region),status:dossierText(b.status,60),carrier:dossierText(b.carrier_label || b.carrier_profile_code),createdAt:dossierTime(b.created_at),checkedAt,imported,active,expected:dossierCount(b.requested_quantity),pending:countIssue || imported===null || active===null ? null : imported-active,overrides:dossierCount(u.unit_product_overrides),metadataUnits:dossierCount(u.unit_metadata_rows),sensorUnits:dossierCount(u.iot_metadata_rows),hasMetaKey:flag(b.has_meta_key),hasFileKey:flag(b.has_file_key),countIssue,units,manifests};
 }
 export function batchStateLabel(state:string):string {
   return ({draft:"Borrador",production_registered:"Registrado para producción",provisioned:"Provisionado",active:"Activo",inactive:"Inactivo",revoked:"Revocado",paused:"Pausado",blocked:"Bloqueado",archived:"Archivado",pending:"Pendiente"} as Record<string,string>)[state] || (state?`Estado declarado: ${state}`:"Estado sin informar");
