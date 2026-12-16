@@ -39,7 +39,9 @@ const num = (value: unknown, min: number, max: number) => {
 const iso = (value: unknown) => {
   if (typeof value !== "string" || !value.trim()) return null;
   const t = Date.parse(value);
-  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+  if (!Number.isFinite(t)) return null;
+  // Un día de calendario (AAAA-MM-DD) se guarda tal cual para no correrlo por zona horaria.
+  return /^\d{4}-\d{2}-\d{2}$/.test(value.trim()) ? value.trim() : new Date(t).toISOString();
 };
 const slug = (value: unknown, fallback: string) => (text(value, 40) || fallback).toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 40);
 

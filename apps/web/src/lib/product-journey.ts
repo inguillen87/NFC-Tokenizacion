@@ -83,7 +83,7 @@ export function formatNumber(value: number, locale: JourneyLocale) {
 export function formatRange(start: string | null, end: string | null, locale: JourneyLocale) {
   const tag = locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : "es-AR";
   // Una fecha sola (AAAA-MM-DD) es un día calendario: se muestra tal cual, sin correrla por zona horaria.
-  const f = (v: string) => new Intl.DateTimeFormat(tag, { day: "numeric", month: "short", year: "numeric", timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? "UTC" : "America/Argentina/Mendoza" }).format(new Date(v));
+  const f = (v: string) => new Intl.DateTimeFormat(tag, { day: "numeric", month: "short", year: "numeric", timeZone: /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(v) ? "UTC" : "America/Argentina/Mendoza" }).format(new Date(v));
   if (start && end) return `${f(start)} – ${f(end)}`;
   return start ? f(start) : end ? f(end) : null;
 }

@@ -48,4 +48,5 @@ test("idioma del contenido y métricas de objetivo se normalizan", () => {
   assert.equal(j.lang, "pt");
   assert.equal(j.stages[0].metrics[0].targetKind, "goal");
   assert.equal(normalizeJourney({ lang: "xx", stages: [{ title: "A" }] }).lang, "es");
+  assert.equal(normalizeJourney({ stages: [{ title: "A", startedAt: "2021-10-01", endedAt: "2021-10-02T15:00:00-03:00" }] }).stages[0].startedAt, "2021-10-01");
 });

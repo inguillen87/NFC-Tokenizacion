@@ -42,3 +42,7 @@ test("métrica objetivo: importa el valor final; idioma sigue al contenido; fech
   assert.equal(chooseJourneyLocale("en", "es-AR", "es"), "en");
   assert.match(formatRange("2021-10-01", "2022-03-27", "es"), /^1 .*oct.*2021 – 27 .*mar.*2022$/);
 });
+
+test("medianoche UTC guardada se muestra como el mismo día", () => {
+  assert.match(formatRange("2021-10-01T00:00:00.000Z", null, "es"), /^1 /);
+});
