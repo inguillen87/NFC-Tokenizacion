@@ -1826,8 +1826,32 @@ html.theme-light .admin-notification-bell__badge {
     display: none;
   }
 
+  /* One compact row: source, theme and account side by side. Room mode is a wall-screen
+     feature and stays off phones. */
   .nexid-crm-shell .nexid-crm-header-status > .nexid-crm-account-menu {
-    flex: 1 1 100%;
+    flex: 0 1 auto;
+    width: auto;
+    margin-left: auto;
+  }
+
+  .nexid-crm-shell .nexid-crm-header-status [data-testid="control-room-toggle"] {
+    display: none;
+  }
+
+  /* The tab strip scrolls sideways without the browser scrollbar; a fade hints at more tabs. */
+  .nexid-crm-shell .nexid-crm-nav {
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  .nexid-crm-shell .nexid-crm-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nexid-crm-shell .nexid-crm-nav > button {
+    flex: 0 0 auto;
+    padding-inline: 0.85rem;
   }
 }
 
