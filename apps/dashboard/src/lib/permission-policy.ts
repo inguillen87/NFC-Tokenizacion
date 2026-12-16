@@ -204,6 +204,11 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   if (normalizedMethod === "POST" && normalizedPath === "rewards/redemptions/validate") {
     return "rewards:validate";
   }
+  if (normalizedMethod === "POST" && normalizedPath === "prizes/redeem") return "rewards:validate";
+  if (/^batches\/[^/]+\/prizes$/.test(normalizedPath)) {
+    return normalizedMethod === "GET" ? "rewards:read" : normalizedMethod === "POST" ? "rewards:write" : null;
+  }
+  if (normalizedMethod === "POST" && /^batches\/[^/]+\/prizes\/[0-9a-f-]{36}\/status$/.test(normalizedPath)) return "rewards:write";
   if (
     normalizedMethod === "GET"
     && [

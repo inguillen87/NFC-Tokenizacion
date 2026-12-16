@@ -57,3 +57,11 @@ test("el botón de Google Wallet solo aparece tras tap fresco y solo redirige a 
   const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<GoogleWalletButton [^>]*enabled=\{!isDemoPreview && !isQrScan && result\.ok===true && isFreshCommercialTap/);
 });
+
+test("la tarjeta de premio aparece solo tras tap fresco y solo enlaza a Google Wallet", async () => {
+  const src = await readFile(new URL("../src/app/sun/prize-card.tsx", import.meta.url), "utf8");
+  assert.match(src, /if \(!data \|\| data\.result\.status === "none"\) return null;/);
+  assert.match(src, /startsWith\("https:\/\/pay\.google\.com\/gp\/v\/save\/"\)/);
+  const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<PrizeCard [^>]*enabled=\{!isDemoPreview && !isQrScan && result\.ok===true && isFreshCommercialTap/);
+});

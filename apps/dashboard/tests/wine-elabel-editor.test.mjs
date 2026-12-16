@@ -21,3 +21,14 @@ test("el editor no publica sin confirmación y guarda por el proxy autenticado",
   assert.match(src, /fetch\(`\/api\/admin\/batches\/\$\{encodeURIComponent\(bid\)\}\/e-label`/);
   assert.doesNotMatch(src, /localStorage|sessionStorage/);
 });
+
+test("premios por botella: pestaña del lote, canje con permiso propio y sin almacenar códigos", async () => {
+  assert.ok(BATCH_WORKSPACE_VIEWS.includes("prizes"));
+  for (const copy of Object.values(batchWorkspaceCopy)) assert.ok(copy.prizes);
+  const policy = await readFile(new URL("../src/lib/permission-policy.ts", import.meta.url), "utf8");
+  assert.match(policy, /normalizedPath === "prizes\/redeem"\) return "rewards:validate"/);
+  const desk = await readFile(new URL("../src/components/prize-redeem-desk.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(desk, /localStorage|sessionStorage/);
+  const ws = await readFile(new URL("../src/components/prize-campaigns-workspace.tsx", import.meta.url), "utf8");
+  assert.match(ws, /DNU 274\/2019/);
+});

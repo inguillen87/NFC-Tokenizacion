@@ -1,5 +1,6 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+import QRCode from "qrcode";
 import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
 import { getTapEvent } from "../../../../../lib/loyalty-service";
@@ -58,5 +59,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
       }
     }
   }
-  return json({ ok: true, result, walletSaveUrl }, 200, NO_STORE);
+  const qrSvg = result.status === "won" && !result.redeemed
+    ? await QRCode.toString(result.code, { type: "svg", errorCorrectionLevel: "M", margin: 2, width: 240 }).catch(() => null)
+    : null;
+  return json({ ok: true, result, walletSaveUrl, qrSvg }, 200, NO_STORE);
 }
