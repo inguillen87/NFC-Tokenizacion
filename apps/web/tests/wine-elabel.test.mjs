@@ -41,3 +41,11 @@ test("la página de etiqueta no carga asistente ni aviso de instalación", async
   const view = await readFile(new URL("../src/components/wine-elabel-view.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(view, /"use client"|fetch\(|cookie/i);
 });
+
+test("el pasaporte enlaza la etiqueta solo si la bodega la publicó y nunca fuera de /e/", async () => {
+  const link = await readFile(new URL("../src/app/sun/wine-elabel-link.tsx", import.meta.url), "utf8");
+  assert.match(link, /body\.published === true && typeof body\.path === "string" && body\.path\.startsWith\("\/e\/"\)/);
+  assert.match(link, /if \(!path\) return null;/);
+  const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<WineElabelLink tenant=\{String\(result\.identity\?\.tenantSlug\|\|""\)\}[^>]*enabled=\{!isDemoPreview/);
+});

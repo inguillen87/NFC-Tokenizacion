@@ -1,6 +1,7 @@
 import { readSunSnapshotResult, readSunPublicContract } from "./sun-snapshot-read";
 import { resolveSunEntry, type SunAvailability } from "./sun-availability";
 import { ProductNoticeProvider } from "../../lib/product-notice-resource";
+import { WineElabelLink } from "./wine-elabel-link";
 import { PassportEssentialSignals } from "./passport-essential-signals";
 import { PassportEvidenceResources } from "./passport-evidence-resources";
 import { ConsumerPassportLink } from "./consumer-passport-link";
@@ -1756,6 +1757,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           pulseClass={pulseClass}
         />
         <ProductNotices tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
+        <WineElabelLink tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
 
         {demoLabReturnHref ? (
           <Link
