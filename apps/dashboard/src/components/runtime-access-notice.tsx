@@ -5,7 +5,7 @@ type Reason = 'tenant' | 'restricted';
 export function RuntimeAccessNotice({ reason = 'restricted' }: { reason?: Reason }) {
   return <main className={styles.root} data-testid="runtime-access-restricted">
     <header className={styles.hero}><div>
-      <p className={styles.eyebrow}>Administración global de NexID</p>
+      <p className={styles.eyebrow}>Administración global de nexID</p>
       <h1>Esta consola requiere acceso global</h1>
       <p className={styles.muted}>La página existe. Tu sesión actual no tiene acceso a este diagnóstico interno.</p>
     </div></header>

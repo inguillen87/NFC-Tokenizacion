@@ -202,7 +202,7 @@ try{
  for(const theme of ['light','dark'])for(const width of [320,390,1440]){
   const row=quoteRow(),test=await scenario(width,theme,openedOptions(row,{access:nexid}));await reviewReady(test.page);
   check(test.state.quoteReads.length===0&&test.state.quoteWrites.length===0,'Quotation has no polling or automatic quote read');await openQuote(test.page);
-  check(await test.page.getByTestId('quote-accept').count()===0&&await test.page.getByTestId('quote-reject').count()===0,'NexID cannot accept or reject for the company');
+  check(await test.page.getByTestId('quote-accept').count()===0&&await test.page.getByTestId('quote-reject').count()===0,'nexID cannot accept or reject for the company');
   await test.page.getByTestId('quote-issue').click();check(await test.page.getByTestId('quote-net').inputValue()===''&&await test.page.getByTestId('quote-tax').inputValue()===''&&await test.page.getByTestId('quote-currency').inputValue()==='','No automatic currency, tax or price is invented');
   await test.page.getByTestId('quote-inspect').click();check(test.state.quoteWrites.length===0,'Empty amounts cannot produce a reviewed command');await fillOffer(test.page);
   check(await test.page.getByRole('button',{name:'Actualizar bandeja',exact:true}).isDisabled()&&await test.page.getByTestId('supplier-request-review-refresh').isDisabled(),'Quotation edit suspends competing parent and clarification operations');

@@ -110,7 +110,7 @@ export function supplierRequestErrorCopy(error: SupplierRequestError) {
   if (error.uncertain) return "No se confirmó el guardado. Conservamos la misma operación para comprobar su resultado sin duplicarla.";
   if (["supplier_request_revision_conflict", "supplier_request_not_draft"].includes(error.code)) return "La solicitud cambió en otra sesión. Tus datos siguen aquí; consultá la versión actual antes de decidir qué conservar.";
   if (error.status === 401 || error.status === 403) return "Tu acceso no permite esta acción. Los datos escritos se conservan.";
-  if (error.code === "supplier_request_incomplete") return "Completá construcción, cantidad y destino antes de enviar a NexID.";
+  if (error.code === "supplier_request_incomplete") return "Completá construcción, cantidad y destino antes de enviar a nexID.";
   if (error.code === "supplier_request_secret_content_rejected") return "Retirá llaves, tokens u otros secretos del nombre o las notas antes de guardar. Tus datos siguen en el formulario.";
   return "No pudimos confirmar la operación. Conservamos tus datos. Revisá el acceso y volvé a consultar.";
 }

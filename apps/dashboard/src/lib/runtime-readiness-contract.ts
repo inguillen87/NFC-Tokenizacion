@@ -92,7 +92,7 @@ export function runtimeNextStep(snapshot:RuntimeSnapshot,id:RuntimeFeatureId):st
 }
 /** Safe sharing excludes database, SQL users, endpoint and deployment identifiers. */
 export function runtimeSupportSummary(snapshot:RuntimeSnapshot):string {
-  return ['NexID · diagnóstico operativo',`Observación UTC: ${snapshot.observedAt}`,
+  return ['nexID · diagnóstico operativo',`Observación UTC: ${snapshot.observedAt}`,
     `Entorno declarado por la API: ${snapshot.runtime.environment}`,
     'Sólo requisitos nombrados. No autoriza migraciones ni publicación.',
     ...snapshot.requirements.map(f=>`${RUNTIME_CONSOLE_FEATURES.find(x=>x.id===f.id)!.label}: ${RUNTIME_STATUS_LABELS[f.status]}.`),

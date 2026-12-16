@@ -211,7 +211,7 @@ export function UserManagementPanel() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                       <span className={`rounded-full border px-2.5 py-1 ${ROLE_TONE[currentCode] || "border-white/15 bg-white/5 text-slate-200"}`}>{roleLabelEs(currentCode, currentRole?.displayName)}</span>
-                      <span className="rounded-full border border-white/10 px-2.5 py-1 font-semibold text-slate-400">{currentCode === "supplier_operator" ? "Interno NexID · sólo solicitudes asignadas" : `Empresa: ${user.tenant_slug || "global"}`}</span>
+                      <span className="rounded-full border border-white/10 px-2.5 py-1 font-semibold text-slate-400">{currentCode === "supplier_operator" ? "Interno nexID · sólo solicitudes asignadas" : `Empresa: ${user.tenant_slug || "global"}`}</span>
                       <span className={`rounded-full border px-2.5 py-1 font-semibold ${user.mfa_enabled ? "border-amber-300/30 text-amber-200" : "border-white/10 text-slate-400"}`}>{user.mfa_enabled ? "MFA legacy detectado" : "Sin segundo factor"}</span>
                     </div>
                   </div>

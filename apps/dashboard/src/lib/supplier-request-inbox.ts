@@ -1,6 +1,6 @@
 /** Presentation of already-authorized records only. Never grants write authority. */
 export type InboxRecord={id:string;tenant_slug:string;title:string;construction_id:string;status:string;revision:number;updated_at:string;submitted_at:string|null;review_summary?:{state:string;updated_at:string|null};cancelled_at?:string;quotation_state?:string|null};
-export const INBOX_STATES={draft:'Borrador de la empresa',pending:'Revisión de NexID pendiente',needs_information:'Esperando respuesta de la empresa',answered:'Respuesta recibida · revisión de NexID',provisioned:'Pedido técnico preparado',cancelled:'Solicitud cancelada',unknown:'Revisión sin confirmar'} as const;
+export const INBOX_STATES={draft:'Borrador de la empresa',pending:'Revisión de nexID pendiente',needs_information:'Esperando respuesta de la empresa',answered:'Respuesta recibida · revisión de nexID',provisioned:'Pedido técnico preparado',cancelled:'Solicitud cancelada',unknown:'Revisión sin confirmar'} as const;
 export type InboxState=keyof typeof INBOX_STATES;
 export type InboxGroup='all'|'draft'|'company'|'nexid';
 export type InboxSort='source'|'recent'|'oldest'|'review';
@@ -35,9 +35,9 @@ export function buildRequestInbox<T extends InboxRecord>(items:readonly T[],quer
 export function inboxNextStep(row:InboxRecord,isNexid:boolean):string{
  switch(inboxState(row)){
  case'draft':return 'Completar y guardar el borrador; enviar requiere revisión y confirmación.';
- case'needs_information':return isNexid?'Hay una aclaración pendiente de la empresa.':'Abrir el expediente y responder la aclaración de NexID.';
- case'pending':return row.quotation_state==='offered'?'Hay una cotización disponible; consultar el expediente.':isNexid?'Revisar los datos enviados y pedir una aclaración si hace falta.':'La solicitud está enviada; la revisión corresponde a NexID.';
- case'answered':return isNexid?'Revisar la respuesta de la empresa antes de continuar.':'Respuesta recibida; queda la revisión de NexID.';
+ case'needs_information':return isNexid?'Hay una aclaración pendiente de la empresa.':'Abrir el expediente y responder la aclaración de nexID.';
+ case'pending':return row.quotation_state==='offered'?'Hay una cotización disponible; consultar el expediente.':isNexid?'Revisar los datos enviados y pedir una aclaración si hace falta.':'La solicitud está enviada; la revisión corresponde a nexID.';
+ case'answered':return isNexid?'Revisar la respuesta de la empresa antes de continuar.':'Respuesta recibida; queda la revisión de nexID.';
  case'provisioned':return 'Consultar el pedido vinculado. No confirma fabricación ni entrega.';
  case'cancelled':return 'Consultar el motivo y el historial. No habilita una nueva preparación.';
  case'unknown':return 'Abrir el expediente para confirmar el estado antes de actuar.';

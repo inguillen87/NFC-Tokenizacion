@@ -82,7 +82,7 @@ function ManifestIntake({ bid, canImport, alreadyRegistered }: Props) {
   return <details className={`${styles.intake} ${styles.workspace} ${intake.root}`} id="roll-manifest" data-testid="roll-manifest-intake">
     <summary>02 · Recibir y validar el archivo del rollo</summary>
     <p className={styles.note}>Un manifiesto por rollo y BID. Revisá el archivo del proveedor, consultá la validación del servidor y confirmá antes de importar. Importar no activa etiquetas ni aprueba calidad.</p>
-    <ol className={intake.steps} aria-label="Pasos de recepción">{["Seleccionar archivo","Validar con NexID","Confirmar importación","Continuar con calidad"].map((label,index)=><li key={label} aria-current={step===index?"step":undefined}><span aria-hidden="true">{index+1}</span><strong>{label}</strong></li>)}</ol>
+    <ol className={intake.steps} aria-label="Pasos de recepción">{["Seleccionar archivo","Validar con nexID","Confirmar importación","Continuar con calidad"].map((label,index)=><li key={label} aria-current={step===index?"step":undefined}><span aria-hidden="true">{index+1}</span><strong>{label}</strong></li>)}</ol>
     {blocked ? <p className={styles.feedback}>{uncertain ? "Importación con resultado incierto: consultá el estado antes de cualquier nueva operación." : accessLost ? "Acceso no disponible. Se requiere una sesión autorizada para continuar." : imported || alreadyRegistered ? "Este lote ya tiene unidades registradas. Se conserva la evidencia; las correcciones requieren el circuito autorizado." : "Tu rol puede consultar el lote, pero no tiene el permiso manifest.import. No se consultaron ni importaron unidades."}</p> : <>
       <label className={styles.field}><span>Manifiesto de unidades &middot; CSV o TXT</span><span className={intake.picker}><UploadCloud size={16} aria-hidden="true"/><span>{file?"Cambiar archivo":"Seleccionar archivo"}</span><input data-testid="roll-manifest-file" type="file" accept=".csv,.txt" disabled={pending} onChange={event=>{const next=event.target.files?.[0];event.target.value="";void selectFile(next);}}/></span></label>
       {fileReading?<p role="status">Leyendo y calculando la huella local del archivo…</p>:null}
@@ -92,7 +92,7 @@ function ManifestIntake({ bid, canImport, alreadyRegistered }: Props) {
     </>}
     {feedback?<p className={styles.feedback} role="status" aria-live="polite">{feedback}</p>:null}
     <details className={intake.help}><summary>Qué archivo pedir al proveedor</summary><p>Usá el manifiesto de unidades del rollo, exportado como CSV/TXT UTF-8 y de hasta 1 MiB. El servidor admite los formatos del importador existente y verifica sus identificadores.</p><p>No incluyas claves, contraseñas ni paquetes cifrados. La cantidad debe coincidir con la prevista: este asistente no autoriza excepciones.</p></details>
-    <p className={styles.note}>El archivo se conserva solo en memoria de esta pestaña. Seleccionarlo no lo sube; «Validar sin importar» envía el contenido a NexID para revisarlo. No certifica al proveedor, la fabricación ni la calidad física.</p>
+    <p className={styles.note}>El archivo se conserva solo en memoria de esta pestaña. Seleccionarlo no lo sube; «Validar sin importar» envía el contenido a nexID para revisarlo. No certifica al proveedor, la fabricación ni la calidad física.</p>
     <button type="button" className={styles.button} disabled={pending} onClick={()=>router.refresh()}>Consultar estado actualizado</button>
   </details>;
 }

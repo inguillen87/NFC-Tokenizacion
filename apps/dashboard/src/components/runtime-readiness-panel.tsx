@@ -46,7 +46,7 @@ function RuntimeWorkspace(){
   const visible=snapshot?.requirements.filter(r=>filter==='all'||r.status!=='named_prerequisites_present')||[];
   return <main className={styles.root} data-testid="runtime-console" data-state={phase}>
     <a href="/settings">Volver a configuración</a>
-    <header className={styles.hero}><div><p className={styles.eyebrow}>Operación de NexID · sólo lectura</p><h1>Estado operativo</h1><p className={styles.muted}>Comprobá la conexión que usa la API, el registro de migraciones y los requisitos disponibles. Cada resultado corresponde a una consulta, no a un monitor permanente.</p></div>
+    <header className={styles.hero}><div><p className={styles.eyebrow}>Operación de nexID · sólo lectura</p><h1>Estado operativo</h1><p className={styles.muted}>Comprobá la conexión que usa la API, el registro de migraciones y los requisitos disponibles. Cada resultado corresponde a una consulta, no a un monitor permanente.</p></div>
       <button ref={readButton} className={styles.primary} type="button" data-testid="runtime-refresh" disabled={phase==='reading'} onClick={()=>void refresh()}>{phase==='reading'?'Consultando…':phase==='idle'?'Consultar estado actual':'Actualizar diagnóstico'}</button>
     </header>
     <div className={styles.notice}><strong>Consultar no modifica la plataforma.</strong><br/>Esta pantalla no ejecuta migraciones, no cambia permisos y no habilita funciones. La existencia de un requisito en la base no confirma que una función esté publicada o aceptada.</div>

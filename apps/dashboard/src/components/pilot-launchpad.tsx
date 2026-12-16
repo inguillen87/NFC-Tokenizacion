@@ -15,11 +15,11 @@ const copy = {
  ready: ['', ''],
 } as const;
 const number = (v: number) => v.toLocaleString('es-AR');
-export function PilotLaunchpad({ model }: { model: PilotLaunchpadModel }) {
+export function PilotLaunchpad({ model, tenantLabel }: { model: PilotLaunchpadModel; tenantLabel?: string }) {
  // Every changed scope, permission projection or source resets the local selection, including A → B → A.
- return <PilotWorkspace key={JSON.stringify(model)} model={model} />;
+ return <PilotWorkspace key={JSON.stringify(model)} model={model} tenantLabel={tenantLabel} />;
 }
-function PilotWorkspace({ model }: { model: PilotLaunchpadModel }) {
+function PilotWorkspace({ model, tenantLabel }: { model: PilotLaunchpadModel; tenantLabel?: string }) {
  const [query, setQuery] = useState(''), [bid, setBid] = useState<string | null>(null);
  const heading = useRef<HTMLHeadingElement | null>(null);
  const visible = filterPilotBatches(model.batches, query);
@@ -30,10 +30,10 @@ function PilotWorkspace({ model }: { model: PilotLaunchpadModel }) {
  const stamp = checkedDate && Number.isFinite(checkedDate.getTime()) ? new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' }).format(checkedDate) + ' (hora de Argentina)' : null;
  return <section className={styles.launchpad} data-testid="pilot-launchpad" aria-labelledby="pilot-title">
   <header className={styles.hero}>
-   <div><p className={styles.eyebrow}><FileCheck2 aria-hidden="true" /> Puesta en marcha · NexID</p><h1 id="pilot-title">Del lote al pasaporte digital</h1><p>Elegí el lote y abrí la tarea que necesitás. Su expediente conserva el contenido, las unidades y la evidencia de cada etapa.</p></div>
+   <div><p className={styles.eyebrow}><FileCheck2 aria-hidden="true" /> Puesta en marcha · nexID</p><h1 id="pilot-title">Del lote al pasaporte digital</h1><p>Elegí el lote y abrí la tarea que necesitás. Su expediente conserva el contenido, las unidades y la evidencia de cada etapa.</p></div>
    <span className={styles.badge}>Guía de operación</span>
   </header>
-  <div className={styles.scope} data-testid="pilot-scope"><strong>{model.tenant ? `Empresa: ${model.tenant}` : 'Sin empresa seleccionada'}</strong><span>Cada tarea conserva el contexto de esta empresa y del lote elegido.</span></div>
+  <div className={styles.scope} data-testid="pilot-scope"><strong>{model.tenant ? `Empresa: ${tenantLabel || model.tenant}` : 'Sin empresa seleccionada'}</strong><span>Cada tarea conserva el contexto de esta empresa y del lote elegido.</span></div>
   {model.canSelect ? <form action="/onboarding" method="GET" className={styles.companyForm} data-testid="pilot-tenant-form">
    <label htmlFor="pilot-tenant">Identificador de empresa<input id="pilot-tenant" name="tenant" defaultValue={model.tenant} required maxLength={128} autoCapitalize="none" spellCheck={false} placeholder="Identificador de la empresa" /></label>
    <button className={styles.primary} type="submit">Consultar empresa</button>

@@ -37,7 +37,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
             Google verifica identidad. nexID decide el acceso.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
-            El fundador accede mediante su autorización de Super Admin. Un operador interno sólo entra si NexID ya habilitó su perfil, con acceso limitado a sus solicitudes asignadas. Iniciar sesión no crea permisos ni asignaciones.
+            El fundador accede mediante su autorización de Super Admin. Un operador interno sólo entra si nexID ya habilitó su perfil, con acceso limitado a sus solicitudes asignadas. Iniciar sesión no crea permisos ni asignaciones.
           </p>
           <div data-testid="sign-in-auth-status" className="mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
             <div data-state={clerkEnabled ? "ready" : "attention"} className={`dashboard-auth-status-card rounded-2xl border p-4 ${clerkEnabled ? "border-emerald-300/20 bg-emerald-400/10" : "border-amber-300/25 bg-amber-400/10"}`}>
@@ -97,7 +97,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <div className="dashboard-auth-panel dashboard-auth-panel--soft mb-4 rounded-2xl border border-white/10 p-4">
             <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Ingreso Google autorizado</p>
             <p className="mt-2 text-sm leading-5 text-slate-300">
-              Google verifica tu identidad. NexID conserva el perfil aprobado para tu cuenta: administración global o gestión limitada de solicitudes asignadas.
+              Google verifica tu identidad. nexID conserva el perfil aprobado para tu cuenta: administración global o gestión limitada de solicitudes asignadas.
             </p>
           </div>
           {clerkEnabled ? (

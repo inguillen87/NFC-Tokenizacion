@@ -4,7 +4,7 @@ import type{SupplierRequest}from'../lib/supplier-request-client';
 import{buildRequestInbox,INBOX_STATES,inboxState,inboxActivity,inboxActivityLabel,inboxNextStep,type InboxFilter,type InboxGroup,type InboxSort}from'../lib/supplier-request-inbox';
 import styles from'./supplier-request-workspace.module.css';import view from'./supplier-request-inbox.module.css';
 type Props={items:SupplierRequest[]|null;truncated:boolean;loading:boolean;error:string;disabled:boolean;selectedId?:string;isNexid:boolean;includeCancelled?:boolean;onOpen:(item:SupplierRequest)=>void};
-const groups:{id:InboxGroup;label:string}[]=[{id:'all',label:'Cargadas'},{id:'draft',label:'Borradores'},{id:'company',label:'Empresa debe responder'},{id:'nexid',label:'NexID debe revisar'}];
+const groups:{id:InboxGroup;label:string}[]=[{id:'all',label:'Cargadas'},{id:'draft',label:'Borradores'},{id:'company',label:'Empresa debe responder'},{id:'nexid',label:'nexID debe revisar'}];
 export function SupplierRequestInbox({items,truncated,loading,error,disabled,selectedId,isNexid,includeCancelled=false,onOpen}:Props){
  const[query,setQuery]=useState(''),[filter,setFilter]=useState<InboxFilter>('all'),[group,setGroup]=useState<InboxGroup>('all'),[sort,setSort]=useState<InboxSort>('source');const search=useRef<HTMLInputElement|null>(null);
  const{counts,visible}=buildRequestInbox(items||[],query,filter,group,sort,isNexid);const filtered=Boolean(query||filter!=='all'||group!=='all');

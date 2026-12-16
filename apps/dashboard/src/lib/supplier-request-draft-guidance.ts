@@ -28,8 +28,8 @@ export function supplierDraftNextStep(input:{fields:SupplierDraftFields;saved:bo
   if(input.conflict)return 'La versión guardada cambió en otra sesión. Compará la versión actual antes de guardar o enviar; tu texto sigue aquí.';
   const check=validateSupplierDraft(input.fields);
   if(!check.content)return 'Revisá los campos indicados antes de guardar. Los datos escritos permanecen en este formulario.';
-  if(!input.saved)return 'Guardá el borrador primero. Guardar no envía la solicitud a NexID.';
+  if(!input.saved)return 'Guardá el borrador primero. Guardar no envía la solicitud a nexID.';
   if(input.dirty)return 'Hay cambios locales: guardalos antes de revisar el envío. Todavía no se envió esta edición.';
   if(check.missing.length)return 'El borrador está guardado. Completá los datos pendientes y guardá los cambios para poder revisar el envío.';
-  return 'El borrador guardado tiene los datos requeridos. Revisá el resumen; sólo la confirmación final envía la solicitud a NexID.';
+  return 'El borrador guardado tiene los datos requeridos. Revisá el resumen; sólo la confirmación final envía la solicitud a nexID.';
 }

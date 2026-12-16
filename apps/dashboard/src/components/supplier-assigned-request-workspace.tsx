@@ -12,7 +12,7 @@ import workbench from "./supplier-assigned-workbench.module.css";
 
 const summaryCards: { filter: AssignedWorkbenchFilter; label: string }[] = [
   { filter: "all", label: "Solicitudes cargadas" },
-  { filter: "actionable", label: "Para revisión de NexID" },
+  { filter: "actionable", label: "Para revisión de nexID" },
   { filter: "needs_information", label: "Esperando a la empresa" },
   { filter: "provisioned", label: "Pedidos preparados" },
 ];
@@ -99,7 +99,7 @@ export function SupplierAssignedRequestWorkspace({ access, initialRequestId = ""
         denyRead(status, denialKind, denialId);
         setListError(denialKind === "detail"
           ? denial ? "La solicitud abierta ya no está disponible con tu acceso actual. No se envió ningún mensaje." : "La bandeja se actualizó, pero no se pudo volver a confirmar la solicitud abierta. Sus datos anteriores no se actualizaron."
-          : denial ? "No se confirmó acceso a tu bandeja. Revisá tu sesión o consultá al administrador de NexID." : "No se confirmó tu bandeja. Esto no significa que no tengas solicitudes asignadas.");
+          : denial ? "No se confirmó acceso a tu bandeja. Revisá tu sesión o consultá al administrador de nexID." : "No se confirmó tu bandeja. Esto no significa que no tengas solicitudes asignadas.");
         return denial ? "denied" : "unavailable";
       }
       return "ignored";
@@ -125,7 +125,7 @@ export function SupplierAssignedRequestWorkspace({ access, initialRequestId = ""
   const reading = loading || listLoading;
 
   return <main className={styles.root} data-testid="supplier-assigned-workspace">
-    <header className={styles.hero}><div><p className={styles.eyebrow}>Operación interna de NexID</p><h1>Mis solicitudes asignadas</h1><p>Revisá las solicitudes a tu cargo y resolvé las aclaraciones con cada empresa.</p>
+    <header className={styles.hero}><div><p className={styles.eyebrow}>Operación interna de nexID</p><h1>Mis solicitudes asignadas</h1><p>Revisá las solicitudes a tu cargo y resolvé las aclaraciones con cada empresa.</p>
       <div className={workbench.scope}><span className={workbench.mode}>{canWrite ? "Revisión y aclaraciones" : "Solo lectura"}</span><span>Sin permisos de fabricación, stock ni programación NFC.</span></div>
     </div></header>
     {!allowed ? <p role="alert" className={styles.notice}>No se confirmó acceso a solicitudes asignadas. No se consultaron datos.</p> : <>
@@ -136,7 +136,7 @@ export function SupplierAssignedRequestWorkspace({ access, initialRequestId = ""
         </div><p className={styles.muted}>Contadores de las solicitudes cargadas, antes de aplicar la búsqueda. No representan toda la cuenta ni un plazo de atención.</p></> : null}
         <div className={styles.toolbar}>
           <label>Buscar entre las solicitudes cargadas<input data-testid="supplier-request-inbox-search" type="search" placeholder="Empresa, título o referencia" value={search} onChange={event => setSearch(event.target.value)} /></label>
-          <label>Estado de gestión<select data-testid="supplier-request-inbox-filter" value={filter} onChange={event => setFilter(event.target.value as AssignedWorkbenchFilter)}><option value="all">Todos los estados</option><option value="actionable">Para revisión de NexID</option>{Object.entries(ASSIGNED_WORKBENCH_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          <label>Estado de gestión<select data-testid="supplier-request-inbox-filter" value={filter} onChange={event => setFilter(event.target.value as AssignedWorkbenchFilter)}><option value="all">Todos los estados</option><option value="actionable">Para revisión de nexID</option>{Object.entries(ASSIGNED_WORKBENCH_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           <label>Ordenar solicitudes<select data-testid="supplier-assigned-sort" value={sort} onChange={event => setSort(event.target.value as AssignedWorkbenchSort)}><option value="review_first">Revisión primero</option><option value="oldest_activity">Actividad más antigua</option><option value="recent_activity">Actividad más reciente</option></select></label>
         </div>
         <p role="status" aria-live="polite">{listLoading ? "Consultando tus asignaciones…" : listError || (items?.length === 0 ? "La fuente confirmó que no tenés solicitudes asignadas en esta respuesta." : items && !visible.length ? "No hay coincidencias entre las solicitudes cargadas." : "")}</p>

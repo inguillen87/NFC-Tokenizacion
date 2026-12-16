@@ -214,7 +214,7 @@ try {
     const test=await scenario(width,theme,{rows:[pending,prepared,waiting,answered]});
     const metrics=test.page.getByRole('group',{name:'Filtrar solicitudes por próximo paso'});
     check(await metrics.getByRole('button').count()===4&&(await test.page.getByTestId('supplier-request-open').first().getAttribute('aria-label')).includes(answered.title),'Workbench exposes four scoped metric filters and reviews company responses first');
-    await metrics.getByRole('button',{name:'Para revisión de NexID: 2. Filtrar bandeja',exact:true}).click();
+    await metrics.getByRole('button',{name:'Para revisión de nexID: 2. Filtrar bandeja',exact:true}).click();
     check(await test.page.getByTestId('supplier-request-open').count()===2,'Actionable metric filters pending and answered records only');
     await test.page.getByTestId('supplier-request-inbox-search').fill('mendoza edicion');
     check(await test.page.getByTestId('supplier-request-open').count()===1&&(await metrics.innerText()).includes('4'),'Accent-insensitive multi-term search spans title and tenant while loaded counters remain unchanged');

@@ -4,9 +4,9 @@ import { supplierCaseOwner,supplierCaseOwnerLabel,supplierCaseSnapshot,supplierC
 const row=(patch={})=>({id:'40000000-0000-4000-8000-000000000001',tenant_id:'10000000-0000-4000-8000-000000000001',tenant_slug:'qa-only',title:'Proyecto <literal>',construction_id:'',quantity:null,pack_purpose:null,notes:'PRIVATE-NOTE',status:'draft',revision:1,created_at:'2026-09-25T10:00:00.000Z',updated_at:'2026-09-25T10:01:00.000Z',submitted_at:null,order_id:null,review_summary:{state:'pending',revision:0,updated_at:null},...patch});
 for(const [patch,owner,label] of [
  [{status:'draft'},'company','Empresa'],
- [{status:'submitted',construction_id:'tt_bridge',quantity:10,pack_purpose:'trial_integration',submitted_at:'2026-09-25T10:02:00.000Z'},'nexid','NexID'],
+ [{status:'submitted',construction_id:'tt_bridge',quantity:10,pack_purpose:'trial_integration',submitted_at:'2026-09-25T10:02:00.000Z'},'nexid','nexID'],
  [{status:'submitted',construction_id:'tt_bridge',quantity:10,pack_purpose:'trial_integration',submitted_at:'2026-09-25T10:02:00.000Z',review_summary:{state:'needs_information',revision:1,updated_at:'2026-09-25T10:03:00.000Z'}},'company','Empresa'],
- [{status:'submitted',construction_id:'tt_bridge',quantity:10,pack_purpose:'trial_integration',submitted_at:'2026-09-25T10:02:00.000Z',review_summary:{state:'answered',revision:2,updated_at:'2026-09-25T10:04:00.000Z'}},'nexid','NexID'],
+ [{status:'submitted',construction_id:'tt_bridge',quantity:10,pack_purpose:'trial_integration',submitted_at:'2026-09-25T10:02:00.000Z',review_summary:{state:'answered',revision:2,updated_at:'2026-09-25T10:04:00.000Z'}},'nexid','nexID'],
  [{status:'provisioned',construction_id:'tt_bridge',quantity:10,pack_purpose:'production',submitted_at:'2026-09-25T10:02:00.000Z',order_id:'60000000-0000-4000-8000-000000000001'},'technical','Operación técnica'],
  [{status:'cancelled',construction_id:'tt_bridge',quantity:10,pack_purpose:'production',submitted_at:'2026-09-25T10:02:00.000Z',cancelled_at:'2026-09-25T10:05:00.000Z'},'closed','Cerrado'],
 ])test('case ownership '+owner,()=>{const value=row(patch);assert.equal(supplierCaseOwner(value),owner);assert.equal(supplierCaseOwnerLabel(owner),label);});

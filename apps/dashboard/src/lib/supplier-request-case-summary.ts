@@ -12,11 +12,11 @@ export function supplierCaseOwner(request:SupplierRequest):SupplierCaseOwner {
   if(state==="cancelled")return "closed";
   return "confirm";
 }
-export const supplierCaseOwnerLabel=(owner:SupplierCaseOwner)=>owner==="company"?"Empresa":owner==="nexid"?"NexID":owner==="technical"?"Operación técnica":owner==="closed"?"Cerrado":"Confirmar estado";
+export const supplierCaseOwnerLabel=(owner:SupplierCaseOwner)=>owner==="company"?"Empresa":owner==="nexid"?"nexID":owner==="technical"?"Operación técnica":owner==="closed"?"Cerrado":"Confirmar estado";
 export function supplierCaseSnapshot(request:SupplierRequest,isNexid:boolean):SupplierCaseSnapshot {
   const state=inboxState(request),owner=supplierCaseOwner(request),extended=request as SupplierRequest & {cancelled_at?:string;quotation_revision?:number;quotation_state?:string|null};
   const milestones:SupplierCaseSnapshot["milestones"]=[{id:"created",label:"Creada",at:request.created_at}];
-  if(request.submitted_at)milestones.push({id:"submitted",label:"Enviada a NexID",at:request.submitted_at});
+  if(request.submitted_at)milestones.push({id:"submitted",label:"Enviada a nexID",at:request.submitted_at});
   if(request.review_summary?.updated_at)milestones.push({id:"review",label:"Última aclaración",at:request.review_summary.updated_at});
   if(extended.cancelled_at)milestones.push({id:"cancelled",label:"Cancelada",at:extended.cancelled_at});
   const quotationLabel=extended.quotation_revision&&extended.quotation_state?`${quoteLabels[extended.quotation_state]||"Cotización"} · revisión ${extended.quotation_revision}`:null;

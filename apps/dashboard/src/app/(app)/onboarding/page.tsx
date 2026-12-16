@@ -19,6 +19,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
  return <main className="space-y-6" data-testid="pilot-onboarding-page">
   {session.role === 'tenant-admin' && scope.state === 'selected' && session.setupCompleted === false ? <OnboardingSetupWizard session={session} /> : null}
   {scope.state === 'selected' ? <AccountSetupChecklist tenantSlug={scope.tenant} /> : null}
-  <PilotLaunchpad key={`${session.id}:${scope.tenant}`} model={model} />
+  {/* A tenant session shows its account name instead of the internal slug. */}
+  <PilotLaunchpad key={`${session.id}:${scope.tenant}`} model={model} tenantLabel={session.role === 'tenant-admin' && session.label ? session.label : undefined} />
  </main>;
 }

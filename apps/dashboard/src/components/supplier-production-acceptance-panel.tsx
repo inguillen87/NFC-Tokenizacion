@@ -421,7 +421,7 @@ export function SupplierProductionAcceptancePanel({
     }
     const payload = planValidation.payload;
     setMutation("plan");
-    setNotice("Enviando el plan suministrado por Calidad. NexID sólo valida coherencia interna.");
+    setNotice("Enviando el plan suministrado por Calidad. nexID sólo valida coherencia interna.");
     try {
       await requestJson(basePath, {
         method: "POST",
@@ -623,7 +623,7 @@ export function SupplierProductionAcceptancePanel({
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Registrar plan
             </Button>
-            <span className="text-xs leading-5 text-slate-400">{planBlockReason || "NexID no elige ni aprueba el AQL."}</span>
+            <span className="text-xs leading-5 text-slate-400">{planBlockReason || "nexID no elige ni aprueba el AQL."}</span>
           </div>
         </fieldset>
 

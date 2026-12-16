@@ -48,5 +48,5 @@ test("batch and supplier detail payloads fail closed when tenant scope does not 
 test("supplier export revalidates session and uses the same scoped BFF", () => {
   assertOrder(supplierOrderSource, '"use server"', 'await requireDashboardSession("supplier_orders:read")', "await fetchAdminPage(actionContext");
   assert.match(supplierOrderSource, /await createAdminPageContext\(actionSession\)/);
-  assert.doesNotMatch(supplierOrderSource, /X-NexID-Actor|Authorization:/);
+  assert.doesNotMatch(supplierOrderSource, /X-nexID-Actor|Authorization:/);
 });

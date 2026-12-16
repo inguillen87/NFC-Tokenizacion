@@ -63,7 +63,7 @@ function SupplierOrderForm({ sourceRequired, sourceId, sourceTenant, sourceInval
         if (sourceRequired) {
           if (sourceInvalid || !allowed || session?.role !== "super-admin") {
             setCanCreateSupplierOrder(false);
-            setError("La preparación desde una solicitud requiere una referencia válida, su empresa y una sesión autorizada de NexID.");
+            setError("La preparación desde una solicitud requiere una referencia válida, su empresa y una sesión autorizada de nexID.");
             return;
           }
           const result = await supplierRequestCall({ tenant: sourceTenant, id: sourceId, signal: controller.signal });
@@ -76,7 +76,7 @@ function SupplierOrderForm({ sourceRequired, sourceId, sourceTenant, sourceInval
           const request = result.request;
           if (!request.review_summary || request.review_summary.state === "needs_information") {
             setCanCreateSupplierOrder(false);
-            setError(request.review_summary?.state === "needs_information" ? "La preparación está bloqueada hasta que la empresa responda la aclaración de NexID. Volvé a la solicitud para consultar el historial." : "No se confirmó la revisión de NexID. Volvé a consultar la solicitud antes de preparar el pedido.");
+            setError(request.review_summary?.state === "needs_information" ? "La preparación está bloqueada hasta que la empresa responda la aclaración de nexID. Volvé a la solicitud para consultar el historial." : "No se confirmó la revisión de nexID. Volvé a consultar la solicitud antes de preparar el pedido.");
             return;
           }
           if ((request.quotation_revision || 0)>0) {
@@ -202,7 +202,7 @@ function SupplierOrderForm({ sourceRequired, sourceId, sourceTenant, sourceInval
             <div className={styles.grid}>
               <div className={styles.field}><label htmlFor="supplier-order-tenant-slug">Empresa</label><input id="supplier-order-tenant-slug" name="tenant_slug" required autoComplete="off" value={draft.tenant_slug} readOnly={Boolean(sessionTenantSlug)} onChange={(event) => setField("tenant_slug", event.target.value)} aria-describedby="supplier-company-help" /><p id="supplier-company-help">{sessionTenantSlug ? "Empresa de tu sesión. No se puede cambiar desde este formulario." : "Ingresá el identificador de la empresa autorizada. El servidor verificará tu acceso."}</p></div>
               <div className={styles.field}><label htmlFor="supplier-order-name">Nombre del pedido</label><input id="supplier-order-name" name="order_name" required autoComplete="off" value={draft.order_name} onChange={(event) => setField("order_name", event.target.value)} placeholder="Ej.: Ensayo de etiquetas para envases" /><p>{new TextEncoder().encode(draft.order_name.trim()).byteLength}/200 bytes UTF-8. Acentos y símbolos pueden ocupar más espacio.</p></div>
-              <div className={styles.field}><label htmlFor="supplier-order-base-batch-id">Referencia base del lote</label><input id="supplier-order-base-batch-id" name="base_batch_id" required autoComplete="off" value={draft.base_batch_id} onChange={(event) => setField("base_batch_id", event.target.value)} placeholder="Ej.: ENSAYO-PET-01" aria-describedby="supplier-batch-help" /><p id="supplier-batch-help">Usá mayúsculas, números y guiones. NexID agregará un sufijo a cada lote: -A, -B… Conservá esta referencia si tenés que revisar un envío.</p></div>
+              <div className={styles.field}><label htmlFor="supplier-order-base-batch-id">Referencia base del lote</label><input id="supplier-order-base-batch-id" name="base_batch_id" required autoComplete="off" value={draft.base_batch_id} onChange={(event) => setField("base_batch_id", event.target.value)} placeholder="Ej.: ENSAYO-PET-01" aria-describedby="supplier-batch-help" /><p id="supplier-batch-help">Usá mayúsculas, números y guiones. nexID agregará un sufijo a cada lote: -A, -B… Conservá esta referencia si tenés que revisar un envío.</p></div>
               <div className={styles.field}><label htmlFor="supplier-order-total-quantity">Cantidad de etiquetas</label><input id="supplier-order-total-quantity" readOnly={sourceRequired} name="total_quantity" type="number" inputMode="numeric" min="1" max="100000000" step="1" required value={draft.total_quantity} onChange={(event) => setField("total_quantity", event.target.value)} aria-describedby="supplier-quantity-help" /><p id="supplier-quantity-help">Ingresá la cantidad acordada con el proveedor. Por defecto se prepara un único lote de esta construcción.</p></div>
             </div>
           </section>

@@ -101,7 +101,7 @@ const ROLE_LABEL = Object.freeze({
   "reseller-admin": "Reseller Admin",
   "api-integration": "API Integration",
   "super-admin": "Super Admin",
-  "supplier-operator": "Operador de solicitudes NexID",
+  "supplier-operator": "Operador de solicitudes nexID",
   "security-operator": "Security Operator",
   reseller: "Reseller",
 } satisfies Readonly<Record<DashboardEnterpriseRole, string>>);

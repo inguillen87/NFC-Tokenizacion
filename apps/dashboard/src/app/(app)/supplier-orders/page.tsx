@@ -56,17 +56,17 @@ export default async function SupplierOrdersPage({ searchParams }: { searchParam
       <SectionHeading 
         eyebrow="Supplier Ops" 
         title="Pedidos y solicitudes de etiquetas"
-        description="La empresa solicita; NexID prepara la orden técnica y conserva los controles de recepción."
+        description="La empresa solicita; nexID prepara la orden técnica y conserva los controles de recepción."
       />
       
       <Card className="p-5 text-sm text-slate-300 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200">
-            {canCreateSupplierOrder ? "Solicitar etiquetas a NexID" : "Pedidos · sólo consulta"}
+            {canCreateSupplierOrder ? "Solicitar etiquetas a nexID" : "Pedidos · sólo consulta"}
           </h2>
           <p className="mt-2 text-xs text-slate-400">
             {canCreateSupplierOrder
-              ? "Guardá lo que necesita tu empresa y enviá la solicitud a NexID cuando esté lista. No genera llaves ni envía un pedido a fábrica."
+              ? "Guardá lo que necesita tu empresa y enviá la solicitud a nexID cuando esté lista. No genera llaves ni envía un pedido a fábrica."
               : "Este perfil puede revisar órdenes, manifiestos y QA, pero no crear Supplier Orders."}
           </p>
         </div>

@@ -5,7 +5,7 @@ export type AssignedWorkbenchSort = "review_first" | "oldest_activity" | "recent
 type RequestState = Exclude<AssignedWorkbenchFilter, "all" | "actionable">;
 
 export const ASSIGNED_WORKBENCH_LABELS: Record<RequestState, string> = {
-  pending: "Revisión de NexID pendiente",
+  pending: "Revisión de nexID pendiente",
   answered: "Respuesta recibida",
   needs_information: "Esperando respuesta de la empresa",
   provisioned: "Pedido preparado",

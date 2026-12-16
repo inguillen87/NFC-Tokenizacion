@@ -132,7 +132,7 @@ export async function GET(req: Request) {
     role: data.role,
     tenantId: data.tenantId || null,
     tenantSlug: data.tenantSlug || null,
-    label: data.label || clerkUser?.fullName || (data.role === "supplier-operator" ? "Operador de solicitudes NexID" : "Super Admin"),
+    label: data.label || clerkUser?.fullName || (data.role === "supplier-operator" ? "Operador de solicitudes nexID" : "Super Admin"),
     permissions: data.role === "supplier-operator" ? supplierOperatorPermissions(data.permissions) : Array.isArray(data.permissions) ? data.permissions : [],
     mfaVerified: false,
     setupCompleted: true,
