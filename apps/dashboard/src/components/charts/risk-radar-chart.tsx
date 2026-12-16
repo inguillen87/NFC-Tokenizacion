@@ -36,7 +36,7 @@ export function RiskRadarChart({ data, onSelectCategory }: { data: RiskRadarPoin
                       <span className="font-semibold text-slate-500"> / {item.max}</span>
                     </span>
                   </span>
-                  <span className="mt-2 block h-2 overflow-hidden rounded-full bg-slate-800/70" aria-hidden="true">
+                  <span className="mt-2 block h-2 overflow-hidden rounded-full bg-slate-400/20" aria-hidden="true">
                     <span
                       className="block h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
                       style={{ width: `${Math.max(item.score, item.value > 0 ? 4 : 0)}%`, background: t.bar }}
