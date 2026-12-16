@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import Link from "next/link";
 import { AlertTriangle, Bot, ClipboardCheck, Download, Mail, MapPin, MessageCircle, MousePointerClick, Route, Send, ShieldCheck, Sparkles, Sprout, Users } from "lucide-react";
 import { strictCoordinatePair } from "../lib/geo-coordinates";
@@ -24,16 +25,6 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(value);
 }
 
-function tenantDisplayName(scope?: string) {
-  if (!scope) return "todos los tenants";
-  const normalized = scope.toLowerCase();
-  if (normalized === "demobodega") return "Bodega Balmec";
-  return scope
-    .split(/[-_]/g)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 function downloadCsv(filename: string, rows: Array<Record<string, string | number>>) {
   const keys = Object.keys(rows[0] || { senal: "", actividad: "", accion: "" });
@@ -50,7 +41,7 @@ function downloadCsv(filename: string, rows: Array<Record<string, string | numbe
 
 export function CustomerGrowthCommandCenter({ events, tenantScope, activityTotal, authenticatedInteractions, riskInteractions }: CustomerGrowthCommandCenterProps) {
   const [notice, setNotice] = useState<string | null>(null);
-  const activeTenantLabel = tenantDisplayName(tenantScope);
+  const activeTenantLabel = tenantDisplayName(tenantScope, "todas las empresas");
 
   const insights = useMemo(() => {
     const authenticatedEvents = events.filter((event) => event.authenticationVerified === true);

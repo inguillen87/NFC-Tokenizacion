@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tenantDisplayName } from "../../../lib/tenant-display-name";
 import { Card, SectionHeading, StatusChip } from "@product/ui";
 import { EnterpriseOpsState } from "../../../components/enterprise-ops-state";
 import { dashboardContent } from "../../../lib/dashboard-content";
@@ -152,7 +153,7 @@ export default async function TagsPage({ searchParams }: { searchParams: Promise
           <input suppressHydrationWarning type="hidden" name="page" value="1" />
           <button suppressHydrationWarning className="rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-sm font-medium text-cyan-100" type="submit">Aplicar filtros</button>
         </form>
-        <p className="mt-3 text-xs text-slate-400">Cliente: <b className="text-slate-200">{tenantScope || "todos"}</b> · Fuente: <b className="text-slate-200">{source === "all" ? "todas" : source === "real" ? "reales" : "simuladas"}</b> · Tags: <b className="text-slate-200">{sourceReady ? totalRows : "no disponible"}</b> · Página <b className="text-slate-200">{page}</b></p>
+        <p className="mt-3 text-xs text-slate-400">Cliente: <b className="text-slate-200">{tenantDisplayName(tenantScope, "todos")}</b> · Fuente: <b className="text-slate-200">{source === "all" ? "todas" : source === "real" ? "reales" : "simuladas"}</b> · Tags: <b className="text-slate-200">{sourceReady ? totalRows : "no disponible"}</b> · Página <b className="text-slate-200">{page}</b></p>
         {data.meta.demoMode ? (
           <p className="mt-2 inline-flex rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-100">
             Datos de demostración

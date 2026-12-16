@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tenantDisplayName } from "../../../lib/tenant-display-name";
 import { ArrowLeft, ArrowRight, ListFilter, ScanLine } from "lucide-react";
 import { SectionHeading } from "@product/ui";
 import { DataTable } from "../../../components/data-table";
@@ -223,7 +224,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <section className={styles.filters} aria-label="Filtros del historial de eventos">
         <div className={styles.filterHeading}>
           <h2><ListFilter aria-hidden="true" /> Buscar eventos</h2>
-          <span className={styles.sourceBadge}>{sourceLabel} · {tenantScope || "Alcance global"}</span>
+          <span className={styles.sourceBadge}>{sourceLabel} · {tenantDisplayName(tenantScope, "Alcance global")}</span>
         </div>
         <MobileCollapsible id="events-filters" label="Filtros" summary={rangeLabelForFilters}>
         <form action="/events" method="get" className={styles.filterGrid}>

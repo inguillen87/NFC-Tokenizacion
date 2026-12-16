@@ -1,4 +1,5 @@
 import { requireDashboardSession } from "../../../../lib/session";
+import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
 import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "../../../../lib/permission-policy";
 import { TenantEngagementPanel } from "../../../../components/tenant-engagement-panel";
@@ -27,23 +28,13 @@ function rateWidth(value: unknown, available: boolean) {
   return `${Math.max(0, Math.min(100, Number(value || 0)))}%`;
 }
 
-function tenantDisplayName(tenantSlug: string | null) {
-  const normalized = String(tenantSlug || "").trim().toLowerCase();
-  if (!normalized) return "Red multi-tenant";
-  if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") {
-    return "Bodega Balmec";
-  }
-  return normalized
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
-}
 
 export default async function LoyaltyOverviewPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const query = searchParams ? await searchParams : {};
   const session = await requireDashboardSession("crm:read");
   const adminContext = await createAdminPageContext(session, query.tenant);
   const tenantScope = adminContext.tenantSlug;
-  const tenantName = tenantDisplayName(tenantScope);
+  const tenantName = tenantDisplayName(tenantScope, "Red de empresas");
   const canReadEngagement = dashboardPermissionMatches(
     session.permissions,
     "crm:read",

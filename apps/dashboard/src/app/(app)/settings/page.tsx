@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tenantDisplayName } from "../../../lib/tenant-display-name";
 import { canReadRuntimeConsole } from "../../../lib/runtime-readiness-access";
 import type { ReactNode } from "react";
 import {
@@ -64,12 +65,6 @@ const ROLE_LABEL_ES: Readonly<Record<string, string>> = {
   viewer: "Solo lectura", reseller: "Canal de venta", "supplier-operator": "Proveedor", "super-admin": "Super admin",
 };
 
-function tenantNameFromSlug(slug?: string | null) {
-  const normalized = String(slug || "").trim().toLowerCase();
-  if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") return "Bodega Balmec";
-  if (!normalized) return "Workspace global";
-  return normalized.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 function permissionSummary(permissions: string[]) {
   if (permissions.includes("*")) return "Acceso completo";
@@ -82,7 +77,7 @@ export default async function SettingsPage() {
   const tenantSlug = String(session.tenantSlug || "").trim().toLowerCase();
   const tenantQuery = tenantSlug ? `?tenant=${encodeURIComponent(tenantSlug)}` : "";
   const tenantHref = tenantSlug ? `/tenants/${encodeURIComponent(tenantSlug)}` : "/tenants";
-  const tenantName = tenantNameFromSlug(tenantSlug);
+  const tenantName = tenantDisplayName(tenantSlug, "Espacio global");
   const destinationAccess = {
     role: session.role,
     permissions: session.permissions,
@@ -189,7 +184,7 @@ export default async function SettingsPage() {
       label: "API keys y webhooks",
       eyebrow: "Integraciones",
       body: "Conectar ERP, CRM, verificador, proof anchors y streams de eventos externos.",
-      proof: tenantSlug ? `Scope: ${tenantSlug}` : "Scope global disponible.",
+      proof: tenantSlug ? `Alcance: ${tenantName}` : "Alcance global disponible.",
       tone: "violet",
       icon: <KeyRound className="h-5 w-5" />,
     },

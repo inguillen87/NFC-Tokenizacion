@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import room from "./control-room.module.css";
@@ -210,12 +211,6 @@ function timezoneLabel(timeZone: string) {
   return timeZone.replace(/^America\//, "").replace(/^Europe\//, "").replace(/_/g, " ");
 }
 
-function tenantDisplayName(value?: string | null) {
-  const normalized = String(value || "").toLowerCase();
-  if (!value || normalized === "all") return "Todas las empresas";
-  if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") return "Bodega Balmec";
-  return String(value);
-}
 
 function timeAgo(value: unknown) {
   const ms = safeDate(value);
