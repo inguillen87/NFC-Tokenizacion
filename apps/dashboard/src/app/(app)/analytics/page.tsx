@@ -1,4 +1,5 @@
 import {canReadPilotReport} from '../../../lib/pilot-report-access';
+import { tenantDisplayName } from "../../../lib/tenant-display-name";
 import Link from "next/link";
 import room from "../../../components/control-room.module.css";
 import ws from "../../../components/operations-workspace.module.css";
@@ -218,7 +219,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <main className={`${ws.workspace} ${room.historical}`} data-testid="historical-analytics">
       <header className={room.header}><div><h1>Analítica histórica</h1><p>Tendencias y resultados del período · sin seguimiento continuo</p></div><nav aria-label="Espacios de trabajo">{canReadPilotReport(session)&&<Link prefetch={false} href={`/analytics/pilot${tenantScope?`?tenant=${encodeURIComponent(tenantScope)}`:""}`}>Informe del piloto</Link>}{dashboardSessionCanOpenDestination(session,"map") && <Link prefetch={false} href={`/analytics/map${tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`}>Abrir mapa</Link>}<Link prefetch={false} href="/">Centro en vivo</Link></nav></header>
       <div id="analytics-active-scope" className="rounded-xl border border-white/10 bg-slate-900/40 px-3 py-2 text-xs text-slate-300">
-        Empresa: <b className="text-white">{tenantScope || "todas"}</b>
+        Empresa: <b className="text-white">{tenantDisplayName(tenantScope, "todas")}</b>
         <span className="ml-2">· Fuente confirmada: <b className="text-white">{SOURCE_LABEL_ES[confirmedSourceLabel] ?? confirmedSourceLabel}</b>{adminContext.canSelectTenant ? <> · Filtro solicitado: <b className="text-white">{SOURCE_LABEL_ES[source] ?? source}</b></> : null} · Período: <b className="text-white">{RANGE_LABEL_ES[range] ?? range}</b> · País: <b className="text-white">{country || "todos"}</b></span>
         {analyticsData.meta.demoMode ? (
           <span className="ml-2 inline-flex rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-100">

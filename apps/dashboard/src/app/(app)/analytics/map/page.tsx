@@ -1,4 +1,5 @@
 import room from "../../../../components/control-room.module.css";
+import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import Link from "next/link";
 import { PhysicalMapWorkspace } from "../../../../components/physical-map-workspace";
 import { requireDashboardDestination, dashboardSessionCanOpenDestination } from "../../../../lib/dashboard-destination-guard";
@@ -34,7 +35,7 @@ export default async function GeographicWorkspace({ searchParams }: { searchPara
     <header className={room.header}><div><h1>Mapa profesional</h1><p>Lecturas registradas · procedencia y precisión visibles</p></div><nav aria-label="Espacios de trabajo"><Link href="/" prefetch={false}>Centro en vivo</Link><Link href="/analytics" prefetch={false}>Analítica histórica</Link></nav><details className={room.compactScope}><summary>Período: {rangeLabel}{widened ? " (sin lecturas en 24 h)" : ""} · {context.tenantSlug || "Seleccionar empresa"} · Cambiar filtros</summary><form className={styles.toolbar} aria-label="Alcance del centro geográfico">
       <label className={styles.field}>Período<select name="range" defaultValue={range}><option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option><option value="30d">Últimos 30 días</option></select></label>
       <label className={`${styles.field} ${styles.search}`}>Lote técnico (opcional)<input name="bid" defaultValue={bid} maxLength={160} placeholder="Identificador BID" /></label>
-      {context.canSelectTenant ? <label className={styles.field}>Empresa<input name="tenant" defaultValue={context.tenantSlug || ""} maxLength={120} placeholder="Alcance autorizado" /></label> : <span className={styles.note}>Empresa: <b>{context.tenantSlug}</b></span>}
+      {context.canSelectTenant ? <label className={styles.field}>Empresa<input name="tenant" defaultValue={context.tenantSlug || ""} maxLength={120} placeholder="Alcance autorizado" /></label> : <span className={styles.note}>Empresa: <b>{tenantDisplayName(context.tenantSlug)}</b></span>}
       <button type="submit" className={`${styles.button} ${styles.primary}`}>Consultar lecturas</button>
     </form></details></header>
 

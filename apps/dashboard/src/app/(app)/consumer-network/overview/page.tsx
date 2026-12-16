@@ -1,4 +1,5 @@
 import { SectionHeading } from "@product/ui";
+import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { DataTable } from "../../../../components/data-table";
 import { EnterpriseOpsState } from "../../../../components/enterprise-ops-state";
 import { ConsumerNetworkLiveRefresh } from "../../../../components/consumer-network-live-refresh";
@@ -264,7 +265,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         Fuente visible: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{dataSource === "production" ? "operational_classified" : dataSource}</b>
         {dataSource === "demo" ? " · DEMO DATA; no se agrega como actividad productiva." : null}
         {dataSource === "mixed" ? " · MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo." : null}
-        <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : adminContext.tenantSlug}</b>.</span>
+        <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : tenantDisplayName(adminContext.tenantSlug)}</b>.</span>
       </div>
 
       {showDemoSummary ? <ConsumerNetworkDemoSummary taps={taps} members={members} products={products} tenantSlug={adminContext.tenantSlug} /> : null}

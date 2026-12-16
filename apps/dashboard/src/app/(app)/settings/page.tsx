@@ -244,7 +244,7 @@ export default async function SettingsPage() {
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                 <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Empresa</p>
-                <p className="mt-2 text-sm font-bold text-white">{tenantSlug || "global"}</p>
+                <p className="mt-2 text-sm font-bold text-white">{tenantDisplayName(tenantSlug, "Global")}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                 <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Permisos</p>

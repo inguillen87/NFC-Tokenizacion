@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { Card, SectionHeading, StatusChip } from "@product/ui";
 import { EnterpriseOpsState } from "../../../../components/enterprise-ops-state";
 import {
@@ -166,7 +167,7 @@ export default async function TagPassportPage({ params, searchParams }: { params
       <SectionHeading eyebrow="Pasaporte del tag" title={uid} description="Identidad declarada, lecturas NFC, ubicación reportada y registro digital asociados a este UID." />
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Link href="/tags" className="rounded-lg border border-slate-400/30 px-3 py-1.5 font-semibold text-slate-200 hover:bg-white/5">← Volver a tags</Link>
-        {adminContext.canSelectTenant ? <span className="rounded-full border border-slate-400/30 px-2.5 py-1 text-slate-300">Cliente: <b className="text-slate-200">{tenantScope || "todos"}</b></span> : null}
+        {adminContext.canSelectTenant ? <span className="rounded-full border border-slate-400/30 px-2.5 py-1 text-slate-300">Cliente: <b className="text-slate-200">{tenantDisplayName(tenantScope, "todos")}</b></span> : null}
         <span className="rounded-full border border-slate-400/30 px-2.5 py-1 text-slate-300">Período: <b className="text-slate-200">{range === "24h" ? "24 h" : range === "7d" ? "7 días" : range === "30d" ? "30 días" : range}</b></span>
         {country ? <span className="rounded-full border border-slate-400/30 px-2.5 py-1 text-slate-300">País: <b className="text-slate-200">{country.toUpperCase()}</b></span> : null}
         {source !== "real" ? <span className="rounded-full border border-slate-400/30 px-2.5 py-1 text-slate-300">Fuente: <b className="text-slate-200">{source === "all" ? "todas" : source}</b></span> : null}

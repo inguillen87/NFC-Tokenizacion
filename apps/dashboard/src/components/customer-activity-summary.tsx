@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import type { CustomerActivityKind, CustomerActivitySummary as Summary } from "../lib/customer-activity-summary";
 import { customerActivityCopy } from "../lib/customer-activity-copy";
 import styles from "./customer-activity-summary.module.css";
@@ -15,7 +16,7 @@ export function CustomerActivitySummary({ summary, locale, onOpen, controls, dis
   const format = new Intl.NumberFormat(locale);
   return <section className={styles.root} aria-labelledby={`${id}-heading`} data-testid="customer-activity-summary">
     <header className={styles.header}>
-      <div><h2 id={`${id}-heading`}>{copy.title}</h2><p>{summary.scope ? `${copy.scope}: ${summary.scope}` : copy.global}</p></div>
+      <div><h2 id={`${id}-heading`}>{copy.title}</h2><p>{summary.scope ? `${copy.scope}: ${tenantDisplayName(summary.scope)}` : copy.global}</p></div>
       {summary.demo ? <strong className={styles.badge}>{copy.demo}</strong> : null}
     </header>
     <p className={styles.hint}>{copy.hint}</p>

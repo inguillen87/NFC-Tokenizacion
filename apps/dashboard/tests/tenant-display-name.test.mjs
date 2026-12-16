@@ -18,3 +18,10 @@ test("humaniza slugs desconocidos, con acentos incluidos", () => {
   assert.equal(tenantDisplayName("mi-bodega_andina"), "Mi Bodega Andina");
   assert.equal(humanizeTenantSlug("viñedos-únicos"), "Viñedos Únicos");
 });
+
+test("knownTenantName solo cambia identificadores conocidos", async () => {
+  const { knownTenantName } = await import("../src/lib/tenant-display-name.ts");
+  assert.equal(knownTenantName("demobodega"), "Bodega Balmec");
+  assert.equal(knownTenantName("ACME s.a."), "ACME s.a.");
+  assert.equal(knownTenantName(null), "");
+});

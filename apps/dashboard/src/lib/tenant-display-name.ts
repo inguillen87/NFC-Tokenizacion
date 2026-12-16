@@ -27,3 +27,9 @@ export function tenantDisplayName(slug?: string | null, fallback = "Todas las em
   if (!normalized || normalized === "all") return fallback;
   return KNOWN_TENANT_NAMES[normalized] ?? humanizeTenantSlug(raw);
 }
+
+/** Solo reemplaza identificadores conocidos; un nombre ya escrito por una persona queda igual. */
+export function knownTenantName(value?: string | null) {
+  const raw = String(value ?? "");
+  return KNOWN_TENANT_NAMES[raw.trim().toLowerCase()] ?? raw;
+}

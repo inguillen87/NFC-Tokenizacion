@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, FileCheck2, PackagePlus, Radio, RefreshCw, ShieldAlert } from "lucide-react";
@@ -57,7 +58,7 @@ export function SecureDeliveryOpsConsole({tenantSlug,role,canWrite=false,shipmen
   }
   const creation=operation==="CREATE";
   return <section id="secure-delivery-ops" className={styles.card} data-testid="logistics-operations">
-    <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Operación autorizada</p><h2>Registrar, vincular y recibir.</h2></div><span className={styles.badge}>{tenantSlug||"Empresa por seleccionar"}</span></div>
+    <div className={styles.sectionHead}><div><p className={styles.eyebrow}>Operación autorizada</p><h2>Registrar, vincular y recibir.</h2></div><span className={styles.badge}>{tenantDisplayName(tenantSlug,"Empresa por seleccionar")}</span></div>
     <div className={styles.actions} role="group" aria-label="Tipo de operación logística">{([["CREATE","Crear envío"],["APPLY","Aplicar precinto"],["HANDOFF","Traspaso"],["VERIFY","Recepción"]] as const).map(([key,label])=><button key={key} type="button" className={styles.button} aria-pressed={operation===key} disabled={pending||uncertain} onClick={()=>changeOperation(key)}>{label}</button>)}</div>
     {!canWrite?<p className={styles.notice}>Esta sesión es de consulta o la fuente transaccional no está disponible. Las operaciones requieren un administrador autorizado con logistics:write; no se simulan escrituras.</p>:<form onSubmit={submit}>
       <fieldset disabled={pending||uncertain||Boolean(receipt)} className={styles.formFields} onChange={()=>{setConfirmed(false);setMessage("");}}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { knownTenantName } from "../lib/tenant-display-name";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -220,7 +221,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                     ) : null}
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
                       <time dateTime={signal.occurredAt || undefined}>{formatMoment(signal.occurredAt)}</time>
-                      {signal.company && signal.company !== signal.subject ? <span>Empresa: {signal.company}</span> : null}
+                      {signal.company && signal.company !== signal.subject ? <span>Empresa: {knownTenantName(signal.company)}</span> : null}
                       {signal.channel ? <span>Canal informado: {humanSignalCode(signal.channel, SIGNAL_CHANNEL_LABEL)}</span> : null}
                     </div>
                   </article>

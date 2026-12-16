@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { tenantDisplayName } from "../lib/tenant-display-name";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, ListChecks, PackagePlus, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ export function LogisticsWorkspace({overview,tenant,canWrite,canSupplier,role}:{
   return <main className={styles.root} data-testid="logistics-workspace" data-logistics-source={overview.ready?"production":"unavailable"}>
     <div className={styles.hero}><div><p className={styles.eyebrow}>Logística · registros y evidencia</p><h1>Envíos bajo control.</h1><p>Registrá el envío, vinculá el precinto y documentá su recepción. Cada operación confirmada conserva un comprobante; no se declara un paquete intacto por falta de información.</p></div><Link href="/" prefetch={false} className={styles.button}><ArrowLeft size={14} aria-hidden="true"/>Centro en Vivo</Link></div>
     <div className={styles.actions} role="group" aria-label="Vista de logística"><button type="button" className={styles.button} aria-pressed={panel==="shipments"} onClick={()=>setPanel("shipments")}><ListChecks size={16} aria-hidden="true"/>Envíos registrados</button><button type="button" className={styles.button} aria-pressed={panel==="operations"} onClick={()=>setPanel("operations")}><PackagePlus size={16} aria-hidden="true"/>Registrar operación</button><button type="button" className={styles.button} disabled={refreshing} onClick={()=>{setRefreshing(true);router.refresh();setTimeout(()=>setRefreshing(false),2500);}}>Actualizar consulta</button></div>
-    <p className={styles.muted}>Empresa: {tenant||"Alcance global autorizado"} · Consultado: {updated} · sin actualización automática</p>
+    <p className={styles.muted}>Empresa: {tenantDisplayName(tenant,"Alcance global autorizado")} · Consultado: {updated} · sin actualización automática</p>
     <div className={styles.metrics}>{[["Envíos registrados",stats?.total],["En tránsito declarado",stats?.in_transit],["Recepción cerrada reportada",stats?.delivered],["Requieren revisión",stats?.alerts]].map(([label,value])=><div className={styles.metric} key={String(label)}><span>{label}</span><strong>{typeof value==="number"?value.toLocaleString("es-AR"):"—"}</strong></div>)}</div>
     {!overview.ready&&<p className={styles.notice} role="status">La API no entregó una fuente coherente para este alcance. No se muestran ceros como si fueran inventario confirmado ni se habilitan operaciones a ciegas.</p>}
     <p className={styles.notice}><ShieldCheck size={17} aria-hidden="true"/><span>Estos registros documentan declaraciones operativas. No prueban contenido, custodia física ni ubicación continua. El mapa de TAP permanece en su centro geográfico.</span></p>
