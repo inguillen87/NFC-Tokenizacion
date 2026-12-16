@@ -47,3 +47,9 @@ test("the live map re-frames the reads when its container settles, until the use
   assert.match(map, /if \(userMoved \|\| !map\.isStyleLoaded\(\)\) return;/);
   assert.match(map, /fitData\(maplibre, map, geojsonRef\.current, zoomRef\.current\), 180\)/);
 });
+
+test("the live CRM shows the same permission-filtered quick dock as the other screens on phones", () => {
+  assert.match(crm, /data-testid="crm-mobile-dock" className="dashboard-mobile-dock[^"]*lg:hidden"/);
+  assert.match(crm, /\.filter\(\(item\) => item\.destination === "overview" \|\| dashboardCanOpenDestination\(item\.destination, account\)\)/);
+  assert.match(crm, /nexid-crm-footer fixed bottom-0 left-0 right-0 z-20 hidden h-9 items-center lg:flex/);
+});

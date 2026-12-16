@@ -10,6 +10,7 @@ import { filterMapLocations, summarizeMapLocations, mapLocationDescription, type
 import { ThemeToggle } from "@product/ui";
 import {
   Activity,
+  Award,
   BadgeCheck,
   BarChart3,
   CalendarDays,
@@ -19,6 +20,7 @@ import {
   Expand,
   Globe,
   Layers,
+  LayoutDashboard,
   MapPin,
   Megaphone,
   MousePointerClick,
@@ -1184,8 +1186,15 @@ export function ExecutiveRealtimeCrm({
     { icon: <Settings className="h-5 w-5" />, active: false, label: "Limpiar filtros", short: "Reset", title: "Restablecer tenant, densidad, zoom y capa base.", action: () => { if (!tenantSession && selectedTenant !== "all") selectTenant("all"); resetMapPresentation(); } },
   ];
 
+  const crmMobileDock = ([
+    { destination: "overview", href: DASHBOARD_DESTINATIONS.overview.href, label: "Control", icon: LayoutDashboard },
+    { destination: "events", href: DASHBOARD_DESTINATIONS.events.href, label: "Eventos", icon: Activity },
+    { destination: "loyaltyOverview", href: DASHBOARD_DESTINATIONS.loyaltyOverview.href, label: "Clientes", icon: Award },
+    { destination: "analytics", href: DASHBOARD_DESTINATIONS.analytics.href, label: "Analítica", icon: BarChart3 },
+  ] as const).filter((item) => item.destination === "overview" || dashboardCanOpenDestination(item.destination, account));
+
   return (
-    <div ref={controlRoom.rootRef} data-display-mode={controlRoom.enabled ? "room" : "workspace"} className={`${room.roomShell} nexid-crm-shell fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden bg-[#030a16] text-slate-100 lg:overflow-hidden`}>
+    <div ref={controlRoom.rootRef} data-display-mode={controlRoom.enabled ? "room" : "workspace"} className={`${room.roomShell} nexid-crm-shell fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden bg-[#030a16] pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-slate-100 lg:overflow-hidden lg:pb-0`}>
       <div className="nexid-crm-backdrop pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_72%_10%,rgba(14,165,233,.16),transparent_32%),linear-gradient(180deg,#05101f,#030713_55%,#030713)]" />
       <header data-testid="crm-responsive-header" className="nexid-crm-header relative z-[640] flex min-h-[70px] flex-wrap items-center gap-3 border-b border-cyan-200/10 bg-[#06101d]/90 px-3 py-3 shadow-[0_1px_0_rgba(255,255,255,.04)] lg:px-4">
         <div className="nexid-crm-identity order-1 flex min-w-0 flex-1 items-center gap-4 lg:gap-5">
@@ -1558,7 +1567,31 @@ export function ExecutiveRealtimeCrm({
         />
       ) : null}
 
-      <footer className="nexid-crm-footer fixed bottom-0 left-0 right-0 z-20 flex h-9 items-center justify-between gap-3 border-t border-white/8 bg-[#06101d]/95 px-3 text-[11px] text-slate-400 lg:px-8 lg:text-xs">
+      {/* Phones and tablets get the same quick dock as every other panel screen, so moving
+          between the live CRM and the rest of the workspace keeps one navigation pattern. */}
+      <nav aria-label="Navegación rápida" data-testid="crm-mobile-dock" className="dashboard-mobile-dock fixed inset-x-0 bottom-0 z-[650] border-t border-white/5 bg-slate-950/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
+        <div className="grid grid-cols-4 gap-2">
+          {crmMobileDock.map((item) => {
+            const IconComponent = item.icon;
+            const isActive = item.destination === "overview";
+            return (
+              <button
+                key={item.destination}
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                title={isActive ? "Estás en el Centro de control y CRM en vivo" : `Abrir ${item.label}`}
+                onClick={() => { if (!isActive) router.push(item.href); }}
+                className={`dashboard-mobile-dock__link flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-[11px] font-extrabold leading-none transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${isActive ? "border-cyan-300/25 bg-cyan-400/12 text-cyan-200 shadow-[0_8px_22px_rgba(34,211,238,.12)]" : "border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-slate-200"}`}
+              >
+                <IconComponent className="h-5 w-5" aria-hidden="true" />
+                <span className="max-w-full truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <footer className="nexid-crm-footer fixed bottom-0 left-0 right-0 z-20 hidden h-9 items-center lg:flex justify-between gap-3 border-t border-white/8 bg-[#06101d]/95 px-3 text-[11px] text-slate-400 lg:px-8 lg:text-xs">
         <span className="flex items-center gap-2"><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> Stream: {streamHealth.label}</span>
         <span className="hidden sm:inline">Actualizado: {timeAgo(lastUpdateAt)}</span>
         <span className="hidden md:inline">Fuente: {sourcePresentation.label} · nexID Core · Precisión de ubicación: {latestEvent?.locationAccuracyM ? `±${Math.round(Number(latestEvent.locationAccuracyM))} m` : "según evento"}</span>
