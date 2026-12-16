@@ -154,7 +154,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/lib/trace-page-export.ts":Object.freeze({before:'6c7abc92e46c21c12d4dbc802448a616286a73efb6a85e0f7b1992d1f1691b18',after:'92a33d648ba5a172cc74c63ac3b3d23ead75a75cb8286adce4ce180687fbb68c'}),
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
- "apps/dashboard/src/app/(app)/batches/[bid]/elabel/page.tsx":'eab4de0ad000fe851448a060949e5c9b187be70c7c0e20a058c85325328dcf8d',
+ "apps/dashboard/src/app/(app)/batches/[bid]/elabel/page.tsx":'a58cbded42df6651227da9c4400ae35861e0632281b14c9527521086c285fba3',
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
  "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
  "apps/dashboard/src/components/crm-charts.tsx":'c24b85fd184673429246d599e31d1bf14a62f96799720dd4a623257694112d04',
@@ -162,7 +162,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
- "apps/dashboard/src/components/wine-elabel-editor.tsx":'5ef22ecd6bdc68b8863ff9e9c849e49ba637ba540b67c69b49b620249cdbccf1',
+ "apps/dashboard/src/components/wine-elabel-editor.tsx":'78a6e9559ced21695377bc0562200df78f85992d9c8c511c45df668735bc8aa4',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
 });
 const repoRoot=new URL('../../../../',import.meta.url);

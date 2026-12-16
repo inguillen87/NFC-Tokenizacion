@@ -5,7 +5,10 @@ import { checkAdminWithPermission, getAdminActor, getAdminTenantAccess } from ".
 import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
 import { logAuditEvent } from "../../../../../lib/audit-logger";
+import QRCode from "qrcode";
 import { sanitizeWineElabelDraft, wineElabelPublishProblems } from "../../../../../lib/wine-elabel";
+
+const PUBLIC_WEB = "https://nexid.lat";
 
 const PERMISSION = "batch.product.configure";
 
@@ -26,7 +29,10 @@ export async function GET(req: Request, context: { params: Promise<{ bid: string
   const found = await findBatch(req, bid);
   if (found.error) return found.error;
   const sun = (found.batch.sun || {}) as Record<string, any>;
-  return json({ ok: true, bid, tenant: found.batch.tenant_slug, elabel: sun.elabel ?? null, product: { name: sun.product?.name ?? null, alcohol: sun.product?.alcohol ?? null, bottle: sun.product?.bottle ?? null }, publicPath: `/e/${found.batch.tenant_slug}/${encodeURIComponent(bid)}` }, 200, { "cache-control": "no-store" });
+  const publicPath = `/e/${found.batch.tenant_slug}/${encodeURIComponent(bid)}`;
+  // QR para imprimir en la etiqueta: corrección de errores M y margen de 4 módulos.
+  const qrSvg = await QRCode.toString(PUBLIC_WEB + publicPath, { type: "svg", errorCorrectionLevel: "M", margin: 4, width: 512 }).catch(() => null);
+  return json({ ok: true, bid, tenant: found.batch.tenant_slug, elabel: sun.elabel ?? null, product: { name: sun.product?.name ?? null, alcohol: sun.product?.alcohol ?? null, bottle: sun.product?.bottle ?? null }, publicPath, qrSvg }, 200, { "cache-control": "no-store" });
 }
 
 export async function PUT(req: Request, context: { params: Promise<{ bid: string }> }) {

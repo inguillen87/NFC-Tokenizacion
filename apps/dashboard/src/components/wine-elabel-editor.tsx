@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { ExternalLink, Copy, Check, Languages, FlaskConical, Wine } from "lucide-react";
+import { ExternalLink, Copy, Check, Languages, FlaskConical, Wine, Download } from "lucide-react";
 
 const NUTRIENTS = [
   ["energyKcal", "Energía (kcal)", "kcal"],
@@ -21,6 +21,7 @@ export type WineElabelEditorInitial = {
   elabel: Record<string, any> | null;
   product: { name: string | null; alcohol: string | null; bottle: string | null };
   publicPath: string;
+  qrSvg?: string | null;
 };
 
 const lines = (value: string) => value.split(/\n|;/).map((item) => item.trim()).filter(Boolean);
@@ -48,6 +49,7 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
   const [copied, setCopied] = useState(false);
   const busy = useRef(false);
   const publicUrl = `${publicOrigin}${initial.publicPath}`;
+  const qrSrc = useMemo(() => (initial.qrSvg && initial.qrSvg.trim().startsWith("<svg") ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(initial.qrSvg)}` : null), [initial.qrSvg]);
 
   const kcal = num(nutrition.energyKcal);
   const kjHint = kcal !== null && Number.isFinite(kcal) && !nutrition.energyKj ? Math.round(kcal * 4.184) : null;
@@ -176,10 +178,12 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
           </div>
 
           <div className={card}>
-            <p className={label}>Dirección para el QR</p>
+            <p className={label}>QR para la etiqueta</p>
+            {qrSrc ? <div className="mt-3 flex items-center gap-4"><img src={qrSrc} alt={`QR de la etiqueta electrónica del lote ${bid}`} className="h-28 w-28 rounded-xl bg-white p-1.5" data-testid="wine-elabel-qr" /><p className="text-xs leading-relaxed text-slate-400">Imprimilo junto a las demás menciones obligatorias de la etiqueta y probá la lectura con un celular antes de imprimir.</p></div> : null}
             <p className="mt-2 break-all rounded-xl bg-slate-950/60 px-3 py-2 font-mono text-xs text-slate-200" data-testid="wine-elabel-public-url">{publicUrl}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => void copyUrl()} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 ring-1 ring-white/10 transition hover:bg-white/10 motion-safe:active:scale-95">{copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}{copied ? "Copiado" : "Copiar"}</button>
+              {qrSrc ? <a href={qrSrc} download={`etiqueta-electronica-${bid}.svg`} className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 ring-1 ring-white/10 transition hover:bg-white/10"><Download className="h-3.5 w-3.5" aria-hidden="true" />Descargar QR (SVG)</a> : null}
               <a href={published ? publicUrl : `${publicOrigin}/e/ejemplo`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 ring-1 ring-white/10 transition hover:bg-white/10"><ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{published ? "Ver etiqueta pública" : "Ver ejemplo"}</a>
             </div>
           </div>
