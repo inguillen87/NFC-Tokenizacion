@@ -1846,8 +1846,9 @@ html.theme-light .admin-notification-bell__badge {
     gap: 0.25rem;
   }
 
-  .nexid-crm-shell [data-account-menu-trigger-surface="crm"] > span:not(:first-child) {
-    display: none;
+  /* Beats the compact-trigger rule that forces the label visible with !important. */
+  .nexid-crm-shell .nexid-crm-account-menu [data-account-menu-trigger-surface="crm"] > span:not(:first-child) {
+    display: none !important;
   }
 
   /* The tab strip scrolls sideways without the browser scrollbar; a fade hints at more tabs. */
