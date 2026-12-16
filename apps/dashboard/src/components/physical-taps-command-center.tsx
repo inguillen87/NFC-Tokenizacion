@@ -237,7 +237,7 @@ function UnavailablePhysicalTaps({
         {needsSession ? (
           <SecureDashboardLogoutButton
             clerkEnabled={clerkEnabled}
-            label="Cambiar a cuenta tenant"
+            label="Cambiar a una cuenta de empresa"
             pendingLabel="Cerrando sesión…"
             testId="physical-taps-change-account"
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--taps-accent-border)] bg-[var(--taps-accent)] px-4 py-2 text-sm font-black text-[var(--taps-on-accent)] hover:bg-[var(--taps-accent)] disabled:cursor-wait disabled:opacity-70 lg:w-auto"
@@ -295,7 +295,7 @@ const PHYSICAL_TAP_RANGE_LINKS = [
 export function PhysicalTapsCommandCenter({
   result,
   compact = false,
-  tenantDisplayName = "este tenant",
+  tenantDisplayName = "esta empresa",
   tenantSlug = "",
   clerkEnabled = false,
 }: {

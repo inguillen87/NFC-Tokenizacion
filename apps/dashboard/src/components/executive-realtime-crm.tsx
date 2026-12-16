@@ -212,7 +212,7 @@ function timezoneLabel(timeZone: string) {
 
 function tenantDisplayName(value?: string | null) {
   const normalized = String(value || "").toLowerCase();
-  if (!value || normalized === "all") return "Todos los tenants";
+  if (!value || normalized === "all") return "Todas las empresas";
   if (normalized === "demobodega" || normalized === "bodegabalmec" || normalized === "bodega-balmec") return "Bodega Balmec";
   return String(value);
 }
@@ -273,7 +273,7 @@ function mapEvidencePresentation(source: RealtimeDataSource, unconfirmed: boolea
     return {
       state: "unavailable" as const,
       label: source === "mixed" ? "Fuente mixta · no confirmada" : "Datos del mapa sin confirmar",
-      detail: "La cartografía base sigue disponible. La capa de eventos no debe interpretarse como actividad actual hasta confirmar fuente, tenant y ventana.",
+      detail: "La cartografía base sigue disponible. La capa de eventos no debe interpretarse como actividad actual hasta confirmar fuente, empresa y período.",
       badge: "border-amber-300/30 bg-amber-400/12 text-amber-100",
     };
   }
@@ -786,7 +786,7 @@ export function ExecutiveRealtimeCrm({
       || !executiveRealtimeSourceMatchesRequest(realtime.activeScope.source, payload.source)
       || normalizedRows.some((row) => !executiveRealtimeSourceMatchesRequest(realtime.activeScope.source, row.source))) {
       setDataAvailability("invalid_payload");
-      setAvailabilityDetail("El snapshot inmediato no confirmó tenant, ventana, origen y contrato de eventos válidos.");
+      setAvailabilityDetail("La primera carga no confirmó empresa, período, origen y formato de eventos válidos.");
       return;
     }
     const snapshotAvailability = String(payload.availability || "").toLowerCase();
@@ -913,7 +913,7 @@ export function ExecutiveRealtimeCrm({
   );
   const queryTenantDisplayName = queryTenant
     ? tenantOptions.find((tenant) => tenant.slug === queryTenant)?.name || tenantDisplayName(queryTenant)
-    : "todos los tenants";
+    : "todas las empresas";
 
   const visibleEvents = useMemo(
     () => {
@@ -1186,7 +1186,7 @@ export function ExecutiveRealtimeCrm({
     { icon: <Users className="h-5 w-5" />, active: false, label: "Clientes & campañas", short: "Clientes", title: "Abrir segmentos, beneficios, vouchers y campañas post-tap.", action: () => onSectionChange("loyalty") },
     ...(canReadSensitiveEvents ? [{ icon: <ShieldCheck className="h-5 w-5" />, active: false, label: "Riesgos", short: "Riesgo", title: "Abrir eventos para auditar replay, tamper, GPS bajo y dispositivos.", action: () => { router.push(`${DASHBOARD_DESTINATIONS.events.href}?filter=risk`); } }] : []),
     { icon: <BarChart3 className="h-5 w-5" />, active: false, label: "Exportar actividad", short: "CSV", title: "Exportar sólo interacciones con señal comercial; no exporta audiencia ni destinatarios.", action: handleExport, disabled: valuesUnavailable || commercialActivityEvents.length === 0, disabledReason: valuesUnavailable ? "Esperando la confirmación de la empresa y la ventana seleccionados." : exportDisabledReason },
-    { icon: <Settings className="h-5 w-5" />, active: false, label: "Limpiar filtros", short: "Reset", title: "Restablecer tenant, densidad, zoom y capa base.", action: () => { if (!tenantSession && selectedTenant !== "all") selectTenant("all"); resetMapPresentation(); } },
+    { icon: <Settings className="h-5 w-5" />, active: false, label: "Limpiar filtros", short: "Reset", title: "Restablecer empresa, densidad, zoom y capa base.", action: () => { if (!tenantSession && selectedTenant !== "all") selectTenant("all"); resetMapPresentation(); } },
   ];
 
   const crmMobileDock = ([
@@ -1396,17 +1396,17 @@ export function ExecutiveRealtimeCrm({
                 {controlRoom.enabled ? <details className={room.roomWarning}><summary>{requestTransitionPending ? "Sincronizando empresa" : streamDataUnconfirmed ? "Actividad sin confirmar · ver estado" : "Sin eventos en la ventana"}</summary><p>{streamHealth.detail} Última actualización: {timeAgo(lastUpdateAt)}. Una falla de la fuente no representa cero eventos.</p></details> : <EnterpriseOpsState
                   compact
                   variant={requestTransitionPending || streamDataUnconfirmed ? "warning" : "empty"}
-                  title={requestTransitionPending ? "Sincronizando tenant…" : streamDataUnconfirmed ? "Actividad todavía no confirmada" : "Sin eventos en los filtros activos"}
+                  title={requestTransitionPending ? "Sincronizando empresa…" : streamDataUnconfirmed ? "Actividad todavía no confirmada" : "Sin eventos en los filtros activos"}
                   description={requestTransitionPending
                     ? `Consultando ${queryTenantDisplayName} para la ventana y fuente activas. Todavía no se confirma un cero operativo.`
                     : streamDataUnconfirmed
                       ? `${streamHealth.detail} Los indicadores visibles pueden provenir del último snapshot confirmado y no representan un cero operativo.`
-                      : "El stream y la consulta persistida confirmaron que no hay eventos recientes visibles para este tenant y esta ventana temporal."}
+                      : "El canal en vivo y la consulta guardada confirmaron que no hay lecturas recientes para esta empresa en este período."}
                   checklist={requestTransitionPending
                     ? ["Esperar la respuesta del scope seleccionado", "No usar los indicadores hasta completar la sincronización"]
                     : streamDataUnconfirmed
                       ? ["Esperar reconexión o revisar la fuente antes de decidir", `Última actualización: ${timeAgo(lastUpdateAt)}`]
-                      : [widerRangeWithEvents ? `${widerRangeWithEvents.count} ${widerRangeWithEvents.count === 1 ? "lectura" : "lecturas"} en ${widerRangeWithEvents.label.toLowerCase()}` : "Revisar el historial completo de lecturas", "Cambiar tenant o realizar un tap NFC de control"]}
+                      : [widerRangeWithEvents ? `${widerRangeWithEvents.count} ${widerRangeWithEvents.count === 1 ? "lectura" : "lecturas"} en ${widerRangeWithEvents.label.toLowerCase()}` : "Revisar el historial completo de lecturas", "Cambiar de empresa o hacer un TAP NFC de control"]}
                   action={!requestTransitionPending && !streamDataUnconfirmed ? (
                     <button type="button" data-testid="crm-empty-history-action" title={widerRangeWithEvents ? `Ampliar la ventana a ${widerRangeWithEvents.label.toLowerCase()}` : "Abrir el historial completo de eventos de la empresa"} onClick={() => { if (widerRangeWithEvents) { selectTimeRange(widerRangeWithEvents.value); return; } router.push(DASHBOARD_DESTINATIONS.events.href); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-4 text-sm font-bold text-cyan-100 hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                       {widerRangeWithEvents ? `Ver ${widerRangeWithEvents.label.toLowerCase()}` : "Ver historial de lecturas"}

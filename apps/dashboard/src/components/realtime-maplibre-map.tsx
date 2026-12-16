@@ -827,7 +827,7 @@ export function RealtimeMapLibreMap({
         <div data-testid="crm-map-empty-state" className="nexid-map-empty-state pointer-events-none absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-center text-center text-sm text-slate-300">
           <div className="nexid-map-empty-state-card max-w-md rounded-2xl border border-white/12 bg-slate-950/82 px-5 py-4 shadow-2xl backdrop-blur-xl">
             <b className="block text-white">{dataState === "unavailable" ? "Cartografía disponible · eventos sin confirmar" : dataState === "demo" ? "Demo sin ubicaciones utilizables" : "Sin ubicaciones utilizables en esta ventana"}</b>
-            <span className="mt-1 block leading-5">{dataState === "unavailable" ? "Podés explorar la base geográfica; los puntos aparecerán al confirmar tenant, ventana y fuente." : "Revisá fuente y período. Sin permiso de ubicación no hay coordenada del teléfono; las lecturas siguen disponibles en la tabla."}</span>
+            <span className="mt-1 block leading-5">{dataState === "unavailable" ? "Podés explorar la base geográfica; los puntos aparecerán al confirmar empresa, período y fuente." : "Revisá fuente y período. Sin permiso de ubicación no hay coordenada del teléfono; las lecturas siguen disponibles en la tabla."}</span>
           </div>
         </div>
       ) : null}

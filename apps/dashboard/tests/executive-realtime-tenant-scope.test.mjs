@@ -144,7 +144,7 @@ test("a scope transition is explicit before an empty result and capped samples a
     detail: "límite 50",
     limitReached: true,
   });
-  assert.match(crmSource, /title=\{requestTransitionPending \? "Sincronizando tenant…"/);
+  assert.match(crmSource, /title=\{requestTransitionPending \? "Sincronizando empresa…"/);
   assert.match(crmSource, /Todavía no se confirma un cero operativo/);
   assert.match(crmSource, /label="Eventos recientes visibles"/);
   assert.match(crmSource, /Indicadores calculados sobre hasta 50 eventos recientes visibles/);
