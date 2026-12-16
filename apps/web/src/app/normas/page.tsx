@@ -24,19 +24,20 @@ type NormasCopy = {
   boundaryTitle: string;
   boundary: string;
   checked: string;
+  example: string;
   demo: string;
   contact: string;
 };
 
 /** Status and official sources do not depend on language. Sources were checked on 2026-11-28. */
-const STANDARDS: ReadonlyArray<{ key: StandardKey; status: StatusKey; icon: typeof Nfc; source?: string }> = [
+const STANDARDS: ReadonlyArray<{ key: StandardKey; status: StatusKey; icon: typeof Nfc; source?: string; example?: string }> = [
   { key: "nfc", status: "now", icon: Nfc },
   { key: "gs1", status: "now", icon: Globe2, source: "https://gs1.eu/wp-content/uploads/2025/07/Implementation-Considerations-for-Unique-DPP-Product-Identifiers_GS1.pdf" },
   { key: "privacy", status: "design", icon: Lock },
   { key: "espr", status: "ready", icon: FileCheck2, source: "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en" },
   { key: "fmd", status: "complements", icon: Pill, source: "https://www.ema.europa.eu/en/news/new-safety-features-medicines-sold-eu" },
   { key: "anmat", status: "complements", icon: ShieldCheck, source: "https://www.anmat.gob.ar/trazabilidad/recomendaciones.asp" },
-  { key: "wine", status: "project", icon: Wine, source: "https://eur-lex.europa.eu/eli/C/2023/1190/oj" },
+  { key: "wine", status: "now", icon: Wine, source: "https://eur-lex.europa.eu/eli/C/2023/1190/oj", example: "/e/ejemplo" },
   { key: "iso27001", status: "roadmap", icon: ShieldCheck },
 ];
 
@@ -63,13 +64,14 @@ const copyByLocale: Record<Locale, NormasCopy> = {
       espr: { name: "Pasaporte Digital de Producto UE", scope: "ESPR · Reglamento (UE) 2024/1781", body: "El marco ya rige y los requisitos llegan por producto, con al menos 18 meses de transición. nexID ya separa identidad, datos declarados y evidencia para sumar esos campos.", sectors: ["Textiles", "Agro", "Cosmética", "Envases"] },
       fmd: { name: "Medicamentos falsificados UE", scope: "Directiva FMD · UE", body: "Desde 2019 exige identificador único 2D y dispositivo antimanipulación. nexID no reemplaza ese identificador ni el repositorio oficial: suma un precinto NFC y el prospecto vigente.", sectors: ["Farma"] },
       anmat: { name: "Trazabilidad de medicamentos", scope: "ANMAT · Argentina · Disp. 2891/2026", body: "El Sistema Nacional de Trazabilidad y el nuevo código 2D en envases, con estándar GS1. nexID agrega evidencia de apertura y acceso al prospecto desde el producto.", sectors: ["Farma"] },
-      wine: { name: "Etiqueta electrónica de vinos", scope: "Reglamento (UE) 2021/2117", body: "Ingredientes y tabla nutricional pueden ir por QR. Esa vista no puede tener marketing ni rastrear al usuario, así que la publicamos aparte del pasaporte.", sectors: ["Vinos"] },
+      wine: { name: "Etiqueta electrónica de vinos", scope: "Reglamento (UE) 2021/2117", body: "Ingredientes y tabla nutricional pueden ir por QR. Esa vista no puede tener marketing ni rastrear al usuario, así que la publicamos aparte del pasaporte. La bodega la carga por lote en el panel y se lee en 6 idiomas.", sectors: ["Vinos"] },
       iso27001: { name: "Seguridad de la información", scope: "ISO/IEC 27001", body: "Registros de auditoría, roles, cifrado y control de accesos siguiendo sus controles. Todavía no contamos con la certificación emitida.", sectors: ["Plataforma"] },
     },
     source: "Fuente oficial",
     boundaryTitle: "Lo que una plataforma puede y no puede certificar",
     boundary: "La certificación de un producto o de una empresa la otorga el organismo o auditor que corresponde. nexID te da la identidad, la evidencia y la estructura de datos para llegar preparado; no reemplaza ese proceso.",
     checked: "Normas revisadas el 28 de noviembre de 2026. Los plazos de la UE pueden cambiar con cada publicación oficial.",
+    example: "Ver etiqueta de ejemplo",
     demo: "Probar demo",
     contact: "Hablar de mi rubro",
   },
@@ -95,13 +97,14 @@ const copyByLocale: Record<Locale, NormasCopy> = {
       espr: { name: "Passaporte Digital de Produto UE", scope: "ESPR · Regulamento (UE) 2024/1781", body: "O marco já vigora e os requisitos chegam por produto, com pelo menos 18 meses de transição. A nexID já separa identidade, dados declarados e evidência para somar esses campos.", sectors: ["Têxteis", "Agro", "Cosméticos", "Embalagens"] },
       fmd: { name: "Medicamentos falsificados UE", scope: "Diretiva FMD · UE", body: "Desde 2019 exige identificador único 2D e dispositivo antiviolação. A nexID não substitui esse identificador nem o repositório oficial: soma um lacre NFC e a bula vigente.", sectors: ["Farma"] },
       anmat: { name: "Rastreabilidade de medicamentos", scope: "ANMAT · Argentina · Disp. 2891/2026", body: "O Sistema Nacional de Rastreabilidade e o novo código 2D nas embalagens, com padrão GS1. A nexID agrega evidência de abertura e acesso à bula a partir do produto.", sectors: ["Farma"] },
-      wine: { name: "Rótulo eletrônico de vinhos", scope: "Regulamento (UE) 2021/2117", body: "Ingredientes e tabela nutricional podem ir por QR. Essa visão não pode ter marketing nem rastrear o usuário, por isso a publicamos separada do passaporte.", sectors: ["Vinhos"] },
+      wine: { name: "Rótulo eletrônico de vinhos", scope: "Regulamento (UE) 2021/2117", body: "Ingredientes e tabela nutricional podem ir por QR. Essa visão não pode ter marketing nem rastrear o usuário, por isso a publicamos separada do passaporte. A vinícola a preenche por lote no painel, em 6 idiomas.", sectors: ["Vinhos"] },
       iso27001: { name: "Segurança da informação", scope: "ISO/IEC 27001", body: "Registros de auditoria, papéis, criptografia e controle de acesso seguindo seus controles. Ainda não temos a certificação emitida.", sectors: ["Plataforma"] },
     },
     source: "Fonte oficial",
     boundaryTitle: "O que uma plataforma pode e não pode certificar",
     boundary: "A certificação de um produto ou de uma empresa é concedida pelo órgão ou auditor correspondente. A nexID entrega a identidade, a evidência e a estrutura de dados para chegar preparado; não substitui esse processo.",
     checked: "Normas revisadas em 28 de novembro de 2026. Os prazos da UE podem mudar a cada publicação oficial.",
+    example: "Ver rótulo de exemplo",
     demo: "Testar a demo",
     contact: "Falar do meu setor",
   },
@@ -127,13 +130,14 @@ const copyByLocale: Record<Locale, NormasCopy> = {
       espr: { name: "EU Digital Product Passport", scope: "ESPR · Regulation (EU) 2024/1781", body: "The framework applies and requirements arrive per product, with at least 18 months of transition. nexID already separates identity, declared data and evidence to add those fields.", sectors: ["Textiles", "Agri", "Cosmetics", "Packaging"] },
       fmd: { name: "EU Falsified Medicines", scope: "FMD · EU", body: "Since 2019 it requires a 2D unique identifier and an anti-tampering device. nexID does not replace that identifier or the official repository: it adds an NFC seal and the current leaflet.", sectors: ["Pharma"] },
       anmat: { name: "Medicine traceability", scope: "ANMAT · Argentina · Disp. 2891/2026", body: "The National Traceability System and the new 2D code on packs, using GS1. nexID adds opening evidence and leaflet access from the product.", sectors: ["Pharma"] },
-      wine: { name: "Wine e-label", scope: "Regulation (EU) 2021/2117", body: "Ingredients and nutrition can be provided by QR. That view may not contain marketing or track the user, so we publish it separately from the passport.", sectors: ["Wine"] },
+      wine: { name: "Wine e-label", scope: "Regulation (EU) 2021/2117", body: "Ingredients and nutrition can be provided by QR. That view may not contain marketing or track the user, so we publish it separately from the passport. Wineries fill it in per batch in the dashboard, in 6 languages.", sectors: ["Wine"] },
       iso27001: { name: "Information security", scope: "ISO/IEC 27001", body: "Audit logs, roles, encryption and access control following its controls. We do not hold the certification yet.", sectors: ["Platform"] },
     },
     source: "Official source",
     boundaryTitle: "What a platform can and cannot certify",
     boundary: "Certification of a product or a company is granted by the relevant authority or auditor. nexID gives you the identity, evidence and data structure to arrive prepared; it does not replace that process.",
     checked: "Rules reviewed on 28 November 2026. EU timelines can change with each official publication.",
+    example: "See a sample label",
     demo: "Try the demo",
     contact: "Talk about my sector",
   },
@@ -174,7 +178,7 @@ export default async function NormasPage() {
         </section>
 
         <section className={`container-shell ${styles.grid}`} aria-label={copy.eyebrow}>
-          {STANDARDS.map(({ key, status, icon: Icon, source }, index) => {
+          {STANDARDS.map(({ key, status, icon: Icon, source, example }, index) => {
             const item = copy.standards[key];
             return (
               <article key={key} className={styles.card} data-status={status} data-scroll-rise style={{ "--card-i": index } as CSSProperties}>
@@ -189,6 +193,11 @@ export default async function NormasPage() {
                 {source ? (
                   <a className={styles.source} href={source} target="_blank" rel="noreferrer noopener">
                     {copy.source}<ExternalLink size={13} aria-hidden="true" />
+                  </a>
+                ) : null}
+                {example ? (
+                  <a className={styles.source} href={example}>
+                    {copy.example}<ExternalLink size={13} aria-hidden="true" />
                   </a>
                 ) : null}
               </article>
