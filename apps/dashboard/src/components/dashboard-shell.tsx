@@ -292,7 +292,7 @@ export function DashboardShellInner({
   const mobileQuickLinks = [
     { destination: "overview" as const, href: DASHBOARD_DESTINATIONS.overview.href, label: "Control", icon: LayoutDashboard },
     { destination: "events" as const, href: DASHBOARD_DESTINATIONS.events.href, label: nav.events, icon: Activity },
-    { destination: "loyaltyOverview" as const, href: DASHBOARD_DESTINATIONS.loyaltyOverview.href, label: "Actividad post-tap", icon: Award },
+    { destination: "loyaltyOverview" as const, href: DASHBOARD_DESTINATIONS.loyaltyOverview.href, label: "Clientes", icon: Award },
     { destination: "analytics" as const, href: DASHBOARD_DESTINATIONS.analytics.href, label: nav.analytics, icon: BarChart3 },
     { destination: "demoLab" as const, href: DASHBOARD_DESTINATIONS.demoLab.href, label: "Demo", icon: FlaskConical },
     { destination: "batches" as const, href: DASHBOARD_DESTINATIONS.batches.href, label: nav.batches, icon: Layers },
