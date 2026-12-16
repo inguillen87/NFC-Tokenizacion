@@ -53,10 +53,33 @@ test("firma un JWT savetowallet RS256 verificable y de largo razonable", () => {
 
 test("la ruta exige tap fresco, valida empresa y lote y no emite sin configuración", () => {
   const src = readFileSync(new URL("../src/app/mobile/passport/[eventId]/wallet/google/route.ts", import.meta.url), "utf8");
-  assert.ok(src.indexOf("wallet_not_configured") < src.indexOf("consumeSunFreshHandoff("));
+  assert.ok(src.indexOf("wallet_not_configured") < src.indexOf("consumeSunFreshHandoff(req"));
   assert.match(src, /consumeSunFreshHandoff\(req, body, \{/);
   assert.match(src, /"wallet_google_pass"/);
   assert.match(src, /matchesOwnershipTenant/);
   assert.match(src, /matchesOwnershipBatch/);
   assert.match(src, /readCurrentTapCommercialRights/);
+});
+
+test("firma sin claves: canjea el token OIDC de Vercel y pide signJwt para la cuenta de servicio", async () => {
+  const { readGoogleWalletFederationConfig, signJwtWithFederatedServiceAccount, vercelOidcToken } = await import("../src/lib/google-wallet-signer.ts");
+  const env = { GOOGLE_WALLET_ISSUER_ID: "3388000000023269652", GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: "nexid-wallet-signer@nexid-wallet-517911.iam.gserviceaccount.com", GCP_PROJECT_NUMBER: "123456789012" };
+  const config = readGoogleWalletFederationConfig(env);
+  assert.equal(config.poolId, "vercel");
+  assert.equal(readGoogleWalletFederationConfig({ ...env, GCP_PROJECT_NUMBER: "x" }), null);
+  assert.equal(vercelOidcToken(new Request("https://x", { headers: { "x-vercel-oidc-token": "a.b.c" } }), {}), "a.b.c");
+  assert.equal(vercelOidcToken(new Request("https://x"), {}), null);
+  const calls = [];
+  const fake = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body), auth: init.headers.authorization });
+    if (url.includes("sts.googleapis.com")) return new Response(JSON.stringify({ access_token: "fed-token" }), { status: 200 });
+    return new Response(JSON.stringify({ signedJwt: "h.p.s" }), { status: 200 });
+  };
+  const jwt = await signJwtWithFederatedServiceAccount(config, "a.b.c", { typ: "savetowallet" }, fake);
+  assert.equal(jwt, "h.p.s");
+  assert.equal(calls[0].body.audience, "//iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/vercel/providers/vercel");
+  assert.match(calls[1].url, /nexid-wallet-signer%40nexid-wallet-517911\.iam\.gserviceaccount\.com:signJwt$/);
+  assert.equal(calls[1].auth, "Bearer fed-token");
+  assert.equal(JSON.parse(calls[1].body.payload).typ, "savetowallet");
+  await assert.rejects(() => signJwtWithFederatedServiceAccount(config, "a.b.c", {}, async () => new Response("{}", { status: 403 })), /wallet_federation_exchange_failed/);
 });

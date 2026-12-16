@@ -108,16 +108,24 @@ function base64url(input: Buffer | string) {
 }
 
 /** Firma el JWT "savetowallet" (RS256) y devuelve el enlace para guardar el pase. */
-export function signGoogleWalletSaveUrl(config: GoogleWalletConfig, pass: ReturnType<typeof buildGoogleWalletPass>, now = Math.floor(Date.now() / 1000)) {
-  const header = { alg: "RS256", typ: "JWT" };
-  const claims = {
-    iss: config.serviceAccount.client_email,
+export function googleWalletSaveClaims(serviceAccountEmail: string, pass: ReturnType<typeof buildGoogleWalletPass>, now = Math.floor(Date.now() / 1000)) {
+  return {
+    iss: serviceAccountEmail,
     aud: "google",
     typ: "savetowallet",
     iat: now,
     origins: GOOGLE_WALLET_ORIGINS,
     payload: { genericClasses: [pass.genericClass], genericObjects: [pass.genericObject] },
   };
+}
+
+export function googleWalletSaveUrlFromJwt(jwt: string) {
+  return `${GOOGLE_WALLET_SAVE_URL}${jwt}`;
+}
+
+export function signGoogleWalletSaveUrl(config: GoogleWalletConfig, pass: ReturnType<typeof buildGoogleWalletPass>, now = Math.floor(Date.now() / 1000)) {
+  const header = { alg: "RS256", typ: "JWT" };
+  const claims = googleWalletSaveClaims(config.serviceAccount.client_email, pass, now);
   const unsigned = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(claims))}`;
   const signature = createSign("RSA-SHA256").update(unsigned).sign(config.serviceAccount.private_key);
   return `${GOOGLE_WALLET_SAVE_URL}${unsigned}.${base64url(signature)}`;
