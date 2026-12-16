@@ -1838,6 +1838,18 @@ html.theme-light .admin-notification-bell__badge {
     display: none;
   }
 
+  /* Avatar-only account trigger on phones so source, theme and account fit one row;
+     the button keeps its accessible name and the menu shows the full identity. */
+  .nexid-crm-shell [data-account-menu-trigger-surface="crm"] {
+    min-height: 2.75rem;
+    padding: 0.25rem;
+    gap: 0.25rem;
+  }
+
+  .nexid-crm-shell [data-account-menu-trigger-surface="crm"] > span:not(:first-child) {
+    display: none;
+  }
+
   /* The tab strip scrolls sideways without the browser scrollbar; a fade hints at more tabs. */
   .nexid-crm-shell .nexid-crm-nav {
     scrollbar-width: none;

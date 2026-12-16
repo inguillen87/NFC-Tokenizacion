@@ -1214,6 +1214,8 @@ export function TenantAccountMenu({
         aria-expanded={open}
         aria-controls="tenant-account-menu-panel"
         data-testid="tenant-account-menu-trigger"
+        // Named explicitly: on phones the CRM trigger shows only the avatar initials.
+        aria-label={`Cuenta${label ? ` de ${label}` : ""}: abrir configuración y salida`}
         data-account-menu-compact="true"
         data-account-menu-trigger-surface={surface}
         data-account-menu-open={open ? "true" : "false"}
