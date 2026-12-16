@@ -32,9 +32,10 @@ async function elabelPublished(tenant: string, bid: string) {
 export default async function ProductJourneyPage({ params, searchParams }: { params: Promise<{ tenant: string; bid: string }>; searchParams: Promise<{ lang?: string }> }) {
   const [{ tenant: rawTenant, bid: rawBid }, { lang }] = await Promise.all([params, searchParams]);
   const tenant = decodeURIComponent(rawTenant), bid = decodeURIComponent(rawBid);
-  const locale = chooseJourneyLocale(lang, (await headers()).get("accept-language"));
+  const acceptLanguage = (await headers()).get("accept-language");
   const [data, hasElabel] = await Promise.all([load(tenant, bid), elabelPublished(tenant, bid)]);
-  if (!data) return <ProductJourneyUnavailable locale={locale} />;
+  if (!data) return <ProductJourneyUnavailable locale={chooseJourneyLocale(lang, acceptLanguage)} />;
+  const locale = chooseJourneyLocale(lang, acceptLanguage, data.journey.lang);
   const base = `/historia/${encodeURIComponent(tenant)}/${encodeURIComponent(bid)}`;
   return <ProductJourneyView data={data} locale={locale} basePath={base} elabelPath={hasElabel ? `/e/${encodeURIComponent(tenant)}/${encodeURIComponent(bid)}` : null} />;
 }

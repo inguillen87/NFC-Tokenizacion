@@ -42,3 +42,10 @@ test("rutas: la pública no registra visitas; la de carga exige permiso y audita
   assert.match(admin, /forcedTenantSlug/);
   assert.match(admin, /logAuditEvent/);
 });
+
+test("idioma del contenido y métricas de objetivo se normalizan", () => {
+  const j = normalizeJourney({ published: true, lang: "pt", stages: [{ title: "Colheita", metrics: [{ label: "Brix", targetKind: "goal", target: { min: 24, max: 26 }, series: [{ t: "2022-03-01", v: 20 }, { t: "2022-03-02", v: 25 }] }] }] });
+  assert.equal(j.lang, "pt");
+  assert.equal(j.stages[0].metrics[0].targetKind, "goal");
+  assert.equal(normalizeJourney({ lang: "xx", stages: [{ title: "A" }] }).lang, "es");
+});

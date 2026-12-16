@@ -12,13 +12,14 @@ export const JOURNEY_ICONS = ["vineyard", "harvest", "fermentation", "barrel", "
 export type JourneyIcon = (typeof JOURNEY_ICONS)[number];
 
 export type JourneyPoint = { t: string; v: number };
-export type JourneyMetric = { key: string; label: string; unit: string; target: { min: number; max: number } | null; series: JourneyPoint[] };
+export type JourneyMetric = { key: string; label: string; unit: string; target: { min: number; max: number } | null; targetKind: "band" | "goal"; series: JourneyPoint[] };
 export type JourneyStage = {
   key: string; icon: JourneyIcon; title: string; place: string | null; lat: number | null; lng: number | null;
   startedAt: string | null; endedAt: string | null; summary: string | null; source: JourneySource; device: string | null;
   facts: Array<{ label: string; value: string }>; metrics: JourneyMetric[];
 };
-export type ProductJourney = { published: boolean; title: string | null; stages: JourneyStage[]; updatedAt: string | null };
+export type JourneyLanguage = "es" | "en" | "pt";
+export type ProductJourney = { published: boolean; title: string | null; lang: JourneyLanguage; stages: JourneyStage[]; updatedAt: string | null };
 
 export class JourneyError extends Error {
   constructor(public reason: string, public status = 400) { super(reason); }
@@ -69,7 +70,7 @@ function normalizeMetric(raw: unknown, index: number): JourneyMetric | null {
   if (series.length < 2) return null;
   const tMin = num((m.target as Record<string, unknown> | undefined)?.min, -1e6, 1e6);
   const tMax = num((m.target as Record<string, unknown> | undefined)?.max, -1e6, 1e6);
-  return { key: slug(m.key, `m${index}`), label, unit, target: tMin !== null && tMax !== null && tMin < tMax ? { min: tMin, max: tMax } : null, series: downsample(series) };
+  return { key: slug(m.key, `m${index}`), label, unit, target: tMin !== null && tMax !== null && tMin < tMax ? { min: tMin, max: tMax } : null, targetKind: m.targetKind === "goal" ? "goal" : "band", series: downsample(series) };
 }
 
 export function normalizeJourney(raw: unknown): ProductJourney {
@@ -95,7 +96,8 @@ export function normalizeJourney(raw: unknown): ProductJourney {
     });
   });
   if (body.published === true && stages.length === 0) throw new JourneyError("journey_requires_stages");
-  return { published: body.published === true, title: text(body.title, 80), stages, updatedAt: new Date().toISOString() };
+  const lang: JourneyLanguage = body.lang === "en" || body.lang === "pt" ? body.lang : "es";
+  return { published: body.published === true, title: text(body.title, 80), lang, stages, updatedAt: new Date().toISOString() };
 }
 
 /** Lo que se publica: solo si la empresa lo marcó publicado. */

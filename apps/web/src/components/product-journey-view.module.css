@@ -29,6 +29,7 @@
 .metricHead{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem}
 .metricLabel{font-weight:800;color:#f7efe8}
 .inRange{color:#a7f3d0;font-weight:800}
+.inRange[data-miss]{color:#fcd34d}
 .chart{display:block;width:100%;height:6rem;margin-top:.35rem}
 .line{fill:none;stroke:#fbbf24;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s ease-out .2s forwards}
 .area{fill:url(#journeyFill);opacity:.9}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chartGeometry, metricStats, parseJourneyResponse, chooseJourneyLocale } from "../src/lib/product-journey.ts";
+import { chartGeometry, metricStats, parseJourneyResponse, chooseJourneyLocale, formatRange } from "../src/lib/product-journey.ts";
 
 const metric = { key: "t", label: "Temperatura", unit: "°C", target: { min: 12, max: 16 }, series: [10, 14, 15, 18].map((v, i) => ({ t: new Date(Date.UTC(2023, 0, 1 + i)).toISOString(), v })) };
 
@@ -30,4 +30,15 @@ test("la página de historia no carga asistente ni aviso de instalación y el pa
   assert.match(bot, /startsWith\("\/historia\/"\)/);
   const link = await readFile(new URL("../src/app/sun/journey-link.tsx", import.meta.url), "utf8");
   assert.match(link, /b\.path\.startsWith\("\/historia\/"\)/);
+});
+
+test("métrica objetivo: importa el valor final; idioma sigue al contenido; fechas sin corrimiento", () => {
+  const brix = { key: "b", label: "Brix", unit: "°Bx", target: { min: 24, max: 26 }, targetKind: "goal", series: [19, 22, 24.9].map((v, i) => ({ t: `2022-03-0${i + 1}`, v })) };
+  const s = metricStats(brix);
+  assert.equal(s.inRange, null);
+  assert.equal(s.goalReached, true);
+  assert.equal(s.last, 24.9);
+  assert.equal(chooseJourneyLocale(null, "en-US,en;q=0.9", "es"), "es");
+  assert.equal(chooseJourneyLocale("en", "es-AR", "es"), "en");
+  assert.match(formatRange("2021-10-01", "2022-03-27", "es"), /^1 .*oct.*2021 – 27 .*mar.*2022$/);
 });

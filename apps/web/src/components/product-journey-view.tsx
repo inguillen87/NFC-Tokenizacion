@@ -10,7 +10,9 @@ function MetricChart({ metric, locale, id }: { metric: JourneyMetric; locale: Jo
     <div className={styles.metric}>
       <div className={styles.metricHead}>
         <span className={styles.metricLabel}>{metric.label}</span>
-        {s.inRange !== null ? <span className={styles.inRange}>{s.inRange}% {c.inRange}</span> : <span>{s.count} {c.readings}</span>}
+        {s.goalReached !== null
+          ? <span className={styles.inRange} data-miss={s.goalReached ? undefined : "true"}>{s.goalReached ? "✓ " + c.goalReached : c.goalMissed} · {c.final} {formatNumber(s.last, locale)}{metric.unit}</span>
+          : s.inRange !== null ? <span className={styles.inRange}>{s.inRange}% {c.inRange}</span> : <span>{s.count} {c.readings}</span>}
       </div>
       <svg className={styles.chart} viewBox={`0 0 ${g.width} ${g.height}`} preserveAspectRatio="none" role="img" aria-label={label}>
         <defs>
