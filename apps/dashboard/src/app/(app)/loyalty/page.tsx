@@ -119,7 +119,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams?: Pro
         <p className="text-xs uppercase tracking-[0.16em] text-emerald-200">
           {metricsAvailable && rewardsAvailable ? "Programa activo y confirmado" : "Estado del programa sin confirmar"}{tenantScope ? "" : " · todas las empresas"}
         </p>
-        <p className="mt-2 text-sm text-slate-100">Configurá recompensas, puntos y niveles VIP vinculados a escaneos válidos.</p>
+        <p className="mt-2 text-sm text-slate-100">Configurá recompensas, puntos y niveles VIP vinculados a lecturas válidas.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 transition-colors duration-300 hover:border-emerald-300/30">
             <p className="text-2xl font-semibold text-white">{metricsAvailable ? String(overview.points_issued ?? 0) : "—"}</p>
@@ -131,7 +131,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams?: Pro
           </div>
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 transition-colors duration-300 hover:border-emerald-300/30">
             <p className="text-2xl font-semibold text-white">{metricsAvailable ? String(overview.total_members ?? 0) : "—"}</p>
-            <p className="mt-1 text-xs text-slate-400">Miembros enrolados</p>
+            <p className="mt-1 text-xs text-slate-400">Miembros inscriptos</p>
           </div>
         </div>
       </section>
