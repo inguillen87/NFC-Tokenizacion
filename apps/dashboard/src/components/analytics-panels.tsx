@@ -917,7 +917,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Radar de riesgo" subtitle="Semáforo rápido por dimensión crítica.">
+        <OpsPanel title="Semáforo de riesgo" subtitle="Cada dimensión sobre su base. Tocá una para filtrar el feed.">
           <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
           <p className="mt-2 text-xs text-cyan-200">Filtro de riesgo: {riskCategoryFilter === "ALL" ? "todas las dimensiones" : riskCategoryFilter}</p>
         </OpsPanel>
