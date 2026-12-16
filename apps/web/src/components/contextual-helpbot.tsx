@@ -23,7 +23,8 @@ export function ContextualHelpBot({ locale }: { locale: AppLocale }) {
     pathname === "/privacy" ||
     pathname === "/data-deletion" ||
     pathname.startsWith("/r") ||
-    pathname.startsWith("/e/")
+    pathname.startsWith("/e/") ||
+    pathname.startsWith("/historia/")
   ) {
     return null;
   }
