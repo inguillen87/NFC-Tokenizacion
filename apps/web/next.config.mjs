@@ -14,6 +14,13 @@ const nextConfig = {
         {key:"X-Content-Type-Options",value:"nosniff"},
       ]},
       {
+        source: "/e/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+      {
         source: "/sun",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },

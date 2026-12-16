@@ -72,6 +72,7 @@ export function PwaInstallPrompt({ locale = "es-AR" }: { locale?: string }) {
     || pathname === "/sun"
     || pathname.startsWith("/s/")
     || pathname.startsWith("/r/")
+    || pathname.startsWith("/e/")
     || pathname.startsWith("/offline")
     || pathname.startsWith("/me")
     || pathname.startsWith("/login")

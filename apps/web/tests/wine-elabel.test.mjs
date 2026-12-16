@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chooseElabelLocale, highlightAllergens, parseElabelResponse, textsFor, SAMPLE_ELABEL, ELABEL_COPY, ELABEL_LOCALES, NUTRIENTS } from "../src/lib/wine-elabel.ts";
+
+test("elige idioma: ?lang, después el navegador, después el de la bodega", () => {
+  assert.equal(chooseElabelLocale("de", "es-AR,es;q=0.9"), "de");
+  assert.equal(chooseElabelLocale("xx", "it-IT,it;q=0.9,en;q=0.8"), "it");
+  assert.equal(chooseElabelLocale(null, "ja-JP", "fr"), "fr");
+});
+
+test("todos los idiomas tienen todas las filas nutricionales", () => {
+  for (const code of ELABEL_LOCALES) for (const key of NUTRIENTS) assert.ok(ELABEL_COPY[code].rows[key], `${code}.${key}`);
+});
+
+test("resalta alérgenos dentro del ingrediente sin perder texto", () => {
+  const parts = highlightAllergens("conservante: Sulfitos", ["sulfitos"]);
+  assert.equal(parts.map((p) => p.text).join(""), "conservante: Sulfitos");
+  assert.deepEqual(parts.filter((p) => p.allergen).map((p) => p.text), ["Sulfitos"]);
+});
+
+test("si falta la traducción usa el idioma de la bodega y lo avisa", () => {
+  const label = { ...SAMPLE_ELABEL, texts: { es: SAMPLE_ELABEL.texts.es } };
+  const r = textsFor(label, "de");
+  assert.equal(r.translated, false);
+  assert.equal(r.texts.ingredients[0], "Uvas");
+});
+
+test("solo acepta respuestas de la API del mismo lote que no registran visitas", () => {
+  const ok = { ok: true, protocol: "nexid.wine-elabel.v1", scope: { tenant: "t", bid: "B1" }, recordsVisits: false, label: SAMPLE_ELABEL };
+  assert.ok(parseElabelResponse(ok, "t", "B1"));
+  assert.equal(parseElabelResponse({ ...ok, scope: { tenant: "otro", bid: "B1" } }, "t", "B1"), null);
+  assert.equal(parseElabelResponse({ ...ok, recordsVisits: true }, "t", "B1"), null);
+});
+
+test("la página de etiqueta no carga asistente ni aviso de instalación", async () => {
+  const bot = await readFile(new URL("../src/components/contextual-helpbot.tsx", import.meta.url), "utf8");
+  const pwa = await readFile(new URL("../src/components/pwa-install-prompt.tsx", import.meta.url), "utf8");
+  assert.match(bot, /startsWith\("\/e\/"\)/);
+  assert.match(pwa, /startsWith\("\/e\/"\)/);
+  const view = await readFile(new URL("../src/components/wine-elabel-view.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(view, /"use client"|fetch\(|cookie/i);
+});
