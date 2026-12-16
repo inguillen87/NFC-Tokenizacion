@@ -117,7 +117,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams?: Pro
 
       <section className="rounded-2xl border border-emerald-300/20 bg-[radial-gradient(circle_at_top,rgba(16,185,129,.15),transparent_40%),#020617] p-5 shadow-[0_24px_70px_rgba(2,6,23,.7)] md:p-6">
         <p className="text-xs uppercase tracking-[0.16em] text-emerald-200">
-          {metricsAvailable && rewardsAvailable ? "Loyalty confirmado" : "Estado de loyalty no confirmado"} {tenantScope ? `(${tenantScope})` : "(Global)"}
+          {metricsAvailable && rewardsAvailable ? "Programa activo y confirmado" : "Estado del programa sin confirmar"}{tenantScope ? "" : " · todas las empresas"}
         </p>
         <p className="mt-2 text-sm text-slate-100">Configurá recompensas, puntos y niveles VIP vinculados a escaneos válidos.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
