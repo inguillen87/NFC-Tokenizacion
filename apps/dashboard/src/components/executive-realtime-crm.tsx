@@ -1205,7 +1205,7 @@ export function ExecutiveRealtimeCrm({
             nex<span className="text-cyan-300">ID</span>
           </div>
           <div className="min-w-0 border-l border-white/10 pl-4 lg:pl-5">
-            <p className="text-xs text-slate-400">Admin enterprise</p>
+            <p className="text-xs text-slate-400">Panel de empresa</p>
             <h1 className="text-[1.4rem] font-black leading-tight tracking-[-0.035em] text-white lg:text-[1.65rem]">{controlRoom.enabled ? "Centro en Vivo" : "CRM y trazabilidad"}</h1>
           </div>
         </div>
@@ -1463,7 +1463,7 @@ export function ExecutiveRealtimeCrm({
                       </button>
                     ))}
                   </div>
-                  <button type="button" title={valuesUnavailable ? "Esperando la confirmación de la empresa y la ventana seleccionados." : streetViewTarget ? "Abrir Google Maps Street View en una coordenada reportada de la ventana actual" : streetViewDisabledReason} onClick={openStreetView} disabled={valuesUnavailable || !streetViewTarget} className="nexid-crm-map-street hidden h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/72 px-3 text-sm font-bold text-slate-300 transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:border-white/5 disabled:text-slate-600 2xl:flex"><Globe className="h-4 w-4" /> {valuesUnavailable ? "Sin confirmar" : streetViewTarget ? "Street" : "Sin GPS"}</button>
+                  <button type="button" title={valuesUnavailable ? "Esperando la confirmación de la empresa y la ventana seleccionados." : streetViewTarget ? "Abrir Google Maps Street View en una coordenada reportada de la ventana actual" : streetViewDisabledReason} onClick={openStreetView} disabled={valuesUnavailable || !streetViewTarget} className="nexid-crm-map-street hidden h-11 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/72 px-3 text-sm font-bold text-slate-300 transition hover:border-cyan-300/50 hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:border-white/5 disabled:text-slate-600 2xl:flex"><Globe className="h-4 w-4" /> {valuesUnavailable ? "Sin confirmar" : streetViewTarget ? "Vista de calle" : "Sin GPS"}</button>
                 </div>
               </div>
 
