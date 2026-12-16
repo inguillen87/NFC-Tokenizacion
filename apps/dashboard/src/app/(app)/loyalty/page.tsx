@@ -138,9 +138,10 @@ export default async function LoyaltyPage({ searchParams }: { searchParams?: Pro
 
       {rewardsAvailable ? <DataTable {...copy.tableFeedback}
         title="Catálogo de recompensas"
-        columns={[{ key: "code", label: "Código" }, { key: "title", label: "Título" }, { key: "points", label: "Costo (Pts)" }, { key: "status", label: "Estado" }]}
+        columns={[{ key: "code", label: "Código" }, { key: "title", label: "Título" }, { key: "points", label: "Costo en puntos" }, { key: "status", label: "Estado" }]}
         rows={rewardsResponse.map((r: any) => ({ code: r.code, title: r.title, points: String(r.points), status: r.status }))}
         filterKey="status"
+        statusMap={{ active: "Activa", inactive: "Inactiva", paused: "Pausada", draft: "Borrador", archived: "Archivada" }}
         loadingLabel={copy.shell.loading}
         emptyLabel="No hay recompensas configuradas todavía."
         searchPlaceholder={copy.shell.search}

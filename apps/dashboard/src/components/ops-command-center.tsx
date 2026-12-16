@@ -219,7 +219,7 @@ export function OpsCommandCenter({
             <caption>Conteos y estados reportados. El riesgo se muestra sólo cuando hay lecturas y un valor informado.</caption>
             <thead>
               <tr>
-                <th scope="col">Empresa</th><th scope="col">Lecturas</th><th scope="col">Lotes</th><th scope="col">Tags</th>
+                <th scope="col">Empresa</th><th scope="col">Lecturas</th><th scope="col">Lotes</th><th scope="col">Etiquetas</th>
                 <th scope="col">Riesgo informado</th><th scope="col">Estado reportado</th><th scope="col">Acciones</th>
               </tr>
             </thead>
