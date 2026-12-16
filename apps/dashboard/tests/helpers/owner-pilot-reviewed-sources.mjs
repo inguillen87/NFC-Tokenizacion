@@ -117,7 +117,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
- "apps/dashboard/src/components/account-setup-checklist.tsx":'0996eb8b9470e16a2b66e90ed730db85647eced400e7cc5982774b43e2c51775',
+ "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
  "apps/dashboard/src/components/crm-charts.tsx":'b46c0e15058455db87416c4b7a6cf2a4c14d72d74c74ddedf9d5484e5216436e',
  "apps/dashboard/src/components/experience-moderation-actions.tsx":'d3d46c2ba729bef2b716b756bb181801e00013224b7f4d54236c1ab73703a721',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
