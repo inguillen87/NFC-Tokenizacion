@@ -117,6 +117,8 @@ const TIME_RANGE_OPTIONS: Array<{ value: TimeRange; label: string; ms: number }>
   { value: "30d", label: "Últimos 30 días", ms: 30 * 24 * 60 * 60_000 },
 ];
 
+const MAP_SOURCE_FILTER_LABEL: Record<MapSourceFilter, string> = { all: "Todas", phone: "Teléfono", network: "Red/IP", other: "Otra fuente" };
+
 const BASEMAP_OPTIONS: Array<{ value: BaseMapLayer; label: string; title: string }> = [
   { value: "light", label: "Calles", title: "Capa de calles para ubicar comercios y barrios" },
   { value: "dark", label: "Control", title: "Capa base oscura para sala de control" },
@@ -944,6 +946,7 @@ export function ExecutiveRealtimeCrm({
   // First visit only: if the default 24 h is empty but the stream has reads in a wider
   // window, open there instead of an all-zero CRM. A user's own choice is never overridden.
   const rangeChosenRef = useRef(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   useEffect(() => {
     if (!valuesUnavailable && visibleEvents.length) rangeChosenRef.current = true;
     if (rangeChosenRef.current || !widerRangeWithEvents || timeRange !== "24h") return;
@@ -1414,7 +1417,21 @@ export function ExecutiveRealtimeCrm({
               </div>
             ) : null}
 
-            <MapSourceControls value={locationFilter} onChange={setLocationFilter} counts={mapLocationCounts} />
+            {/* Phones: location-source filters fold behind one button so the map shows sooner. */}
+            <button
+              type="button"
+              data-testid="crm-mobile-filters-toggle"
+              aria-expanded={mobileFiltersOpen}
+              aria-controls="crm-map-source-filters"
+              onClick={() => setMobileFiltersOpen((open) => !open)}
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/55 px-3 text-sm font-bold text-slate-200 sm:hidden"
+            >
+              <span>Fuente de ubicación · <span className="text-cyan-200">{MAP_SOURCE_FILTER_LABEL[locationFilter]}</span></span>
+              <span aria-hidden="true" className={`text-slate-400 transition-transform ${mobileFiltersOpen ? "rotate-180" : ""}`}>▾</span>
+            </button>
+            <div id="crm-map-source-filters" className={mobileFiltersOpen ? "" : "max-sm:hidden"}>
+              <MapSourceControls value={locationFilter} onChange={setLocationFilter} counts={mapLocationCounts} />
+            </div>
             <div id="live-tap-map" ref={mapPanelRef} data-map-fullscreen={isMapFullscreen ? "true" : "false"} data-map-evidence-state={mapEvidence.state} className={`nexid-crm-map-panel relative flex shrink-0 flex-col overflow-hidden border border-cyan-100/10 bg-[#061426] shadow-[inset_0_1px_0_rgba(255,255,255,.05)] ${isMapFullscreen ? "fixed inset-0 z-[260] h-screen min-h-screen rounded-none border-cyan-300/25 bg-[#020713] p-2" : "rounded-2xl"}`}>
               <div className="nexid-crm-map-control-deck relative z-30 grid shrink-0 gap-3 border-b border-white/8 bg-slate-950/72 p-3 backdrop-blur-xl lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
                 <div role="group" aria-label="Acciones del mapa" className="nexid-crm-map-actions flex min-w-0 items-center gap-2 overflow-x-auto">

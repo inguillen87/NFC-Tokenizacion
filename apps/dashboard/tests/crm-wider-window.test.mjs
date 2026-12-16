@@ -53,3 +53,8 @@ test("the live CRM shows the same permission-filtered quick dock as the other sc
   assert.match(crm, /\.filter\(\(item\) => item\.destination === "overview" \|\| dashboardCanOpenDestination\(item\.destination, account\)\)/);
   assert.match(crm, /nexid-crm-footer fixed bottom-0 left-0 right-0 z-20 hidden h-9 items-center lg:flex/);
 });
+
+test("on phones the map's location-source filters fold behind one labelled toggle", () => {
+  assert.match(crm, /data-testid="crm-mobile-filters-toggle"\n\s*aria-expanded=\{mobileFiltersOpen\}\n\s*aria-controls="crm-map-source-filters"/);
+  assert.match(crm, /<div id="crm-map-source-filters" className=\{mobileFiltersOpen \? "" : "max-sm:hidden"\}>/);
+});
