@@ -2580,7 +2580,7 @@ body.nexid-crm-overlay-active {
 
 body.nexid-crm-overlay-active .dashboard-sidebar,
 body.nexid-crm-overlay-active .dashboard-header,
-body.nexid-crm-overlay-active .dashboard-mobile-dock {
+body.nexid-crm-overlay-active .dashboard-mobile-dock:not([data-testid="crm-mobile-dock"]) {
   display: none !important;
 }
 
