@@ -100,3 +100,20 @@ test("serie diaria de premios: continua, en ceros los días sin actividad y term
   assert.deepEqual(s.at(-2), { d: "2026-12-15", taps: 3, won: 1, redeemed: 1 });
   assert.equal(s.reduce((n, p) => n + p.taps, 0), 3);
 });
+
+test("el reclamo de premio no rompe con ids de tap numéricos (events.id es bigint, la columna es uuid)", async () => {
+  const { claimEventUuid, claimUnitPrize } = await import("../src/lib/unit-prizes.ts");
+  assert.equal(claimEventUuid("184467"), null);
+  assert.equal(claimEventUuid(184467), null);
+  assert.equal(claimEventUuid("3f2b8c1e-9d4a-4f6b-8a1c-2e5d7f9b0c3a"), "3f2b8c1e-9d4a-4f6b-8a1c-2e5d7f9b0c3a");
+  const inserts = [];
+  const sql = async (strings, ...values) => {
+    const q = strings.join("?");
+    if (q.includes("FROM unit_prize_campaigns")) return [{ id: "c1", mode: "batch_all", prize_title: "Degustación", prize_kind: "tasting" }];
+    if (q.includes("INSERT INTO unit_prize_claims")) { inserts.push(values); return [{ outcome: "won", redemption_code: values[6] }]; }
+    return [];
+  };
+  const r = await claimUnitPrize(sql, { tenantId: "t", batchId: "b", uidHex: "04aa", eventId: "184467" });
+  assert.equal(r.status, "won");
+  assert.equal(inserts[0][4], null); // nunca un id numérico en la columna uuid
+});

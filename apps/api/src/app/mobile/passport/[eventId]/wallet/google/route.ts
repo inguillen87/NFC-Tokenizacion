@@ -1,5 +1,6 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+import { walletProductForUnit } from "../../../../../../lib/google-wallet";
 import { json } from "../../../../../../lib/http";
 import { sql } from "../../../../../../lib/db";
 import { getTapEvent } from "../../../../../../lib/loyalty-service";
@@ -64,7 +65,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
     SELECT network, tx_hash FROM tokenization_requests
     WHERE bid = ${bid} AND UPPER(uid_hex) = ${uidHex} AND status = 'anchored' AND tx_hash ~ '^0x[0-9a-fA-F]{64}$'
     ORDER BY processed_at DESC NULLS LAST LIMIT 1`;
-  const product = (info?.product && typeof info.product === "object" ? info.product : {}) as Record<string, unknown>;
+  // Si esta unidad tiene ficha propia, el pase lleva su producto (el mismo que muestra el pasaporte), no el genérico del lote.
+  const [unit] = await sql`
+    SELECT tp.product_name, tp.vintage, tp.grape_varietal FROM tags tg JOIN tag_profiles tp ON tp.tag_id = tg.id
+    WHERE tg.batch_id = ${tapEvent.batch_id} AND UPPER(tg.uid_hex) = ${uidHex} LIMIT 1`.catch(() => []);
+  const batchProduct = (info?.product && typeof info.product === "object" ? info.product : {}) as Record<string, unknown>;
+  const product = walletProductForUnit(batchProduct, unit);
   const text = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
   const image = text(product.image || product.imageUrl || product.image_url);
   const locale = body.locale === "en" ? "en" : body.locale === "pt" || body.locale === "pt-BR" ? "pt" : "es";

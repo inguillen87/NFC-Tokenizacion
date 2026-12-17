@@ -149,6 +149,15 @@ type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<Arra
  * Reclama (una sola vez por unidad y campaña) el resultado de la campaña activa del lote.
  * Repetir el tap devuelve el mismo resultado. El cupo de ganadores se descuenta de forma atómica.
  */
+/**
+ * La columna event_id es uuid, pero los taps (events.id) son numéricos: un id numérico ahí hacía fallar el INSERT
+ * y el premio no aparecía. Solo se guarda cuando realmente es un uuid; la unidad y la fecha identifican el reclamo.
+ */
+export function claimEventUuid(eventId: unknown): string | null {
+  const v = String(eventId ?? "").trim();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v) ? v : null;
+}
+
 export async function claimUnitPrize(sql: Sql, input: { tenantId: string; batchId: string; uidHex: string; eventId: string }): Promise<PrizeClaimResult> {
   const uid = input.uidHex.trim().toUpperCase();
   let campaigns: Array<Record<string, any>>;
@@ -185,7 +194,7 @@ export async function claimUnitPrize(sql: Sql, input: { tenantId: string; batchI
   const code = wins ? newRedemptionCode() : null;
   const inserted = await sql`
     INSERT INTO unit_prize_claims (campaign_id, tenant_id, batch_id, uid_hex, event_id, outcome, redemption_code)
-    VALUES (${campaign.id}, ${input.tenantId}, ${input.batchId}, ${uid}, ${input.eventId}, ${wins ? "won" : "no_prize"}, ${code})
+    VALUES (${campaign.id}, ${input.tenantId}, ${input.batchId}, ${uid}, ${claimEventUuid(input.eventId)}, ${wins ? "won" : "no_prize"}, ${code})
     ON CONFLICT (campaign_id, uid_hex) DO NOTHING
     RETURNING outcome, redemption_code`;
   if (inserted.length === 0) {

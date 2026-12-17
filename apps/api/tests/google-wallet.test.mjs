@@ -83,3 +83,13 @@ test("firma sin claves: canjea el token OIDC de Vercel y pide signJwt para la cu
   assert.equal(JSON.parse(calls[1].body.payload).typ, "savetowallet");
   await assert.rejects(() => signJwtWithFederatedServiceAccount(config, "a.b.c", {}, async () => new Response("{}", { status: 403 })), /wallet_federation_exchange_failed/);
 });
+
+test("el pase usa el producto de la unidad cuando difiere del genérico del lote", async () => {
+  const { walletProductForUnit } = await import("../src/lib/google-wallet.ts");
+  const batch = { name: "Gran Reserva Malbec", vintage: "2022", varietal: "Malbec", image: "https://x/y.png" };
+  assert.deepEqual(walletProductForUnit(batch, undefined), batch);
+  assert.deepEqual(walletProductForUnit(batch, { product_name: "" }), batch);
+  assert.deepEqual(walletProductForUnit(batch, { product_name: "Cabernet Franc Reserva 2022", vintage: "2022", grape_varietal: "Cabernet Franc" }), { ...batch, name: "Cabernet Franc Reserva 2022", vintage: "2022", varietal: "Cabernet Franc" });
+  assert.equal(walletProductForUnit(batch, { product_name: "Cabernet Franc Reserva 2022" }).varietal, ""); // no hereda "Malbec"
+  assert.equal(walletProductForUnit(batch, { product_name: "gran reserva malbec" }).varietal, "Malbec");
+});

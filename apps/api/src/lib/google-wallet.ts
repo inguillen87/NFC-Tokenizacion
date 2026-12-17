@@ -169,3 +169,12 @@ export function buildGoogleWalletPrizeOffer(issuerId: string, input: {
 export function googleWalletOfferSaveClaims(serviceAccountEmail: string, offer: ReturnType<typeof buildGoogleWalletPrizeOffer>, now = Math.floor(Date.now() / 1000)) {
   return { iss: serviceAccountEmail, aud: "google", typ: "savetowallet", iat: now, origins: GOOGLE_WALLET_ORIGINS, payload: { offerClasses: [offer.offerClass], offerObjects: [offer.offerObject] } };
 }
+
+/** Producto del pase: la ficha de la unidad manda sobre la del lote; si cambia el producto no se hereda cosecha ni varietal ajenos. */
+export function walletProductForUnit(batchProduct: Record<string, unknown>, unit: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  const t = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
+  const name = t(unit?.product_name);
+  if (!name) return batchProduct;
+  const same = name.toLowerCase() === t(batchProduct.name).toLowerCase();
+  return { ...batchProduct, name, vintage: t(unit?.vintage) || (same ? batchProduct.vintage : ""), varietal: t(unit?.grape_varietal) || (same ? batchProduct.varietal : "") };
+}
