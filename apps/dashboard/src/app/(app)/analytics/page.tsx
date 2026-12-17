@@ -13,6 +13,7 @@ import { EnterpriseOpsState } from "../../../components/enterprise-ops-state";
 import { dashboardContent } from "../../../lib/dashboard-content";
 import { getDashboardI18n } from "../../../lib/locale";
 import { readDemoDataMetaFromResponse, type DemoDataMeta } from "../../../lib/demo-data-mode";
+import { DEMO_TENANT_SLUG } from "../../../lib/demo-access-policy";
 import { requireDashboardSession } from "../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../lib/admin-page-access";
 import { MobileCollapsible } from "../../../components/mobile-collapsible";
@@ -197,7 +198,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const adminContext = await createAdminPageContext(session, query.tenant);
   const tenantScope = adminContext.tenantSlug;
   const isTenantAdmin = !adminContext.canSelectTenant;
-  const source = isTenantAdmin ? "real" : ((query.source || "all") as "real" | "demo" | "imported" | "all");
+  // La empresa de demostración reservada puede alternar entre sus lecturas reales y el set simulado, siempre rotulado.
+  const isShowcaseTenant = isTenantAdmin && String(tenantScope || "").toLowerCase() === DEMO_TENANT_SLUG;
+  const source = isTenantAdmin ? (isShowcaseTenant && query.source === "demo" ? "demo" : "real") : ((query.source || "all") as "real" | "demo" | "imported" | "all");
   const range = mapRange(query.range || "30d");
   const country = (query.country || "").trim();
 
@@ -205,7 +208,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const copy = dashboardContent[locale] || dashboardContent[fallbackLocale];
   const translation = messages[locale] ?? messages[fallbackLocale];
   const kpis = translation?.dashboard?.kpis || FALLBACK_KPIS;
-  const allowDemoData = Boolean(session.isDemo || (adminContext.canSelectTenant && source === "demo"));
+  const allowDemoData = Boolean(session.isDemo || ((adminContext.canSelectTenant || isShowcaseTenant) && source === "demo"));
   const analyticsData = await getAnalytics({ context: adminContext, source, range, country, allowDemoData });
   const mapMode = analyticsData.source === "demo" ? "demo" : isTenantAdmin ? "tenant" : "global";
   const confirmedSourceLabel = analyticsData.source === "production"
@@ -246,6 +249,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 <option value="real">Producción</option>
                 <option value="demo">Demo identificada</option>
                 <option value="imported">Importados</option>
+              </select>
+            </label>
+          ) : isShowcaseTenant ? (
+            <label className="grid gap-1.5 text-xs font-bold text-slate-300">
+              Fuente de datos
+              <select suppressHydrationWarning name="source" defaultValue={source} data-testid="analytics-showcase-source" className="min-h-11 rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-200">
+                <option value="real">Producción (taps reales)</option>
+                <option value="demo">Demostración (simulada)</option>
               </select>
             </label>
           ) : (

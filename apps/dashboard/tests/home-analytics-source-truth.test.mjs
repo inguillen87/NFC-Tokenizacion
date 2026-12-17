@@ -32,7 +32,10 @@ test("home presents unavailable and demo sources explicitly", () => {
 test("analytics accepts demo only through an explicit policy and propagates source", () => {
   assert.match(analyticsPage, /payload\?\.ok === false/);
   assert.match(analyticsPage, /responseIsDemo && !allowDemoData/);
-  assert.match(analyticsPage, /session\.isDemo \|\| \(adminContext\.canSelectTenant && source === "demo"\)/);
+  // Demo solo con política explícita: vista global, o la empresa de demostración reservada, y siempre pidiendo source=demo.
+  assert.match(analyticsPage, /session\.isDemo \|\| \(\(adminContext\.canSelectTenant \|\| isShowcaseTenant\) && source === "demo"\)/);
+  assert.match(analyticsPage, /isShowcaseTenant = isTenantAdmin && String\(tenantScope \|\| ""\)\.toLowerCase\(\) === DEMO_TENANT_SLUG/);
+  assert.match(analyticsPage, /isTenantAdmin \? \(isShowcaseTenant && query\.source === "demo" \? "demo" : "real"\)/);
   assert.match(analyticsPage, /analyticsData\.source === "demo" \? "demo"/);
   assert.match(analyticsPage, /Fuente confirmada:/);
   assert.match(analyticsPage, /no representa actividad productiva en tiempo real/);

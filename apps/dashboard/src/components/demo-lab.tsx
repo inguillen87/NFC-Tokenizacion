@@ -213,6 +213,24 @@ export function DemoLabControlCenter({
     }
   };
 
+  const [showcase, setShowcase] = useState("");
+  const populate = async () => {
+    if (!canRun || pendingMode) return;
+    setPendingMode("showcase");
+    setError("");
+    setShowcase("");
+    try {
+      const { data } = await requestDemo("generate-live-scans", "POST", { tenant_slug: TENANT, bid: BID, mode: "showcase", count: 60 });
+      const countries = Object.keys((data.byCountry as Record<string, number> | undefined) || {}).length;
+      setShowcase(`${Number(data.count) || 0} lecturas de demostración generadas en ${countries} países${Number(data.failed) ? ` · ${data.failed} no se pudieron generar` : ""}. Se ven en Analítica con la fuente «Demostración».`);
+      await refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo poblar la demostración.");
+    } finally {
+      setPendingMode("");
+    }
+  };
+
   const reset = async () => {
     if (!canReset || resetText !== RESET_CONFIRMATION || pendingMode) return;
     setPendingMode("reset");
@@ -300,6 +318,13 @@ export function DemoLabControlCenter({
               <RunButton icon={ShieldCheck} label="Tap valido" tone="emerald" pending={pendingMode === "valid"} disabled={!canRun || Boolean(pendingMode)} onClick={() => void run("valid")} />
               <RunButton icon={RotateCcw} label="Replay" tone="amber" pending={pendingMode === "replay"} disabled={!canRun || Boolean(pendingMode)} onClick={() => void run("replay")} />
               <RunButton icon={ShieldAlert} label="Tamper" tone="rose" pending={pendingMode === "tamper"} disabled={!canRun || Boolean(pendingMode)} onClick={() => void run("tamper")} />
+            </div>
+            <div className="mt-3 rounded-lg border border-cyan-300/20 bg-cyan-300/5 p-3">
+              <p className="text-xs text-slate-300">Para mostrar el panel con vida: genera 60 lecturas simuladas en distintas ciudades y dispositivos. Quedan marcadas como demostración y nunca se mezclan con producción.</p>
+              <button type="button" data-testid="demo-populate" disabled={!canRun || Boolean(pendingMode)} onClick={() => void populate()} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-cyan-300/40 bg-cyan-300/15 px-4 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/25 disabled:opacity-40">
+                <Beaker className="h-4 w-4" aria-hidden />{pendingMode === "showcase" ? "Generando 60 lecturas… (hasta 1 minuto)" : "Poblar demostración (60 lecturas)"}
+              </button>
+              {showcase ? <p className="mt-2 text-xs font-bold text-emerald-200" role="status">{showcase}</p> : null}
             </div>
             {!canRun ? <p className="mt-3 text-xs text-amber-200">Tu rol tiene lectura del Demo Lab, pero no permiso demo:run.</p> : null}
           </section>
