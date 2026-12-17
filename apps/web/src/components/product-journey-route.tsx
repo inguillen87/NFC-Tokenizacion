@@ -17,7 +17,7 @@ export function ProductJourneyRoute({ stages, locale }: { stages: JourneyStage[]
   return (
     <figure className={styles.route}>
       <figcaption className={styles.routeHead}><span>{c.title}</span><span>{g.stops.length} {c.stops} · ≈ {formatNumber(g.km, locale, 0)} {c.km}</span></figcaption>
-      <svg className={styles.routeMap} viewBox={`0 0 ${g.width} ${g.height}`} role="img" aria-label={`${c.title}: ${g.stops.map((s) => s.label).join(" → ")}`}>
+      <svg className={styles.routeMap} viewBox={`0 0 ${g.width} ${g.height}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`${c.title}: ${g.stops.map((s) => s.label).join(" → ")}`}>
         <path className={styles.routeLand} d={g.land} />
         <path className={styles.routeGhost} d={g.route} />
         <path id="journey-route-line" className={styles.routeLine} d={g.route} pathLength={1} />

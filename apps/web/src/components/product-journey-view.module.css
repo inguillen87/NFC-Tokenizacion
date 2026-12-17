@@ -65,7 +65,7 @@
 .route{margin:1.1rem 0 0;border-radius:1.4rem;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
 .routeHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;padding:.8rem 1rem 0;font-size:.78rem;color:#e7d7c9}
 .routeHead span:first-child{font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#fbbf24;font-size:.72rem}
-.routeMap{display:block;width:100%;height:auto;max-height:19rem}
+.routeMap{display:block;width:100%;height:clamp(14rem,30vw,19rem)}
 .routeLand{fill:rgba(245,208,197,.07);stroke:rgba(245,208,197,.28);stroke-width:.8;stroke-linejoin:round}
 .routeGhost{fill:none;stroke:rgba(251,191,36,.18);stroke-width:2;stroke-dasharray:3 5}
 .routeLine{fill:none;stroke:#fbbf24;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px rgba(251,191,36,.7));animation:routeDraw 2.2s cubic-bezier(.4,0,.2,1) .5s forwards}
