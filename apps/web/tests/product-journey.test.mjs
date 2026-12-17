@@ -46,3 +46,19 @@ test("métrica objetivo: importa el valor final; idioma sigue al contenido; fech
 test("medianoche UTC guardada se muestra como el mismo día", () => {
   assert.match(formatRange("2021-10-01T00:00:00.000Z", null, "es"), /^1 /);
 });
+
+test("gráfico interactivo: punto más cercano, totales de la historia y hora de la lectura", async () => {
+  const { nearestPointIndex, journeyTotals, formatReadingTime } = await import("../src/lib/product-journey.ts");
+  assert.equal(nearestPointIndex([0, 10, 20, 30], 14), 1);
+  assert.equal(nearestPointIndex([0, 10, 20, 30], 16), 2);
+  assert.equal(nearestPointIndex([0, 10], -5), 0);
+  assert.equal(nearestPointIndex([], 3), -1);
+  assert.equal(chartGeometry(metric).points.length, 4);
+  const t = journeyTotals([{ startedAt: "2024-01-01", endedAt: "2024-01-11", metrics: [metric] }, { startedAt: "2024-01-21", endedAt: null, metrics: [] }]);
+  assert.deepEqual(t, { days: 20, readings: 4, monitored: 1, inRangePct: 50 });
+  assert.match(formatReadingTime("2024-09-02T11:00:00.000Z", "es"), /08:00/);
+  assert.doesNotMatch(formatReadingTime("2024-09-02", "es"), /:/);
+  const chart = await readFile(new URL("../src/components/product-journey-chart.tsx", import.meta.url), "utf8");
+  assert.match(chart, /role="slider"/);
+  assert.match(chart, /useReducedMotion/);
+});

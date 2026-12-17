@@ -18,10 +18,11 @@ export const JOURNEY_COPY: Record<JourneyLocale, {
   eyebrow: string; defaultTitle: string; stages: string; source: Record<JourneyStage["source"], string>; inRange: string; min: string; avg: string; max: string;
   target: string; device: string; map: string; privacy: string; demoNote: string; notFound: string; notFoundBody: string; passportCta: string; readings: string;
   goalReached: string; goalMissed: string; final: string;
+  totalDays: string; totalReadings: string; totalInRange: string; totalMonitored: string; jump: string; explore: string;
 }> = {
-  es: { goalReached: "Objetivo alcanzado", goalMissed: "Fuera del objetivo", final: "Final", eyebrow: "Historia del producto", defaultTitle: "Del viñedo a tu copa", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado por la empresa", simulated: "Datos de demostración" }, inRange: "en rango", min: "Mín", avg: "Prom", max: "Máx", target: "Rango objetivo", device: "Dispositivo", map: "Ver en el mapa", privacy: "Esta página no registra visitas ni identifica a quien la consulta.", demoNote: "Algunas etapas usan datos de demostración para mostrar cómo funciona la plataforma.", notFound: "Historia no disponible", notFoundBody: "La empresa todavía no publicó la historia de este lote.", passportCta: "Etiqueta de ingredientes", readings: "lecturas" },
-  en: { goalReached: "Target reached", goalMissed: "Outside target", final: "Final", eyebrow: "Product story", defaultTitle: "From vineyard to glass", stages: "stages", source: { reported: "IoT sensor", declared: "Declared by the company", simulated: "Demo data" }, inRange: "in range", min: "Min", avg: "Avg", max: "Max", target: "Target range", device: "Device", map: "View on map", privacy: "This page does not record visits or identify who views it.", demoNote: "Some stages use demo data to show how the platform works.", notFound: "Story not available", notFoundBody: "The company has not published this batch's story yet.", passportCta: "Ingredients label", readings: "readings" },
-  pt: { goalReached: "Meta atingida", goalMissed: "Fora da meta", final: "Final", eyebrow: "História do produto", defaultTitle: "Do vinhedo à sua taça", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado pela empresa", simulated: "Dados de demonstração" }, inRange: "na faixa", min: "Mín", avg: "Méd", max: "Máx", target: "Faixa alvo", device: "Dispositivo", map: "Ver no mapa", privacy: "Esta página não registra visitas nem identifica quem a consulta.", demoNote: "Algumas etapas usam dados de demonstração para mostrar como a plataforma funciona.", notFound: "História indisponível", notFoundBody: "A empresa ainda não publicou a história deste lote.", passportCta: "Rótulo de ingredientes", readings: "leituras" },
+  es: { totalDays: "días del origen al estante", totalReadings: "lecturas de sensores", totalInRange: "dentro del rango objetivo", totalMonitored: "etapas monitoreadas", jump: "Ir a una etapa", explore: "Deslizá sobre el gráfico para ver cada lectura", goalReached: "Objetivo alcanzado", goalMissed: "Fuera del objetivo", final: "Final", eyebrow: "Historia del producto", defaultTitle: "Del viñedo a tu copa", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado por la empresa", simulated: "Datos de demostración" }, inRange: "en rango", min: "Mín", avg: "Prom", max: "Máx", target: "Rango objetivo", device: "Dispositivo", map: "Ver en el mapa", privacy: "Esta página no registra visitas ni identifica a quien la consulta.", demoNote: "Algunas etapas usan datos de demostración para mostrar cómo funciona la plataforma.", notFound: "Historia no disponible", notFoundBody: "La empresa todavía no publicó la historia de este lote.", passportCta: "Etiqueta de ingredientes", readings: "lecturas" },
+  en: { totalDays: "days from origin to shelf", totalReadings: "sensor readings", totalInRange: "within target range", totalMonitored: "monitored stages", jump: "Jump to a stage", explore: "Slide over the chart to see each reading", goalReached: "Target reached", goalMissed: "Outside target", final: "Final", eyebrow: "Product story", defaultTitle: "From vineyard to glass", stages: "stages", source: { reported: "IoT sensor", declared: "Declared by the company", simulated: "Demo data" }, inRange: "in range", min: "Min", avg: "Avg", max: "Max", target: "Target range", device: "Device", map: "View on map", privacy: "This page does not record visits or identify who views it.", demoNote: "Some stages use demo data to show how the platform works.", notFound: "Story not available", notFoundBody: "The company has not published this batch's story yet.", passportCta: "Ingredients label", readings: "readings" },
+  pt: { totalDays: "dias da origem à prateleira", totalReadings: "leituras de sensores", totalInRange: "dentro da faixa alvo", totalMonitored: "etapas monitoradas", jump: "Ir para uma etapa", explore: "Deslize sobre o gráfico para ver cada leitura", goalReached: "Meta atingida", goalMissed: "Fora da meta", final: "Final", eyebrow: "História do produto", defaultTitle: "Do vinhedo à sua taça", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado pela empresa", simulated: "Dados de demonstração" }, inRange: "na faixa", min: "Mín", avg: "Méd", max: "Máx", target: "Faixa alvo", device: "Dispositivo", map: "Ver no mapa", privacy: "Esta página não registra visitas nem identifica quem a consulta.", demoNote: "Algumas etapas usam dados de demonstração para mostrar como a plataforma funciona.", notFound: "História indisponível", notFoundBody: "A empresa ainda não publicou a história deste lote.", passportCta: "Rótulo de ingredientes", readings: "leituras" },
 };
 
 export function chooseJourneyLocale(query: string | null | undefined, acceptLanguage: string | null | undefined, contentLang?: JourneyLocale | null): JourneyLocale {
@@ -72,12 +73,13 @@ export function chartGeometry(metric: JourneyMetric, width = 320, height = 96, p
   const area = `${line} L${x(times[times.length - 1]).toFixed(1)} ${height - pad} L${x(times[0]).toFixed(1)} ${height - pad} Z`;
   const band = metric.target ? { y: y(metric.target.max), h: Math.max(1, y(metric.target.min) - y(metric.target.max)) } : null;
   const last = { x: x(times[times.length - 1]), y: y(pts[pts.length - 1].v) };
-  return { line, area, band, last, width, height };
+  const points = pts.map((p, i) => ({ x: x(times[i]), y: y(p.v) }));
+  return { line, area, band, last, points, width, height };
 }
 
-export function formatNumber(value: number, locale: JourneyLocale) {
+export function formatNumber(value: number, locale: JourneyLocale, digits?: number) {
   const tag = locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : "es-AR";
-  return new Intl.NumberFormat(tag, { maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 }).format(value);
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: digits ?? (Math.abs(value) >= 100 ? 0 : 1) }).format(value);
 }
 
 export function formatRange(start: string | null, end: string | null, locale: JourneyLocale) {
@@ -91,3 +93,34 @@ export function formatRange(start: string | null, end: string | null, locale: Jo
 export const STAGE_EMOJI: Record<string, string> = {
   vineyard: "🍇", harvest: "🧺", fermentation: "🫧", barrel: "🛢️", bottling: "🍾", warehouse: "🏛️", transport: "🚚", retail: "🏬", field: "🌱", lab: "🔬", factory: "🏭",
 };
+
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/;
+/** Fecha de una lectura para el detalle del gráfico: día solo, o día y hora de Argentina. */
+export function formatReadingTime(t: string, locale: JourneyLocale) {
+  const tag = locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : "es-AR";
+  const dayOnly = DAY_ONLY.test(t);
+  return new Intl.DateTimeFormat(tag, dayOnly
+    ? { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+    : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Mendoza" }).format(new Date(t));
+}
+
+/** Índice del punto más cercano a una posición horizontal (búsqueda binaria; xs crecientes). */
+export function nearestPointIndex(xs: number[], x: number) {
+  if (!xs.length) return -1;
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] < x) lo = mid; else hi = mid; }
+  return Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
+}
+
+/** Resumen de toda la historia: duración, lecturas y cumplimiento de los rangos objetivo. */
+export function journeyTotals(stages: JourneyStage[]) {
+  const starts = stages.map((s) => Date.parse(s.startedAt || "")).filter(Number.isFinite);
+  const ends = stages.map((s) => Date.parse(s.endedAt || s.startedAt || "")).filter(Number.isFinite);
+  const days = starts.length && ends.length ? Math.max(0, Math.round((Math.max(...ends) - Math.min(...starts)) / 86_400_000)) : null;
+  let readings = 0, banded = 0, inside = 0;
+  for (const stage of stages) for (const m of stage.metrics) {
+    readings += m.series.length;
+    if (m.target && m.targetKind !== "goal") { banded += m.series.length; inside += m.series.filter((p) => p.v >= m.target!.min && p.v <= m.target!.max).length; }
+  }
+  return { days, readings, monitored: stages.filter((s) => s.metrics.length > 0).length, inRangePct: banded ? Math.round((inside / banded) * 100) : null };
+}
