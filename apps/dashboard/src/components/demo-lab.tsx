@@ -221,8 +221,12 @@ export function DemoLabControlCenter({
     setShowcase("");
     try {
       const { data } = await requestDemo("generate-live-scans", "POST", { tenant_slug: TENANT, bid: BID, mode: "showcase", count: 60 });
+      const byResult = (data.byResult as Record<string, number> | undefined) || {};
+      const valid = Object.entries(byResult).filter(([result]) => result.startsWith("VALID")).reduce((n, [, v]) => n + Number(v || 0), 0);
       const countries = Object.keys((data.byCountry as Record<string, number> | undefined) || {}).length;
-      setShowcase(`${Number(data.count) || 0} lecturas de demostración generadas en ${countries} países${Number(data.failed) ? ` · ${data.failed} no se pudieron generar` : ""}. Se ven en Analítica con la fuente «Demostración».`);
+      // Si el simulador no coincide con el perfil criptográfico del lote, las lecturas quedan como inválidas: se avisa en vez de festejar.
+      if (!valid) throw new Error(`El simulador no generó lecturas válidas para este lote (${Object.keys(byResult).join(", ") || "sin resultado"}). El perfil del lote no coincide con el del simulador.`);
+      setShowcase(`${valid} lecturas válidas de demostración en ${countries} países${Number(data.count) - valid > 0 ? ` · ${Number(data.count) - valid} con alerta (copias o precinto)` : ""}. Se ven en Analítica con la fuente «Demostración».`);
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo poblar la demostración.");

@@ -1760,10 +1760,6 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           pulseClass={pulseClass}
         />
         <ProductNotices tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
-        <JourneyLink tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
-        <WineElabelLink tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
-        <PrizeCard eventId={eventId} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} freshToken={isFreshCommercialTap ? freshToken : ""} enabled={!isDemoPreview && !isQrScan && result.ok===true && isFreshCommercialTap && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
-        <GoogleWalletButton eventId={eventId} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} freshToken={isFreshCommercialTap ? freshToken : ""} enabled={!isDemoPreview && !isQrScan && result.ok===true && isFreshCommercialTap && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
 
         {demoLabReturnHref ? (
           <Link
@@ -2004,6 +2000,12 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </div>
         </section>
         ) : null}
+
+        {/* Extras de la unidad, después del producto y su resultado: primero el premio, luego historia, etiqueta y Wallet. */}
+        <PrizeCard eventId={eventId} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} freshToken={isFreshCommercialTap ? freshToken : ""} enabled={!isDemoPreview && !isQrScan && result.ok===true && isFreshCommercialTap && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
+        <JourneyLink tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
+        <WineElabelLink tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} enabled={!isDemoPreview && result.ok===true && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
+        <GoogleWalletButton eventId={eventId} tenant={String(result.identity?.tenantSlug||"")} bid={String(result.identity?.bid||"")} freshToken={isFreshCommercialTap ? freshToken : ""} enabled={!isDemoPreview && !isQrScan && result.ok===true && isFreshCommercialTap && Boolean(result.identity?.tenantSlug && result.identity?.bid)}/>
 
         {isDemoPreview && (valleDemo || syngentaDemo || (isDemoLabHandoff && ["agrochem", "fragrance", "perfume"].includes(readParam(params, "profile")))) ? (
           <SunDemoScenarioSelector profile={valleDemo ? "valle-secreto" : syngentaDemo ? "syngenta" : readParam(params, "profile") as "agrochem" | "fragrance" | "perfume"} scenario={demoScenario} />
