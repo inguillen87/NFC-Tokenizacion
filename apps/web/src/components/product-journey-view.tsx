@@ -1,5 +1,6 @@
 import styles from "./product-journey-view.module.css";
 import { JOURNEY_COPY, STAGE_EMOJI, formatRange, journeyTotals, type JourneyLocale, type JourneyPayload } from "../lib/product-journey";
+import { ProductJourneyRoute } from "./product-journey-route";
 import { ProductJourneyChart } from "./product-journey-chart";
 import { JourneyCountUp, JourneyRail } from "./product-journey-motion";
 
@@ -27,6 +28,7 @@ export function ProductJourneyView({ data, locale, basePath, elabelPath }: { dat
               {totals.inRangePct !== null ? <div className={styles.total}><dt>{c.totalInRange}</dt><dd><JourneyCountUp value={totals.inRangePct} locale={locale} suffix="%" /></dd></div> : null}
             </dl>
           ) : null}
+          <ProductJourneyRoute stages={data.journey.stages} locale={locale} />
         </header>
         <JourneyRail navLabel={c.jump} items={data.journey.stages.map((s) => ({ id: stageId(s.key), emoji: STAGE_EMOJI[s.icon] || "•", title: s.title }))}>
           {data.journey.stages.map((stage) => {

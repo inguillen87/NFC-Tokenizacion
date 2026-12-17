@@ -62,3 +62,21 @@ test("gráfico interactivo: punto más cercano, totales de la historia y hora de
   assert.match(chart, /role="slider"/);
   assert.match(chart, /useReducedMotion/);
 });
+
+test("mapa del recorrido: agrupa etapas por lugar, exige dos paradas y queda dentro del lienzo", async () => {
+  const { routeStops, routeGeometry, haversineKm } = await import("../src/lib/journey-route.ts");
+  const st = (title, lat, lng, icon = "field") => ({ title, lat, lng, icon, metrics: [] });
+  const stages = [st("Viñedo", -33.37, -69.15), st("Bodega", -33.36, -69.14), st("Sin lugar", null, null), st("Depósito", -33.36, -69.14), st("Camión", -34.6, -58.38), st("Vinoteca", -34.59, -58.43)];
+  const stops = routeStops(stages);
+  assert.equal(stops.length, 2);
+  assert.deepEqual([stops[0].first, stops[0].last, stops[1].first, stops[1].last], [0, 3, 4, 5]);
+  assert.equal(stops[0].label, "Viñedo → Depósito");
+  assert.equal(routeGeometry(stages.slice(0, 2), []), null);
+  const square = [-72, -30, -56, -30, -56, -38, -72, -38, -72, -30], far = [100, 10, 101, 10, 101, 11, 100, 10];
+  const g = routeGeometry(stages, [square, far]);
+  assert.ok(g.stops.every((p) => p.x > 40 && p.x < 600 && p.y > 20 && p.y < 280));
+  assert.equal((g.land.match(/Z/g) || []).length, 1); // el anillo lejano no se dibuja
+  assert.match(g.route, /^M[\d. ]+ Q/);
+  assert.ok(Math.abs(g.km - 1000) < 60);
+  assert.ok(Math.abs(haversineKm({ lat: 0, lng: 0 }, { lat: 0, lng: 1 }) - 111.2) < 0.5);
+});
