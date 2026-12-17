@@ -13,7 +13,18 @@
 .used{margin-top:.75rem;font-size:.85rem;color:#fcd34d}
 .quiet{margin:1rem 0;padding:.9rem 1rem;border-radius:1rem;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.18);color:#cbd5e1;font-size:.85rem}
 .quiet a{color:#fcd34d}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-8%;width:.42rem;height:.7rem;border-radius:1px;opacity:0;animation:fall 1.9s cubic-bezier(.2,.6,.4,1) both}
+.confetti i:nth-child(3n){width:.35rem;height:.35rem;border-radius:999px}
+.eyebrow{animation:rise .5s .15s both}.title{animation:rise .55s .28s both}.desc{animation:rise .55s .38s both}.codeRow{animation:rise .6s .5s both}.wallet{animation:rise .6s .65s both}
+.qr{animation:qrIn .7s .55s cubic-bezier(.3,1.4,.5,1) both}
+.copy{margin-top:.45rem;min-height:2.4rem;padding:.35rem .85rem;border-radius:999px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.12);color:#fde68a;font-weight:800;font-size:.78rem;cursor:pointer;transition:background .2s,transform .15s}
+.copy:active{transform:scale(.96)}
+.left{margin:.35rem 0 0;font-size:.74rem;color:#fcd34d}.left b{font-size:.95rem}
+@keyframes fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),22rem,0) rotate(var(--rot))}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes qrIn{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
 .card{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
-@media (prefers-reduced-motion:reduce){.shine,.card{animation:none}}
+@media (prefers-reduced-motion:reduce){.shine,.card,.eyebrow,.title,.desc,.codeRow,.wallet,.qr{animation:none}.confetti{display:none}.copy{transition:none}}

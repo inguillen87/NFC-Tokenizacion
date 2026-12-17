@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { productUrls } from "@product/config";
-import { parseJourneyResponse } from "../../../lib/product-journey";
+import { journeyTotals, parseJourneyResponse } from "../../../lib/product-journey";
 
 const headers = { "cache-control": "public, max-age=300", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 
@@ -20,6 +20,7 @@ export async function GET(req: Request) {
       path: data ? `/historia/${encodeURIComponent(tenant)}/${encodeURIComponent(bid)}` : null,
       stages: data ? data.journey.stages.slice(0, 8).map((s) => ({ icon: s.icon, title: s.title })) : [],
       sensors: data ? data.journey.stages.reduce((n, s) => n + s.metrics.length, 0) : 0,
+      totals: data ? journeyTotals(data.journey.stages) : null,
     }, { headers });
   } catch {
     return Response.json({ ok: false }, { status: 503, headers: { ...headers, "cache-control": "no-store" } });

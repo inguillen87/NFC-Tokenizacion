@@ -7,10 +7,16 @@ type Prize = { title: string; description: string | null; kind: string; mode: "b
 type Result = { status: "none" } | { status: "no_prize"; prize: Prize } | { status: "won"; prize: Prize; code: string; redeemed: boolean };
 
 const copy = {
-  "es-AR": { won: "¡Esta botella tiene premio!", show: "Mostrá este código o el QR en la bodega o el evento.", wallet: "Guardar cupón en Google Wallet", used: "Este premio ya fue canjeado.", none: "Esta botella no trae premio esta vez.", terms: "Bases y condiciones", free: "Participación sin obligación de compra", until: "Válido hasta" },
-  en: { won: "This bottle has a prize!", show: "Show this code or QR at the winery or event.", wallet: "Save coupon to Google Wallet", used: "This prize was already redeemed.", none: "No prize in this bottle this time.", terms: "Terms and conditions", free: "No purchase necessary", until: "Valid until" },
-  "pt-BR": { won: "Esta garrafa tem prêmio!", show: "Mostre este código ou o QR na vinícola ou no evento.", wallet: "Salvar cupom na Carteira do Google", used: "Este prêmio já foi resgatado.", none: "Esta garrafa não traz prêmio desta vez.", terms: "Regulamento", free: "Participação sem obrigação de compra", until: "Válido até" },
+  "es-AR": { copy: "Copiar código", copied: "Código copiado", daysLeft: "días para canjearlo", won: "¡Esta botella tiene premio!", show: "Mostrá este código o el QR en la bodega o el evento.", wallet: "Guardar cupón en Google Wallet", used: "Este premio ya fue canjeado.", none: "Esta botella no trae premio esta vez.", terms: "Bases y condiciones", free: "Participación sin obligación de compra", until: "Válido hasta" },
+  en: { copy: "Copy code", copied: "Code copied", daysLeft: "days left to redeem", won: "This bottle has a prize!", show: "Show this code or QR at the winery or event.", wallet: "Save coupon to Google Wallet", used: "This prize was already redeemed.", none: "No prize in this bottle this time.", terms: "Terms and conditions", free: "No purchase necessary", until: "Valid until" },
+  "pt-BR": { copy: "Copiar código", copied: "Código copiado", daysLeft: "dias para resgatar", won: "Esta garrafa tem prêmio!", show: "Mostre este código ou o QR na vinícola ou no evento.", wallet: "Salvar cupom na Carteira do Google", used: "Este prêmio já foi resgatado.", none: "Esta garrafa não traz prêmio desta vez.", terms: "Regulamento", free: "Participação sem obrigação de compra", until: "Válido até" },
 } as const;
+
+// Confeti fijo (sin azar): mismas piezas siempre, livianas y solo con CSS.
+const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
+  x: 4 + ((i * 37) % 92), dx: ((i * 53) % 90) - 45, rot: 240 + ((i * 71) % 480), delay: 250 + ((i * 29) % 420),
+  color: ["#fbbf24", "#fde68a", "#f97316", "#fff", "#f5d0c5"][i % 5],
+}));
 
 /** Tras un tap auténtico: muestra si esta unidad trae premio. Nada aparece si el lote no tiene campaña. */
 export function PrizeCard({ eventId, tenant, bid, freshToken, enabled }: { eventId: string; tenant: string; bid: string; freshToken: string; enabled: boolean }) {
@@ -18,6 +24,15 @@ export function PrizeCard({ eventId, tenant, bid, freshToken, enabled }: { event
   const c = copy[locale] ?? copy["es-AR"];
   const [data, setData] = useState<{ result: Result; walletSaveUrl: string | null; qrSvg: string | null } | null>(null);
   const asked = useRef(false);
+  const [copied, setCopied] = useState(false);
+  const celebrated = useRef(false);
+  const won = data?.result.status === "won" && !data.result.redeemed;
+  useEffect(() => {
+    // Una sola celebración por premio: vibración corta donde el teléfono la admite.
+    if (!won || celebrated.current) return;
+    celebrated.current = true;
+    try { if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.([18, 40, 28]); } catch { /* sin vibración */ }
+  }, [won]);
 
   useEffect(() => {
     if (!enabled || !eventId || !freshToken || asked.current) return;
@@ -44,9 +59,14 @@ export function PrizeCard({ eventId, tenant, bid, freshToken, enabled }: { event
   if (r.status === "no_prize") return <p className={styles.quiet} data-testid="prize-card-none">{c.none} {legal}</p>;
 
   const until = r.prize.redeemUntil ? new Date(r.prize.redeemUntil).toLocaleDateString(locale) : null;
+  const daysLeft = r.prize.redeemUntil ? Math.ceil((Date.parse(r.prize.redeemUntil) - Date.now()) / 86_400_000) : null;
+  const copyCode = async () => {
+    try { await navigator.clipboard.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { /* el código sigue visible para copiarlo a mano */ }
+  };
   return (
     <section className={styles.card} data-testid="prize-card-won" aria-live="polite">
       <span className={styles.shine} aria-hidden="true" />
+      {!r.redeemed ? <span className={styles.confetti} aria-hidden="true">{CONFETTI.map((p, i) => <i key={i} style={{ left: `${p.x}%`, background: p.color, animationDelay: `${p.delay}ms`, ["--dx" as string]: `${p.dx}px`, ["--rot" as string]: `${p.rot}deg` }} />)}</span> : null}
       <div className={styles.inner}>
         <p className={styles.eyebrow}>🎁 {c.won}</p>
         <h2 className={styles.title}>{r.prize.title}</h2>
@@ -57,7 +77,9 @@ export function PrizeCard({ eventId, tenant, bid, freshToken, enabled }: { event
               {data.qrSvg ? <img className={styles.qr} alt={r.code} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.qrSvg)}`} /> : null}
               <div>
                 <p className={styles.code}>{r.code}</p>
-                <p className={styles.hint}>{c.show}{until ? ` ${c.until} ${until}.` : ""}</p>
+                <button type="button" className={styles.copy} onClick={copyCode} data-testid="prize-copy">{copied ? `✓ ${c.copied}` : c.copy}</button>
+                <p className={styles.hint} aria-live="polite">{c.show}{until ? ` ${c.until} ${until}.` : ""}</p>
+                {daysLeft !== null && daysLeft > 0 && daysLeft <= 60 ? <p className={styles.left}><b>{daysLeft}</b> {c.daysLeft}</p> : null}
               </div>
             </div>
             {data.walletSaveUrl ? <a className={styles.wallet} href={data.walletSaveUrl} data-testid="prize-wallet-link">{c.wallet}</a> : null}
