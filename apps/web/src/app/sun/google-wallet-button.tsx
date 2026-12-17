@@ -4,9 +4,9 @@ import { useSunLocale } from "./sun-locale-provider";
 import styles from "./google-wallet-button.module.css";
 
 const copy = {
-  "es-AR": { add: "Agregar a Google Wallet", busy: "Preparando tu pase…", note: "Guarda el pasaporte de esta botella en tu celular.", fresh: "Volvé a tocar la etiqueta NFC para generar el pase.", error: "No pudimos generar el pase. Probá de nuevo." },
-  en: { add: "Add to Google Wallet", busy: "Preparing your pass…", note: "Keep this bottle's passport on your phone.", fresh: "Tap the NFC tag again to create the pass.", error: "We couldn't create the pass. Try again." },
-  "pt-BR": { add: "Adicionar à Carteira do Google", busy: "Preparando seu passe…", note: "Guarde o passaporte desta garrafa no seu celular.", fresh: "Toque a etiqueta NFC de novo para gerar o passe.", error: "Não conseguimos gerar o passe. Tente de novo." },
+  "es-AR": { add: "Agregar a Google Wallet", busy: "Preparando tu pase…", note: "Guardás el pasaporte de esta botella en tu celular. Su QR lo abre de nuevo cuando quieras; no es un cupón.", fresh: "Volvé a tocar la etiqueta NFC para generar el pase.", error: "No pudimos generar el pase. Probá de nuevo." },
+  en: { add: "Add to Google Wallet", busy: "Preparing your pass…", note: "Keep this bottle's passport on your phone. Its QR reopens it any time; it is not a coupon.", fresh: "Tap the NFC tag again to create the pass.", error: "We couldn't create the pass. Try again." },
+  "pt-BR": { add: "Adicionar à Carteira do Google", busy: "Preparando seu passe…", note: "Guarde o passaporte desta garrafa no seu celular. O QR o reabre quando quiser; não é um cupom.", fresh: "Toque a etiqueta NFC de novo para gerar o passe.", error: "Não conseguimos gerar o passe. Tente de novo." },
 } as const;
 
 /** Solo aparece tras un tap NFC fresco y cuando nexID tiene Google Wallet configurado. */

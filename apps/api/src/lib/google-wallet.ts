@@ -58,9 +58,9 @@ export function walletObjectId(issuerId: string, tenantSlug: string, bid: string
 }
 
 const COPY = {
-  es: { auth: "Autenticidad", lot: "Lote", chain: "Prueba en blockchain", passport: "Ver pasaporte del producto", elabel: "Ingredientes e información nutricional", explorer: "Ver transacción", verifiedOn: "Verificado por tap NFC el" },
-  en: { auth: "Authenticity", lot: "Batch", chain: "Blockchain proof", passport: "Open product passport", elabel: "Ingredients and nutrition", explorer: "View transaction", verifiedOn: "Verified by NFC tap on" },
-  pt: { auth: "Autenticidade", lot: "Lote", chain: "Prova em blockchain", passport: "Abrir passaporte do produto", elabel: "Ingredientes e informação nutricional", explorer: "Ver transação", verifiedOn: "Verificado por toque NFC em" },
+  es: { auth: "Autenticidad", lot: "Lote", chain: "Prueba en blockchain", passport: "Ver pasaporte del producto", elabel: "Ingredientes e información nutricional", explorer: "Ver transacción", verifiedOn: "Verificado por tap NFC el", qr: "Escaneá para ver el pasaporte", qrTitle: "¿Para qué sirve el QR?", qrBody: "Cualquiera puede escanearlo para ver el pasaporte de esta botella. No es un cupón: si la botella trae premio, se guarda en un pase aparte.", how: "Cómo canjear", howBody: "Mostrá este QR en la bodega o el evento. El personal lo escanea y el premio queda usado: vale una sola vez." },
+  en: { auth: "Authenticity", lot: "Batch", chain: "Blockchain proof", passport: "Open product passport", elabel: "Ingredients and nutrition", explorer: "View transaction", verifiedOn: "Verified by NFC tap on", qr: "Scan to open the passport", qrTitle: "What is the QR for?", qrBody: "Anyone can scan it to open this bottle's passport. It is not a coupon: if the bottle has a prize, it is saved as a separate pass.", how: "How to redeem", howBody: "Show this QR at the winery or event. Staff scan it and the prize is marked as used: it works once." },
+  pt: { auth: "Autenticidade", lot: "Lote", chain: "Prova em blockchain", passport: "Abrir passaporte do produto", elabel: "Ingredientes e informação nutricional", explorer: "Ver transação", verifiedOn: "Verificado por toque NFC em", qr: "Escaneie para ver o passaporte", qrTitle: "Para que serve o QR?", qrBody: "Qualquer pessoa pode escaneá-lo para ver o passaporte desta garrafa. Não é um cupom: se a garrafa tiver prêmio, ele fica em um passe separado.", how: "Como resgatar", howBody: "Mostre este QR na vinícola ou no evento. A equipe o escaneia e o prêmio fica usado: vale uma única vez." },
 } as const;
 
 const localized = (value: string, language: string) => ({ defaultValue: { language, value: value.slice(0, 120) } });
@@ -78,6 +78,7 @@ export function buildGoogleWalletPass(issuerId: string, input: WalletPassInput) 
   const textModulesData = [
     { id: "authenticity", header: c.auth, body: `${input.authenticityLabel}. ${c.verifiedOn} ${dateLabel}.` },
     { id: "batch", header: c.lot, body: input.bid },
+    { id: "qr", header: c.qrTitle, body: c.qrBody },
     ...(input.anchor ? [{ id: "chain", header: c.chain, body: `${input.anchor.network} · ${shortHash(input.anchor.txHash)}` }] : []),
   ];
   const uris = [
@@ -98,7 +99,7 @@ export function buildGoogleWalletPass(issuerId: string, input: WalletPassInput) 
     ...(input.imageUrl ? { heroImage: { sourceUri: { uri: input.imageUrl }, contentDescription: localized(input.productName, language) } } : {}),
     textModulesData,
     linksModuleData: { uris },
-    barcode: { type: "QR_CODE", value: input.passportUrl, alternateText: input.bid.slice(0, 40) },
+    barcode: { type: "QR_CODE", value: input.passportUrl, alternateText: c.qr },
   };
   return { genericClass, genericObject };
 }
@@ -160,6 +161,7 @@ export function buildGoogleWalletPrizeOffer(issuerId: string, input: {
     classId,
     state: "ACTIVE",
     barcode: { type: "QR_CODE", value: input.code, alternateText: input.code },
+    textModulesData: [{ id: "how", header: COPY[input.locale].how, body: COPY[input.locale].howBody }],
     ...(input.redeemUntil ? { validTimeInterval: { end: { date: input.redeemUntil } } } : {}),
     linksModuleData: { uris: [{ id: "passport", uri: input.passportUrl, description: COPY[input.locale].passport }] },
   };
