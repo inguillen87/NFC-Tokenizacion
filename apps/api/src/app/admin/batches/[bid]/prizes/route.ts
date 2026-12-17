@@ -5,7 +5,7 @@ import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
 import { logAuditEvent } from "../../../../../lib/audit-logger";
 import { isMissingRelationError, newDrawSecret, normalizeCampaignInput, UnitPrizeError } from "../../../../../lib/unit-prizes";
-import { campaignView, findScopedBatch } from "../../../../../lib/unit-prizes-admin";
+import { campaignView, findScopedBatch, prizeDailySeries } from "../../../../../lib/unit-prizes-admin";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -22,7 +22,16 @@ export async function GET(req: Request, context: { params: Promise<{ bid: string
       SELECT p.*, count(c.id) AS claims, count(c.id) FILTER (WHERE c.outcome = 'won') AS won, count(c.id) FILTER (WHERE c.status = 'redeemed') AS redeemed
       FROM unit_prize_campaigns p LEFT JOIN unit_prize_claims c ON c.campaign_id = p.id
       WHERE p.batch_id = ${batch.id} GROUP BY p.id ORDER BY p.created_at DESC LIMIT 20`;
-    return json({ ok: true, available: true, campaigns: rows.map(campaignView) }, 200, NO_STORE);
+    // Actividad diaria de los últimos 30 días (fecha de Argentina) para el gráfico del panel. Solo conteos, sin UID.
+    const daily = rows.length ? await sql`
+      SELECT campaign_id, d, sum(taps) AS taps, sum(won) AS won, sum(redeemed) AS redeemed FROM (
+        SELECT campaign_id, to_char(created_at AT TIME ZONE 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD') AS d, 1 AS taps, (outcome = 'won')::int AS won, 0 AS redeemed
+          FROM unit_prize_claims WHERE batch_id = ${batch.id} AND created_at > now() - interval '31 days'
+        UNION ALL
+        SELECT campaign_id, to_char(redeemed_at AT TIME ZONE 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD') AS d, 0, 0, 1
+          FROM unit_prize_claims WHERE batch_id = ${batch.id} AND status = 'redeemed' AND redeemed_at > now() - interval '31 days'
+      ) x GROUP BY campaign_id, d` : [];
+    return json({ ok: true, available: true, campaigns: rows.map((row) => ({ ...campaignView(row), daily: prizeDailySeries(daily.filter((x) => x.campaign_id === row.id) as Array<{ d: string }>) })) }, 200, NO_STORE);
   } catch (error) {
     if (isMissingRelationError(error)) return json({ ok: true, available: false, campaigns: [] }, 200, NO_STORE);
     throw error;

@@ -24,3 +24,22 @@ export function campaignView(row: Record<string, any>) {
   };
 }
 
+
+export type PrizeDailyPoint = { d: string; taps: number; won: number; redeemed: number };
+
+/** Serie diaria continua (días sin actividad en cero) para los últimos `days` días, en fecha de Argentina. */
+export function prizeDailySeries(rows: Array<{ d: string; taps?: unknown; won?: unknown; redeemed?: unknown }>, days = 30, now = new Date()): PrizeDailyPoint[] {
+  const byDay = new Map<string, PrizeDailyPoint>();
+  for (const r of rows) {
+    const d = String(r.d).slice(0, 10);
+    const cur = byDay.get(d) || { d, taps: 0, won: 0, redeemed: 0 };
+    cur.taps += Number(r.taps || 0); cur.won += Number(r.won || 0); cur.redeemed += Number(r.redeemed || 0);
+    byDay.set(d, cur);
+  }
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(now);
+  const base = Date.parse(`${today}T00:00:00Z`);
+  return Array.from({ length: days }, (_, i) => {
+    const d = new Date(base - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+    return byDay.get(d) || { d, taps: 0, won: 0, redeemed: 0 };
+  });
+}

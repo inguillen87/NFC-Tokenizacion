@@ -91,3 +91,12 @@ test("rutas: tap fresco para reclamar, permisos de premios y secreto oculto hast
   const migration = readFileSync(new URL("../db/migrations/20261216130000_0128_unit_prize_campaigns.sql", import.meta.url), "utf8");
   assert.match(migration, /UNIQUE \(campaign_id, uid_hex\)/);
 });
+
+test("serie diaria de premios: continua, en ceros los días sin actividad y termina hoy (Argentina)", async () => {
+  const { prizeDailySeries } = await import("../src/lib/unit-prizes-admin.ts");
+  const s = prizeDailySeries([{ d: "2026-12-15", taps: "3", won: "1" }, { d: "2026-12-15", redeemed: 1 }, { d: "2026-11-01", taps: 9 }], 7, new Date("2026-12-17T01:30:00Z"));
+  assert.equal(s.length, 7);
+  assert.equal(s.at(-1).d, "2026-12-16");
+  assert.deepEqual(s.at(-2), { d: "2026-12-15", taps: 3, won: 1, redeemed: 1 });
+  assert.equal(s.reduce((n, p) => n + p.taps, 0), 3);
+});
