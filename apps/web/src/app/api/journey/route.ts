@@ -21,6 +21,7 @@ export async function GET(req: Request) {
       stages: data ? data.journey.stages.slice(0, 8).map((s) => ({ icon: s.icon, title: s.title })) : [],
       sensors: data ? data.journey.stages.reduce((n, s) => n + s.metrics.length, 0) : 0,
       totals: data ? journeyTotals(data.journey.stages) : null,
+      title: data?.journey.title ?? null, lang: data?.journey.lang ?? null, tasting: Boolean(data?.journey.tasting),
     }, { headers });
   } catch {
     return Response.json({ ok: false }, { status: 503, headers: { ...headers, "cache-control": "no-store" } });
