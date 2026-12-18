@@ -24,8 +24,8 @@ export function ProductJourneyRoute({ stages, locale }: { stages: JourneyStage[]
         <circle className={styles.routeTraveler} r="4.5"><animateMotion dur="5s" begin="1.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1"><mpath href="#journey-route-line" /></animateMotion></circle>
         {g.stops.map((s, i) => (
           <g key={i} className={styles.routeStop} style={{ animationDelay: `${300 + i * 900}ms` }} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
-            <circle className={styles.routeHalo} r="15" /><circle className={styles.routeDot} r="11" />
-            <text className={styles.routeNum} textAnchor="middle" dy="3.6">{s.n}</text>
+            <circle className={styles.routeHalo} r="18" /><circle className={styles.routeDot} r="13" />
+            <text className={styles.routeNum} textAnchor="middle" dy="4">{s.n}</text>
           </g>
         ))}
       </svg>
