@@ -80,3 +80,17 @@ test("mapa del recorrido: agrupa etapas por lugar, exige dos paradas y queda den
   assert.ok(Math.abs(g.km - 1000) < 60);
   assert.ok(Math.abs(haversineKm({ lat: 0, lng: 0 }, { lat: 0, lng: 1 }) - 111.2) < 0.5);
 });
+
+test("cata: se descarta lo inválido y el radar queda dentro del lienzo", async () => {
+  const { parseTasting, radarGeometry } = await import("../src/lib/product-journey.ts");
+  assert.equal(parseTasting(null), null);
+  assert.equal(parseTasting({ profile: [{ label: "Cuerpo", value: 4 }], aromas: [] }), null); // menos de 3 ejes y nada más
+  const t = parseTasting({ profile: [{ label: "Cuerpo", value: 4 }, { label: "Taninos", value: 3.5 }, { label: "Acidez", value: 9 }, { label: "Fruta", value: 4.5 }, { label: "Madera", value: 3 }], aromas: ["Ciruela", 7, ""], pairings: ["Asado"], serveTempC: { min: 16, max: 18 }, decantMinutes: 30, drinkUntil: 2032 });
+  assert.equal(t.profile.length, 4);
+  assert.deepEqual(t.aromas, ["Ciruela"]);
+  const g = radarGeometry(t.profile, 260);
+  assert.equal(g.rings.length, 5);
+  assert.equal(g.axes.length, 4);
+  assert.ok(g.shape.split(" ").every((p) => p.split(",").every((v) => Number(v) >= 40 && Number(v) <= 220)));
+  assert.ok(Math.abs(g.axes[0].x2 - 130) < 0.01 && g.axes[0].y2 < 130); // el primer eje apunta hacia arriba
+});

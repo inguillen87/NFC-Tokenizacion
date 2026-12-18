@@ -1,5 +1,6 @@
 import styles from "./product-journey-view.module.css";
 import { JOURNEY_COPY, STAGE_EMOJI, formatRange, journeyTotals, type JourneyLocale, type JourneyPayload } from "../lib/product-journey";
+import { ProductJourneyTasting } from "./product-journey-tasting";
 import { ProductJourneyRoute } from "./product-journey-route";
 import { ProductJourneyChart } from "./product-journey-chart";
 import { JourneyCountUp, JourneyRail } from "./product-journey-motion";
@@ -54,6 +55,7 @@ export function ProductJourneyView({ data, locale, basePath, elabelPath }: { dat
             );
           })}
         </JourneyRail>
+        <ProductJourneyTasting tasting={data.journey.tasting} locale={locale} />
         <footer className={styles.foot}>
           {hasDemo ? <p>{c.demoNote}</p> : null}
           <p>{c.privacy}</p>

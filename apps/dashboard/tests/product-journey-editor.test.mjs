@@ -51,3 +51,16 @@ test("la historia es una vista del lote con texto en los 3 idiomas y guarda solo
   assert.match(src, /fetch\(`\/api\/admin\/batches\/\$\{encodeURIComponent\(bid\)\}\/journey`/);
   assert.doesNotMatch(src, /localStorage|innerHTML|dangerouslySetInnerHTML/);
 });
+
+test("cata en el editor: listas limpias, forma editable y avisos", async () => {
+  const { splitList, tastingFromStored, emptyTasting } = await import("../src/lib/product-journey-editor.ts");
+  assert.deepEqual(splitList("Ciruela, violetas; ciruela\n vainilla ,"), ["Ciruela", "violetas", "vainilla"]);
+  assert.equal(splitList(Array.from({ length: 20 }, (_, i) => `a${i}`).join(",")).length, 8);
+  assert.equal(tastingFromStored(null), null);
+  const d = draftFromStored({ stages: [{ title: "A" }], tasting: { profile: [{ label: "Cuerpo", value: 4 }, { label: "Fruta", value: 5 }], serveTempC: { min: 18, max: 16 } } });
+  assert.equal(d.tasting.profile.length, 2);
+  const msgs = draftIssues(d).map((x) => x.message).join("|");
+  assert.match(msgs, /al menos 3 atributos/);
+  assert.match(msgs, /temperatura de servicio/);
+  assert.equal(draftIssues({ ...d, tasting: emptyTasting() }).length, 0);
+});

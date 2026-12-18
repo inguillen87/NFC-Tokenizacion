@@ -50,3 +50,17 @@ test("idioma del contenido y métricas de objetivo se normalizan", () => {
   assert.equal(normalizeJourney({ lang: "xx", stages: [{ title: "A" }] }).lang, "es");
   assert.equal(normalizeJourney({ stages: [{ title: "A", startedAt: "2021-10-01", endedAt: "2021-10-02T15:00:00-03:00" }] }).stages[0].startedAt, "2021-10-01");
 });
+
+test("cata declarada: se acota, se deduplica y vacía no se guarda", async () => {
+  const { normalizeTasting } = await import("../src/lib/product-journey.ts");
+  assert.equal(normalizeTasting({}), null);
+  assert.equal(normalizeTasting({ profile: [{ label: "Cuerpo", value: 4 }] }), null);
+  const t = normalizeTasting({ profile: [{ label: "Cuerpo", value: 4.2 }, { label: "cuerpo", value: 1 }, { label: "Taninos", value: "3,5" }, { label: "Acidez", value: 6 }, { label: "Fruta", value: 5 }], aromas: ["Ciruela", "ciruela", "Violetas"], pairings: Array.from({ length: 20 }, (_, i) => `Plato ${i}`), serveTempC: { min: 18, max: 16 }, decantMinutes: 30, drinkUntil: 1990, note: " Redondo\\u0000 y largo " });
+  assert.deepEqual(t.profile, [{ label: "Cuerpo", value: 4 }, { label: "Taninos", value: 3.5 }, { label: "Fruta", value: 5 }]);
+  assert.deepEqual(t.aromas, ["Ciruela", "Violetas"]);
+  assert.equal(t.pairings.length, 8);
+  assert.equal(t.serveTempC, null);
+  assert.equal(t.drinkUntil, null);
+  assert.equal(t.decantMinutes, 30);
+  assert.equal(normalizeJourney({ stages: [{ title: "A" }], tasting: { aromas: ["Ciruela"] } }).tasting.aromas[0], "Ciruela");
+});

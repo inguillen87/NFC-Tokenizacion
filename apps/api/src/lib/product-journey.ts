@@ -19,7 +19,12 @@ export type JourneyStage = {
   facts: Array<{ label: string; value: string }>; metrics: JourneyMetric[];
 };
 export type JourneyLanguage = "es" | "en" | "pt";
-export type ProductJourney = { published: boolean; title: string | null; lang: JourneyLanguage; stages: JourneyStage[]; updatedAt: string | null };
+/** Cata y servicio declarados por la empresa: perfil de 0 a 5 por atributo, aromas, maridajes y cómo servirlo. */
+export type JourneyTasting = {
+  profile: Array<{ label: string; value: number }>; aromas: string[]; pairings: string[];
+  serveTempC: { min: number; max: number } | null; decantMinutes: number | null; drinkUntil: number | null; note: string | null;
+};
+export type ProductJourney = { published: boolean; title: string | null; lang: JourneyLanguage; stages: JourneyStage[]; tasting: JourneyTasting | null; updatedAt: string | null };
 
 export class JourneyError extends Error {
   constructor(public reason: string, public status = 400) { super(reason); }
@@ -75,6 +80,31 @@ function normalizeMetric(raw: unknown, index: number): JourneyMetric | null {
   return { key: slug(m.key, `m${index}`), label, unit, target: tMin !== null && tMax !== null && tMin < tMax ? { min: tMin, max: tMax } : null, targetKind: m.targetKind === "goal" ? "goal" : "band", series: downsample(series) };
 }
 
+export function normalizeTasting(raw: unknown): JourneyTasting | null {
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Record<string, unknown>;
+  const list = (value: unknown, max: number) => {
+    const out: string[] = [];
+    for (const item of Array.isArray(value) ? value : []) { const v = text(item, 28); if (v && !out.some((x) => x.toLowerCase() === v.toLowerCase())) out.push(v); if (out.length >= max) break; }
+    return out;
+  };
+  const profile: JourneyTasting["profile"] = [];
+  for (const item of Array.isArray(t.profile) ? t.profile : []) {
+    const label = text((item as Record<string, unknown>)?.label, 18), value = num((item as Record<string, unknown>)?.value, 0, 5);
+    if (label && value !== null && !profile.some((p) => p.label.toLowerCase() === label.toLowerCase())) profile.push({ label, value: Math.round(value * 2) / 2 });
+    if (profile.length >= 8) break;
+  }
+  const temp = t.serveTempC && typeof t.serveTempC === "object" ? t.serveTempC as Record<string, unknown> : {};
+  const tMin = num(temp.min, -5, 30), tMax = num(temp.max, -5, 30);
+  const tasting: JourneyTasting = {
+    profile: profile.length >= 3 ? profile : [], aromas: list(t.aromas, 8), pairings: list(t.pairings, 8),
+    serveTempC: tMin !== null && tMax !== null && tMin <= tMax ? { min: tMin, max: tMax } : null,
+    decantMinutes: num(t.decantMinutes, 0, 600), drinkUntil: num(t.drinkUntil, 2000, 2200), note: text(t.note, 280),
+  };
+  const empty = !tasting.profile.length && !tasting.aromas.length && !tasting.pairings.length && !tasting.serveTempC && tasting.decantMinutes === null && tasting.drinkUntil === null && !tasting.note;
+  return empty ? null : tasting;
+}
+
 export function normalizeJourney(raw: unknown): ProductJourney {
   const body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   const stagesRaw = Array.isArray(body.stages) ? body.stages.slice(0, MAX_STAGES) : [];
@@ -99,7 +129,7 @@ export function normalizeJourney(raw: unknown): ProductJourney {
   });
   if (body.published === true && stages.length === 0) throw new JourneyError("journey_requires_stages");
   const lang: JourneyLanguage = body.lang === "en" || body.lang === "pt" ? body.lang : "es";
-  return { published: body.published === true, title: text(body.title, 80), lang, stages, updatedAt: new Date().toISOString() };
+  return { published: body.published === true, title: text(body.title, 80), lang, stages, tasting: normalizeTasting(body.tasting), updatedAt: new Date().toISOString() };
 }
 
 /** Lo que se publica: solo si la empresa lo marcó publicado. */

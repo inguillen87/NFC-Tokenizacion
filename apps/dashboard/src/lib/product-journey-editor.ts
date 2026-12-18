@@ -9,7 +9,30 @@ export type JourneyStageDraft = {
   startedAt: string | null; endedAt: string | null; summary: string | null; source: JourneySource; device: string | null;
   facts: Array<{ label: string; value: string }>; metrics: JourneyMetricDraft[];
 };
-export type JourneyDraft = { published: boolean; title: string | null; lang: "es" | "en" | "pt"; stages: JourneyStageDraft[]; updatedAt?: string | null };
+export type JourneyTastingDraft = {
+  profile: Array<{ label: string; value: number }>; aromas: string[]; pairings: string[];
+  serveTempC: { min: number; max: number } | null; decantMinutes: number | null; drinkUntil: number | null; note: string | null;
+};
+export type JourneyDraft = { published: boolean; title: string | null; lang: "es" | "en" | "pt"; stages: JourneyStageDraft[]; tasting: JourneyTastingDraft | null; updatedAt?: string | null };
+export const WINE_PROFILE_AXES = ["Cuerpo", "Taninos", "Acidez", "Fruta", "Madera", "Dulzor"] as const;
+export const emptyTasting = (): JourneyTastingDraft => ({ profile: [], aromas: [], pairings: [], serveTempC: null, decantMinutes: null, drinkUntil: null, note: null });
+/** "Ciruela, violetas; vainilla" → lista limpia, sin repetidos, hasta 8. */
+export function splitList(text: string): string[] {
+  const out: string[] = [];
+  for (const part of String(text || "").split(/[,;\n]/)) { const v = part.trim().slice(0, 28); if (v && !out.some((x) => x.toLowerCase() === v.toLowerCase())) out.push(v); if (out.length >= 8) break; }
+  return out;
+}
+export function tastingFromStored(raw: unknown): JourneyTastingDraft | null {
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Record<string, any>;
+  return {
+    profile: Array.isArray(t.profile) ? t.profile.filter((p: any) => p && typeof p.label === "string" && Number.isFinite(Number(p.value))).map((p: any) => ({ label: String(p.label), value: Number(p.value) })) : [],
+    aromas: Array.isArray(t.aromas) ? t.aromas.map(String) : [], pairings: Array.isArray(t.pairings) ? t.pairings.map(String) : [],
+    serveTempC: t.serveTempC && Number.isFinite(Number(t.serveTempC.min)) && Number.isFinite(Number(t.serveTempC.max)) ? { min: Number(t.serveTempC.min), max: Number(t.serveTempC.max) } : null,
+    decantMinutes: Number.isFinite(t.decantMinutes) && t.decantMinutes !== null ? Number(t.decantMinutes) : null, drinkUntil: Number.isFinite(t.drinkUntil) && t.drinkUntil !== null ? Number(t.drinkUntil) : null,
+    note: typeof t.note === "string" && t.note.trim() ? t.note : null,
+  };
+}
 
 export const JOURNEY_ICONS = [
   ["vineyard", "🍇", "Viñedo"], ["harvest", "🧺", "Cosecha"], ["fermentation", "🫧", "Fermentación"], ["barrel", "🛢️", "Barrica"],
@@ -35,7 +58,7 @@ export function draftFromStored(stored: unknown): JourneyDraft {
     facts: Array.isArray(x.facts) ? x.facts : [],
     metrics: Array.isArray(x.metrics) ? x.metrics.map((m: any) => ({ key: String(m.key || ""), label: String(m.label || ""), unit: String(m.unit || ""), target: m.target && typeof m.target === "object" ? m.target : null, targetKind: m.targetKind === "goal" ? "goal" : "band", series: Array.isArray(m.series) ? m.series : [] })) : [],
   })) : [];
-  return { published: s.published === true, title: typeof s.title === "string" ? s.title : null, lang: s.lang === "en" || s.lang === "pt" ? s.lang : "es", stages, updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : null };
+  return { published: s.published === true, title: typeof s.title === "string" ? s.title : null, lang: s.lang === "en" || s.lang === "pt" ? s.lang : "es", stages, tasting: tastingFromStored(s.tasting), updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : null };
 }
 
 function parseNumber(raw: string, decimalComma: boolean) {
@@ -145,6 +168,11 @@ export function draftIssues(draft: JourneyDraft): DraftIssue[] {
       if (m.target && m.target.min >= m.target.max) issues.push({ stage: i, message: `En «${m.label}» el mínimo del rango debe ser menor que el máximo.` });
     });
   });
+  const t = draft.tasting;
+  if (t) {
+    if (t.profile.length > 0 && t.profile.length < 3) issues.push({ stage: null, message: "El perfil de cata necesita al menos 3 atributos para dibujar el radar." });
+    if (t.serveTempC && t.serveTempC.min > t.serveTempC.max) issues.push({ stage: null, message: "En la temperatura de servicio, el mínimo debe ser menor o igual al máximo." });
+  }
   return issues;
 }
 

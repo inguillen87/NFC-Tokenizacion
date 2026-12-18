@@ -2,8 +2,8 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ExternalLink, Eye, EyeOff, Plus, Trash2, Upload } from "lucide-react";
 import {
-  JOURNEY_ICONS, JOURNEY_LIMITS, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
-  type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft,
+  JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, emptyTasting, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
+  type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft, type JourneyTastingDraft,
 } from "../lib/product-journey-editor";
 
 export type ProductJourneyWorkspaceInitial = { journey: unknown; publicPath: string };
@@ -103,6 +103,56 @@ function StageEditor({ stage, index, count, onChange, onMove, onRemove }: {
   );
 }
 
+function TastingEditor({ value, onChange }: { value: JourneyTastingDraft | null; onChange: (t: JourneyTastingDraft | null) => void }) {
+  const t = value ?? emptyTasting();
+  const set = (patch: Partial<JourneyTastingDraft>) => onChange({ ...t, ...patch });
+  const [aromas, setAromas] = useState(t.aromas.join(", "));
+  const [pairings, setPairings] = useState(t.pairings.join(", "));
+  const number = (raw: string) => { const n = Number(raw.replace(",", ".")); return raw.trim() && Number.isFinite(n) ? n : null; };
+  return (
+    <section className="rounded-3xl border border-white/10 bg-slate-900/60 p-4 sm:p-5" data-testid="journey-tasting-editor">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-2xl" aria-hidden>🍷</span>
+        <h3 className="flex-1 text-lg font-black text-white">Cata y servicio</h3>
+        {value ? <button type="button" className={btn} onClick={() => { onChange(null); setAromas(""); setPairings(""); }}><Trash2 className="h-4 w-4" aria-hidden />Quitar</button> : null}
+      </div>
+      <p className="mt-1 text-sm text-slate-400">Opcional. Se muestra al final de la historia como «Declarado por la empresa»: un radar con el perfil, los aromas, con qué va bien y cómo servirlo.</p>
+      <div className="mt-4">
+        <p className={label}>Perfil (0 a 5)</p>
+        {t.profile.length ? (
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {t.profile.map((p, i) => (
+              <li key={i} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2">
+                <input className="w-28 rounded-lg border border-white/10 bg-slate-950/70 px-2 py-1 text-sm text-white" aria-label="Atributo" value={p.label} maxLength={18} onChange={(e) => set({ profile: t.profile.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+                <input type="range" min={0} max={5} step={0.5} className="min-w-0 flex-1 accent-amber-300" aria-label={`Valor de ${p.label}`} value={p.value} onChange={(e) => set({ profile: t.profile.map((x, j) => (j === i ? { ...x, value: Number(e.target.value) } : x)) })} />
+                <span className="w-7 text-right text-sm font-black tabular-nums text-white">{p.value}</span>
+                <button type="button" className="text-slate-400 hover:text-red-300" aria-label={`Quitar ${p.label}`} onClick={() => set({ profile: t.profile.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" aria-hidden /></button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {!t.profile.length ? <button type="button" className={btn} onClick={() => set({ profile: WINE_PROFILE_AXES.map((axis) => ({ label: axis, value: 3 })) })}>Usar atributos de vino</button> : null}
+          {t.profile.length < 8 ? <button type="button" className={btn} onClick={() => set({ profile: [...t.profile, { label: `Atributo ${t.profile.length + 1}`, value: 3 }] })}><Plus className="h-4 w-4" aria-hidden />Agregar atributo</button> : null}
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className={label}>Aromas (separados por coma)<input className={input} value={aromas} onChange={(e) => { setAromas(e.target.value); set({ aromas: splitList(e.target.value) }); }} placeholder="Ciruela, violetas, vainilla" /></label>
+        <label className={label}>Va bien con (separados por coma)<input className={input} value={pairings} onChange={(e) => { setPairings(e.target.value); set({ pairings: splitList(e.target.value) }); }} placeholder="Asado, pastas con ragú, quesos duros" /></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={label}>Servir desde (°C)<input className={input} inputMode="decimal" value={t.serveTempC?.min ?? ""} onChange={(e) => { const n = number(e.target.value); set({ serveTempC: n === null ? null : { min: n, max: Math.max(n, t.serveTempC?.max ?? n) } }); }} /></label>
+          <label className={label}>hasta (°C)<input className={input} inputMode="decimal" value={t.serveTempC?.max ?? ""} onChange={(e) => { const n = number(e.target.value); set({ serveTempC: n === null ? null : { min: Math.min(n, t.serveTempC?.min ?? n), max: n } }); }} /></label>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={label}>Decantar (min)<input className={input} inputMode="numeric" value={t.decantMinutes ?? ""} onChange={(e) => set({ decantMinutes: number(e.target.value) })} /></label>
+          <label className={label}>Disfrutar hasta (año)<input className={input} inputMode="numeric" value={t.drinkUntil ?? ""} onChange={(e) => set({ drinkUntil: number(e.target.value) })} /></label>
+        </div>
+      </div>
+      <label className={`${label} mt-3`}>Nota de cata<textarea className={`${input} min-h-20`} value={t.note ?? ""} maxLength={280} onChange={(e) => set({ note: nullable(e.target.value) })} placeholder="Rojo profundo, fruta negra madura y final largo." /></label>
+    </section>
+  );
+}
+
 export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: string; initial: ProductJourneyWorkspaceInitial; publicOrigin: string }) {
   const [draft, setDraft] = useState<JourneyDraft>(() => draftFromStored(initial.journey));
   const [saved, setSaved] = useState(() => JSON.stringify(draftFromStored(initial.journey)));
@@ -160,6 +210,8 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
             onRemove={() => { if (window.confirm(`¿Quitar la etapa «${s.title || i + 1}»? Se aplica al guardar.`)) setStages(draft.stages.filter((_, j) => j !== i)); }} />
         ))}
       </ol>
+      <TastingEditor value={draft.tasting} onChange={(tasting) => setDraft((d) => ({ ...d, tasting }))} />
+
       {draft.stages.length < JOURNEY_LIMITS.stages
         ? <button type="button" className={btn} onClick={() => setStages([...draft.stages, emptyStage(draft.stages.length)])}><Plus className="h-4 w-4" aria-hidden />Agregar etapa</button>
         : <p className="text-sm text-slate-400">Llegaste al máximo de {JOURNEY_LIMITS.stages} etapas.</p>}

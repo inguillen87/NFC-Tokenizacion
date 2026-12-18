@@ -10,7 +10,7 @@ export type JourneyStage = {
 export type JourneyPayload = {
   tenantName: string;
   product: { name: string | null; vintage: unknown; varietal: string | null };
-  journey: { title: string | null; lang: JourneyLocale; stages: JourneyStage[]; updatedAt: string | null };
+  journey: { title: string | null; lang: JourneyLocale; stages: JourneyStage[]; tasting: JourneyTasting | null; updatedAt: string | null };
 };
 
 export type JourneyLocale = "es" | "en" | "pt";
@@ -36,13 +36,42 @@ export function chooseJourneyLocale(query: string | null | undefined, acceptLang
   return "es";
 }
 
+export type JourneyTasting = {
+  profile: Array<{ label: string; value: number }>; aromas: string[]; pairings: string[];
+  serveTempC: { min: number; max: number } | null; decantMinutes: number | null; drinkUntil: number | null; note: string | null;
+};
+
+/** La API ya normaliza la cata; acá solo se descarta lo que no tenga la forma esperada. */
+export function parseTasting(raw: unknown): JourneyTasting | null {
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Record<string, any>;
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).slice(0, 8) : []);
+  const profile = (Array.isArray(t.profile) ? t.profile : []).filter((p: any) => p && typeof p.label === "string" && Number.isFinite(p.value) && p.value >= 0 && p.value <= 5).slice(0, 8).map((p: any) => ({ label: String(p.label), value: Number(p.value) }));
+  const temp = t.serveTempC && Number.isFinite(t.serveTempC.min) && Number.isFinite(t.serveTempC.max) ? { min: Number(t.serveTempC.min), max: Number(t.serveTempC.max) } : null;
+  const tasting: JourneyTasting = { profile: profile.length >= 3 ? profile : [], aromas: strings(t.aromas), pairings: strings(t.pairings), serveTempC: temp, decantMinutes: Number.isFinite(t.decantMinutes) && t.decantMinutes !== null ? Number(t.decantMinutes) : null, drinkUntil: Number.isFinite(t.drinkUntil) && t.drinkUntil !== null ? Number(t.drinkUntil) : null, note: typeof t.note === "string" && t.note.trim() ? t.note : null };
+  return tasting.profile.length || tasting.aromas.length || tasting.pairings.length || tasting.serveTempC || tasting.decantMinutes !== null || tasting.drinkUntil !== null || tasting.note ? tasting : null;
+}
+
+/** Radar del perfil: un eje por atributo, valores de 0 a 5. Devuelve polígono, anillos y posiciones de etiquetas. */
+export function radarGeometry(profile: Array<{ label: string; value: number }>, size = 260, pad = 46) {
+  const c = size / 2, r = c - pad, n = profile.length;
+  const at = (i: number, k: number) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return { x: c + Math.cos(a) * r * k, y: c + Math.sin(a) * r * k }; };
+  const poly = (k: (i: number) => number) => profile.map((_, i) => { const p = at(i, k(i)); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" ");
+  return {
+    size, center: c,
+    shape: poly((i) => Math.max(0.04, profile[i].value / 5)),
+    rings: [0.2, 0.4, 0.6, 0.8, 1].map((k) => poly(() => k)),
+    axes: profile.map((p, i) => { const end = at(i, 1), label = at(i, 1 + 18 / r), dot = at(i, Math.max(0.04, p.value / 5)); return { ...p, x2: end.x, y2: end.y, lx: label.x, ly: label.y, dx: dot.x, dy: dot.y, anchor: Math.abs(label.x - c) < 8 ? "middle" as const : label.x > c ? "start" as const : "end" as const }; }),
+  };
+}
+
 export function parseJourneyResponse(body: unknown, tenant: string, bid: string): JourneyPayload | null {
   if (!body || typeof body !== "object") return null;
   const r = body as Record<string, any>;
   if (r.ok !== true || r.protocol !== "nexid.product-journey.v1" || r.scope?.tenant !== tenant || r.scope?.bid !== bid || r.recordsVisits !== false) return null;
   const stages = Array.isArray(r.journey?.stages) ? r.journey.stages : [];
   if (!stages.length) return null;
-  return { tenantName: String(r.tenantName || tenant), product: r.product || { name: null, vintage: null, varietal: null }, journey: { title: r.journey.title ?? null, lang: r.journey.lang === "en" || r.journey.lang === "pt" ? r.journey.lang : "es", stages, updatedAt: r.journey.updatedAt ?? null } };
+  return { tenantName: String(r.tenantName || tenant), product: r.product || { name: null, vintage: null, varietal: null }, journey: { title: r.journey.title ?? null, lang: r.journey.lang === "en" || r.journey.lang === "pt" ? r.journey.lang : "es", stages, tasting: parseTasting(r.journey.tasting), updatedAt: r.journey.updatedAt ?? null } };
 }
 
 export function metricStats(metric: JourneyMetric) {
