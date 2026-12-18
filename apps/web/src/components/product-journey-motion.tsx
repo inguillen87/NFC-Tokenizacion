@@ -36,11 +36,20 @@ export function JourneyRail({ items, navLabel, children }: { items: Array<{ id: 
     const reveal = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting) { (entry.target as HTMLElement).dataset.seen = "true"; reveal.unobserve(entry.target); }
     }, { rootMargin: "0px 0px -10% 0px" });
-    const spy = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target.id);
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    for (const el of stages) { reveal.observe(el); spy.observe(el); }
-    return () => { reveal.disconnect(); spy.disconnect(); };
+    // Etapa actual: la última cuyo inicio ya pasó la mitad de la pantalla (sirve también tras saltos largos o al llegar al final).
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.5;
+      let active = stages[0]?.id ?? "";
+      for (const el of stages) { if (el.getBoundingClientRect().top <= line) active = el.id; else break; }
+      setCurrent(active);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mark();
+    for (const el of stages) reveal.observe(el);
+    return () => { reveal.disconnect(); window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
   }, [reduce]);
 
   useEffect(() => {
