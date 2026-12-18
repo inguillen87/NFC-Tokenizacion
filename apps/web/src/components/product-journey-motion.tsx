@@ -30,7 +30,7 @@ export function JourneyRail({ items, navLabel, children }: { items: Array<{ id: 
   useEffect(() => {
     const root = rail.current;
     if (!root || typeof IntersectionObserver === "undefined") return;
-    const stages = Array.from(root.children) as HTMLElement[];
+    const stages = (Array.from(root.children) as HTMLElement[]).filter((el) => el.tagName === "LI");
     // Solo se ocultan las etapas que todavía no se ven: lo que ya está en pantalla nunca parpadea.
     if (!reduce) for (const el of stages) if (el.getBoundingClientRect().top > window.innerHeight * 0.9) el.dataset.armed = "true";
     const reveal = new IntersectionObserver((entries) => {
