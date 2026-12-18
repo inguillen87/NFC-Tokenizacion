@@ -37,3 +37,11 @@ export function shortDay(d: string) {
   const [, m, day] = d.split("-");
   return `${Number(day)}/${Number(m)}`;
 }
+
+export type PrizeClaimRow = { at: string; unit: string; status: "pending" | "redeemed"; redeemedAt: string | null; code: string };
+export function sanitizeClaims(raw: unknown): PrizeClaimRow[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((r) => r && typeof r === "object" && Number.isFinite(Date.parse(String((r as any).at)))).slice(0, 12)
+    .map((r: any) => ({ at: String(r.at), unit: String(r.unit || "···").slice(0, 12), status: r.status === "redeemed" ? "redeemed" : "pending", redeemedAt: Number.isFinite(Date.parse(String(r.redeemedAt))) ? String(r.redeemedAt) : null, code: String(r.code || "···").slice(0, 16) }));
+}
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

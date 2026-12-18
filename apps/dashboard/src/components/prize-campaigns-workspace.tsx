@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PrizeCampaignInsights } from "./prize-campaign-insights";
-import { sanitizeDaily } from "../lib/prize-campaign-insights";
+import { sanitizeClaims, sanitizeDaily } from "../lib/prize-campaign-insights";
 import { Gift, Sparkles, Ticket, ShieldCheck, Play, Pause, Square, ScanLine, Scale } from "lucide-react";
 
 type Campaign = {
@@ -10,7 +10,7 @@ type Campaign = {
   prizeKind: string; prizeTitle: string; prizeDescription: string | null; pointsValue: number | null;
   winRatePercent: number | null; winnersTotal: number | null; winnersRemaining: number | null;
   drawCommitment: string; drawSecret: string | null; legalTermsUrl: string | null; freeEntryChannel: string | null;
-  redeemUntil: string | null; stats: { claims: number; won: number; redeemed: number }; daily?: unknown;
+  redeemUntil: string | null; stats: { claims: number; won: number; redeemed: number }; daily?: unknown; recent?: unknown;
 };
 
 const KINDS = [["tasting", "Degustación"], ["event", "Evento"], ["discount", "Descuento"], ["gift", "Regalo"], ["points", "Puntos"]] as const;
@@ -142,7 +142,7 @@ export function PrizeCampaignsWorkspace({ bid, tenant }: { bid: string; tenant: 
                   <span className={`rounded-full px-2.5 py-1 text-xs font-black ${c.status === "active" ? "bg-emerald-400/15 text-emerald-200" : c.status === "ended" ? "bg-slate-500/20 text-slate-300" : "bg-amber-400/15 text-amber-200"}`}>{STATUS[c.status]}</span>
                 </div>
                 {c.mode === "golden" && c.winnersTotal ? <p className="mt-3 text-xs text-slate-300">Premios entregados: <b className="tabular-nums text-white">{given}/{c.winnersTotal}</b></p> : null}
-                <PrizeCampaignInsights stats={c.stats} daily={sanitizeDaily(c.daily)} />
+                <PrizeCampaignInsights stats={c.stats} daily={sanitizeDaily(c.daily)} recent={sanitizeClaims(c.recent)} />
                 {c.mode === "golden" ? (
                   <p className="mt-3 flex items-start gap-2 break-all text-[11px] text-slate-400"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-none text-emerald-300" aria-hidden="true" />Compromiso del sorteo: {c.drawCommitment.slice(0, 16)}…{c.drawSecret ? ` · Secreto revelado: ${c.drawSecret}` : " · el secreto se revela al cerrar para auditar"}</p>
                 ) : null}

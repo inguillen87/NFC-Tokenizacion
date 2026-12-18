@@ -117,3 +117,11 @@ test("el reclamo de premio no rompe con ids de tap numéricos (events.id es bigi
   assert.equal(r.status, "won");
   assert.equal(inserts[0][4], null); // nunca un id numérico en la columna uuid
 });
+
+test("el panel ve los reclamos con unidad y código enmascarados", async () => {
+  const { prizeClaimView } = await import("../src/lib/unit-prizes-admin.ts");
+  const v = prizeClaimView({ uid_hex: "0487856a0b1090", redemption_code: "NX-ABCDE-FGHJK", status: "issued", created_at: new Date("2026-12-17T11:42:00Z"), redeemed_at: null });
+  assert.deepEqual(v, { at: "2026-12-17T11:42:00.000Z", unit: "···1090", status: "pending", redeemedAt: null, code: "NX-···JK" });
+  assert.equal(JSON.stringify(v).includes("ABCDE"), false);
+  assert.equal(prizeClaimView({ status: "redeemed", redeemed_at: "2026-12-18T10:00:00Z" }).status, "redeemed");
+});

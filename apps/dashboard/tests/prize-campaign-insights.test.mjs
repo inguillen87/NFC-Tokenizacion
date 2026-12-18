@@ -29,3 +29,12 @@ test("el panel no inventa actividad cuando no hay taps", async () => {
   assert.match(src, /Sin taps todavía/);
   assert.doesNotMatch(src, /Math\.random/);
 });
+
+test("reclamos recientes: se validan y los plurales salen bien", async () => {
+  const { sanitizeClaims, plural } = await import("../src/lib/prize-campaign-insights.ts");
+  const rows = sanitizeClaims([{ at: "2026-12-17T11:42:00.000Z", unit: "···1090", status: "pending", code: "NX-···JK" }, { at: "nope" }, null]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].redeemedAt, null);
+  assert.equal(plural(1, "tap", "taps"), "1 tap");
+  assert.equal(plural(0, "tap", "taps"), "0 taps");
+});

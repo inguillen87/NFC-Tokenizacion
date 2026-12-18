@@ -43,3 +43,16 @@ export function prizeDailySeries(rows: Array<{ d: string; taps?: unknown; won?: 
     return byDay.get(d) || { d, taps: 0, won: 0, redeemed: 0 };
   });
 }
+
+export type PrizeClaimRow = { at: string; unit: string; status: "pending" | "redeemed"; redeemedAt: string | null; code: string };
+
+/** Reclamo para el panel: la unidad y el código van enmascarados; el código completo solo lo tiene quien ganó. */
+export function prizeClaimView(row: Record<string, unknown>): PrizeClaimRow {
+  const uid = String(row.uid_hex || "").toUpperCase(), code = String(row.redemption_code || "");
+  const iso = (v: unknown) => { const t = v instanceof Date ? v.getTime() : Date.parse(String(v || "")); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
+  return {
+    at: iso(row.created_at) || "", unit: uid.length > 4 ? `···${uid.slice(-4)}` : "···",
+    status: row.status === "redeemed" ? "redeemed" : "pending", redeemedAt: iso(row.redeemed_at),
+    code: code.length > 4 ? `${code.slice(0, 3)}···${code.slice(-2)}` : "···",
+  };
+}

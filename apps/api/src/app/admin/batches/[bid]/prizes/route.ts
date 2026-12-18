@@ -5,7 +5,7 @@ import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
 import { logAuditEvent } from "../../../../../lib/audit-logger";
 import { isMissingRelationError, newDrawSecret, normalizeCampaignInput, UnitPrizeError } from "../../../../../lib/unit-prizes";
-import { campaignView, findScopedBatch, prizeDailySeries } from "../../../../../lib/unit-prizes-admin";
+import { campaignView, findScopedBatch, prizeClaimView, prizeDailySeries } from "../../../../../lib/unit-prizes-admin";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -31,7 +31,13 @@ export async function GET(req: Request, context: { params: Promise<{ bid: string
         SELECT campaign_id, to_char(redeemed_at AT TIME ZONE 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD') AS d, 0, 0, 1
           FROM unit_prize_claims WHERE batch_id = ${batch.id} AND status = 'redeemed' AND redeemed_at > now() - interval '31 days'
       ) x GROUP BY campaign_id, d` : [];
-    return json({ ok: true, available: true, campaigns: rows.map((row) => ({ ...campaignView(row), daily: prizeDailySeries(daily.filter((x) => x.campaign_id === row.id) as Array<{ d: string }>) })) }, 200, NO_STORE);
+    // Últimos premios entregados por campaña (hasta 12 c/u), para que el mostrador vea qué falta canjear.
+    const recent = rows.length ? await sql`
+      SELECT campaign_id, uid_hex, redemption_code, status, created_at, redeemed_at FROM (
+        SELECT c.*, row_number() OVER (PARTITION BY campaign_id ORDER BY created_at DESC) AS rn
+        FROM unit_prize_claims c WHERE batch_id = ${batch.id} AND outcome = 'won') x
+      WHERE rn <= 12 ORDER BY created_at DESC` : [];
+    return json({ ok: true, available: true, campaigns: rows.map((row) => ({ ...campaignView(row), recent: recent.filter((x) => x.campaign_id === row.id).map(prizeClaimView), daily: prizeDailySeries(daily.filter((x) => x.campaign_id === row.id) as Array<{ d: string }>) })) }, 200, NO_STORE);
   } catch (error) {
     if (isMissingRelationError(error)) return json({ ok: true, available: false, campaigns: [] }, 200, NO_STORE);
     throw error;
