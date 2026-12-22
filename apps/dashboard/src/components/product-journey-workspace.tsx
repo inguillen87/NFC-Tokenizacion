@@ -6,7 +6,7 @@ import {
   type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft, type JourneyTastingDraft,
 } from "../lib/product-journey-editor";
 
-export type ProductJourneyWorkspaceInitial = { journey: unknown; publicPath: string };
+export type ProductJourneyWorkspaceInitial = { journey: unknown; publicPath: string; qrSvg?: string | null };
 
 const input = "mt-1 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-white outline-none focus:border-amber-300/60";
 const label = "block text-xs font-bold uppercase tracking-wide text-slate-400";
@@ -176,6 +176,8 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
     }
   }
 
+  const qrSrc = initial.qrSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(initial.qrSvg)}` : null;
+
   function download() {
     const blob = new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -196,6 +198,18 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
           <button type="button" className={btn} onClick={download}><Download className="h-4 w-4" aria-hidden />Descargar JSON</button>
         </div>
       </header>
+
+      {qrSrc && draft.published ? (
+        <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-slate-900/60 p-5" data-testid="journey-qr">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrSrc} alt="Código QR de la historia pública" width={112} height={112} className="rounded-xl bg-white p-1" />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-black text-white">QR para imprimir</h3>
+            <p className="mt-1 text-sm text-slate-300">Abre esta historia desde la contraetiqueta, la caja o un folleto. No reemplaza al tap NFC: no verifica autenticidad, solo muestra la historia.</p>
+            <a className={`${btn} mt-3`} href={qrSrc} download={`qr-historia-${bid}.svg`}><Download className="h-4 w-4" aria-hidden />Descargar QR (SVG)</a>
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-3 rounded-3xl border border-white/10 bg-slate-900/60 p-5 sm:grid-cols-[1fr_auto]">
         <label className={label}>Título de la historia<input className={input} value={draft.title ?? ""} maxLength={80} placeholder="Del viñedo a tu copa" onChange={(e) => setDraft((d) => ({ ...d, title: nullable(e.target.value) }))} /></label>

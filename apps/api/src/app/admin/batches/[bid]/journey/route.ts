@@ -5,6 +5,8 @@ import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
 import { logAuditEvent } from "../../../../../lib/audit-logger";
 import { JourneyError, normalizeJourney } from "../../../../../lib/product-journey";
+import QRCode from "qrcode";
+import { productUrls } from "@product/config";
 
 const PERMISSION = "batch.product.configure";
 const NO_STORE = { "cache-control": "no-store" };
@@ -22,7 +24,10 @@ export async function GET(req: Request, context: { params: Promise<{ bid: string
   if (auth) return auth;
   const batch = await findBatch(req, (await context.params).bid);
   if (!batch) return json({ ok: false, reason: "batch_not_found" }, 404, NO_STORE);
-  return json({ ok: true, journey: batch.journey ?? null, publicPath: `/historia/${batch.tenant_slug}/${encodeURIComponent((await context.params).bid)}` }, 200, NO_STORE);
+  const publicPath = `/historia/${batch.tenant_slug}/${encodeURIComponent((await context.params).bid)}`;
+  // QR de la página pública, para imprimir en contraetiqueta, caja o folleto. No reemplaza al tap NFC: solo abre la historia.
+  const qrSvg = await QRCode.toString(new URL(publicPath, productUrls.web).toString(), { type: "svg", errorCorrectionLevel: "M", margin: 4, width: 512 }).catch(() => null);
+  return json({ ok: true, journey: batch.journey ?? null, publicPath, qrSvg }, 200, NO_STORE);
 }
 
 // Guarda la historia completa (la empresa o una integración IoT con permiso de configuración del lote).
