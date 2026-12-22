@@ -94,3 +94,17 @@ test("cata: se descarta lo inválido y el radar queda dentro del lienzo", async 
   assert.ok(g.shape.split(" ").every((p) => p.split(",").every((v) => Number(v) >= 40 && Number(v) <= 220)));
   assert.ok(Math.abs(g.axes[0].x2 - 130) < 0.01 && g.axes[0].y2 < 130); // el primer eje apunta hacia arriba
 });
+
+test("vista previa al compartir: texto por idioma y métrica más prolija para la imagen", async () => {
+  const { smoothestMetric } = await import("../src/lib/product-journey.ts");
+  const { journeyShareText } = await import("../src/lib/product-journey-load.ts");
+  const mk = (key, values) => ({ key, label: key, unit: "", target: null, series: values.map((v, i) => ({ t: `2024-01-${String(i + 1).padStart(2, "0")}`, v })) });
+  const zigzag = mk("z", [1, 9, 1, 9, 1, 9, 1, 9, 1, 9]), ramp = mk("r", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), short = mk("s", [1, 2]);
+  assert.equal(smoothestMetric([{ metrics: [zigzag, short] }, { metrics: [ramp] }]).key, "r");
+  assert.equal(smoothestMetric([{ metrics: [short] }]), null);
+  const share = journeyShareText({ tenantName: "Bodega Balmec", product: { name: "Gran Reserva Malbec", vintage: 2022, varietal: "Malbec" }, journey: { title: "Del viñedo a tu copa", lang: "es", stages: [{}, {}], tasting: null, updatedAt: null } });
+  assert.equal(share.title, "Del viñedo a tu copa · Bodega Balmec");
+  assert.match(share.description, /2 etapas/);
+  const page = await readFile(new URL("../src/app/historia/[tenant]/[bid]/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /robots = \{ index: false, follow: false \}/); // compartible, pero no indexable
+});

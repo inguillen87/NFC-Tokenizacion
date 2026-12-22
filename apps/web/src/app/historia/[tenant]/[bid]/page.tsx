@@ -2,21 +2,20 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { productUrls } from "@product/config";
 import { ProductJourneyUnavailable, ProductJourneyView } from "../../../../components/product-journey-view";
-import { chooseJourneyLocale, parseJourneyResponse, type JourneyPayload } from "../../../../lib/product-journey";
+import { chooseJourneyLocale } from "../../../../lib/product-journey";
+import { journeyShareText, loadPublicJourney } from "../../../../lib/product-journey-load";
 
-export const metadata: Metadata = { title: "Historia del producto · nexID", robots: { index: false, follow: false } };
-
-async function load(tenant: string, bid: string): Promise<JourneyPayload | null> {
-  if (!/^[a-z0-9][a-z0-9._-]{0,119}$/.test(tenant) || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(bid)) return null;
-  try {
-    const url = new URL("/public/journey", productUrls.api);
-    url.search = new URLSearchParams({ tenant, bid }).toString();
-    const r = await fetch(url, { next: { revalidate: 300 }, redirect: "error", signal: AbortSignal.timeout(6500) });
-    return r.ok ? parseJourneyResponse(await r.json(), tenant, bid) : null;
-  } catch {
-    return null;
-  }
+// Metadatos por lote para que el enlace compartido muestre título e imagen propios. Sigue sin indexarse en buscadores.
+export async function generateMetadata({ params }: { params: Promise<{ tenant: string; bid: string }> }): Promise<Metadata> {
+  const { tenant, bid } = await params;
+  const data = await loadPublicJourney(decodeURIComponent(tenant), decodeURIComponent(bid));
+  const robots = { index: false, follow: false };
+  if (!data) return { title: "Historia del producto · nexID", robots };
+  const share = journeyShareText(data);
+  return { title: share.title, description: share.description, robots, openGraph: { title: share.title, description: share.description, type: "article", siteName: "nexID" }, twitter: { card: "summary_large_image", title: share.title, description: share.description } };
 }
+
+const load = loadPublicJourney;
 
 async function elabelPublished(tenant: string, bid: string) {
   try {

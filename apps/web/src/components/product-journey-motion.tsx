@@ -71,3 +71,20 @@ export function JourneyRail({ items, navLabel, children }: { items: Array<{ id: 
     </>
   );
 }
+
+const SHARE = { es: ["Compartir", "Enlace copiado"], en: ["Share", "Link copied"], pt: ["Compartilhar", "Link copiado"] } as const;
+
+/** Compartir la historia: hoja nativa del teléfono si existe; si no, copia el enlace. No envía nada a nexID. */
+export function JourneyShare({ title, locale }: { title: string; locale: JourneyLocale }) {
+  const [copied, setCopied] = useState(false);
+  const [label, done] = SHARE[locale];
+  const share = async () => {
+    const url = `${location.origin}${location.pathname}?lang=${locale}`;
+    try {
+      if (typeof navigator.share === "function") { await navigator.share({ title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setCopied(true); setTimeout(() => setCopied(false), 2200);
+    } catch { /* la persona canceló o el navegador no lo permite: no pasa nada */ }
+  };
+  return <button type="button" className={styles.share} onClick={share} data-testid="journey-share"><span aria-hidden="true">↗</span><span aria-live="polite">{copied ? done : label}</span></button>;
+}

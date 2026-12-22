@@ -1,5 +1,9 @@
 .page{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,rgba(124,45,18,.35),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(91,26,43,.45),transparent 60%),#0d0709;color:#f7efe8}
 .wrap{max-width:68rem;margin:0 auto;padding:2.5rem 1.1rem 3rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.share{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.4rem 1rem;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.12);color:#fde68a;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .2s,transform .15s}
+.share:hover{background:rgba(251,191,36,.22)}
+.share:active{transform:scale(.96)}
 .langs{display:flex;gap:.4rem;justify-content:flex-end}
 .lang{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:.35rem .7rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f5d0c5;border:1px solid rgba(245,208,197,.25);text-decoration:none}
 .lang[aria-current="true"]{background:#f5d0c5;color:#3a0f1b}

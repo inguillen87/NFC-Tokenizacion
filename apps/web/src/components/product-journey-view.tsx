@@ -3,7 +3,7 @@ import { JOURNEY_COPY, STAGE_EMOJI, formatRange, journeyTotals, type JourneyLoca
 import { ProductJourneyTasting } from "./product-journey-tasting";
 import { ProductJourneyRoute } from "./product-journey-route";
 import { ProductJourneyChart } from "./product-journey-chart";
-import { JourneyCountUp, JourneyRail } from "./product-journey-motion";
+import { JourneyCountUp, JourneyRail, JourneyShare } from "./product-journey-motion";
 
 export function ProductJourneyView({ data, locale, basePath, elabelPath }: { data: JourneyPayload; locale: JourneyLocale; basePath: string; elabelPath: string | null }) {
   const c = JOURNEY_COPY[locale];
@@ -14,9 +14,12 @@ export function ProductJourneyView({ data, locale, basePath, elabelPath }: { dat
   return (
     <main className={styles.page} lang={locale}>
       <div className={styles.wrap}>
-        <nav className={styles.langs} aria-label="Idioma">
-          {(["es", "en", "pt"] as const).map((code) => <a key={code} className={styles.lang} href={`${basePath}?lang=${code}`} hrefLang={code} aria-current={code === locale ? "true" : undefined}>{code}</a>)}
-        </nav>
+        <div className={styles.topbar}>
+          <JourneyShare title={`${data.journey.title || c.defaultTitle} · ${data.tenantName}`} locale={locale} />
+          <nav className={styles.langs} aria-label="Idioma">
+            {(["es", "en", "pt"] as const).map((code) => <a key={code} className={styles.lang} href={`${basePath}?lang=${code}`} hrefLang={code} aria-current={code === locale ? "true" : undefined}>{code}</a>)}
+          </nav>
+        </div>
         <header className={styles.hero}>
           <p className={styles.eyebrow}>{c.eyebrow} · {data.tenantName}</p>
           <h1 className={styles.title}>{data.journey.title || c.defaultTitle}</h1>

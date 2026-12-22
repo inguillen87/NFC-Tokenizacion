@@ -153,3 +153,18 @@ export function journeyTotals(stages: JourneyStage[]) {
   }
   return { days, readings, monitored: stages.filter((s) => s.metrics.length > 0).length, inRangePct: banded ? Math.round((inside / banded) * 100) : null };
 }
+
+/** Métrica más "prolija" para ilustrar: la de menor zigzag relativo entre lecturas consecutivas. */
+export function smoothestMetric(stages: JourneyStage[], minPoints = 8): JourneyMetric | null {
+  let best: JourneyMetric | null = null, bestScore = Infinity;
+  for (const m of stages.flatMap((s) => s.metrics)) {
+    if (m.series.length < minPoints) continue;
+    const v = m.series.map((p) => p.v), span = Math.max(...v) - Math.min(...v);
+    if (span <= 0) continue;
+    let turn = 0;
+    for (let i = 2; i < v.length; i += 1) turn += Math.abs(v[i] - 2 * v[i - 1] + v[i - 2]);
+    const score = turn / (v.length - 2) / span;
+    if (score < bestScore) { best = m; bestScore = score; }
+  }
+  return best;
+}
