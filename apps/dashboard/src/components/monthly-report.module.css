@@ -33,5 +33,9 @@
   .root{max-width:none;padding:0}.bar{display:none!important}
   .sheet{box-shadow:none;border-radius:0;padding:0}
   .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .two{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr 1fr;margin-top:1.1rem;gap:1.4rem}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1.1rem}
+  .kpi{padding:.6rem .7rem}.kpi dd{font-size:1.6rem}
+  .head{padding-bottom:.8rem}.lead{margin:.9rem 0;gap:.25rem;font-size:.95rem}
+  .chart{height:6rem}.section{margin-top:1.1rem}.rows{gap:.4rem;font-size:.84rem}.foot{margin-top:1.1rem}
 }

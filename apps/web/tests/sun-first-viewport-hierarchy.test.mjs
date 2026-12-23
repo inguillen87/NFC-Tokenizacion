@@ -206,3 +206,13 @@ test("SUN summary motion is finite, reduced-motion safe and leaves touch control
   assert.match(experienceCss, /:global\(\.sun-mobile-dock\) a\s*\{[^}]*min-height: 2\.75rem;/);
   assert.match(experienceCss, /:is\(a, button, select, summary\):focus-visible/);
 });
+
+test("el sello del resultado nunca aparece como aval en lecturas inválidas, en revisión o informativas", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const seal = await readFile(new URL("../src/app/sun/sun-seal-ring.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/app/sun/sun-seal-ring.module.css", import.meta.url), "utf8");
+  assert.match(seal, /tone === "closed" \|\| tone === "verified" \? "stamp" : tone === "opened" \? "broken" : null/);
+  assert.match(seal, /aria-hidden="true"/);
+  assert.doesNotMatch(css.split("@media")[0], /animation/); // sin "reducir movimiento" no hay animación fuera del bloque
+  assert.match(css, /prefers-reduced-motion:no-preference/);
+});

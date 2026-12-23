@@ -1,0 +1,19 @@
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+.face{fill:var(--status-ink)}
+.edge{fill:none;stroke:color-mix(in srgb,var(--status-surface) 55%,transparent);stroke-width:1.2}
+.inner{fill:none;stroke:color-mix(in srgb,var(--status-surface) 60%,transparent);stroke-width:1.6;stroke-dasharray:2 2}
+.wave{fill:none;stroke:var(--status-ink);stroke-width:2;opacity:0}
+.ring[data-kind="broken"] .face{fill:color-mix(in srgb,var(--status-ink) 88%,transparent);clip-path:polygon(0 0,58% 0,46% 34%,60% 52%,44% 74%,52% 100%,0 100%)}
+.ring[data-kind="broken"]{overflow:visible}
+.ring[data-kind="broken"] .edge{stroke:var(--status-ink);stroke-width:2;fill:var(--status-ink);clip-path:polygon(66% 0,100% 0,100% 100%,60% 100%,52% 74%,68% 52%,54% 34%);transform:translate(4px,2px) rotate(3deg);transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){
+  .ring{transform-origin:50% 50%}
+  .ring[data-kind="stamp"]{animation:stamp .62s cubic-bezier(.2,1.35,.4,1) .15s both}
+  .ring[data-kind="stamp"] .inner{transform-origin:50% 50%;animation:turn 1.5s cubic-bezier(.2,.8,.2,1) .2s both}
+  .wave{transform-origin:50% 50%;animation:wave 1s ease-out .62s 2 both}
+  .ring[data-kind="broken"]{animation:settle .5s ease-out .15s both}
+}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-28deg)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes turn{from{transform:rotate(-120deg)}to{transform:none}}
+@keyframes wave{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes settle{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

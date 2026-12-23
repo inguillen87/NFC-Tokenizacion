@@ -1,4 +1,5 @@
 import { readSunSnapshotResult, readSunPublicContract } from "./sun-snapshot-read";
+import { SunSealRing } from "./sun-seal-ring";
 import { resolveSunEntry, type SunAvailability } from "./sun-availability";
 import { ProductNoticeProvider } from "../../lib/product-notice-resource";
 import { WineElabelLink } from "./wine-elabel-link";
@@ -1875,6 +1876,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                         ? "border-cyan-300/25 bg-cyan-400/10 text-cyan-200"
                         : "border-rose-300/25 bg-rose-400/10 text-rose-200"
                 }`} aria-hidden="true">
+                  <SunSealRing tone={consumerStatus.tone} />
                   {consumerStatus.tone === "closed"
                     ? <PackageCheck className="h-5 w-5" strokeWidth={2} />
                     : consumerStatus.tone === "opened"

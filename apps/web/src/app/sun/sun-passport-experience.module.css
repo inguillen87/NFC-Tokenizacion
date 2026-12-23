@@ -170,9 +170,33 @@
   box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--status-ink) 70%, transparent) !important;
 }
 
-.passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-status-tone] :global(.sun-summary-status__icon) svg {
+/* Resultado verificado o apertura detectada: el ícono va dentro de un sello más grande. */
+.passport:global(.sun-tap-shell) :global(.sun-summary-status):is([data-status-tone="closed"], [data-status-tone="verified"], [data-status-tone="opened"]) :global(.sun-summary-status__icon) {
+  position: relative;
+  isolation: isolate;
+  width: 4.25rem;
+  height: 4.25rem;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.passport:global(.sun-tap-shell) :global(.sun-summary-status):is([data-status-tone="closed"], [data-status-tone="verified"], [data-status-tone="opened"]) :global(.sun-summary-status__icon) + div {
+  align-self: center;
+}
+
+.passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-status-tone] :global(.sun-summary-status__icon) > svg:last-child {
   width: 1.4rem;
   height: 1.4rem;
+}
+
+.passport:global(.sun-tap-shell) :global(.sun-summary-status):is([data-status-tone="closed"], [data-status-tone="verified"]) :global(.sun-summary-status__icon) > svg:last-child {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* El sello partido ya cuenta la historia: un ícono encima de la rotura no se lee. */
+.passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-status-tone="opened"] :global(.sun-summary-status__icon) > svg:last-child {
+  display: none;
 }
 
 .passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-status-tone] :global(.sun-summary-status__headline) {

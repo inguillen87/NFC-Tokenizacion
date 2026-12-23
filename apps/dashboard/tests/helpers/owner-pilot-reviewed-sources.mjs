@@ -168,7 +168,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/journey-alert-settings.tsx":'952ff4803c421db8d4eb12d2f89367c619b7d2f5c411227bf77b96eb851ae3ef',
  "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
  "apps/dashboard/src/components/monthly-report-sheet.tsx":'737366af005a68ae7f220ec2f7c9dcf7831d9e9c14829cfd91f5c15810dba368',
- "apps/dashboard/src/components/monthly-report.module.css":'65d2a1b3b8205d15892cc31eb59e2a393c6712094782116ce20ea5d4a1217f97',
+ "apps/dashboard/src/components/monthly-report.module.css":'95c32fd8e176d560f2b173a1396dd7a3c317009c1c7c5239047357ab3bb276cc',
  "apps/dashboard/src/components/print-button.tsx":'a908fe194892516c1f3029f96c48e3478da441ff42f8a444466f2159d6e51e9e',
  "apps/dashboard/src/components/prize-campaign-insights.tsx":'e0744a9583b4174510ec8b05ef5035146768869ad26da98e4a3cc56cdf3ecced',
  "apps/dashboard/src/components/prize-campaigns-workspace.tsx":'1126287e596c2321a9ec794f487b353265fb60ea5145a1e284669dab6f6313cd',
