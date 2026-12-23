@@ -44,6 +44,6 @@ test("persisted admin events bind only the parser-produced interval across every
   assert.match(streamWindow, /"5m": \{ id: "5m", interval: "5 minutes"/);
   assert.match(streamWindow, /"1h": \{ id: "1h", interval: "1 hour"/);
   assert.match(streamRoute, /resolveRealtimeStreamWindow\(searchParams\.get\("window"\)\)/);
-  assert.equal((streamRoute.match(/\$\{interval\} = '' OR e\.created_at >= now\(\) - \$\{interval\}::interval/g) || []).length, 2);
+  assert.equal((streamRoute.match(/\$\{interval\} = '' OR e\.created_at >= now\(\) - NULLIF\(\$\{interval\}, ''\)::interval/g) || []).length, 2);
   assert.match(streamRoute, /scope: \{ tenant: tenant \|\| "global", window: realtimeWindow\.id \}/);
 });

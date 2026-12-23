@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const route = readFileSync("apps/api/src/app/api/v1/sdk/claim/route.ts", "utf8");
+const route = readFileSync(new URL("../src/app/api/v1/sdk/claim/route.ts", import.meta.url), "utf8");
 
 test("sdk claim atomically consumes a POS token with lead and claim creation", () => {
   const statementStart = route.indexOf("WITH claim_ids AS MATERIALIZED");

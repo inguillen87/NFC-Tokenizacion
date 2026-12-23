@@ -37,10 +37,11 @@ test("0122 keeps per-user grants untouched and verifies its postconditions", () 
   assert.match(body, /tag_read_role_defaults_unexpected_tag_write/);
 });
 
-test("0124 only adds schema: no drops, renames, deletes or data rewrites, and is the latest", async () => {
+test("0124 only adds schema: no drops, renames, deletes or data rewrites, and later migrations only come after it", async () => {
   const name = "20261130110000_0124_production_schema_catch_up.sql";
   const files = (await readdir(new URL("../db/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort();
-  assert.equal(files.at(-1), name);
+  assert.ok(files.includes(name));
+  assert.ok(files.slice(files.indexOf(name) + 1).every((f) => Number(f.match(/_(\d{4})_/)?.[1]) > 124));
   const body = (await readFile(new URL(`../db/migrations/${name}`, import.meta.url), "utf8")).replace(/^--.*$/gm, "");
   assert.doesNotMatch(body, /\bDROP\b|\bRENAME\b|DELETE FROM|TRUNCATE|UPDATE public\.|ALTER COLUMN/i);
   assert.match(body, /ADD COLUMN IF NOT EXISTS product_id text/);

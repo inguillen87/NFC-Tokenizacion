@@ -289,6 +289,8 @@ test("ownership sink has no demo-email takeover and conflict responses expose no
   assert.doesNotMatch(source, /consumer_email/);
   assert.doesNotMatch(source, /SELECT o\.\*, c\.email/);
   assert.match(source, /error: "ownership_already_claimed" as const,[\s\S]*?ownership: null/);
-  const conflictBranches = source.match(/error: "ownership_already_claimed" as const/g) || [];
+  // Dos caminos de conflicto (carrera por el título y titular previo): ninguno devuelve datos del titular.
+  const conflictBranches = source.match(/return \{ ok: false[^}]*error: "ownership_already_claimed"[^}]*\}/g) || [];
   assert.equal(conflictBranches.length, 2);
+  for (const branch of conflictBranches) assert.doesNotMatch(branch, /email|phone|contact|consumer/i);
 });

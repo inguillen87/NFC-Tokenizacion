@@ -8,6 +8,7 @@ const files = {
   verify: "apps/api/src/app/api/v1/sdk/verify/route.ts",
   claim: "apps/api/src/app/api/v1/sdk/claim/route.ts",
   posActivate: "apps/api/src/app/api/v1/sdk/pos/activate/route.ts",
+  logisticsAtomic: "apps/api/src/app/api/v1/logistics/_atomic.ts",
   logisticsShared: "apps/api/src/app/api/v1/logistics/_shared.ts",
   logisticsSealApply: "apps/api/src/app/api/v1/logistics/seal-apply/route.ts",
   logisticsHandoff: "apps/api/src/app/api/v1/logistics/handoff/route.ts",
@@ -32,7 +33,7 @@ const files = {
 };
 
 function read(path) {
-  return readFileSync(path, "utf8");
+  return readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 }
 
 test("sdk runtime schema stores API keys by hash and includes activation policy", () => {
@@ -116,13 +117,18 @@ test("logistics v1 routes use SDK auth and derive tenant from the API key", () =
 
   assert.match(shared, /authenticateSdkRequest\(req,\s*"sdk:logistics"\)/);
   assert.match(shared, /tenant_body_mismatch/);
+  // Las tres rutas delegan en una única operación atómica; la autenticación y el aislamiento se exigen ahí.
   for (const route of [sealApply, handoff, recipientVerify]) {
-    assert.match(route, /authenticateLogisticsRequest\(req,/);
-    assert.match(route, /rejectBodyTenantMismatch\(body,\s*auth\.context\)/);
-    assert.match(route, /tenantId:\s*auth\.context\.tenantId/);
-    assert.match(route, /logLogisticsUsage/);
-    assert.doesNotMatch(route, /const\s*{\s*[^}]*tenantId[^}]*}\s*=\s*body/);
+    assert.match(route, /export async function POST\(req:\s*Request\)\s*\{\s*return executeLogisticsScan\(req,/);
+    assert.doesNotMatch(route, /tenantId/);
   }
+  const atomic = read(files.logisticsAtomic);
+  assert.match(atomic, /authenticateLogisticsRequest\(req,/);
+  assert.ok(atomic.indexOf("authenticateLogisticsRequest(req,") < atomic.indexOf("readBoundedJsonBody<"));
+  assert.match(atomic, /rejectBodyTenantMismatch\(body,\s*auth\.context\)/);
+  assert.match(atomic, /tenantId:\s*auth\.context\.tenantId/);
+  assert.match(atomic, /logLogisticsUsage/);
+  assert.doesNotMatch(atomic, /const\s*{\s*[^}]*tenantId[^}]*}\s*=\s*body/);
 });
 
 test("admin SDK console can issue keys, set claim policy and dispatch signed webhooks without leaking secrets", () => {

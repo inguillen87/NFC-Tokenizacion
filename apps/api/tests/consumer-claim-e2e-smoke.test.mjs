@@ -17,7 +17,10 @@ test('claim flow wiring exists: auth -> join/save -> claim -> consumer/products 
 
 test('blocked statuses do not produce successful ownership claim response', async () => {
   const portalService = await readFile(new URL('../src/lib/consumer-portal-service.ts', import.meta.url), 'utf8');
-  assert.match(portalService, /if \(isBlocked\)/);
+  // El bloqueo final suma los derechos vigentes: nunca puede ser más permisivo que la evaluación inicial.
+  assert.match(portalService, /const durableBlocked = isBlocked \|\| !currentRights\.allowed/);
+  assert.match(portalService, /if \(!durableBlocked\) \{/);
+  assert.match(portalService, /if \(durableBlocked \|\| String\(ownership\?\.status \|\| ""\) !== "claimed"\)/);
   assert.match(portalService, /status: 409/);
   assert.match(portalService, /blocked_replay/);
   assert.match(portalService, /revoked/);

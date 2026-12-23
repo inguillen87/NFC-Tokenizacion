@@ -1,6 +1,10 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+
+// Los temporizadores de AbortSignal.timeout no mantienen vivo el proceso: sin esto Node termina antes de que venzan.
+const keepAlive = setInterval(() => {}, 1_000);
+after(() => clearInterval(keepAlive));
 
 const upstashEnvKeys = [
   "UPSTASH_REDIS_REST_URL",

@@ -3,7 +3,9 @@ import test from 'node:test';
 import {readFile,readdir} from 'node:fs/promises';
 import {verifyObservedSchema,verifyObservedDelta,assertObservedRehearsalTarget,parseObservedRehearsalArgs,observedChildEnvironment,OBSERVED_DELTA_HASHES,OBSERVED_SCHEMA_MAX_BYTES} from '../scripts/lib/supplier-observed-upgrade.mjs';
 import {readEnterpriseEphemeralE2eConfig,assertEmptyEnterpriseE2eDatabase} from '../scripts/lib/enterprise-ephemeral-e2e-safety.mjs';
-const api=new URL('../',import.meta.url),files=(await readdir(new URL('db/migrations/',api))).filter(n=>n.endsWith('.sql')).sort();
+const api=new URL('../',import.meta.url),files=(await readdir(new URL('db/migrations/',api))).filter(n=>n.endsWith('.sql')).sort()
+ // El ensayo es un escenario fijo que termina en 0121; las migraciones posteriores no forman parte de él.
+ .filter(n=>n<='20260924163000_0121_support_ticket_status_type_compatibility.sql');
 const ledger=JSON.parse(await readFile(new URL('tests/fixtures/supplier-upgrade-ledger.json',api),'utf8')).ledgerIds,sources={};
 for(const id of Object.keys(OBSERVED_DELTA_HASHES))sources[id]=await readFile(new URL('db/migrations/'+id,api),'utf8');
 const environment={NODE_ENV:'test',VERCEL_ENV:'test',NEXID_E2E_CONFIRMATION:'I_UNDERSTAND_NEXID_E2E_USES_AN_EMPTY_LOCAL_DATABASE',NEXID_E2E_DATABASE_URL:'postgresql://nexid_e2e:synthetic@127.0.0.1:15483/nexid_e2e_observed',NEXID_E2E_EXPECTED_POSTGRES_VERSION:'17.11'};

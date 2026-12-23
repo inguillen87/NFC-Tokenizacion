@@ -120,7 +120,7 @@ test("SUN SLI describes its pre-persistence blind spot rather than claiming API 
 });
 
 test("admin route is analytics-scoped, tenant-bound and emits only bounded structured log dimensions", () => {
-  assert.match(routeSource, /checkAdminPermission\(req, "analytics:read"\)/);
+  assert.match(routeSource, /checkAdminWithPermission\(req, "analytics:read"\)/);
   assert.match(routeSource, /rateClass: "observability_read"/);
   assert.match(routeSource, /getAdminTenantAccess\(req, requestedTenant\)/);
   assert.match(routeSource, /access\.tenantBound \? principal\.tenantId/);

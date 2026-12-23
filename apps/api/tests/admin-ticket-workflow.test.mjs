@@ -130,7 +130,7 @@ test('real Next routes delegate PATCH and GET history to authenticated workflow 
 
 test('release explicitly declares the required structural migration and compatible existing protocols', async () => {
   const release = JSON.parse(await readFile(new URL('../public/release.json', import.meta.url), 'utf8'));
-  assert.equal(release.supportTicketWorkflowProtocol, 'nexid.support-ticket-workflow.v1'); assert.equal(release.databaseMigrationsIncluded, true);
+  assert.equal(release.supportTicketWorkflowProtocol, 'nexid.support-ticket-workflow.v1'); assert.ok(release.requiredMigrations.includes('20260922100000_0112_support_ticket_workflow.sql'));
   assert.match(JSON.stringify(release), /0112_support_ticket_workflow/);
   assert.equal(release.supportTicketLookupProtocol, 'nexid.support-ticket-lookup.v1'); assert.equal(release.supportReportProtocol, 'nexid.support-report.v1');
 });
