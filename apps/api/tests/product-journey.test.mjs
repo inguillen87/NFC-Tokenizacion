@@ -64,3 +64,10 @@ test("cata declarada: se acota, se deduplica y vacía no se guarda", async () =>
   assert.equal(t.decantMinutes, 30);
   assert.equal(normalizeJourney({ stages: [{ title: "A" }], tasting: { aromas: ["Ciruela"] } }).tasting.aromas[0], "Ciruela");
 });
+
+test("la API no importa paquetes del monorepo que su build no resuelve", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../src/app/admin/batches/[bid]/journey/route.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /@product\/config/);
+  assert.match(src, /qrSvg/);
+});

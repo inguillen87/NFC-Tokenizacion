@@ -6,10 +6,10 @@ import { sql } from "../../../../../lib/db";
 import { logAuditEvent } from "../../../../../lib/audit-logger";
 import { JourneyError, normalizeJourney } from "../../../../../lib/product-journey";
 import QRCode from "qrcode";
-import { productUrls } from "@product/config";
 
 const PERMISSION = "batch.product.configure";
 const NO_STORE = { "cache-control": "no-store" };
+const PUBLIC_WEB = "https://nexid.lat";
 
 async function findBatch(req: Request, bid: string) {
   const { forcedTenantSlug } = getAdminTenantAccess(req);
@@ -26,7 +26,7 @@ export async function GET(req: Request, context: { params: Promise<{ bid: string
   if (!batch) return json({ ok: false, reason: "batch_not_found" }, 404, NO_STORE);
   const publicPath = `/historia/${batch.tenant_slug}/${encodeURIComponent((await context.params).bid)}`;
   // QR de la página pública, para imprimir en contraetiqueta, caja o folleto. No reemplaza al tap NFC: solo abre la historia.
-  const qrSvg = await QRCode.toString(new URL(publicPath, productUrls.web).toString(), { type: "svg", errorCorrectionLevel: "M", margin: 4, width: 512 }).catch(() => null);
+  const qrSvg = await QRCode.toString(PUBLIC_WEB + publicPath, { type: "svg", errorCorrectionLevel: "M", margin: 4, width: 512 }).catch(() => null);
   return json({ ok: true, journey: batch.journey ?? null, publicPath, qrSvg }, 200, NO_STORE);
 }
 
