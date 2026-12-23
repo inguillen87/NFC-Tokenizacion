@@ -10,7 +10,7 @@ export async function journeyAlertRecipients(tenantId: string): Promise<string[]
     SELECT DISTINCT lower(u.email) AS email FROM users u JOIN memberships m ON m.user_id = u.id
     WHERE m.tenant_id = ${tenantId}::uuid AND m.role::text = 'tenant_admin' AND u.admin_status::text = 'active'
     ORDER BY 1 LIMIT 5`;
-  return rows.map((r) => String(r.email || "")).filter((e) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e));
+  return rows.map((r) => String(r.email || "")).filter((e) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e) && !/\.(local|localhost|test|invalid|example)$/.test(e));
 }
 
 /** Reserva atómica del envío: devuelve true solo si las alertas están activas y pasó el tiempo mínimo para esa clave. */
