@@ -256,6 +256,9 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
     if(action==="approve"||action==="request_changes")return "batch.product.review";
     return "batch.product.configure";
   }
+  if (normalizedMethod === "GET" && normalizedPath === "reports/monthly") {
+    return "analytics:read";
+  }
   if (/^batches\/[^/]+\/journey(\/(readings|alerts))?$/.test(normalizedPath)) {
     return "batch.product.configure";
   }

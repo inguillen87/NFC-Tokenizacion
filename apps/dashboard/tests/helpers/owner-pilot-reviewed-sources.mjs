@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 // Cada archivo queda fijado a bytes exactos: cualquier cambio posterior vuelve a requerir registro explícito.
 export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/(app)/analytics/map/page.tsx":Object.freeze({before:'0113a4314a84a1fba2e1266dc1680a7bce16ff8f51fbe7c6be8103d7aaff236e',after:'40e8884bdbff1532974b6816428944af64bb031d06f89d348a5d5d3e4a6baeb9'}),
- "apps/dashboard/src/app/(app)/analytics/page.tsx":Object.freeze({before:'fc408ded1bb0585339d4136aa1e9fe64a7a14f24e9935315d760a126dab7a219',after:'d137a6a9c7f9be557a5ff2d515ca37be5c3a4500cdae7093427c6650acbf1899'}),
+ "apps/dashboard/src/app/(app)/analytics/page.tsx":Object.freeze({before:'fc408ded1bb0585339d4136aa1e9fe64a7a14f24e9935315d760a126dab7a219',after:'868cc0072765dd2fc96cb24f2eef0d086cfff67268ce2dfb730d096b1dfbdd8b'}),
  "apps/dashboard/src/app/(app)/api-keys/page.tsx":Object.freeze({before:'974ffa105a3b81a386c5430721af7180abc0778f2781855efac45807a1cd8657',after:'e20af941c55a9dccc9deee35c6a54f32d8b25cf82ae88ad6acecce25fcac6fa2'}),
  "apps/dashboard/src/app/(app)/batches/page.tsx":Object.freeze({before:'fd3751777ab87c853076ef90be0e8b8a5e43f14f693a8a76a7a624c99beb5c45',after:'a3ad5e59c6d6d075bf68d35aa13108e9b8b3b0dd3c730acbd7262273bf22153a'}),
  "apps/dashboard/src/app/(app)/billing/page.tsx":Object.freeze({before:'fa381d6ae63ca4c2ee9ff97e415bc3ff2d5390c98d02f7bcdfb53256740d3ebb',after:'2438c3b4a5ed4a3ecc10392a42d841af302f4cf592de621cd69052e935a349c7'}),
@@ -144,7 +144,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/lib/dashboard-release.ts":Object.freeze({before:'ec8466490ddf077ffa51bf5d6031fa7bed2e58f124f49c5cb65715d2b7384be6',after:'df9d8c9ecf1e0b1139cf72ea4127dcccbd2a2ad4bb1aea9e836f389a0ada3e1f'}),
  "apps/dashboard/src/lib/dashboard-task-navigation.ts":Object.freeze({before:'37450ec2a4897e6cf7ff6b801498288e16cd0f888f76e4b3ca1bfdee004d6163',after:'7ca373f63d3a0c2fff2f050a0cc8cbd82118b3095e21344db43f8331d4813b3e'}),
  "apps/dashboard/src/lib/enterprise-runtime-rbac.ts":Object.freeze({before:'b610b06700b0ccbd4410da160fc532f3e60ff2acac5764d33179979a8580cfe5',after:'abd3ac3aea2cb4854c35117421a8252ac75da9601e2e8ec453a1667ab5563623'}),
- "apps/dashboard/src/lib/permission-policy.ts":Object.freeze({before:'57eab8597c1be95e611f41590e9008aeb957b6e83423384501ebecbe574951d3',after:'de3f4a0ea7953f3ee4f2348ef5b45dd2d4be5fa8adf72e0b5454dae301ca80e8'}),
+ "apps/dashboard/src/lib/permission-policy.ts":Object.freeze({before:'57eab8597c1be95e611f41590e9008aeb957b6e83423384501ebecbe574951d3',after:'b3f1105fe46531d75dec5eb3663f68add7a9f7dcb8e943f3286e88f7704a94b6'}),
  "apps/dashboard/src/lib/runtime-readiness-contract.ts":Object.freeze({before:'738e64ef79d4a5f847a3de85dfda3597eb07d1da566be46ff7e3eceff8944640',after:'d7e4762a900169ac2c7c602d4d37639a9340de3c20c588f6fc72d9d0a45d6178'}),
  "apps/dashboard/src/lib/sdk-developer-experience.ts":Object.freeze({before:'fe6be8a6dc4a57b0201f6f8320f0824b14f858d53c871771ae672f68671d8022',after:'40581f9e9a37dcb4bcc73b92f033dfcc688bf75f1fc579f3d2cfa4fd7172585c'}),
  "apps/dashboard/src/lib/supplier-assigned-workbench.ts":Object.freeze({before:'1bb6d770984472a76da0ca08e8abc127d2d63c3173708c0ccd1cf1c6b40911c1',after:'f3f9914dfa0bc0afbd0aa174e33607fb685ca22941f3fd9edc8a2c48ede43490'}),
@@ -156,6 +156,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/lib/trace-page-export.ts":Object.freeze({before:'6c7abc92e46c21c12d4dbc802448a616286a73efb6a85e0f7b1992d1f1691b18',after:'92a33d648ba5a172cc74c63ac3b3d23ead75a75cb8286adce4ce180687fbb68c'}),
 });
 export const OWNER_PILOT_ADDED=Object.freeze({
+ "apps/dashboard/src/app/(app)/analytics/monthly/page.tsx":'d2c4abb36ba3191d0044107f384d61f2426682358c3c41e0e8fa583035a4e444',
  "apps/dashboard/src/app/(app)/batches/[bid]/elabel/page.tsx":'a58cbded42df6651227da9c4400ae35861e0632281b14c9527521086c285fba3',
  "apps/dashboard/src/app/(app)/batches/[bid]/journey/page.tsx":'82306fbfc49c5dbb85dc81344df42510c8cddb27d06b6befd26b775133b35530',
  "apps/dashboard/src/app/(app)/batches/[bid]/prizes/page.tsx":'543d9c13fc5433362d0e89c5d085fcdf08cc8269becdd31b2bcc4b9845c73ca0',
@@ -166,6 +167,9 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/experience-moderation-actions.tsx":'d3d46c2ba729bef2b716b756bb181801e00013224b7f4d54236c1ab73703a721',
  "apps/dashboard/src/components/journey-alert-settings.tsx":'952ff4803c421db8d4eb12d2f89367c619b7d2f5c411227bf77b96eb851ae3ef',
  "apps/dashboard/src/components/mobile-collapsible.tsx":'7e0a35674b9247d95ef250ea2138c2b0a4657213de74649ea2705284fd3a7608',
+ "apps/dashboard/src/components/monthly-report-sheet.tsx":'02a0e7f8349252faeeaf822506a27f6b3d09734dfcb28b8641a137dfdac8eebd',
+ "apps/dashboard/src/components/monthly-report.module.css":'65d2a1b3b8205d15892cc31eb59e2a393c6712094782116ce20ea5d4a1217f97',
+ "apps/dashboard/src/components/print-button.tsx":'a908fe194892516c1f3029f96c48e3478da441ff42f8a444466f2159d6e51e9e',
  "apps/dashboard/src/components/prize-campaign-insights.tsx":'e0744a9583b4174510ec8b05ef5035146768869ad26da98e4a3cc56cdf3ecced',
  "apps/dashboard/src/components/prize-campaigns-workspace.tsx":'1126287e596c2321a9ec794f487b353265fb60ea5145a1e284669dab6f6313cd',
  "apps/dashboard/src/components/prize-redeem-desk.tsx":'3930749f2c537a42d5c746cf2d379ab750563d8f79e8a75145cccf8e3c7ed664',
@@ -173,6 +177,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
  "apps/dashboard/src/components/wine-elabel-editor.tsx":'78a6e9559ced21695377bc0562200df78f85992d9c8c511c45df668735bc8aa4',
+ "apps/dashboard/src/lib/monthly-report.ts":'da9672e517150df0dbcf3c78f611756b3677f6f445bebf75c19a0fb9e6529403',
  "apps/dashboard/src/lib/prize-campaign-insights.ts":'fb40edf1841b8c346539a046a5ef8fedbf34bfc76fea64a2255be737f73322db',
  "apps/dashboard/src/lib/product-journey-editor.ts":'39f449f48089771944fe9b1a1d5d2858b6c80e46630c2241f950c0e64d23d540',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
