@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ExternalLink, Eye, EyeOff, Plus, Trash2, Upload } from "lucide-react";
 import {
-  JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, emptyTasting, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
+  JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, emptyTasting, formatDuration, journeyAlerts, metricExcursions, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
   type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft, type JourneyTastingDraft,
 } from "../lib/product-journey-editor";
 
@@ -93,6 +93,7 @@ function StageEditor({ stage, index, count, onChange, onMove, onRemove }: {
             <li key={`${m.key}-${mi}`} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-200">
               <span className="font-bold text-white">{m.label}</span>
               <span className="text-slate-400">{m.series.length} lecturas{m.unit ? ` · ${m.unit.trim()}` : ""}{m.target ? ` · ${m.targetKind === "goal" ? "meta" : "rango"} ${m.target.min}–${m.target.max}` : ""}</span>
+              {m.target && m.targetKind !== "goal" ? (metricExcursions(m).length ? <span className="rounded-full bg-rose-400/15 px-2 py-0.5 text-xs font-black text-rose-200">{metricExcursions(m).length} fuera de rango</span> : <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-black text-emerald-200">En rango</span>) : null}
               <button type="button" className="ml-auto text-slate-400 hover:text-red-300" aria-label={`Quitar métrica ${m.label}`} onClick={() => set({ metrics: stage.metrics.filter((_, j) => j !== mi) })}><Trash2 className="h-4 w-4" aria-hidden /></button>
             </li>
           ))}
@@ -158,6 +159,8 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
   const [saved, setSaved] = useState(() => JSON.stringify(draftFromStored(initial.journey)));
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "ok" | "error"; message?: string }>({ kind: "idle" });
   const issues = draftIssues(draft);
+  const alerts = useMemo(() => journeyAlerts(draft), [draft]);
+  const watched = draft.stages.reduce((n, s) => n + s.metrics.filter((m) => m.target && m.targetKind !== "goal").length, 0);
   const dirty = JSON.stringify(draft) !== saved;
   const publicUrl = `${publicOrigin.replace(/\/$/, "")}${initial.publicPath}`;
   const setStages = (stages: JourneyStageDraft[]) => setDraft((d) => ({ ...d, stages }));
@@ -198,6 +201,26 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
           <button type="button" className={btn} onClick={download}><Download className="h-4 w-4" aria-hidden />Descargar JSON</button>
         </div>
       </header>
+
+      {watched ? (
+        <section className={`rounded-3xl border p-5 ${alerts.length ? "border-rose-300/25 bg-rose-400/5" : "border-emerald-300/20 bg-emerald-400/5"}`} data-testid="journey-alerts">
+          <h2 className="text-base font-black text-white">{alerts.length ? `${alerts.length} ${alerts.length === 1 ? "desvío" : "desvíos"} fuera de rango` : "Todo dentro de rango"}</h2>
+          <p className="mt-1 text-sm text-slate-300">{watched === 1 ? "1 métrica vigilada" : `${watched} métricas vigiladas`} contra su rango objetivo. En la página pública las lecturas fuera de rango se marcan en rojo.</p>
+          {alerts.length ? (
+            <ul className="mt-3 divide-y divide-white/5">
+              {alerts.slice(0, 8).map((a, i) => (
+                <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-sm">
+                  <span className="font-bold text-white">{a.metric}</span>
+                  <span className="font-black tabular-nums text-rose-200">{a.peak.toLocaleString("es-AR")}{a.unit}</span>
+                  <span className="text-slate-400">{a.side === "above" ? `sobre el máximo de ${a.target.max.toLocaleString("es-AR")}` : `bajo el mínimo de ${a.target.min.toLocaleString("es-AR")}`} · {formatDuration(a.minutes)}</span>
+                  <span className="ml-auto text-xs text-slate-400">{a.stageTitle} · {a.start.slice(0, 10).split("-").reverse().join("/")}{a.simulated ? " · demostración" : ""}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {alerts.length > 8 ? <p className="mt-2 text-xs text-slate-400">Se muestran los 8 más recientes de {alerts.length}.</p> : null}
+        </section>
+      ) : null}
 
       {qrSrc && draft.published ? (
         <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-slate-900/60 p-5" data-testid="journey-qr">

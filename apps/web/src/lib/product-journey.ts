@@ -18,11 +18,11 @@ export const JOURNEY_COPY: Record<JourneyLocale, {
   eyebrow: string; defaultTitle: string; stages: string; source: Record<JourneyStage["source"], string>; inRange: string; min: string; avg: string; max: string;
   target: string; device: string; map: string; privacy: string; demoNote: string; notFound: string; notFoundBody: string; passportCta: string; readings: string;
   goalReached: string; goalMissed: string; final: string;
-  totalDays: string; totalReadings: string; totalInRange: string; totalMonitored: string; jump: string; explore: string;
+  totalDays: string; totalReadings: string; totalInRange: string; totalMonitored: string; jump: string; explore: string; outOfRange: string;
 }> = {
-  es: { totalDays: "días del origen al estante", totalReadings: "lecturas de sensores", totalInRange: "dentro del rango objetivo", totalMonitored: "etapas monitoreadas", jump: "Ir a una etapa", explore: "Deslizá sobre el gráfico para ver cada lectura", goalReached: "Objetivo alcanzado", goalMissed: "Fuera del objetivo", final: "Final", eyebrow: "Historia del producto", defaultTitle: "Del origen a tus manos", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado por la empresa", simulated: "Datos de demostración" }, inRange: "en rango", min: "Mín", avg: "Prom", max: "Máx", target: "Rango objetivo", device: "Dispositivo", map: "Ver en el mapa", privacy: "Esta página no registra visitas ni identifica a quien la consulta.", demoNote: "Algunas etapas usan datos de demostración para mostrar cómo funciona la plataforma.", notFound: "Historia no disponible", notFoundBody: "La empresa todavía no publicó la historia de este lote.", passportCta: "Etiqueta de ingredientes", readings: "lecturas" },
-  en: { totalDays: "days from origin to shelf", totalReadings: "sensor readings", totalInRange: "within target range", totalMonitored: "monitored stages", jump: "Jump to a stage", explore: "Slide over the chart to see each reading", goalReached: "Target reached", goalMissed: "Outside target", final: "Final", eyebrow: "Product story", defaultTitle: "From origin to your hands", stages: "stages", source: { reported: "IoT sensor", declared: "Declared by the company", simulated: "Demo data" }, inRange: "in range", min: "Min", avg: "Avg", max: "Max", target: "Target range", device: "Device", map: "View on map", privacy: "This page does not record visits or identify who views it.", demoNote: "Some stages use demo data to show how the platform works.", notFound: "Story not available", notFoundBody: "The company has not published this batch's story yet.", passportCta: "Ingredients label", readings: "readings" },
-  pt: { totalDays: "dias da origem à prateleira", totalReadings: "leituras de sensores", totalInRange: "dentro da faixa alvo", totalMonitored: "etapas monitoradas", jump: "Ir para uma etapa", explore: "Deslize sobre o gráfico para ver cada leitura", goalReached: "Meta atingida", goalMissed: "Fora da meta", final: "Final", eyebrow: "História do produto", defaultTitle: "Da origem às suas mãos", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado pela empresa", simulated: "Dados de demonstração" }, inRange: "na faixa", min: "Mín", avg: "Méd", max: "Máx", target: "Faixa alvo", device: "Dispositivo", map: "Ver no mapa", privacy: "Esta página não registra visitas nem identifica quem a consulta.", demoNote: "Algumas etapas usam dados de demonstração para mostrar como a plataforma funciona.", notFound: "História indisponível", notFoundBody: "A empresa ainda não publicou a história deste lote.", passportCta: "Rótulo de ingredientes", readings: "leituras" },
+  es: { outOfRange: "Fuera de rango", totalDays: "días del origen al estante", totalReadings: "lecturas de sensores", totalInRange: "dentro del rango objetivo", totalMonitored: "etapas monitoreadas", jump: "Ir a una etapa", explore: "Deslizá sobre el gráfico para ver cada lectura", goalReached: "Objetivo alcanzado", goalMissed: "Fuera del objetivo", final: "Final", eyebrow: "Historia del producto", defaultTitle: "Del origen a tus manos", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado por la empresa", simulated: "Datos de demostración" }, inRange: "en rango", min: "Mín", avg: "Prom", max: "Máx", target: "Rango objetivo", device: "Dispositivo", map: "Ver en el mapa", privacy: "Esta página no registra visitas ni identifica a quien la consulta.", demoNote: "Algunas etapas usan datos de demostración para mostrar cómo funciona la plataforma.", notFound: "Historia no disponible", notFoundBody: "La empresa todavía no publicó la historia de este lote.", passportCta: "Etiqueta de ingredientes", readings: "lecturas" },
+  en: { outOfRange: "Out of range", totalDays: "days from origin to shelf", totalReadings: "sensor readings", totalInRange: "within target range", totalMonitored: "monitored stages", jump: "Jump to a stage", explore: "Slide over the chart to see each reading", goalReached: "Target reached", goalMissed: "Outside target", final: "Final", eyebrow: "Product story", defaultTitle: "From origin to your hands", stages: "stages", source: { reported: "IoT sensor", declared: "Declared by the company", simulated: "Demo data" }, inRange: "in range", min: "Min", avg: "Avg", max: "Max", target: "Target range", device: "Device", map: "View on map", privacy: "This page does not record visits or identify who views it.", demoNote: "Some stages use demo data to show how the platform works.", notFound: "Story not available", notFoundBody: "The company has not published this batch's story yet.", passportCta: "Ingredients label", readings: "readings" },
+  pt: { outOfRange: "Fora da faixa", totalDays: "dias da origem à prateleira", totalReadings: "leituras de sensores", totalInRange: "dentro da faixa alvo", totalMonitored: "etapas monitoradas", jump: "Ir para uma etapa", explore: "Deslize sobre o gráfico para ver cada leitura", goalReached: "Meta atingida", goalMissed: "Fora da meta", final: "Final", eyebrow: "História do produto", defaultTitle: "Da origem às suas mãos", stages: "etapas", source: { reported: "Sensor IoT", declared: "Declarado pela empresa", simulated: "Dados de demonstração" }, inRange: "na faixa", min: "Mín", avg: "Méd", max: "Máx", target: "Faixa alvo", device: "Dispositivo", map: "Ver no mapa", privacy: "Esta página não registra visitas nem identifica quem a consulta.", demoNote: "Algumas etapas usam dados de demonstração para mostrar como a plataforma funciona.", notFound: "História indisponível", notFoundBody: "A empresa ainda não publicou a história deste lote.", passportCta: "Rótulo de ingredientes", readings: "leituras" },
 };
 
 export function chooseJourneyLocale(query: string | null | undefined, acceptLanguage: string | null | undefined, contentLang?: JourneyLocale | null): JourneyLocale {
@@ -102,7 +102,8 @@ export function chartGeometry(metric: JourneyMetric, width = 320, height = 96, p
   const area = `${line} L${x(times[times.length - 1]).toFixed(1)} ${height - pad} L${x(times[0]).toFixed(1)} ${height - pad} Z`;
   const band = metric.target ? { y: y(metric.target.max), h: Math.max(1, y(metric.target.min) - y(metric.target.max)) } : null;
   const last = { x: x(times[times.length - 1]), y: y(pts[pts.length - 1].v) };
-  const points = pts.map((p, i) => ({ x: x(times[i]), y: y(p.v) }));
+  const limits = metric.target && metric.targetKind !== "goal" ? metric.target : null;
+  const points = pts.map((p, i) => ({ x: x(times[i]), y: y(p.v), out: limits ? p.v < limits.min || p.v > limits.max : false }));
   return { line, area, band, last, points, width, height };
 }
 
@@ -167,4 +168,23 @@ export function smoothestMetric(stages: JourneyStage[], minPoints = 8): JourneyM
     if (score < bestScore) { best = m; bestScore = score; }
   }
   return best;
+}
+
+export type JourneyExcursion = { start: string; end: string; peak: number; side: "above" | "below"; count: number; minutes: number };
+
+/** Tramos seguidos fuera del rango objetivo. No aplica a metas (°Brix), donde solo importa el valor final. */
+export function metricExcursions(metric: { target: { min: number; max: number } | null; targetKind?: "band" | "goal"; series: JourneyPoint[] }): JourneyExcursion[] {
+  const t = metric.target;
+  if (!t || metric.targetKind === "goal") return [];
+  const out: JourneyExcursion[] = [];
+  let open: JourneyExcursion | null = null;
+  for (const p of metric.series) {
+    const side = p.v > t.max ? "above" as const : p.v < t.min ? "below" as const : null;
+    if (!side) { open = null; continue; }
+    if (!open || open.side !== side) { open = { start: p.t, end: p.t, peak: p.v, side, count: 0, minutes: 0 }; out.push(open); }
+    open.end = p.t; open.count += 1;
+    open.peak = side === "above" ? Math.max(open.peak, p.v) : Math.min(open.peak, p.v);
+    open.minutes = Math.max(0, Math.round((Date.parse(open.end) - Date.parse(open.start)) / 60_000));
+  }
+  return out;
 }

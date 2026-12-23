@@ -118,3 +118,13 @@ test("etiqueta electrónica: vista previa con datos de la etiqueta, sin imagen n
   const page = await readFile(new URL("../src/app/e/[tenant]/[bid]/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(page, /images:|opengraph-image/);
 });
+
+test("desvíos: agrupa lecturas seguidas fuera de rango y no aplica a metas", async () => {
+  const { metricExcursions } = await import("../src/lib/product-journey.ts");
+  const m = { target: { min: 10, max: 18 }, series: [15, 19, 21, 15, 9, 20].map((v, i) => ({ t: `2024-09-02T1${i}:00:00Z`, v })) };
+  const e = metricExcursions(m);
+  assert.deepEqual(e.map((x) => [x.side, x.peak, x.count, x.minutes]), [["above", 21, 2, 60], ["below", 9, 1, 0], ["above", 20, 1, 0]]);
+  assert.deepEqual(metricExcursions({ ...m, targetKind: "goal" }), []);
+  assert.deepEqual(metricExcursions({ ...m, target: null }), []);
+  assert.deepEqual(chartGeometry({ key: "a", label: "a", unit: "", ...m }).points.map((p) => p.out), [false, true, true, false, true, true]);
+});

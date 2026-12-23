@@ -53,6 +53,8 @@
 .cross{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
 .tip{position:absolute;top:-.3rem;transform:translate(-50%,-100%);display:grid;justify-items:center;min-width:8.4rem;padding:.35rem .6rem;border-radius:.7rem;background:rgba(20,8,12,.96);border:1px solid rgba(251,191,36,.45);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.7rem;color:#e7d7c9;white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
 .tip b{font-size:.95rem;color:#fff}
+.outPoint{fill:none;stroke:#fb7185;stroke-width:6;stroke-linecap:round}
+.tipOut{font-style:normal;font-weight:800;color:#fda4af}
 .targetNote{margin:.3rem 0 0;font-size:.68rem;color:#86efac}
 .targetNote::before{content:"";display:inline-block;width:.7rem;height:.45rem;margin-right:.35rem;border-radius:2px;background:rgba(52,211,153,.25);border:1px dashed rgba(52,211,153,.6)}
 .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin:1.4rem 0 0}

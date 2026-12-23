@@ -64,3 +64,14 @@ test("cata en el editor: listas limpias, forma editable y avisos", async () => {
   assert.match(msgs, /temperatura de servicio/);
   assert.equal(draftIssues({ ...d, tasting: emptyTasting() }).length, 0);
 });
+
+test("alertas del panel: ordena por fecha, separa demostración y el resumen conserva picos", async () => {
+  const { journeyAlerts, formatDuration } = await import("../src/lib/product-journey-editor.ts");
+  const metric = (series) => ({ key: "t", label: "Temp", unit: "°C", target: { min: 10, max: 18 }, targetKind: "band", series });
+  const d = draftFromStored({ stages: [{ title: "Cava", source: "simulated", metrics: [metric([{ t: "2024-01-01", v: 25 }, { t: "2024-01-02", v: 15 }])] }, { title: "Camión", source: "reported", metrics: [metric([{ t: "2024-05-01", v: 5 }, { t: "2024-05-02", v: 15 }])] }] });
+  const a = journeyAlerts(d);
+  assert.deepEqual(a.map((x) => [x.stageTitle, x.side, x.simulated]), [["Camión", "below", false], ["Cava", "above", true]]);
+  assert.deepEqual([0, 45, 120, 4320].map(formatDuration), ["una lectura", "45 min", "2 h", "3 días"]);
+  const pts = Array.from({ length: 1000 }, (_, i) => ({ t: new Date(Date.UTC(2024, 0, 1, 0, i)).toISOString(), v: i === 503 ? 40 : 14 }));
+  assert.equal(Math.max(...downsample(pts).map((p) => p.v)), 40);
+});

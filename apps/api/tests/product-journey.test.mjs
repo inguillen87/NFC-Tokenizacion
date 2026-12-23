@@ -97,3 +97,18 @@ test("ingesta IoT: suma lecturas a una métrica, reemplaza duplicados y valida e
   const big = appendJourneyReadings(stored, { stage: "crianza", metric: "temp", points: Array.from({ length: 900 }, (_, i) => ({ t: new Date(Date.UTC(2026, 1, 1, 0, i)).toISOString(), v: 13 + (i % 5) / 10 })) });
   assert.equal(big.total, 240);
 });
+
+test("resumir una serie larga nunca borra un pico fuera de rango, ni con envíos repetidos", async () => {
+  const { appendJourneyReadings } = await import("../src/lib/product-journey.ts");
+  const at = (i) => new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString();
+  for (const spike of [1, 7, 501, 998]) {
+    const series = Array.from({ length: 1000 }, (_, i) => ({ t: at(i), v: i === spike ? 31 : 14 + (i % 3) / 10 }));
+    let j = normalizeJourney({ stages: [{ key: "a", title: "A", metrics: [{ key: "t", label: "T", target: { min: 12, max: 16 }, series }] }] });
+    const s = j.stages[0].metrics[0].series;
+    assert.ok(s.length <= 240 && s.length > 200, String(s.length));
+    assert.equal(Math.max(...s.map((p) => p.v)), 31);
+    assert.equal(s[0].t, at(0)); assert.equal(s.at(-1).t, at(999));
+    for (let k = 0; k < 5; k += 1) j = appendJourneyReadings(j, { stage: "a", metric: "t", points: Array.from({ length: 300 }, (_, i) => ({ t: at(1000 + k * 300 + i), v: 14 })) }).journey;
+    assert.equal(Math.max(...j.stages[0].metrics[0].series.map((p) => p.v)), 31);
+  }
+});

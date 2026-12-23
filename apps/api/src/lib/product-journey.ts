@@ -53,10 +53,19 @@ const slug = (value: unknown, fallback: string) => (text(value, 40) || fallback)
 /** Reduce una serie larga a MAX_POINTS conservando la forma (muestreo uniforme, siempre con primer y último punto). */
 export function downsample(points: JourneyPoint[], max = MAX_POINTS) {
   if (points.length <= max) return points;
-  const out: JourneyPoint[] = [];
-  const step = (points.length - 1) / (max - 1);
-  for (let i = 0; i < max; i += 1) out.push(points[Math.round(i * step)]);
-  return out;
+  // Por tramos se conservan el mínimo y el máximo: un pico fuera de rango nunca desaparece al resumir.
+  const last = points.length - 1, buckets = Math.floor((max - 2) / 2), inner = last - 1;
+  const keep = new Set<number>([0, last]);
+  for (let b = 0; b < buckets; b += 1) {
+    const from = 1 + Math.floor((b * inner) / buckets), to = 1 + Math.floor(((b + 1) * inner) / buckets);
+    if (from >= to) continue;
+    let lo = from, hi = from;
+    for (let i = from + 1; i < to; i += 1) { if (points[i].v < points[lo].v) lo = i; if (points[i].v > points[hi].v) hi = i; }
+    // Tramo plano: igual se guardan dos puntos distintos para no perder densidad.
+    if (lo === hi && to - from > 1) hi = to - 1;
+    keep.add(lo); keep.add(hi);
+  }
+  return [...keep].sort((a, b) => a - b).map((i) => points[i]);
 }
 
 function normalizeMetric(raw: unknown, index: number): JourneyMetric | null {

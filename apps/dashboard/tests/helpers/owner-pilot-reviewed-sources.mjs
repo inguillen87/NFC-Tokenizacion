@@ -168,12 +168,12 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/components/prize-campaign-insights.tsx":'e0744a9583b4174510ec8b05ef5035146768869ad26da98e4a3cc56cdf3ecced',
  "apps/dashboard/src/components/prize-campaigns-workspace.tsx":'1126287e596c2321a9ec794f487b353265fb60ea5145a1e284669dab6f6313cd',
  "apps/dashboard/src/components/prize-redeem-desk.tsx":'3930749f2c537a42d5c746cf2d379ab750563d8f79e8a75145cccf8e3c7ed664',
- "apps/dashboard/src/components/product-journey-workspace.tsx":'408641566dbeaa5055cafe05ac7550cfb2ebc06eea09ec4ecc20514247201325',
+ "apps/dashboard/src/components/product-journey-workspace.tsx":'f710aa93c2528eae7bdb83567ca8f4f4f9ad4029c9f97d11b8fa646ec36b836d',
  "apps/dashboard/src/components/product-photo-uploader.tsx":'5562670a3eeef214dd13b10e644470ebba90f4c886c9a448a2a11726e524b4ca',
  "apps/dashboard/src/components/trend-stat-card.tsx":'f5ac1071a4f895231433b633302f32ab8be0f3065f5b271969c9430e77b8906b',
  "apps/dashboard/src/components/wine-elabel-editor.tsx":'78a6e9559ced21695377bc0562200df78f85992d9c8c511c45df668735bc8aa4',
  "apps/dashboard/src/lib/prize-campaign-insights.ts":'fb40edf1841b8c346539a046a5ef8fedbf34bfc76fea64a2255be737f73322db',
- "apps/dashboard/src/lib/product-journey-editor.ts":'1b96c5f316d38f2c2d2f0e8ac3a750d49c9a5884c0dc5f104be36db171f21abb',
+ "apps/dashboard/src/lib/product-journey-editor.ts":'39f449f48089771944fe9b1a1d5d2858b6c80e46630c2241f950c0e64d23d540',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
 });
 const repoRoot=new URL('../../../../',import.meta.url);

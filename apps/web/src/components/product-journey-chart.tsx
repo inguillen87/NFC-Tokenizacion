@@ -18,7 +18,7 @@ export function ProductJourneyChart({ metric, locale }: { metric: JourneyMetric;
   const shown = active ?? metric.series.length - 1;
   const point = g.points[shown], reading = metric.series[shown];
   const left = (point.x / g.width) * 100, top = (point.y / g.height) * 100;
-  const valueText = `${formatReadingTime(reading.t, locale)}: ${formatNumber(reading.v, locale)}${metric.unit}`;
+  const valueText = `${formatReadingTime(reading.t, locale)}: ${formatNumber(reading.v, locale)}${metric.unit}${point.out ? ` (${c.outOfRange})` : ""}`;
 
   const pick = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -50,6 +50,7 @@ export function ProductJourneyChart({ metric, locale }: { metric: JourneyMetric;
           <g clipPath={`url(#c${uid})`}>
             <path d={g.area} fill={`url(#f${uid})`} />
             <path className={styles.line} d={g.line} vectorEffect="non-scaling-stroke" />
+            {g.points.map((p, i) => p.out ? <path key={i} className={styles.outPoint} d={`M${p.x.toFixed(1)} ${p.y.toFixed(1)}h0.01`} vectorEffect="non-scaling-stroke" /> : null)}
           </g>
         </svg>
         {active !== null ? <span className={styles.cross} style={{ left: `${left}%` }} aria-hidden="true" /> : null}
@@ -57,7 +58,7 @@ export function ProductJourneyChart({ metric, locale }: { metric: JourneyMetric;
           animate={{ left: `${left}%`, top: `${top}%`, opacity: inView || reduce ? 1 : 0 }} transition={active !== null || reduce ? { duration: 0 } : { opacity: { delay: 1.3, duration: 0.3 }, duration: 0.25 }} />
         {active !== null ? (
           <span className={styles.tip} style={{ left: `clamp(4.6rem, ${left}%, calc(100% - 4.6rem))` }} aria-hidden="true">
-            <b>{formatNumber(reading.v, locale)}{metric.unit}</b>{formatReadingTime(reading.t, locale)}
+            <b>{formatNumber(reading.v, locale)}{metric.unit}</b>{formatReadingTime(reading.t, locale)}{point.out ? <em className={styles.tipOut}>{c.outOfRange}</em> : null}
           </span>
         ) : null}
       </div>

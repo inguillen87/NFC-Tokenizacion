@@ -135,13 +135,22 @@ export function parseReadingsCsv(text: string, valueColumn?: string | null): Csv
   return { points: downsample(points), skipped, total: rows.length, header, valueColumn: header ? header[col] ?? null : null };
 }
 
-/** Mismo muestreo que la API: conserva primer y último punto. */
+/** Mismo muestreo que la API: conserva primer y último punto, y el mínimo y máximo de cada tramo. */
 export function downsample(points: JourneyPoint[], max: number = JOURNEY_LIMITS.points) {
   if (points.length <= max) return points;
-  const out: JourneyPoint[] = [];
-  const step = (points.length - 1) / (max - 1);
-  for (let i = 0; i < max; i += 1) out.push(points[Math.round(i * step)]);
-  return out;
+  // Por tramos se conservan el mínimo y el máximo: un pico fuera de rango nunca desaparece al resumir.
+  const last = points.length - 1, buckets = Math.floor((max - 2) / 2), inner = last - 1;
+  const keep = new Set<number>([0, last]);
+  for (let b = 0; b < buckets; b += 1) {
+    const from = 1 + Math.floor((b * inner) / buckets), to = 1 + Math.floor(((b + 1) * inner) / buckets);
+    if (from >= to) continue;
+    let lo = from, hi = from;
+    for (let i = from + 1; i < to; i += 1) { if (points[i].v < points[lo].v) lo = i; if (points[i].v > points[hi].v) hi = i; }
+    // Tramo plano: igual se guardan dos puntos distintos para no perder densidad.
+    if (lo === hi && to - from > 1) hi = to - 1;
+    keep.add(lo); keep.add(hi);
+  }
+  return [...keep].sort((a, b) => a - b).map((i) => points[i]);
 }
 
 export function moveItem<T>(list: T[], from: number, to: number): T[] {
@@ -184,4 +193,35 @@ export const JOURNEY_SAVE_ERRORS: Record<string, string> = {
 
 export function stageEmoji(icon: string) {
   return JOURNEY_ICONS.find(([key]) => key === icon)?.[1] ?? "📍";
+}
+
+export type JourneyExcursion = { start: string; end: string; peak: number; side: "above" | "below"; count: number; minutes: number };
+
+/** Tramos seguidos fuera del rango objetivo. No aplica a metas (°Brix), donde solo importa el valor final. */
+export function metricExcursions(metric: { target: { min: number; max: number } | null; targetKind?: "band" | "goal"; series: JourneyPoint[] }): JourneyExcursion[] {
+  const t = metric.target;
+  if (!t || metric.targetKind === "goal") return [];
+  const out: JourneyExcursion[] = [];
+  let open: JourneyExcursion | null = null;
+  for (const p of metric.series) {
+    const side = p.v > t.max ? "above" as const : p.v < t.min ? "below" as const : null;
+    if (!side) { open = null; continue; }
+    if (!open || open.side !== side) { open = { start: p.t, end: p.t, peak: p.v, side, count: 0, minutes: 0 }; out.push(open); }
+    open.end = p.t; open.count += 1;
+    open.peak = side === "above" ? Math.max(open.peak, p.v) : Math.min(open.peak, p.v);
+    open.minutes = Math.max(0, Math.round((Date.parse(open.end) - Date.parse(open.start)) / 60_000));
+  }
+  return out;
+}
+
+export function formatDuration(minutes: number) {
+  if (minutes < 1) return "una lectura";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 2880) return `${Math.round(minutes / 60)} h`;
+  return `${Math.round(minutes / 1440)} días`;
+}
+/** Todas las alertas de la historia, de la más reciente a la más antigua. */
+export function journeyAlerts(draft: JourneyDraft) {
+  return draft.stages.flatMap((stage, i) => stage.metrics.flatMap((metric) => metricExcursions(metric).map((excursion) => ({ stage: i, stageTitle: stage.title || `Etapa ${i + 1}`, simulated: stage.source === "simulated", metric: metric.label, unit: metric.unit, target: metric.target!, ...excursion }))))
+    .sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
 }
