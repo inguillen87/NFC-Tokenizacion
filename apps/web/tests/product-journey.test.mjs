@@ -108,3 +108,13 @@ test("vista previa al compartir: texto por idioma y métrica más prolija para l
   const page = await readFile(new URL("../src/app/historia/[tenant]/[bid]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /robots = \{ index: false, follow: false \}/); // compartible, pero no indexable
 });
+
+test("etiqueta electrónica: vista previa con datos de la etiqueta, sin imagen ni texto comercial", async () => {
+  const { elabelShareText } = await import("../src/lib/wine-elabel.ts");
+  const t = elabelShareText({ productName: "Gran Reserva Malbec", producer: "Bodega Balmec", vintage: "2022", defaultLocale: "es" });
+  assert.equal(t.title, "Gran Reserva Malbec 2022 · Ingredientes e información nutricional");
+  assert.match(t.description, /alérgenos.*Bodega Balmec/);
+  assert.match(elabelShareText({ productName: "X", producer: null, vintage: null, defaultLocale: "fr" }).title, /Ingrédients/);
+  const page = await readFile(new URL("../src/app/e/[tenant]/[bid]/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /images:|opengraph-image/);
+});

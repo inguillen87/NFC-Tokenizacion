@@ -21,6 +21,8 @@ export type WalletPassInput = {
   imageUrl: string | null;
   passportUrl: string;
   elabelUrl: string | null;
+  /** Historia del producto publicada (etapas y sensores), si existe. */
+  journeyUrl?: string | null;
   anchor: { network: string; txHash: string; explorerUrl: string } | null;
   locale: "es" | "en" | "pt";
 };
@@ -58,9 +60,9 @@ export function walletObjectId(issuerId: string, tenantSlug: string, bid: string
 }
 
 const COPY = {
-  es: { auth: "Autenticidad", lot: "Lote", chain: "Prueba en blockchain", passport: "Ver pasaporte del producto", elabel: "Ingredientes e información nutricional", explorer: "Ver transacción", verifiedOn: "Verificado por tap NFC el", qr: "Escaneá para ver el pasaporte", qrTitle: "¿Para qué sirve el QR?", qrBody: "Cualquiera puede escanearlo para ver el pasaporte de esta botella. No es un cupón: si la botella trae premio, se guarda en un pase aparte.", how: "Cómo canjear", howBody: "Mostrá este QR en la bodega o el evento. El personal lo escanea y el premio queda usado: vale una sola vez." },
-  en: { auth: "Authenticity", lot: "Batch", chain: "Blockchain proof", passport: "Open product passport", elabel: "Ingredients and nutrition", explorer: "View transaction", verifiedOn: "Verified by NFC tap on", qr: "Scan to open the passport", qrTitle: "What is the QR for?", qrBody: "Anyone can scan it to open this bottle's passport. It is not a coupon: if the bottle has a prize, it is saved as a separate pass.", how: "How to redeem", howBody: "Show this QR at the winery or event. Staff scan it and the prize is marked as used: it works once." },
-  pt: { auth: "Autenticidade", lot: "Lote", chain: "Prova em blockchain", passport: "Abrir passaporte do produto", elabel: "Ingredientes e informação nutricional", explorer: "Ver transação", verifiedOn: "Verificado por toque NFC em", qr: "Escaneie para ver o passaporte", qrTitle: "Para que serve o QR?", qrBody: "Qualquer pessoa pode escaneá-lo para ver o passaporte desta garrafa. Não é um cupom: se a garrafa tiver prêmio, ele fica em um passe separado.", how: "Como resgatar", howBody: "Mostre este QR na vinícola ou no evento. A equipe o escaneia e o prêmio fica usado: vale uma única vez." },
+  es: { auth: "Autenticidad", lot: "Lote", chain: "Prueba en blockchain", passport: "Ver pasaporte del producto", elabel: "Ingredientes e información nutricional", explorer: "Ver transacción", verifiedOn: "Verificado por tap NFC el", qr: "Escaneá para ver el pasaporte", journey: "Historia del producto: etapas y sensores", qrTitle: "¿Para qué sirve el QR?", qrBody: "Cualquiera puede escanearlo para ver el pasaporte de esta botella. No es un cupón: si la botella trae premio, se guarda en un pase aparte.", how: "Cómo canjear", howBody: "Mostrá este QR en la bodega o el evento. El personal lo escanea y el premio queda usado: vale una sola vez." },
+  en: { auth: "Authenticity", lot: "Batch", chain: "Blockchain proof", passport: "Open product passport", elabel: "Ingredients and nutrition", explorer: "View transaction", verifiedOn: "Verified by NFC tap on", qr: "Scan to open the passport", journey: "Product story: stages and sensors", qrTitle: "What is the QR for?", qrBody: "Anyone can scan it to open this bottle's passport. It is not a coupon: if the bottle has a prize, it is saved as a separate pass.", how: "How to redeem", howBody: "Show this QR at the winery or event. Staff scan it and the prize is marked as used: it works once." },
+  pt: { auth: "Autenticidade", lot: "Lote", chain: "Prova em blockchain", passport: "Abrir passaporte do produto", elabel: "Ingredientes e informação nutricional", explorer: "Ver transação", verifiedOn: "Verificado por toque NFC em", qr: "Escaneie para ver o passaporte", journey: "História do produto: etapas e sensores", qrTitle: "Para que serve o QR?", qrBody: "Qualquer pessoa pode escaneá-lo para ver o passaporte desta garrafa. Não é um cupom: se a garrafa tiver prêmio, ele fica em um passe separado.", how: "Como resgatar", howBody: "Mostre este QR na vinícola ou no evento. A equipe o escaneia e o prêmio fica usado: vale uma única vez." },
 } as const;
 
 const localized = (value: string, language: string) => ({ defaultValue: { language, value: value.slice(0, 120) } });
@@ -83,6 +85,7 @@ export function buildGoogleWalletPass(issuerId: string, input: WalletPassInput) 
   ];
   const uris = [
     { id: "passport", uri: input.passportUrl, description: c.passport },
+    ...(input.journeyUrl ? [{ id: "journey", uri: input.journeyUrl, description: c.journey }] : []),
     ...(input.elabelUrl ? [{ id: "elabel", uri: input.elabelUrl, description: c.elabel }] : []),
     ...(input.anchor ? [{ id: "explorer", uri: input.anchor.explorerUrl, description: c.explorer }] : []),
   ];

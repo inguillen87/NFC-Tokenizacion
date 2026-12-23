@@ -71,3 +71,29 @@ test("la API no importa paquetes del monorepo que su build no resuelve", async (
   assert.doesNotMatch(src, /@product\/config/);
   assert.match(src, /qrSvg/);
 });
+
+test("ingesta IoT: suma lecturas a una métrica, reemplaza duplicados y valida etapa y métrica", async () => {
+  const { appendJourneyReadings, JourneyError } = await import("../src/lib/product-journey.ts");
+  const stored = normalizeJourney({ published: true, stages: [{ key: "crianza", title: "Crianza", source: "declared", metrics: [{ key: "temp", label: "Temperatura", unit: "°C", target: { min: 12, max: 16 }, series: [{ t: "2026-01-01T00:00:00Z", v: 13 }, { t: "2026-01-02T00:00:00Z", v: 14 }] }] }] });
+  const frozen = JSON.stringify(stored);
+  const r = appendJourneyReadings(stored, { stage: "crianza", metric: "temp", device: "Sonda CV-2", points: [{ t: "2026-01-02T00:00:00Z", v: 14.5 }, { t: "2026-01-03T00:00:00Z", v: "13,8" }, { t: "nope", v: 1 }] });
+  assert.deepEqual([r.received, r.added, r.total, r.created], [2, 1, 3, false]);
+  const m = r.journey.stages[0].metrics[0];
+  assert.deepEqual(m.series.map((p) => p.v), [13, 14.5, 13.8]);
+  assert.deepEqual(m.target, { min: 12, max: 16 });
+  assert.equal(r.journey.stages[0].source, "reported");
+  assert.equal(r.journey.stages[0].device, "Sonda CV-2");
+  assert.equal(r.journey.published, true);
+  assert.equal(JSON.stringify(stored), frozen); // no muta lo guardado
+  const created = appendJourneyReadings(stored, { stage: "crianza", metric: "humedad", label: "Humedad", unit: "%", points: [{ t: "2026-01-01", v: 75 }, { t: "2026-01-02", v: 76 }] });
+  assert.equal(created.created, true);
+  assert.equal(created.journey.stages[0].metrics.length, 2);
+  const reason = (fn) => { try { fn(); return "ok"; } catch (e) { return e instanceof JourneyError ? e.reason : "other"; } };
+  assert.equal(reason(() => appendJourneyReadings(null, {})), "journey_not_found");
+  assert.equal(reason(() => appendJourneyReadings(stored, { stage: "nada", metric: "temp", points: [{ t: "2026-01-04", v: 1 }] })), "stage_not_found");
+  assert.equal(reason(() => appendJourneyReadings(stored, { stage: "crianza", metric: "nueva", points: [{ t: "2026-01-04", v: 1 }] })), "metric_label_required");
+  assert.equal(reason(() => appendJourneyReadings(stored, { stage: "crianza", metric: "temp", points: [] })), "readings_required");
+  assert.equal(reason(() => appendJourneyReadings(stored, { stage: "crianza", metric: "temp", points: Array.from({ length: 1001 }, () => ({ t: "2026-01-04", v: 1 })) })), "too_many_readings");
+  const big = appendJourneyReadings(stored, { stage: "crianza", metric: "temp", points: Array.from({ length: 900 }, (_, i) => ({ t: new Date(Date.UTC(2026, 1, 1, 0, i)).toISOString(), v: 13 + (i % 5) / 10 })) });
+  assert.equal(big.total, 240);
+});

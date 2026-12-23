@@ -240,7 +240,18 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
         <span className={`text-sm ${status.kind === "error" ? "text-red-300" : status.kind === "ok" ? "text-emerald-200" : "text-slate-400"}`} role="status">
           {status.message ?? (dirty ? "Hay cambios sin guardar." : "Sin cambios pendientes.")}</span>
       </div>
-      <p className="text-xs text-slate-500">Las integraciones IoT pueden enviar esta misma historia a la API con el permiso de configuración del lote; las series largas se reducen a {JOURNEY_LIMITS.points} puntos representativos.</p>
+      <details className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300" data-testid="journey-iot">
+        <summary className="cursor-pointer font-bold text-white">Conectar sensores (integración IoT)</summary>
+        <p className="mt-2">Un gateway o sistema propio puede sumar lecturas a una métrica sin reenviar toda la historia, con una credencial que tenga permiso de configuración del lote:</p>
+        <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-200">{`POST /admin/batches/${bid}/journey/readings
+{ "stage": "crianza", "metric": "temp_cava", "device": "Sonda CV-2",
+  "points": [{ "t": "2026-12-22T10:00:00-03:00", "v": 14.2 }] }`}</pre>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-400">
+          <li>La etapa tiene que existir. Si la métrica es nueva, agregá <code>label</code> y <code>unit</code>.</li>
+          <li>Hasta 1.000 lecturas por envío; una lectura con la misma fecha y hora reemplaza a la anterior.</li>
+          <li>La etapa pasa a mostrarse como «Sensor IoT». Las series largas se resumen a {JOURNEY_LIMITS.points} puntos representativos.</li>
+        </ul>
+      </details>
     </section>
   );
 }

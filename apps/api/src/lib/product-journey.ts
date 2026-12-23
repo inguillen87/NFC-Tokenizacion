@@ -150,3 +150,54 @@ export function metricSummary(metric: JourneyMetric) {
   const inRange = metric.target ? values.filter((v) => v >= metric.target!.min && v <= metric.target!.max).length / values.length : null;
   return { min, max, avg: Math.round(avg * 10) / 10, last: values[values.length - 1], inRangePct: inRange === null ? null : Math.round(inRange * 100) };
 }
+
+export type JourneyReadingsResult = { journey: ProductJourney; stage: string; metric: string; received: number; added: number; total: number; created: boolean };
+
+/**
+ * Suma lecturas de un sensor a una métrica de una etapa ya existente (lo que envía un gateway IoT).
+ * Las lecturas con la misma fecha y hora reemplazan a las anteriores; la serie se mantiene ordenada y resumida.
+ */
+export function appendJourneyReadings(stored: unknown, input: unknown): JourneyReadingsResult {
+  if (!stored || typeof stored !== "object" || !Array.isArray((stored as Record<string, unknown>).stages)) throw new JourneyError("journey_not_found", 404);
+  if (!input || typeof input !== "object") throw new JourneyError("invalid_body");
+  const body = input as Record<string, unknown>;
+  const current = JSON.parse(JSON.stringify(stored)) as Record<string, unknown> & { stages: Array<Record<string, unknown>> };
+  const stageKey = slug(body.stage, ""), metricKey = slug(body.metric, "");
+  if (!stageKey || !metricKey) throw new JourneyError("stage_and_metric_required");
+  const stage = current.stages.find((s) => s && slug(s.key, "") === stageKey);
+  if (!stage) throw new JourneyError("stage_not_found", 404);
+  const raw = Array.isArray(body.points) ? body.points : [];
+  if (raw.length > 1000) throw new JourneyError("too_many_readings", 413);
+  const incoming: JourneyPoint[] = [];
+  for (const p of raw) {
+    const point = (p && typeof p === "object" ? p : {}) as Record<string, unknown>;
+    const t = iso(point.t), v = num(point.v, -1e6, 1e6);
+    if (t && v !== null) incoming.push({ t, v: Math.round(v * 100) / 100 });
+  }
+  if (!incoming.length) throw new JourneyError("readings_required");
+  const metrics = (Array.isArray(stage.metrics) ? stage.metrics : []) as Array<Record<string, unknown>>;
+  let metric = metrics.find((m) => m && slug(m.key, "") === metricKey);
+  const created = !metric;
+  if (!metric) {
+    const label = text(body.label, 40);
+    if (!label) throw new JourneyError("metric_label_required");
+    if (metrics.length >= MAX_METRICS) throw new JourneyError("metric_limit");
+    metric = { key: metricKey, label, unit: text(body.unit, 12) ?? "", target: body.target ?? null, targetKind: body.targetKind, series: [] };
+    metrics.push(metric);
+  }
+  const merged = new Map<string, number>();
+  const before = (Array.isArray(metric.series) ? metric.series : []) as JourneyPoint[];
+  for (const p of before) if (p && typeof p.t === "string" && Number.isFinite(p.v)) merged.set(p.t, p.v);
+  let added = 0;
+  for (const p of incoming) { if (!merged.has(p.t)) added += 1; merged.set(p.t, p.v); }
+  if (merged.size < 2) throw new JourneyError("readings_required");
+  metric.series = [...merged].map(([t, v]) => ({ t, v })).sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  stage.metrics = metrics;
+  stage.source = body.source === "simulated" ? "simulated" : "reported";
+  const device = text(body.device, 80);
+  if (device) stage.device = device;
+  const journey = normalizeJourney(current);
+  const saved = journey.stages.find((s) => s.key === stageKey)?.metrics.find((m) => m.key === metricKey);
+  if (!saved) throw new JourneyError("readings_required");
+  return { journey, stage: stageKey, metric: metricKey, received: incoming.length, added, total: saved.series.length, created };
+}

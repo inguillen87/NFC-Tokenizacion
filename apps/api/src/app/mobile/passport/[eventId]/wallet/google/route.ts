@@ -58,7 +58,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
   const uidHex = String(tapEvent.uid_hex || "").toUpperCase();
   const [info] = await sql`
     SELECT t.name AS tenant_name, b.sdm_config->'sun'->'product' AS product,
-           (b.sdm_config->'sun'->'elabel'->>'published') = 'true' AS elabel_published
+           (b.sdm_config->'sun'->'elabel'->>'published') = 'true' AS elabel_published,
+           (b.sdm_config->'sun'->'journey'->>'published') = 'true' AS journey_published
     FROM batches b JOIN tenants t ON t.id = b.tenant_id
     WHERE b.id = ${tapEvent.batch_id} LIMIT 1`;
   const [anchor] = await sql`
@@ -82,6 +83,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
     authenticityLabel: locale === "en" ? "Authentic NFC seal" : locale === "pt" ? "Selo NFC autêntico" : "Sello NFC auténtico",
     imageUrl: /^https:\/\/[^\s]{1,500}$/.test(image) ? image : null,
     passportUrl: `https://nexid.lat/sun?${new URLSearchParams({ bid, qr: "1" })}`,
+    journeyUrl: info?.journey_published ? `https://nexid.lat/historia/${encodeURIComponent(tenantSlug)}/${encodeURIComponent(bid)}` : null,
     elabelUrl: info?.elabel_published ? `https://nexid.lat/e/${encodeURIComponent(tenantSlug)}/${encodeURIComponent(bid)}` : null,
     anchor: anchor ? { network: /amoy/i.test(String(anchor.network)) ? "Polygon Amoy" : "Polygon", txHash: String(anchor.tx_hash), explorerUrl: polygonExplorerUrl(String(anchor.network), String(anchor.tx_hash)) } : null,
     locale,

@@ -93,3 +93,13 @@ test("el pase usa el producto de la unidad cuando difiere del genérico del lote
   assert.equal(walletProductForUnit(batch, { product_name: "Cabernet Franc Reserva 2022" }).varietal, ""); // no hereda "Malbec"
   assert.equal(walletProductForUnit(batch, { product_name: "gran reserva malbec" }).varietal, "Malbec");
 });
+
+test("el pase enlaza la historia del producto solo cuando está publicada", async () => {
+  const { buildGoogleWalletPass } = await import("../src/lib/google-wallet.ts");
+  const base = { tenantSlug: "demobodega", tenantName: "Bodega Balmec", bid: "DEMO-2026-02", uidHex: "0487856A0B1090", productName: "Gran Reserva Malbec", subtitle: "", verifiedAt: "2026-12-17T11:42:00.000Z", authenticityLabel: "Sello NFC auténtico", imageUrl: null, passportUrl: "https://nexid.lat/sun?bid=DEMO-2026-02&qr=1", elabelUrl: null, anchor: null, locale: "es" };
+  const ids = (pass) => pass.genericObject.linksModuleData.uris.map((u) => u.id);
+  assert.equal(ids(buildGoogleWalletPass("3388000000000000000", base)).includes("journey"), false);
+  const withStory = buildGoogleWalletPass("3388000000000000000", { ...base, journeyUrl: "https://nexid.lat/historia/demobodega/DEMO-2026-02" });
+  assert.ok(ids(withStory).includes("journey"));
+  assert.match(withStory.genericObject.linksModuleData.uris.find((u) => u.id === "journey").description, /Historia del producto/);
+});

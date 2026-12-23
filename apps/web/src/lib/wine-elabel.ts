@@ -155,3 +155,15 @@ export const SAMPLE_ELABEL: WineElabel = {
   negligibleFatProteinSalt: true,
   updatedAt: null,
 };
+
+/** Texto para la vista previa del enlace: identifica el producto y qué contiene la página, sin mensajes comerciales. */
+export function elabelShareText(label: WineElabel) {
+  const product = [label.productName, label.vintage].filter(Boolean).join(" ");
+  const what: Record<string, [string, string]> = {
+    en: ["Ingredients and nutrition", "Ingredient list, allergens and nutrition declaration"], pt: ["Ingredientes e informação nutricional", "Lista de ingredientes, alergénios e declaração nutricional"],
+    fr: ["Ingrédients et valeurs nutritionnelles", "Liste des ingrédients, allergènes et déclaration nutritionnelle"], de: ["Zutaten und Nährwerte", "Zutatenverzeichnis, Allergene und Nährwertdeklaration"],
+    it: ["Ingredienti e valori nutrizionali", "Elenco degli ingredienti, allergeni e dichiarazione nutrizionale"],
+  };
+  const [short, long] = what[label.defaultLocale] ?? ["Ingredientes e información nutricional", "Lista de ingredientes, alérgenos y declaración nutricional"];
+  return { title: `${product} · ${short}`.slice(0, 110), description: `${long}${label.producer ? ` · ${label.producer}` : ""}`.slice(0, 200) };
+}
