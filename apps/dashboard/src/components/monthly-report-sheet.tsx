@@ -26,7 +26,7 @@ export function MonthlyReportSheet({ report: r, tenantName, tenant }: { report: 
         <dl className={styles.kpis}>
           <div className={styles.kpi}><dt>Lecturas</dt><dd>{n(r.current.taps)}</dd><small>{r.complete ? change(r.current.taps, r.previous.taps) : `Mes anterior completo: ${n(r.previous.taps)}`}</small></div>
           <div className={styles.kpi}><dt>Productos distintos</dt><dd>{n(r.current.units)}</dd><small>Unidades tocadas al menos una vez</small></div>
-          <div className={styles.kpi}><dt>Premios canjeados</dt><dd>{n(r.prizes.redeemed)}</dd><small>{n(r.prizes.won)} entregados en el mes</small></div>
+          <div className={styles.kpi}><dt>Premios canjeados</dt><dd>{n(r.prizes.redeemed)}</dd><small>{n(r.prizes.won)} {r.prizes.won === 1 ? "entregado" : "entregados"} en el mes</small></div>
           <div className={styles.kpi}><dt>Señales para revisar</dt><dd>{n(r.current.duplicates + r.current.tamper)}</dd><small>{n(r.current.duplicates)} repetidas · {n(r.current.tamper)} de precinto</small></div>
         </dl>
         <section className={styles.section}>
