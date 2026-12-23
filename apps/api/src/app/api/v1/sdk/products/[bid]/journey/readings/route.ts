@@ -1,11 +1,14 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 import { ensureSdkSchema } from "../../../../../../../../lib/commercial-runtime-schema";
 import { sql } from "../../../../../../../../lib/db";
 import { json } from "../../../../../../../../lib/http";
 import { authenticateSdkRequest, logSdkUsage } from "../../../../../../../../lib/sdk-auth";
 import { enforceSdkAuthenticationRateLimit, enforceSdkRateLimit } from "../../../../../../../../lib/critical-rate-limit";
+import { after } from "next/server";
+import { notifyJourneyAlert } from "../../../../../../../../lib/journey-alert-notify";
 import { JourneyError, appendJourneyReadings } from "../../../../../../../../lib/product-journey";
 
 const ENDPOINT = "sdk.products.journey.readings";
@@ -60,6 +63,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ bid: st
         AND (sdm_config->'sun'->'journey'->>'updatedAt') IS NOT DISTINCT FROM ${previous}
       RETURNING id`;
     if (!updated.length) continue;
+    // El aviso sale después de responder: un correo lento no frena al gateway.
+    after(() => notifyJourneyAlert({ batchId: String(batch.id), tenantId: auth.context.tenantId, tenantSlug: auth.context.tenantSlug, tenantName: auth.context.tenantName, bid, before: batch.journey, after: result.journey, stage: result.stage, metric: result.metric }));
     const summary = { stage: result.stage, metric: result.metric, received: result.received, added: result.added, total: result.total, created: result.created };
     await logSdkUsage({ req, context: auth.context, endpoint: ENDPOINT, statusCode: 200, startedAt, meta: { bid, ...summary } });
     return json({ ok: true, bid, ...summary, published: result.journey.published, trace_id });

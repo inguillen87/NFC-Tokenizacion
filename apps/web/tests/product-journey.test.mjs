@@ -128,3 +128,15 @@ test("desvíos: agrupa lecturas seguidas fuera de rango y no aplica a metas", as
   assert.deepEqual(metricExcursions({ ...m, target: null }), []);
   assert.deepEqual(chartGeometry({ key: "a", label: "a", unit: "", ...m }).points.map((p) => p.out), [false, true, true, false, true, true]);
 });
+
+test("ejemplo de agro: ficticio, todo rotulado como demostración, con un desvío visible y sin marcas reales", async () => {
+  const { AGRO_JOURNEY_EXAMPLE: d } = await import("../src/lib/agro-journey-example.ts");
+  const { metricExcursions } = await import("../src/lib/product-journey.ts");
+  assert.ok(d.journey.stages.every((s) => s.source === "simulated"));
+  assert.match(d.tenantName, /ficticia/);
+  assert.doesNotMatch(JSON.stringify(d), /syngenta|amistar|bayer|basf|corteva/i);
+  const out = d.journey.stages.flatMap((s) => s.metrics.flatMap((m) => metricExcursions(m).map(() => m.key)));
+  assert.deepEqual(out, ["temp_carga"]);
+  const ph = d.journey.stages.flatMap((s) => s.metrics).find((m) => m.key === "ph");
+  assert.equal(metricStats(ph).goalReached, true);
+});

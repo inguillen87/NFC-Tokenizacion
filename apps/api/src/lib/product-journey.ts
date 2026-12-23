@@ -210,3 +210,22 @@ export function appendJourneyReadings(stored: unknown, input: unknown): JourneyR
   if (!saved) throw new JourneyError("readings_required");
   return { journey, stage: stageKey, metric: metricKey, received: incoming.length, added, total: saved.series.length, created };
 }
+
+export type JourneyExcursion = { start: string; end: string; peak: number; side: "above" | "below"; count: number; minutes: number };
+
+/** Tramos seguidos fuera del rango objetivo. No aplica a metas (°Brix), donde solo importa el valor final. */
+export function metricExcursions(metric: { target: { min: number; max: number } | null; targetKind?: "band" | "goal"; series: JourneyPoint[] }): JourneyExcursion[] {
+  const t = metric.target;
+  if (!t || metric.targetKind === "goal") return [];
+  const out: JourneyExcursion[] = [];
+  let open: JourneyExcursion | null = null;
+  for (const p of metric.series) {
+    const side = p.v > t.max ? "above" as const : p.v < t.min ? "below" as const : null;
+    if (!side) { open = null; continue; }
+    if (!open || open.side !== side) { open = { start: p.t, end: p.t, peak: p.v, side, count: 0, minutes: 0 }; out.push(open); }
+    open.end = p.t; open.count += 1;
+    open.peak = side === "above" ? Math.max(open.peak, p.v) : Math.min(open.peak, p.v);
+    open.minutes = Math.max(0, Math.round((Date.parse(open.end) - Date.parse(open.start)) / 60_000));
+  }
+  return out;
+}

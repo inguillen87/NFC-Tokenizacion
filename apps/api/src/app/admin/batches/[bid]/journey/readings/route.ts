@@ -1,9 +1,12 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 import { checkAdminWithPermission, getAdminActor, getAdminTenantAccess } from "../../../../../../lib/auth";
 import { json } from "../../../../../../lib/http";
 import { sql } from "../../../../../../lib/db";
 import { logAuditEvent } from "../../../../../../lib/audit-logger";
+import { after } from "next/server";
+import { notifyJourneyAlert } from "../../../../../../lib/journey-alert-notify";
 import { JourneyError, appendJourneyReadings } from "../../../../../../lib/product-journey";
 
 const PERMISSION = "batch.product.configure";
@@ -12,8 +15,8 @@ const NO_STORE = { "cache-control": "no-store" };
 async function findBatch(req: Request, bid: string) {
   const { forcedTenantSlug } = getAdminTenantAccess(req);
   const rows = forcedTenantSlug
-    ? await sql`SELECT b.id, b.tenant_id, t.slug AS tenant_slug, b.sdm_config->'sun'->'journey' AS journey FROM batches b JOIN tenants t ON t.id = b.tenant_id WHERE b.bid = ${bid} AND t.slug = ${forcedTenantSlug} LIMIT 2`
-    : await sql`SELECT b.id, b.tenant_id, t.slug AS tenant_slug, b.sdm_config->'sun'->'journey' AS journey FROM batches b JOIN tenants t ON t.id = b.tenant_id WHERE b.bid = ${bid} LIMIT 2`;
+    ? await sql`SELECT b.id, b.tenant_id, t.slug AS tenant_slug, t.name AS tenant_name, b.sdm_config->'sun'->'journey' AS journey FROM batches b JOIN tenants t ON t.id = b.tenant_id WHERE b.bid = ${bid} AND t.slug = ${forcedTenantSlug} LIMIT 2`
+    : await sql`SELECT b.id, b.tenant_id, t.slug AS tenant_slug, t.name AS tenant_name, b.sdm_config->'sun'->'journey' AS journey FROM batches b JOIN tenants t ON t.id = b.tenant_id WHERE b.bid = ${bid} LIMIT 2`;
   return rows.length === 1 ? rows[0] : null;
 }
 
@@ -43,6 +46,8 @@ export async function POST(req: Request, context: { params: Promise<{ bid: strin
       WHERE id = ${batch.id} AND (sdm_config->'sun'->'journey'->>'updatedAt') IS NOT DISTINCT FROM ${previous}
       RETURNING id`;
     if (!updated.length) continue;
+    // El aviso sale después de responder: un correo lento no frena al gateway.
+    after(() => notifyJourneyAlert({ batchId: String(batch.id), tenantId: String(batch.tenant_id), tenantSlug: String(batch.tenant_slug), tenantName: String(batch.tenant_name || batch.tenant_slug), bid, before: batch.journey, after: result.journey, stage: result.stage, metric: result.metric }));
     await logAuditEvent({
       actorId: getAdminActor(req).id || null, tenantId: String(batch.tenant_id), action: "product_journey_readings_appended",
       resourceType: "batch", resourceId: String(batch.id), beforeData: null,

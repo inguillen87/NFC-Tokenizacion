@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ExternalLink, Eye, EyeOff, Plus, Trash2, Upload } from "lucide-react";
+import { JourneyAlertSettings } from "./journey-alert-settings";
 import {
   JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, emptyTasting, formatDuration, journeyAlerts, metricExcursions, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
   type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft, type JourneyTastingDraft,
@@ -201,6 +202,8 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
           <button type="button" className={btn} onClick={download}><Download className="h-4 w-4" aria-hidden />Descargar JSON</button>
         </div>
       </header>
+
+      {watched && draft.updatedAt ? <JourneyAlertSettings bid={bid} /> : null}
 
       {watched ? (
         <section className={`rounded-3xl border p-5 ${alerts.length ? "border-rose-300/25 bg-rose-400/5" : "border-emerald-300/20 bg-emerald-400/5"}`} data-testid="journey-alerts">
