@@ -242,8 +242,9 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
       </div>
       <details className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300" data-testid="journey-iot">
         <summary className="cursor-pointer font-bold text-white">Conectar sensores (integración IoT)</summary>
-        <p className="mt-2">Un gateway o sistema propio puede sumar lecturas a una métrica sin reenviar toda la historia, con una credencial que tenga permiso de configuración del lote:</p>
-        <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-200">{`POST /admin/batches/${bid}/journey/readings
+        <p className="mt-2">Un gateway o sistema propio puede sumar lecturas a una métrica sin reenviar toda la historia. Usa una clave de API de tu empresa con el permiso <code>sdk:logistics</code> (se crean en la pantalla de claves de API del panel), siempre desde un servidor, nunca desde una app o página pública:</p>
+        <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-200">{`POST https://api.nexid.lat/api/v1/sdk/products/${bid}/journey/readings
+x-nexid-api-key: <tu clave>
 { "stage": "crianza", "metric": "temp_cava", "device": "Sonda CV-2",
   "points": [{ "t": "2026-12-22T10:00:00-03:00", "v": 14.2 }] }`}</pre>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-400">

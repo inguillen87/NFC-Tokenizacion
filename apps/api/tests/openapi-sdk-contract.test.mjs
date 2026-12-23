@@ -38,6 +38,7 @@ test("OpenAPI publishes the exact SDK v1 route surface and server-only auth", ()
     "/api/v1/sdk/offline-sync",
     "/api/v1/sdk/pos/activate",
     "/api/v1/sdk/products/{bid}",
+    "/api/v1/sdk/products/{bid}/journey/readings",
     "/api/v1/sdk/verify",
   ]);
   assert.equal(spec.components.securitySchemes.NexIdApiKey.name, "x-nexid-api-key");
@@ -128,4 +129,15 @@ test("OpenAPI internal references resolve and operation IDs are unique", () => {
     Object.values(pathItem).map((operation) => operation.operationId).filter(Boolean),
   );
   assert.equal(new Set(operationIds).size, operationIds.length);
+});
+
+test("la ingesta de sensores deriva la empresa de la clave, exige sdk:logistics y declara que es un resumen", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../src/app/api/v1/sdk/products/[bid]/journey/readings/route.ts", import.meta.url), "utf8");
+  assert.match(src, /authenticateSdkRequest\(req, "sdk:logistics"\)/);
+  assert.match(src, /b\.tenant_id = \$\{auth\.context\.tenantId\}/);
+  assert.doesNotMatch(src, /body\.tenant|tenant_slug/);
+  const op = spec.paths["/api/v1/sdk/products/{bid}/journey/readings"].post;
+  assert.match(op.description, /not a raw telemetry archive/);
+  assert.deepEqual(spec.components.schemas.JourneyReadingsRequest.required, ["stage", "metric", "points"]);
 });
