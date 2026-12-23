@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import { getConsumerFromRequest } from "../../../../../../lib/consumer-auth";
 import { json } from "../../../../../../lib/http";
+import { scheduleLoyaltyCardRefresh } from "../../../../../../lib/google-wallet-loyalty-service";
 import { getTriviaForTap, submitTriviaForTap } from "../../../../../../lib/trivia-service";
 import { getTapEvent } from "../../../../../../lib/loyalty-service";
 import { enforceCriticalRateLimit } from "../../../../../../lib/critical-rate-limit";
@@ -72,5 +73,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
     city: String(body?.city || ""),
     country: String(body?.country || ""),
   });
+  if (result.ok) await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: event.tenant_id });
   return json(result, result.status);
 }

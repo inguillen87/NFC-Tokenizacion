@@ -9,11 +9,12 @@ export async function GET(req: Request) {
   const consumer = await getConsumerFromRequest(req);
   if (!consumer) return json({ ok: false, error: "unauthorized" }, 401);
   const tenantWallets = await sql/*sql*/`
-    SELECT t.slug, t.name, m.points_balance, m.lifetime_points
+    SELECT t.slug, t.name, COALESCE(lm.points_balance, m.points_balance) AS points_balance, COALESCE(lm.lifetime_points, m.lifetime_points) AS lifetime_points
     FROM tenant_consumer_memberships m
     JOIN tenants t ON t.id = m.tenant_id
+    LEFT JOIN loyalty_members lm ON lm.program_id = m.loyalty_program_id AND lm.consumer_id = m.consumer_id AND lm.tenant_id = m.tenant_id
     WHERE m.consumer_id = ${consumer.id}
-    ORDER BY m.points_balance DESC
+    ORDER BY COALESCE(lm.points_balance, m.points_balance) DESC
   `;
   const networkWallet = await sql/*sql*/`
     SELECT points_balance, lifetime_points

@@ -22,7 +22,7 @@ const bounded = load(source("lib/bounded-request-body.ts"), {});
 const origin = load(source("lib/consumer-mutation-origin.ts"), { http: { json } }, { NODE_ENV: "production", VERCEL_ENV: "production" });
 
 function harness(options = {}) {
-  const calls = { origin: 0, auth: 0, rate: 0, body: 0, schema: 0, claims: [], queries: [], readbacks: [] };
+  const calls = { origin: 0, auth: 0, rate: 0, body: 0, schema: 0, claims: [], queries: [], readbacks: [], walletRefresh: [] };
   const receipt = { id: CLAIM, consumer_id: OWNER, reward_id: REWARD, status: "claimed", points_spent: 40,
     idempotency_key: options.existingKey ?? "consumer-reward-claim:" + OWNER + ":" + REWARD };
   let inserted = false;
@@ -30,6 +30,7 @@ function harness(options = {}) {
     "node:crypto": { randomUUID: () => "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" },
     "consumer-auth": { getConsumerFromRequest: async () => { calls.auth++; return options.unauthorized ? null : { id: OWNER }; } },
     "consumer-mutation-origin": { enforceConsumerMutationOrigin: req => { calls.origin++; return origin.enforceConsumerMutationOrigin(req); } },
+    "google-wallet-loyalty-service": { scheduleLoyaltyCardRefresh: async (_req, input) => { calls.walletRefresh.push(input); } },
     http: { json },
     db: {
       sql: async (strings, ...values) => { calls.queries.push({ statement: strings.join("?"), values }); return [{ id: REWARD, points_cost: options.currentCost ?? 40, points_balance: 100, stock_remaining: 2 }]; },
@@ -96,6 +97,14 @@ test("actual bounded reader rejects streamed and declared bodies larger than 8Ki
     const h = harness(), response = await h.post({ payload: "x".repeat(8193) }, request);
     assert.equal(response.status, 413); assert.deepEqual(await response.json(), { ok: false, error: "request_body_too_large" }); noPersistence(h.calls);
   }
+});
+
+test("the wallet card refreshes once per new claim, never for replays or refusals", async () => {
+  const h = harness();
+  assert.equal((await h.post()).status, 200); assert.equal(h.calls.walletRefresh.length, 1);
+  assert.equal(h.calls.walletRefresh[0].consumerId, OWNER);
+  await h.post(); assert.equal(h.calls.walletRefresh.length, 1);
+  const denied = harness({ denied: true }); await denied.post(); assert.equal(denied.calls.walletRefresh.length, 0);
 });
 
 test("valid claim binds authenticated owner and validated UUID text, ignoring supplied authority and TAP", async () => {
@@ -249,6 +258,7 @@ function mutationBodyHarness(action, options = {}) {
   const calls = { auth: 0, rate: 0, body: 0, schema: 0, queries: [], cancellations: [] };
   const deps = {
     "consumer-auth": { getConsumerFromRequest: async () => { calls.auth++; return options.unauthorized ? null : { id: OWNER }; } },
+    "google-wallet-loyalty-service": { scheduleLoyaltyCardRefresh: async (_req, input) => { throw Error("A rejected cancellation must not refresh the wallet card"); } },
     http: { json },
     db: { sql: async (strings, ...values) => { calls.queries.push({ statement: strings.join("?"), values }); return []; } },
     "commercial-runtime-schema": { ensureConsumerPortalSchema: async () => { calls.schema++; } },

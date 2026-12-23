@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { getConsumerFromRequest } from "../../../../../lib/consumer-auth";
+import { scheduleLoyaltyCardRefresh } from "../../../../../lib/google-wallet-loyalty-service";
 import { json } from "../../../../../lib/http";
 import { ensureConsumerPortalSchema } from "../../../../../lib/commercial-runtime-schema";
 import { enforceCriticalRateLimit } from "../../../../../lib/critical-rate-limit";
@@ -27,5 +28,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ rewardI
 
   const result = await cancelConsumerRewardClaim({ consumerId: consumer.id, claimId: redemptionId, rewardId });
   if (!result.ok) return json({ ok: false, error: result.error }, 404);
+  await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: (result.claim as { tenant_id?: unknown } | undefined)?.tenant_id });
   return json({ ok: true, claim: result.claim, duplicate: result.duplicate });
 }

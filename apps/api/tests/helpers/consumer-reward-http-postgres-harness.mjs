@@ -209,6 +209,7 @@ export async function runConsumerRewardHttpPostgresQa({ connect } = {}) {
       const deps = { "node:crypto": {randomUUID}, http, db:{sql,sqlSerializable}, "consumer-reward-queries":writer,
         "consumer-auth": {getConsumerFromRequest:async()=>{calls.auth++;return options.unauthorized?null:{id:f.consumerId};}},
         "consumer-mutation-origin":origin,
+        "google-wallet-loyalty-service":{scheduleLoyaltyCardRefresh:async()=>{}},
         "critical-rate-limit":{enforceCriticalRateLimit:async()=>{calls.rate++;return options.limited?http.json({ok:false},429):null;}},
         "commercial-runtime-schema":{ensureConsumerPortalSchema:async()=>{calls.schema++;}},
         "bounded-request-body":{...bounded,readBoundedJsonBody:async(req,limit)=>{calls.body++;assert.equal(limit,8192);return bounded.readBoundedJsonBody(req,limit);}} };

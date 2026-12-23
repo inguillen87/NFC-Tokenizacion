@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { randomUUID } from "node:crypto";
 import { getConsumerFromRequest } from "../../../../../lib/consumer-auth";
+import { scheduleLoyaltyCardRefresh } from "../../../../../lib/google-wallet-loyalty-service";
 import { json } from "../../../../../lib/http";
 import { sqlSerializable } from "../../../../../lib/db";
 import { ensureConsumerPortalSchema } from "../../../../../lib/commercial-runtime-schema";
@@ -65,7 +66,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ rewardI
       consumerHttpClaim: true,
       ...(portalFirstClaim ? { portalFirstClaim } : {}),
     });
-    if (claimRows[0]) return json({ ok: true, claim: claimRows[0], duplicate: false });
+    if (claimRows[0]) {
+      await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: claimRows[0].tenant_id });
+      return json({ ok: true, claim: claimRows[0], duplicate: false });
+    }
   } catch (error) {
     // A serializable predicate conflict is never an automatic mutation retry.
     if (String((error as { code?: unknown } | null)?.code || "") === "40001") serializationConflict = true;

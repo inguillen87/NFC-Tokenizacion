@@ -5,6 +5,7 @@ import { getConsumerFromRequest } from "../../../../../../lib/consumer-auth";
 import { RequestBodyTooLargeError, readBoundedJsonBody } from "../../../../../../lib/bounded-request-body";
 import { enforceCriticalRateLimit } from "../../../../../../lib/critical-rate-limit";
 import { sql } from "../../../../../../lib/db";
+import { scheduleLoyaltyCardRefresh } from "../../../../../../lib/google-wallet-loyalty-service";
 import { json } from "../../../../../../lib/http";
 import { awardPoints, evaluateLoyaltyForTap, getActiveProgram, getTapEvent, readTapPointsPolicy } from "../../../../../../lib/loyalty-service";
 import { consumeSunFreshHandoff } from "../../../../../../lib/sun-fresh-handoff";
@@ -81,5 +82,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
   });
   if (award.duplicate) return json({ ok: false, reason: 'already_claimed', pointsAwarded: 0, originalPointsAwarded: award.entry?.delta ?? 0, receipt: award.entry }, 409);
   if (!award.awarded) return json({ ok: false, reason: 'loyalty_configuration_changed', pointsAwarded: 0 }, 409);
+  await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: event.tenant_id });
   return json({ ok: true, pointsAwarded: award.entry?.delta ?? 0, claim_status: "awarded", receipt: award.entry });
 }

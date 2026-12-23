@@ -1,5 +1,6 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+import { scheduleLoyaltyCardRefresh } from "../../../../../../lib/google-wallet-loyalty-service";
 import { json } from "../../../../../../lib/http";
 import { getConsumerFromRequest } from "../../../../../../lib/consumer-auth";
 import { claimPointsForConsumer } from "../../../../../../lib/consumer-portal-service";
@@ -28,5 +29,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
   }, "consumer_claim_points");
   if (!capability.ok) return json({ ok: false, error: "fresh_tap_capability_required", fresh_token_status: capability.reason }, 403);
   const result = await claimPointsForConsumer({ consumerId: consumer.id, eventId });
+  if (result.ok) await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: event.tenant_id });
   return json(result, result.ok ? 200 : "status" in result && typeof result.status === "number" ? result.status : 400);
 }

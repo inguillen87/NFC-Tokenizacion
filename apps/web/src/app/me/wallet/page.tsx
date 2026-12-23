@@ -7,6 +7,7 @@ import { buildConsumerWalletPointsModel } from "../_components/consumer-wallet-p
 import { ConsumerDataRetryButton } from "../_components/me-portal-interactive-client";
 import { PortalShell } from "../_components/portal-shell";
 import { MetamaskSandboxCard } from "./metamask-sandbox-card";
+import { LoyaltyWalletButton } from "./loyalty-wallet-button";
 import { WalletInteractiveClient } from "../_components/wallet-interactive-client";
 
 type WalletPayload = {
@@ -78,6 +79,7 @@ export default async function WalletLedgerPage({ searchParams }: { searchParams?
                     <div><dt className="text-xs font-semibold text-[var(--portal-muted)]">Acumulados en esta marca</dt><dd className="mt-1 break-words text-xl font-bold [overflow-wrap:anywhere]">{brand.lifetime === null ? <span className="text-sm font-semibold text-[var(--portal-muted)]">No informado</span> : brand.lifetime}</dd></div>
                   </dl>
                   <p className="mt-3 text-xs leading-5 text-[var(--portal-muted)]">Puntos reportados. Los beneficios y sus condiciones se consultan por separado.</p>
+                  {brand.slug ? <LoyaltyWalletButton tenant={brand.slug} brand={brand.name || brand.slug} /> : null}
                 </article>
               ))}
             </div>

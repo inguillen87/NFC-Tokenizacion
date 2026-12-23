@@ -54,6 +54,7 @@ function loadPage(payload, options = {}) {
     "../_components/me-portal-interactive-client": { ConsumerDataRetryButton: () => React.createElement("button", { type: "button" }, "Reintentar carga") },
     "../_components/portal-shell": { PortalShell: ({ children }) => React.createElement("main", null, children) },
     "./metamask-sandbox-card": { MetamaskSandboxCard: (props) => { clientProps.metamask = props; return React.createElement("div", { "data-client": "metamask" }); } },
+    "./loyalty-wallet-button": { LoyaltyWalletButton: (props) => React.createElement("div", { "data-client": "loyalty-wallet", "data-tenant": props.tenant }) },
     "../_components/wallet-interactive-client": { WalletInteractiveClient: (props) => { clientProps.wallet = props; return React.createElement("div", { "data-client": "wallet" }); } },
   }).default;
   return { page, calls, clientProps };
