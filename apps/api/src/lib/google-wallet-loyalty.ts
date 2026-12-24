@@ -5,13 +5,13 @@ import { GOOGLE_WALLET_ORIGINS } from "./google-wallet";
 export type LoyaltyLocale = "es" | "en" | "pt";
 export type LoyaltyCardInput = {
   tenantSlug: string; tenantName: string; programName: string; pointsName: string; membershipId: string;
-  balance: number; lifetime: number; next: { title: string; cost: number } | null; available: { title: string; cost: number } | null; locale: LoyaltyLocale;
+  balance: number; lifetime: number; next: { title: string; cost: number } | null; available: { title: string; cost: number } | null; restricted?: number; locale: LoyaltyLocale;
 };
 
 const COPY = {
-  es: { next: "Próximo beneficio", missing: (n: string, p: string, t: string) => `Te faltan ${n} ${p} para: ${t}.`, ready: "Ya te alcanza para", when: "Sujeto a disponibilidad y a las condiciones de la marca.", none: "La marca todavía no publicó beneficios para canjear.", how: "Cómo sumar", howBody: "Tocá con el celular el sello NFC de cada producto participante e ingresá a tu cuenta. El saldo de esta tarjeta se actualiza solo.", rewards: "Ver y canjear beneficios", total: "Acumulados", lang: "es" },
-  en: { next: "Next reward", missing: (n: string, p: string, t: string) => `${n} ${p} to go for: ${t}.`, ready: "You have enough for", when: "Subject to availability and the brand's terms.", none: "The brand has not published rewards yet.", how: "How to earn", howBody: "Tap the NFC seal on each participating product with your phone and sign in. This card's balance updates by itself.", rewards: "See and redeem rewards", total: "Lifetime", lang: "en" },
-  pt: { next: "Próximo benefício", missing: (n: string, p: string, t: string) => `Faltam ${n} ${p} para: ${t}.`, ready: "Você já tem o suficiente para", when: "Sujeito à disponibilidade e às condições da marca.", none: "A marca ainda não publicou benefícios.", how: "Como acumular", howBody: "Toque com o celular o lacre NFC de cada produto participante e entre na sua conta. O saldo deste cartão se atualiza sozinho.", rewards: "Ver e resgatar benefícios", total: "Acumulados", lang: "pt-BR" },
+  es: { next: "Próximo beneficio", missing: (n: string, p: string, t: string) => `Te faltan ${n} ${p} para: ${t}.`, ready: "Ya te alcanza para", when: "Sujeto a disponibilidad y a las condiciones de la marca.", none: "La marca todavía no publicó beneficios para canjear.", restricted: "Hay beneficios con requisitos, como ser mayor de edad. Consultá con la marca cómo acceder.", how: "Cómo sumar", howBody: "Tocá con el celular el sello NFC de cada producto participante e ingresá a tu cuenta. El saldo de esta tarjeta se actualiza solo.", rewards: "Ver y canjear beneficios", total: "Acumulados", lang: "es" },
+  en: { next: "Next reward", missing: (n: string, p: string, t: string) => `${n} ${p} to go for: ${t}.`, ready: "You have enough for", when: "Subject to availability and the brand's terms.", none: "The brand has not published rewards yet.", restricted: "Some rewards have requirements, such as being of legal age. Ask the brand how to access them.", how: "How to earn", howBody: "Tap the NFC seal on each participating product with your phone and sign in. This card's balance updates by itself.", rewards: "See and redeem rewards", total: "Lifetime", lang: "en" },
+  pt: { next: "Próximo benefício", missing: (n: string, p: string, t: string) => `Faltam ${n} ${p} para: ${t}.`, ready: "Você já tem o suficiente para", when: "Sujeito à disponibilidade e às condições da marca.", none: "A marca ainda não publicou benefícios.", restricted: "Há também benefícios com requisitos, como ser maior de idade. Consulte a marca.", how: "Como acumular", howBody: "Toque com o celular o lacre NFC de cada produto participante e entre na sua conta. O saldo deste cartão se atualiza sozinho.", rewards: "Ver e resgatar benefícios", total: "Acumulados", lang: "pt-BR" },
 } as const;
 const TAG = { es: "es-AR", en: "en-US", pt: "pt-BR" } as const;
 
@@ -32,7 +32,7 @@ export function loyaltyCardState(input: LoyaltyCardInput) {
     loyaltyPoints: { label: name, balance: { int: balance } },
     secondaryLoyaltyPoints: { label: c.total, balance: { int: points(input.lifetime) } },
     textModulesData: [
-      { id: "next", header: c.next, body: lines.length ? `${lines.join(" ")} ${c.when}` : c.none },
+      { id: "next", header: c.next, body: lines.length || input.restricted ? [...lines, ...(lines.length ? [c.when] : []), ...(input.restricted ? [c.restricted] : [])].join(" ") : c.none },
       { id: "how", header: c.how, body: c.howBody },
     ],
   };

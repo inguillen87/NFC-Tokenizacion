@@ -21,19 +21,20 @@ export async function readLoyaltyCard(input: { consumerId: string; tenantId?: st
     LIMIT 1`;
   if (!row) return null;
   const rewards = await sql/*sql*/`
-    SELECT title, points_cost FROM rewards
+    SELECT title, points_cost, (requires_age_gate = false AND eligibility_json = '{}'::jsonb) AS open_to_all FROM rewards
     WHERE program_id = ${row.program_id}::uuid AND status = 'active' AND starts_at <= now() AND (ends_at IS NULL OR ends_at > now())
-      AND (stock_remaining IS NULL OR stock_remaining > 0) AND requires_age_gate = false AND eligibility_json = '{}'::jsonb AND points_cost > 0
+      AND (stock_remaining IS NULL OR stock_remaining > 0) AND points_cost > 0
     ORDER BY points_cost ASC, title ASC LIMIT 50`;
   const balance = Number(row.points_balance || 0);
-  const list = rewards.map((r) => ({ title: String(r.title || ""), cost: Number(r.points_cost) })).filter((r) => r.title);
+  // Los que piden requisitos (mayoría de edad, por ejemplo) no se prometen como canjeables: se avisan aparte.
+  const list = rewards.filter((r) => r.open_to_all === true).map((r) => ({ title: String(r.title || ""), cost: Number(r.points_cost) })).filter((r) => r.title);
   // El idioma sale de la cuenta: así no cambia entre guardar la tarjeta y actualizarla.
   const lang = String(row.preferred_locale || "").slice(0, 2).toLowerCase();
   const locale: LoyaltyLocale = lang === "en" || lang === "pt" ? lang : "es";
   return {
     tenantId: String(row.tenant_id), tenantSlug: String(row.slug), tenantName: String(row.tenant_name || row.slug), programName: String(row.program_name || "Club"), pointsName: String(row.points_name || "Puntos"),
     membershipId: String(row.membership_id), balance, lifetime: Number(row.lifetime_points || 0),
-    available: list.filter((r) => r.cost <= balance).at(-1) ?? null, next: list.find((r) => r.cost > balance) ?? null, locale,
+    available: list.filter((r) => r.cost <= balance).at(-1) ?? null, next: list.find((r) => r.cost > balance) ?? null, restricted: rewards.length - list.length, locale,
   };
 }
 

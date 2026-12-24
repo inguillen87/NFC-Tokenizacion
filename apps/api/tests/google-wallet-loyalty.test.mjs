@@ -24,6 +24,12 @@ test("sin beneficios publicados no promete nada y los saldos inválidos no rompe
   assert.equal(s.secondaryLoyaltyPoints.balance.int, 0);
 });
 
+test("los beneficios con requisitos se avisan sin prometerlos ni decir que no existen", () => {
+  const only = loyaltyCardState({ ...base, next: null, available: null, restricted: 4 }).textModulesData[0].body;
+  assert.match(only, /requisitos/); assert.doesNotMatch(only, /todavía no publicó|Ya te alcanza/);
+  assert.match(loyaltyCardState({ ...base, restricted: 1 }).textModulesData[0].body, /Te faltan 30 Uvas.*requisitos/);
+});
+
 test("la identidad es estable y opaca: ni cuenta ni membresía aparecen en el pase", () => {
   assert.equal(loyaltyObjectId(ISSUER, base.membershipId), loyaltyObjectId(ISSUER, base.membershipId));
   const raw = JSON.stringify(loyaltySaveClaims("sa@x.iam.gserviceaccount.com", buildLoyaltyCard(ISSUER, base)));
