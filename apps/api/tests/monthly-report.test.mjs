@@ -20,9 +20,43 @@ test("sensores: solo cuenta lo reportado por dispositivos dentro del mes", () =>
   assert.deepEqual([r.readings, r.monitored, r.excursionCount, r.excursions[0].peak], [2, 1, 1, 25]);
 });
 test("el informe filtra por empresa y datos reales, y no expone identificadores", async () => {
-  const src = await readFile(new URL("../src/app/admin/reports/monthly/route.ts", import.meta.url), "utf8");
-  assert.equal((src.match(/tenant_id = \$\{tenant\.id\}::uuid/g) || []).length, 7);
-  assert.equal((src.match(/source::text = 'real'/g) || []).length, 4);
-  assert.match(src, /checkAdminWithPermission\(req, "analytics:read"\)/);
-  assert.doesNotMatch(src, /redemption_code|lat\b|lng\b|email/);
+  const data = await readFile(new URL("../src/lib/monthly-report-data.ts", import.meta.url), "utf8");
+  assert.equal((data.match(/tenant_id = \$\{tenant\.id\}::uuid/g) || []).length, 7);
+  assert.equal((data.match(/source::text = 'real'/g) || []).length, 4);
+  assert.doesNotMatch(data, /redemption_code|lat\b|lng\b|email|uid_hex(?!\)\)::int AS units)/);
+  const route = await readFile(new URL("../src/app/admin/reports/monthly/route.ts", import.meta.url), "utf8");
+  assert.equal((route.match(/checkAdminWithPermission\(req, "analytics:read"\)/g) || []).length, 2);
+  assert.match(route, /const \{ id: _id, \.\.\.tenant \} = report\.tenant/, "el id interno de la empresa no sale en la respuesta");
+});
+
+test("el correo del informe va solo a quien lo pide y a su propia empresa", async () => {
+  const route = await readFile(new URL("../src/app/admin/reports/monthly/route.ts", import.meta.url), "utf8");
+  const post = route.slice(route.indexOf("export async function POST"));
+  assert.match(post, /sendJourneyMail\(\[actor\.email\], monthlyReportEmail\(report\)\)/);
+  assert.doesNotMatch(post, /body\?\.(to|email|recipients)/, "no se aceptan direcciones libres");
+  assert.match(route, /getAdminTenantAccess\(req, [^)]+\)\.effectiveTenantSlug/);
+  assert.ok(post.indexOf("checkAdminWithPermission") < post.indexOf("req.json"));
+});
+
+const report = { ok: true, schemaVersion: "nexid.monthly-report.v1", generatedAt: "2026-12-01T03:00:00.000Z", month: "2026-11", complete: true, tenant: { id: "t1", slug: "demobodega", name: "Bodega <Balmec>\r\nBcc: x@y.z" },
+  current: { taps: 1240, units: 310, valid: 1200, duplicates: 3, tamper: 0 }, previous: { taps: 1000, units: 200, valid: 990, duplicates: 0, tamper: 0 }, daily: [],
+  countries: [{ code: "AR", taps: 1100 }, { code: "--", taps: 140 }], products: [{ bid: "DEMO-2026-02", name: "Gran Reserva", taps: 900 }], prizes: { won: 2, redeemed: 1 }, sensors: { readings: 10, monitored: 1, excursionCount: 0, excursions: [] } };
+
+test("el correo resume el mes con números reales y sin permitir inyección", async () => {
+  const { monthlyReportEmail } = await import("../src/lib/monthly-report-email.ts");
+  const mail = monthlyReportEmail(report);
+  assert.equal(mail.subject, "Informe nexID · Noviembre de 2026 · Bodega <Balmec> Bcc: x@y.z");
+  assert.doesNotMatch(mail.subject, /[\r\n]/);
+  assert.match(mail.text, /1\.240 lecturas sobre 310 productos \(\+24% contra el mes anterior\)/);
+  assert.match(mail.text, /Lecturas repetidas para revisar: 3/); assert.doesNotMatch(mail.text, /precinto/);
+  assert.match(mail.text, /Desvíos de sensores: Ninguno/); assert.match(mail.text, /Argentina \(1\.100\), Sin país registrado \(140\)/);
+  assert.match(mail.text, /https:\/\/app\.nexid\.lat\/analytics\/monthly\?tenant=demobodega&month=2026-11/);
+  assert.doesNotMatch(mail.html, /<Balmec>/); assert.doesNotMatch(mail.text, /parciales/);
+});
+
+test("un mes sin lecturas o en curso se dice tal cual", async () => {
+  const { monthlyReportEmail } = await import("../src/lib/monthly-report-email.ts");
+  const empty = monthlyReportEmail({ ...report, complete: false, current: { taps: 0, units: 0, valid: 0, duplicates: 0, tamper: 0 }, products: [], countries: [], prizes: { won: 0, redeemed: 0 }, sensors: { ...report.sensors, monitored: 0 } });
+  assert.match(empty.text, /No hubo lecturas de clientes/); assert.match(empty.text, /todavía no terminó/);
+  assert.doesNotMatch(empty.text, /Premios|sensores|más leídos/);
 });

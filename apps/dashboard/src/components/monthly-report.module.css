@@ -3,6 +3,8 @@
 .bar a,.bar button{display:inline-flex;align-items:center;min-height:2.75rem;padding:.4rem 1rem;border-radius:.9rem;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.05);color:#e2e8f0;font-size:.88rem;font-weight:700;text-decoration:none;cursor:pointer}
 .bar .primary{margin-left:auto;background:#22d3ee;border-color:#22d3ee;color:#04202a}
 .off{opacity:.4;pointer-events:none}
+.bar button:disabled{opacity:.6;cursor:progress}
+.bar [role=status]{flex-basis:100%;text-align:right;color:#cbd5e1;font-size:.82rem}
 .sheet{background:#fff;color:#0f172a;border-radius:1.4rem;padding:clamp(1.2rem,4vw,2.6rem);box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .sheet h1{margin:.2rem 0 0;font-size:clamp(1.7rem,5vw,2.4rem);font-weight:900;letter-spacing:-.03em;color:#0f172a}
 .sheet h2{margin:0 0 .7rem;font-size:1.02rem;font-weight:800;color:#0f172a}

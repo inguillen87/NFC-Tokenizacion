@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./monthly-report.module.css";
+import { MonthlyReportMailButton } from "./monthly-report-mail-button";
 import { PrintButton } from "./print-button";
 import { change, countryName, monthHeadlines, monthName, shiftMonth, type MonthlyReport } from "../lib/monthly-report";
 
@@ -16,6 +17,7 @@ export function MonthlyReportSheet({ report: r, tenantName, tenant }: { report: 
         <Link prefetch={false} href={href(shiftMonth(r.month, -1))}>← {monthName(shiftMonth(r.month, -1))}</Link>
         {r.complete ? <Link prefetch={false} href={href(shiftMonth(r.month, 1))}>{monthName(shiftMonth(r.month, 1))} →</Link> : null}
         <PrintButton className={styles.primary}>Imprimir o guardar como PDF</PrintButton>
+        <MonthlyReportMailButton tenant={tenant} month={r.month} />
       </nav>
       <article className={styles.sheet}>
         <header className={styles.head}>
