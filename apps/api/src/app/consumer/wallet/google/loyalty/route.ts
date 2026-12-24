@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (crossSite) return crossSite;
   const consumer = await getConsumerFromRequest(req);
   if (!consumer) return json({ ok: false, error: "unauthorized" }, 401, NO_STORE);
-  const limited = await enforceCriticalRateLimit(req, { rateClass: "public_write", tenantId: "consumer", subjectId: `consumer:${consumer.id}:wallet-loyalty` });
+  const limited = await enforceCriticalRateLimit(req, { rateClass: "auth", tenantId: "consumer", subjectId: `consumer:${consumer.id}:wallet-loyalty` });
   if (limited) return limited;
   const config = readGoogleWalletFederationConfig(), oidc = vercelOidcToken(req);
   if (!config || !oidc) return json({ ok: false, error: "wallet_not_configured" }, 503, NO_STORE);

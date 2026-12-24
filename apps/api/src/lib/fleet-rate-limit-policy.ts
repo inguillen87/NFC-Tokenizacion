@@ -83,6 +83,7 @@ export function classifyFleetRateLimit(pathname: string, method: string): FleetR
     || path.startsWith("/admin/sdk/api-keys")
   )) return "public_write";
   if (verb === "POST" && /^\/marketplace\/products\/[^/]+\/request-to-buy$/.test(path)) return "public_write";
+  if (verb === "POST" && path === "/marketplace/p2p/list") return "public_write";
   if (path === "/public/leads" || path === "/sun/context") return "public_write";
   if (path === "/public/proof/verify" || path === "/public/proof/decode" || path === "/public/cta/provenance") return "proof_write";
   if (verb !== "GET" && (
@@ -104,6 +105,8 @@ export function classifyFleetRateLimit(pathname: string, method: string): FleetR
     || path === "/public/cta/report-problem"
     || path === "/public/cta/register-warranty"
     || path === "/marketplace/p2p/buy"
+    || path === "/public/cta/experience-event"
+    || path === "/admin/tags/mark-opened"
   )) return "proof_write";
   if (path.startsWith("/twilio/") || path.includes("/webhooks") || path.includes("/webhook")) return "webhook";
   if (verb !== "GET" && (path.startsWith("/consumer/") || path.startsWith("/mobile/"))) return "public_write";
