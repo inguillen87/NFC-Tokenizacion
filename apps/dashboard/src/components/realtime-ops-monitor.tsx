@@ -366,7 +366,7 @@ Acción recomendada: ${recommendation}
   useEffect(() => {
     const updateTime = () => {
       const d = new Date();
-      setTimeStr(d.toLocaleTimeString("es-AR"));
+      setTimeStr(d.toLocaleTimeString("es-AR", { hour12: false }));
     };
     updateTime();
     const timer = setInterval(updateTime, 1000);
@@ -772,7 +772,7 @@ Acción recomendada: ${recommendation}
                   const isUnknown = verdictBucket === "unknown";
                   const eventId = String(event.eventId || "");
                   const isLatest = latestEventId && eventId === latestEventId;
-                  const time = event.occurredAtLocal || new Date(String(event.occurredAt)).toLocaleTimeString("es-AR");
+                  const time = event.occurredAtLocal || new Date(String(event.occurredAt)).toLocaleTimeString("es-AR", { hour12: false });
 
                   return (
                     <div key={eventId} className={`p-2 rounded border transition-all ${isLatest ? 'bg-cyan-950/20 border-cyan-400/50 shadow-[0_0_10px_rgba(6,182,212,0.15)]' : 'bg-slate-900/30 border-white/5'} ${isRisk ? 'border-rose-500/20 bg-rose-950/5' : isUnknown ? 'border-amber-500/20 bg-amber-950/5' : ''}`}>
@@ -911,7 +911,7 @@ Acción recomendada: ${recommendation}
           </div>
           <p className="self-center text-sm font-semibold text-white">{commandState.action}</p>
           <p className="self-center rounded-lg border border-white/10 bg-slate-950/45 px-3 py-2 text-[11px] text-slate-200">
-            Última actualización: {hydrated && lastUpdateAt ? new Date(lastUpdateAt).toLocaleTimeString("es-AR") : "sincronizando"}
+            Última actualización: {hydrated && lastUpdateAt ? new Date(lastUpdateAt).toLocaleTimeString("es-AR", { hour12: false }) : "sincronizando"}
           </p>
         </div>
       </section>

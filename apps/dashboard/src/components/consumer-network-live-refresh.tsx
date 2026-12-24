@@ -162,7 +162,7 @@ export function ConsumerNetworkLiveRefresh({
           <p className="text-sm font-black">{label}</p>
           <p className="mt-1 text-xs leading-5 opacity-75">
             {description}
-            {lastAttemptAt ? ` Último intento de actualización: ${new Date(lastAttemptAt).toLocaleTimeString("es-AR")}.` : ""}
+            {lastAttemptAt ? ` Último intento de actualización: ${new Date(lastAttemptAt).toLocaleTimeString("es-AR", { hour12: false })}.` : ""}
           </p>
         </div>
       </div>

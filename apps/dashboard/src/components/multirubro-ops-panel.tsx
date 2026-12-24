@@ -588,7 +588,7 @@ export function MultirubroOpsPanel({
       ["Mensajes con alerta", messagesWithAlerts === null ? "Sin base" : String(messagesWithAlerts)],
       ["Gas wallet (POL)", walletGasPol.toFixed(3)],
       ["Security alerts", String(Number(security?.summary?.repeatedInvalidUid || 0) + Number(security?.summary?.geoVelocityAlerts || 0))],
-      ["Reporte generado", new Date().toLocaleString("es-AR")],
+      ["Reporte generado", new Date().toLocaleString("es-AR", { hour12: false })],
     ];
     const topGeoRows = points.slice(0, 8).map((point) => `<tr><td>${point.city}</td><td>${point.country}</td><td>${point.scans}</td><td>${point.status}</td></tr>`).join("");
     const topAlerts = [
@@ -632,7 +632,7 @@ export function MultirubroOpsPanel({
     const replay = Number(security?.summary?.repeatedInvalidUid || 0);
     const geo = Number(security?.summary?.geoVelocityAlerts || 0);
     const riskRate = tapsTotal ? (((replay + geo) / tapsTotal) * 100).toFixed(1) : null;
-    const ts = lastSyncAt ? new Date(lastSyncAt).toLocaleString("es-AR") : "sin sync";
+    const ts = lastSyncAt ? new Date(lastSyncAt).toLocaleString("es-AR", { hour12: false }) : "sin sync";
     if (q.includes("riesgo")) {
       setBotAnswer(riskRate === null
         ? `Riesgo sin base: no hay taps confirmados en la ventana. Frescura: ${ts}. Hacé una lectura y revisá la fuente antes de tomar decisiones.`
@@ -661,8 +661,8 @@ export function MultirubroOpsPanel({
           tone={streamState === "connected" ? "good" : streamState === "stale" ? "warn" : "risk"}
         />
         <span id="nexid-live-pulse" className="inline-flex h-2 w-2 rounded-full bg-cyan-300" />
-        <span className="text-slate-400">Última sync: {lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString("es-AR") : "—"}</span>
-        <span className="text-slate-500">Último evento: {lastEventAt ? new Date(lastEventAt).toLocaleTimeString("es-AR") : "—"}</span>
+        <span className="text-slate-400">Última sync: {lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString("es-AR", { hour12: false }) : "—"}</span>
+        <span className="text-slate-500">Último evento: {lastEventAt ? new Date(lastEventAt).toLocaleTimeString("es-AR", { hour12: false }) : "—"}</span>
         <span className="text-slate-500">
           Pipeline: {diagnostics?.freshness?.streamState || "unknown"} · eventos {Number(diagnostics?.counters?.eventsTotal || 0)}
         </span>
@@ -808,7 +808,7 @@ export function MultirubroOpsPanel({
             <div key={item.id} className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-200">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-rose-200">{item.title || item.type}</span>
-                <span className="text-slate-400">{item.created_at ? new Date(item.created_at).toLocaleTimeString("es-AR") : "n/a"}</span>
+                <span className="text-slate-400">{item.created_at ? new Date(item.created_at).toLocaleTimeString("es-AR", { hour12: false }) : "n/a"}</span>
               </div>
               <p className="mt-1 text-slate-400">{item.type} · {item.severity} · {item.status} · tenant {item.tenant_slug || "n/a"}</p>
               <div className="mt-2 flex items-center gap-2">
@@ -838,7 +838,7 @@ export function MultirubroOpsPanel({
             <div key={item.id} className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-200">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-cyan-200">{item.result}</span>
-                <span className="text-slate-400">{new Date(item.at).toLocaleTimeString("es-AR")}</span>
+                <span className="text-slate-400">{new Date(item.at).toLocaleTimeString("es-AR", { hour12: false })}</span>
               </div>
               <p className="mt-1 text-slate-300">{item.reason}</p>
               <p className="mt-1 text-slate-500">Tenant {item.tenant} · BID {item.bid} · UID {item.uid} · {item.city}/{item.country}</p>

@@ -1670,7 +1670,7 @@ export function SupplierOrderConsole({
                       <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] text-cyan-100">{artifact.bid || artifact.resource_type || "order"}</span>
                     </div>
                     <p className="mt-1 font-mono text-[11px] text-cyan-100">{artifact.content_hash || "hash pendiente"}</p>
-                    <p className="mt-1 text-slate-400">{artifact.mime_type || "mime n/a"} / {artifact.status || "active"} / {artifact.created_at ? new Date(artifact.created_at).toLocaleString("es-AR") : "sin fecha"}</p>
+                    <p className="mt-1 text-slate-400">{artifact.mime_type || "mime n/a"} / {artifact.status || "active"} / {artifact.created_at ? new Date(artifact.created_at).toLocaleString("es-AR", { hour12: false }) : "sin fecha"}</p>
                     {safeVaultMetadataEntries(artifact.metadata).length ? (
                       <p className="mt-1 truncate text-slate-500">{safeVaultMetadataEntries(artifact.metadata).join(" / ")}</p>
                     ) : null}
@@ -1780,7 +1780,7 @@ export function SupplierOrderConsole({
                     <b className="text-white">{device.device_label || device.id}</b>
                     <span className="ml-2 text-teal-200">{device.device_type || "field_app"}</span>
                     <span className="mt-1 block font-mono text-[11px] text-slate-400">{device.device_fingerprint || "fingerprint pendiente"}</span>
-                    <span className="mt-1 block text-slate-500">{device.operator_ref || "sin operador"} / {device.last_seen_at ? `sync ${new Date(device.last_seen_at).toLocaleString("es-AR")}` : "sin sync"}</span>
+                    <span className="mt-1 block text-slate-500">{device.operator_ref || "sin operador"} / {device.last_seen_at ? `sync ${new Date(device.last_seen_at).toLocaleString("es-AR", { hour12: false })}` : "sin sync"}</span>
                   </button>
                 ))}
               </div>
@@ -1799,7 +1799,7 @@ export function SupplierOrderConsole({
                 </div>
                 <p className="mt-2 break-all font-mono text-[11px] text-teal-100">{offlineBundle.bundle_hash || "hash pendiente"}</p>
                 <p className="mt-2 text-slate-400">
-                  Vence: {offlineBundle.expires_at ? new Date(offlineBundle.expires_at).toLocaleString("es-AR") : "sin fecha"}.
+                  Vence: {offlineBundle.expires_at ? new Date(offlineBundle.expires_at).toLocaleString("es-AR", { hour12: false }) : "sin fecha"}.
                   Requiere backend para {offlineBundle.policy?.requires_backend_sync_for?.join(", ") || "replay, ownership, warranty, CRM y proof anchors"}.
                 </p>
               </div>

@@ -1583,7 +1583,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               Tel. últimos 4
               <input
                 title="Últimos cuatro dígitos del teléfono para control del staff"
-                placeholder="8608"
+                placeholder="1234"
                 value={voucherPhoneLast4}
                 onChange={(event) => setVoucherPhoneLast4(event.target.value.replace(/[^\d]/g, "").slice(0, 4))}
                 className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
@@ -1644,7 +1644,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   </div>
                   <div>
                     <div className="text-[10px] uppercase tracking-wider opacity-60">Vence</div>
-                    <div className="font-bold">{voucherResult.redemption.expires_at ? new Date(voucherResult.redemption.expires_at).toLocaleString("es-AR") : "sin vencimiento"}</div>
+                    <div className="font-bold">{voucherResult.redemption.expires_at ? new Date(voucherResult.redemption.expires_at).toLocaleString("es-AR", { hour12: false }) : "sin vencimiento"}</div>
                   </div>
                 </div>
               ) : null}

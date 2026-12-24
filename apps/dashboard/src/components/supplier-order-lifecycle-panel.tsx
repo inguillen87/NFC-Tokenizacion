@@ -227,8 +227,8 @@ export function SupplierOrderLifecyclePanel({
 
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         <LifecycleMetric label="Pack exportado" value={packExportReady ? "sí · 1x por BID" : "pendiente"} />
-        <LifecycleMetric label="Envío proveedor" value={localSentAt ? new Date(localSentAt).toLocaleString("es-AR") : "pendiente"} />
-        <LifecycleMetric label="Handover tenant" value={localHandoverAt ? new Date(localHandoverAt).toLocaleString("es-AR") : "pendiente"} />
+        <LifecycleMetric label="Envío proveedor" value={localSentAt ? new Date(localSentAt).toLocaleString("es-AR", { hour12: false }) : "pendiente"} />
+        <LifecycleMetric label="Handover tenant" value={localHandoverAt ? new Date(localHandoverAt).toLocaleString("es-AR", { hour12: false }) : "pendiente"} />
       </div>
       <p className="mt-4 rounded-xl border border-cyan-300/20 bg-cyan-500/10 px-3 py-2 text-xs leading-5 text-cyan-50" role="status">{notice}</p>
     </section>

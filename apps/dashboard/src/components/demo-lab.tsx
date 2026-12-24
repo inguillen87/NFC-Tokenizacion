@@ -351,7 +351,7 @@ export function DemoLabControlCenter({
               <ReceiptRow label="Persistencia" value={receipt.persisted ? "Evento demo persistido" : "Memoria efimera"} />
               <ReceiptRow label="Blockchain" value="No hubo escritura on-chain" />
               <ReceiptRow label="Event ID" value={String(receipt.eventId || "no emitido")} mono />
-              <ReceiptRow label="Finalizo" value={new Date(receipt.finishedAt).toLocaleString("es-AR")} />
+              <ReceiptRow label="Finalizo" value={new Date(receipt.finishedAt).toLocaleString("es-AR", { hour12: false })} />
             </div>
           ) : (
             <div className="mt-4 rounded-lg border border-dashed border-white/15 bg-slate-950/25 p-5 text-sm text-slate-400">

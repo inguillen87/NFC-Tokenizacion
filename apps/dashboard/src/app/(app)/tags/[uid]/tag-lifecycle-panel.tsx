@@ -221,7 +221,7 @@ export function TagLifecyclePanel({
                     <td className="px-3 py-2">{LABEL[entry.previous_state]} → {LABEL[entry.next_state]}</td>
                     <td className="px-3 py-2">{entry.reason}</td>
                     <td className="px-3 py-2">{entry.actor_email || "actor registrado"}</td>
-                    <td className="px-3 py-2">{new Date(entry.created_at).toLocaleString("es-AR")}</td>
+                    <td className="px-3 py-2">{new Date(entry.created_at).toLocaleString("es-AR", { hour12: false })}</td>
                   </tr>
                 ))}
               </tbody>

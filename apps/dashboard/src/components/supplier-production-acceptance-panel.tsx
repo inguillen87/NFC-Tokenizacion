@@ -195,7 +195,7 @@ function shortDigest(value: unknown) {
 
 function dateLabel(value: unknown) {
   const epoch = Date.parse(String(value || ""));
-  return Number.isFinite(epoch) ? new Date(epoch).toLocaleString("es-AR") : "sin fecha";
+  return Number.isFinite(epoch) ? new Date(epoch).toLocaleString("es-AR", { hour12: false }) : "sin fecha";
 }
 
 function humanToken(value: string) {
