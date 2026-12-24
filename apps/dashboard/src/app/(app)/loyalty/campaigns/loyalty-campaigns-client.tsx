@@ -325,6 +325,18 @@ const INITIAL_CAMPAIGNS: Campaign[] = [
   }
 ];
 
+const VOUCHER_STATUS: Record<string, string> = { claimed: "Sin usar", redeemed: "Canjeado", cancelled: "Cancelado", expired: "Vencido" };
+const VOUCHER_REASONS: Record<string, string> = {
+  redemption_not_found: "no existe un voucher con ese código en esta empresa",
+  redemption_expired: "el voucher está vencido",
+  redemption_not_claimed: "el voucher ya fue usado o cancelado",
+  redemption_already_processed: "el voucher ya fue usado o cancelado",
+  redemption_code_required: "falta el código",
+  seal_mismatch: "el sello no coincide",
+  phone_mismatch: "los últimos 4 dígitos del teléfono no coinciden",
+  tenant_scope_required: "elegí primero la empresa",
+};
+
 export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, canWriteDrafts = false }: LoyaltyCampaignsClientProps) {
   const [activeTab, setActiveTab] = useState<"campaigns" | "ai-optimizer">("campaigns");
   const [campaigns, setCampaigns] = useState<Campaign[]>(() => allowDemoData ? INITIAL_CAMPAIGNS : []);
@@ -1619,11 +1631,13 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             }`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="font-black">
-                  {voucherResult.ok ? "Voucher válido" : `No validado: ${voucherResult.reason || "error"}`}
+                  {voucherResult.ok
+                    ? voucherResult.redemption?.status === "redeemed" ? "Canje registrado: ya podés entregar el beneficio" : "Voucher válido: todavía sin usar"
+                    : `No validado: ${VOUCHER_REASONS[String(voucherResult.reason || "")] || voucherResult.reason || "error"}`}
                 </div>
                 {voucherResult.redemption?.status ? (
                   <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[10px] font-black uppercase">
-                    {voucherResult.redemption.status}
+                    {VOUCHER_STATUS[String(voucherResult.redemption.status)] || voucherResult.redemption.status}
                   </span>
                 ) : null}
               </div>
