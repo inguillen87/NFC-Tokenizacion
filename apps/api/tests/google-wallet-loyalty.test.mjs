@@ -30,6 +30,11 @@ test("los beneficios con requisitos se avisan sin prometerlos ni decir que no ex
   assert.match(loyaltyCardState({ ...base, restricted: 1 }).textModulesData[0].body, /Te faltan 30 Uvas.*requisitos/);
 });
 
+test("un voucher reservado se anuncia primero y solo, sin decir que no hay beneficios", () => {
+  assert.equal(loyaltyCardState({ ...base, next: null, available: null, vouchers: 1 }).textModulesData[0].body, "Tenés 1 voucher reservado para usar.");
+  assert.match(loyaltyCardState({ ...base, vouchers: 2 }).textModulesData[0].body, /^Tenés 2 vouchers reservados para usar\. Ya te alcanza/);
+});
+
 test("la identidad es estable y opaca: ni cuenta ni membresía aparecen en el pase", () => {
   assert.equal(loyaltyObjectId(ISSUER, base.membershipId), loyaltyObjectId(ISSUER, base.membershipId));
   const raw = JSON.stringify(loyaltySaveClaims("sa@x.iam.gserviceaccount.com", buildLoyaltyCard(ISSUER, base)));

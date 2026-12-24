@@ -22,9 +22,15 @@ export async function readLoyaltyCard(input: { consumerId: string; tenantId?: st
   if (!row) return null;
   const rewards = await sql/*sql*/`
     SELECT title, points_cost, (requires_age_gate = false AND eligibility_json = '{}'::jsonb) AS open_to_all FROM rewards
-    WHERE program_id = ${row.program_id}::uuid AND status = 'active' AND starts_at <= now() AND (ends_at IS NULL OR ends_at > now())
+    WHERE program_id = ${row.program_id}::uuid AND status = 'active'
+      AND NOT EXISTS (SELECT 1 FROM consumer_reward_claims c WHERE c.reward_id = rewards.id AND c.consumer_id = ${input.consumerId}::uuid) AND starts_at <= now() AND (ends_at IS NULL OR ends_at > now())
       AND (stock_remaining IS NULL OR stock_remaining > 0) AND points_cost > 0
     ORDER BY points_cost ASC, title ASC LIMIT 50`;
+  // Vouchers ya reservados y todavía sin usar. Sin vencimiento explícito duran 48 horas, igual que en el portal.
+  const [held] = await sql/*sql*/`
+    SELECT count(*)::int AS vouchers FROM consumer_reward_claims c
+    WHERE c.consumer_id = ${input.consumerId}::uuid AND c.tenant_id = ${row.tenant_id}::uuid AND c.status = 'claimed'
+      AND NOT (c.metadata_json ? 'expires_at') AND c.created_at > now() - interval '48 hours'`;
   const balance = Number(row.points_balance || 0);
   // Los que piden requisitos (mayoría de edad, por ejemplo) no se prometen como canjeables: se avisan aparte.
   const list = rewards.filter((r) => r.open_to_all === true).map((r) => ({ title: String(r.title || ""), cost: Number(r.points_cost) })).filter((r) => r.title);
@@ -34,7 +40,7 @@ export async function readLoyaltyCard(input: { consumerId: string; tenantId?: st
   return {
     tenantId: String(row.tenant_id), tenantSlug: String(row.slug), tenantName: String(row.tenant_name || row.slug), programName: String(row.program_name || "Club"), pointsName: String(row.points_name || "Puntos"),
     membershipId: String(row.membership_id), balance, lifetime: Number(row.lifetime_points || 0),
-    available: list.filter((r) => r.cost <= balance).at(-1) ?? null, next: list.find((r) => r.cost > balance) ?? null, restricted: rewards.length - list.length, locale,
+    available: list.filter((r) => r.cost <= balance).at(-1) ?? null, next: list.find((r) => r.cost > balance) ?? null, restricted: rewards.length - list.length, vouchers: Number(held?.vouchers || 0), locale,
   };
 }
 
