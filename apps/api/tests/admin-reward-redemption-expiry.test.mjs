@@ -42,7 +42,7 @@ function harness(options = {}) {
   const model = load(source("lib/consumer-rewards-read-model.ts"), { db: { sql } });
   const handler = load(source("app/admin/rewards/redemptions/validate/route.ts"), {
     auth: { checkAdmin: async () => { calls.auth++; return options.unauthorized ? json({ ok: false }, 401) : null; }, getAdminTenantAccess: () => ({ forcedTenantSlug: options.forcedTenant ?? "brand-a" }) },
-    db: { sql }, "commercial-runtime-schema": { ensureConsumerPortalSchema: async () => { calls.schema++; } }, http: { json }, "consumer-rewards-read-model": model,
+    "google-wallet-loyalty-service": { scheduleLoyaltyCardRefresh: async () => {} }, db: { sql }, "commercial-runtime-schema": { ensureConsumerPortalSchema: async () => { calls.schema++; } }, http: { json }, "consumer-rewards-read-model": model,
   }).POST;
   const post = body => handler(new Request("https://nexid.lat/admin/rewards/redemptions/validate", { method: "POST", body: JSON.stringify({ code: "nxr-abcdefgh", ...body }) }));
   return { post, calls, row };

@@ -222,6 +222,7 @@ export async function runConsumerRewardHttpPostgresQa({ connect } = {}) {
       const model=instantiate("model",{db:{sql}});
       const {POST}=instantiate("admin-route",{http,db:{sql},"consumer-rewards-read-model":model,
         auth:{checkAdmin:async()=>{calls.auth++;return options.unauthorized?http.json({ok:false},401):null;},getAdminTenantAccess:()=>({forcedTenantSlug:options.forcedTenant??f.slug})},
+        "google-wallet-loyalty-service":{scheduleLoyaltyCardRefresh:async()=>{}},
         "commercial-runtime-schema":{ensureConsumerPortalSchema:async()=>{calls.schema++;}}});
       return {calls,post:async(body={})=>POST(new Request("https://nexid.lat/admin/rewards/redemptions/validate",{method:"POST",body:JSON.stringify({code:f.code,...body})}))};
     }

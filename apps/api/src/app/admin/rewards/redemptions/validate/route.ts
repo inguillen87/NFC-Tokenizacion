@@ -5,6 +5,7 @@ import { checkAdmin, getAdminTenantAccess } from "../../../../../lib/auth";
 import { sql } from "../../../../../lib/db";
 import { ensureConsumerPortalSchema } from "../../../../../lib/commercial-runtime-schema";
 import { json } from "../../../../../lib/http";
+import { scheduleLoyaltyCardRefresh } from "../../../../../lib/google-wallet-loyalty-service";
 import { consumerRewardClaimExpiresAt } from "../../../../../lib/consumer-rewards-read-model";
 
 function clean(value: unknown) {
@@ -151,6 +152,8 @@ export async function POST(req: Request) {
         redemption: current ? formatClaim(current) : undefined,
       }, current ? 409 : 404);
     }
+    // El voucher ya se usó: la tarjeta de puntos del socio deja de anunciarlo.
+    await scheduleLoyaltyCardRefresh(req, { consumerId: String(claim.consumer_id), tenantId: claim.tenant_id, notify: false });
     const updated = await getClaim(String(rows[0].redemption_code || code), forcedTenantSlug);
     return json({ ok: true, action: "redeemed", redemption: formatClaim(updated || rows[0]) });
   }
