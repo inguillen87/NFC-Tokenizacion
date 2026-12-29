@@ -337,7 +337,7 @@ export function DashboardShellInner({
     ? searchableLinks.filter((entry) => taskDestinationLabel(entry, locale).toLowerCase().includes(normalizedQuery) || entry.label.toLowerCase().includes(normalizedQuery) || entry.href.toLowerCase().includes(normalizedQuery))
     : [];
 
-  const contextualHeader = pathname === "/passports/review" ? {title: "Bandeja editorial", subtitle: "Contenido guardado, revisión y publicación"} : /^\/batches\/[^/]+\/passport$/.test(pathname)
+  const contextualHeader = pathname === "/passports/review" ? {title: "Bandeja editorial", subtitle: "Contenido guardado, revisión y publicación"} : pathname === "/prizes/redeem" ? { title: locale === "en" ? "Counter redemption" : locale === "pt-BR" ? "Resgate no balcão" : "Canje en mostrador", subtitle: locale === "en" ? "Prize coupons and reward vouchers" : locale === "pt-BR" ? "Cupons de prêmio e vouchers" : "Cupones de premio y vouchers de beneficios" } : pathname === "/analytics/monthly" ? { title: locale === "en" ? "Monthly report" : locale === "pt-BR" ? "Relatório mensal" : "Informe mensual", subtitle: locale === "en" ? "Customer activity by month" : locale === "pt-BR" ? "Atividade dos clientes por mês" : "Actividad de tus clientes, mes a mes" } : /^\/batches\/[^/]+\/passport$/.test(pathname)
     ? { title: "Passport Studio", subtitle: locale === "en" ? "Editorial versions and review" : locale === "pt-BR" ? "Versões e revisão editorial" : "Versiones y revisión editorial" }
     : /^\/batches\/[^/]+\/traceability$/.test(pathname)
     ? { title: locale === "en" ? "Batch journey" : locale === "pt-BR" ? "Percurso do lote" : "Recorrido del lote", subtitle: "Referencias y custodia registradas" }
