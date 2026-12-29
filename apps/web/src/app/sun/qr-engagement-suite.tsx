@@ -1,5 +1,6 @@
 "use client";
 
+import { LoyaltyWalletButton } from "../me/wallet/loyalty-wallet-button";
 import { useId, useMemo, useState, useEffect, useRef } from "react";
 import { Sparkles, HelpCircle, Star, Send, Gift, CheckCircle2, Bot, ArrowRight, Brain, Trophy } from "lucide-react";
 import Link from "next/link";
@@ -877,9 +878,13 @@ export function QREngagementSuite({
                       {triviaResult.pointsAwarded === 0 ? quizCopy.account : quizCopy.save}
                     </Link>
                   ) : !triviaResult?.isLocal && triviaResult?.requiresLogin === false ? (
+                    <>
                     <div className="rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-[11px] font-bold text-emerald-200">
                       {triviaResult.pointsAwarded === 0 ? quizCopy.resultSaved : quizCopy.saved}
                     </div>
+                    {/* Recién sumó puntos con su cuenta: es el momento de ofrecerle llevar el saldo en el celular. */}
+                    {triviaResult.pointsAwarded > 0 && tenantSlug && !isDemoPreview ? <LoyaltyWalletButton tenant={tenantSlug} brand={wineryName} /> : null}
+                    </>
                   ) : null}
                 </div>
 

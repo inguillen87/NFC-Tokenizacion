@@ -23,6 +23,7 @@ const overrides = {
   "../../lib/sommelier-conversation": sommelierConversation, "./sun-demo-sommelier": demoSommelier, "./sun-demo-wine-quiz": demoWineQuiz,
   "../../lib/managed-sommelier": managedSommelier,
   "./sun-locale-provider": { useSunLocale: () => ({ locale: "es-AR" }) },
+  "../me/wallet/loyalty-wallet-button": { LoyaltyWalletButton: (props) => React.createElement("div", { "data-client": "loyalty-wallet", "data-tenant": props.tenant }) },
   "./qr-engagement-suite.module.css": { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) },
   "next/link": { __esModule: true, default: ({ children, ...props }) => React.createElement("a", props, children) },
 };

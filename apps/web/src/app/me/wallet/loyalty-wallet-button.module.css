@@ -3,8 +3,8 @@
 .button:hover{background:#1f1f1f}
 .button:active{transform:scale(.98)}
 .button:disabled{opacity:.65;cursor:progress}
-.button:focus-visible{outline:3px solid var(--portal-accent);outline-offset:3px}
+.button:focus-visible{outline:3px solid var(--portal-accent, #67e8f9);outline-offset:3px}
 .mark{width:22px;height:22px;flex:none}
-.note{margin:.5rem 0 0;font-size:.75rem;line-height:1.5;color:var(--portal-muted)}
-.error{color:var(--portal-danger);font-weight:600}
+.note{margin:.5rem 0 0;font-size:.75rem;line-height:1.5;color:var(--portal-muted, #94a3b8)}
+.error{color:var(--portal-danger, #fda4af);font-weight:600}
 @media (prefers-reduced-motion:reduce){.button{transition:none}.button:active{transform:none}}
