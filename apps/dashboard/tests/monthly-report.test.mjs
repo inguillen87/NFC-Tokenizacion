@@ -24,3 +24,13 @@ test("meses, países y contrato", () => {
   assert.match(monthName("2026-12"), /^Diciembre/); assert.equal(countryName("AR"), "Argentina"); assert.equal(countryName("--"), "Sin país registrado");
   assert.equal(parseMonthlyReport({ ok: true }), null);
 });
+
+test("el mostrador distingue vouchers de cupones y nunca canjea un voucher sin mostrarlo antes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const desk = await readFile(new URL("../src/components/prize-redeem-desk.tsx", import.meta.url), "utf8");
+  const isVoucher = new Function(`return ${desk.match(/export const isVoucherCode = ([^\n]+);/)[1].replace(": string", "")}`)();
+  assert.deepEqual(["NXR-FB72C1AC", " nxr fb72c1ac", "NX-ABCDE-FGHJK", "NXP:NX-ABCDE-FGHJK", ""].map(isVoucher), [true, true, false, false, false]);
+  assert.match(desk, /if \(isVoucherCode\(value\)\) return voucherStep\(value, "lookup"\)/);
+  assert.equal((desk.match(/voucherStep\([\w.]+, "redeem"\)/g) || []).length, 1, "solo el botón Confirmar entrega canjea");
+  assert.match(desk, /onClick=\{\(\) => void voucherStep\(voucher\.code, "redeem"\)\}/);
+});

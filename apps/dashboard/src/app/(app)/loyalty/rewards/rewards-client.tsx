@@ -385,6 +385,12 @@ export default function RewardsClient({
               : "Gestioná los premios, experiencias y beneficios que tu empresa publica para sus consumidores."}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {isDemo ? null : (
+          <a href="/prizes/redeem" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" data-testid="rewards-open-desk">
+            Canjear en mostrador
+          </a>
+        )}
         {canWrite ? (
           <button
             type="button"
@@ -401,6 +407,7 @@ export default function RewardsClient({
             {isDemo ? "Demo · solo lectura" : tenantScope ? "Solo lectura" : "Elegí un tenant para editar"}
           </span>
         )}
+        </div>
       </header>
 
       <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">

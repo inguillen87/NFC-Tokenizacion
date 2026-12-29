@@ -1562,7 +1562,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               </div>
               <h3 className="mt-1 text-sm font-black text-white">Validar código de canje en bodega / comercio</h3>
               <p className="mt-1 text-[11px] text-slate-400">
-                Pegá el código que muestra el cliente. El sello y últimos 4 dígitos son control extra cuando el staff necesita más seguridad.
+                Pegá el código que muestra el cliente. El sello y últimos 4 dígitos son control extra cuando el staff necesita más seguridad. Para el día a día en el local, usá el <a href="/prizes/redeem" className="font-bold text-cyan-200 underline">mostrador de canje</a>.
               </p>
             </div>
             <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-200">
