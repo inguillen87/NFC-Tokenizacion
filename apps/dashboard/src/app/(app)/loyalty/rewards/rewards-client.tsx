@@ -122,7 +122,9 @@ const sameRewardDialogSource = (a: RewardDialogSource, b: RewardDialogSource) =>
 const PRESET_IMAGES = [
   { label: "Degustación Sunset (Mendoza)", value: "/images/wine_tasting.png" },
   { label: "Caja de Madera Premium (Mix 6)", value: "/images/wine_crate.png" },
-  { label: "Botella Magnum 1.5L", value: "/images/premium_magnum.png" }
+  { label: "Botella Magnum 1.5L", value: "/images/premium_magnum.png" },
+  { label: "Visita a los viñedos (sin alcohol)", value: "/images/balmec-visita-vinedos.jpg" },
+  { label: "Café en la galería (sin alcohol)", value: "/images/balmec-cafe-galeria.jpg" }
 ];
 
 const REWARD_TYPES = [
