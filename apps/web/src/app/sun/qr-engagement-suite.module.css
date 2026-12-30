@@ -37,7 +37,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chatLog :global(.animate-bounce) {
+  .chatLog :global(.animate-pulse) {
     animation: none;
   }
 }

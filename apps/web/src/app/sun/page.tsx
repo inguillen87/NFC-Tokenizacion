@@ -1832,17 +1832,17 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
 
               <div className="sun-summary-product__copy min-w-0 text-left">
                 {isDemoPreview && (
-                  <span className="inline-flex w-fit max-w-full whitespace-normal break-words rounded-full border border-amber-300/30 bg-amber-500/10 px-2 py-1 text-[8px] font-black uppercase leading-3 tracking-[0.12em] text-amber-100">
+                  <span className="inline-flex w-fit max-w-full whitespace-normal break-words rounded-full border border-amber-300/30 bg-amber-500/10 px-2 py-1 text-[11px] font-black uppercase leading-3 tracking-[0.12em] text-amber-100">
                     {SUN_DEMO_BADGE}
                   </span>
                 )}
-                <p data-sun-server-evidence="true" className="mt-2 text-[9px] font-black uppercase tracking-[0.18em] text-cyan-300">
+                <p data-sun-server-evidence="true" className="mt-2 text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300">
                   {tenantDisplayName}
                 </p>
                 <h1 id="sun-summary-product-title" data-sun-server-evidence="true" className="sun-summary-product__title mt-1 break-words text-[21px] font-black leading-[1.02] tracking-tight text-white">
                   {productDisplayName}
                 </h1>
-                <p data-sun-server-evidence="true" className="mt-1 break-words text-[10px] leading-4 text-slate-400">
+                <p data-sun-server-evidence="true" className="mt-1 break-words text-[11px] leading-4 text-slate-400">
                   {productLine || verticalLabel}
                 </p>
 
@@ -1929,7 +1929,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 href={!hasSourceResult ? "/demo-lab" : !isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
                   ? "#sun-condition"
                   : "#sun-origin"}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-cyan-300/25 bg-cyan-500/10 px-2 text-center text-[10px] font-black leading-tight text-cyan-100 transition hover:bg-cyan-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-cyan-300/25 bg-cyan-500/10 px-2 text-center text-[11px] font-black leading-tight text-cyan-100 transition hover:bg-cyan-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 {!hasSourceResult ? "Explorar una demostración" : !isDemoPreview && isVerifiedOpenedState && isTechnicallyAuthentic
                   ? "Entender apertura"
@@ -1942,7 +1942,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               <summary><ShieldCheck className="h-4 w-4" aria-hidden="true"/><span>Qué informa esta lectura</span><ChevronDown className="h-4 w-4" aria-hidden="true"/></summary>
               <div className={passportStyles.summaryDetailsBody}>
                 {batchDisplay ? (
-                  <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/45 px-2 py-1 text-[9px] font-bold text-slate-300">
+                  <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/45 px-2 py-1 text-[11px] font-bold text-slate-300">
                     <span>{isDemoPreview ? "Batch de muestra" : "Lote"}</span>
                     <span aria-hidden="true">·</span>
                     <span data-sun-server-evidence="true">{batchDisplay}</span>
@@ -1966,17 +1966,17 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="block text-[9px] font-black uppercase tracking-[0.16em] text-cyan-300">
+                    <span className="block text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300">
                       {summaryLocationLabel}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-slate-300">
+                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.08em] text-slate-300">
                       {summaryLocationSourceBadge}
                     </span>
                   </div>
                   <strong data-sun-server-evidence="true" className="mt-1 block whitespace-normal break-words text-sm leading-5 text-white">
                     {summaryLocationDisplay}
                   </strong>
-                  <p className="mt-1 text-[10px] leading-4 text-slate-400">
+                  <p className="mt-1 text-[11px] leading-4 text-slate-400">
                     {summaryLocationFriendlyCopy}
                   </p>
                 </div>
@@ -1984,7 +1984,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               {canRequestBrowserLocation && !hasConfirmedBrowserLocation ? (
                 <a href="#share-phone-location" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/20 px-3 py-2 text-sm font-bold text-cyan-100">Compartir ubicación del teléfono ↑</a>
               ) : null}
-              <details className="sun-summary-location-details mt-2 border-t border-white/5 pt-2 text-[9px] text-slate-400">
+              <details className="sun-summary-location-details mt-2 border-t border-white/5 pt-2 text-[11px] text-slate-400">
                 <summary className="min-h-8 cursor-pointer list-none py-1.5 font-bold text-slate-300 marker:hidden">
                   Ver fuente y horario
                 </summary>
@@ -2050,7 +2050,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             </a> : null}
 
             <div className="text-center w-full">
-              <span data-sun-server-evidence="true" className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-400">
+              <span data-sun-server-evidence="true" className="text-[11px] font-black uppercase tracking-[0.22em] text-cyan-400">
                 {tenantDisplayName}
               </span>
               <h2 id="sun-product-title" data-sun-server-evidence="true" className={`${syngentaDemo ? passportStyles.syngentaProfileTitle : passportStyles.productTitle} mt-1`}>
@@ -2073,24 +2073,24 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               data-sun-experience-interaction="sensory_sheet_visible"
             >
               <div className="v3-space-y-1">
-                <span className="block text-[8px] leading-4 uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Ficha sensorial del productor</span>
+                <span className="block text-[11px] leading-4 uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Ficha sensorial del productor</span>
                 {dynamicTastingNotes ? (
                   <p data-sun-server-evidence="true" className="text-slate-300 italic">“{dynamicTastingNotes}”</p>
                 ) : (
                   <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">La marca todavía no cargó una ficha sensorial para este producto.</p>
                 )}
                 {dynamicMaridaje && (
-                  <p className="pt-1 text-[10px] font-medium text-amber-300">Maridaje sugerido: <span data-sun-server-evidence="true">{dynamicMaridaje}</span></p>
+                  <p className="pt-1 text-[11px] font-medium text-amber-300">Maridaje sugerido: <span data-sun-server-evidence="true">{dynamicMaridaje}</span></p>
                 )}
               </div>
 
               {isDemoPreview && (
                 <div className="v3-space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-                  <p className="text-[10px] font-semibold leading-relaxed text-amber-200">
+                  <p className="text-[11px] font-semibold leading-relaxed text-amber-200">
                     Datos simulados del Demo Lab. El perfil y las distinciones siguientes ilustran el formato; no son certificaciones reales.
                   </p>
                   <div className="v3-space-y-2.5 border-t border-amber-500/10 pt-3">
-                    <span className="block text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Perfil sensorial simulado</span>
+                    <span className="block text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Perfil sensorial simulado</span>
                     {[
                       { label: "Cuerpo / Intensidad", val: 85, desc: "Intenso y estructurado" },
                       { label: "Taninos", val: 70, desc: "Sedosos y redondos" },
@@ -2099,9 +2099,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                       { label: "Fruta negra", val: 90, desc: "Mora y ciruela madura" },
                     ].map((attr) => (
                       <div key={attr.label} className="v3-space-y-1">
-                        <div className="flex justify-between gap-3 text-[10px] font-medium text-slate-300">
+                        <div className="flex justify-between gap-3 text-[11px] font-medium text-slate-300">
                           <span>{attr.label}</span>
-                          <span className="text-right text-[9px] text-slate-600 dark:text-slate-300">{attr.desc}</span>
+                          <span className="text-right text-[11px] text-slate-600 dark:text-slate-300">{attr.desc}</span>
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full border border-white/5 bg-slate-950">
                           <div
@@ -2113,10 +2113,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                     ))}
                   </div>
                   <div className="border-t border-amber-500/10 pt-3">
-                    <span className="block text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Distinciones ilustrativas</span>
+                    <span className="block text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 font-bold">Distinciones ilustrativas</span>
                     <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                       {["Puntaje demo", "Premio simulado", "Origen de ejemplo"].map((label) => (
-                        <span key={label} className="rounded-xl border border-amber-500/20 bg-slate-950/40 p-2 text-[8px] font-bold uppercase tracking-wide text-amber-200">
+                        <span key={label} className="rounded-xl border border-amber-500/20 bg-slate-950/40 p-2 text-[11px] font-bold uppercase tracking-wide text-amber-200">
                           {label}
                         </span>
                       ))}
@@ -2132,19 +2132,19 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             {/* Spec grid for fast reading */}
             <div className={`${passportStyles.productSpecs} w-full mt-5 bg-slate-900/40 rounded-2xl border border-white/5 p-4 grid grid-cols-2 gap-3 text-left`}>
               <div>
-                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Lote comercial</span>
+                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">Lote comercial</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{batchDisplay || "No informado"}</span>
               </div>
               <div>
-                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">UID del Tag</span>
+                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">UID del Tag</span>
                 <span data-sun-server-evidence="true" className="text-xs font-mono text-slate-200 mt-0.5 block">{visibleUid}</span>
               </div>
               <div className="border-t border-white/5 pt-2.5">
-                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Origen declarado</span>
+                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">Origen declarado</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{originDisplay}</span>
               </div>
               <div className="border-t border-white/5 pt-2.5">
-                <span className="text-[9px] uppercase text-slate-600 dark:text-slate-300 block">Lectura</span>
+                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">Lectura</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{tapDisplay}</span>
               </div>
             </div>
@@ -2227,11 +2227,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           <SunLocationOriginHeading titleClassName={passportStyles.originTitle}>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="max-w-2xl">
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-400">Mapa del pasaporte</span>
+              <span className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-400">Mapa del pasaporte</span>
               <h2 id="sun-origin-title" className={`${passportStyles.originTitle} mt-1 text-white`}>{locationSectionTitle}</h2>
               <p className="mt-1 text-xs leading-5 text-slate-400">{locationSectionDescription}</p>
             </div>
-            <div className="flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[0.08em]">
+            <div className="flex flex-wrap gap-2 text-[11px] font-black uppercase tracking-[0.08em]">
               <span className="rounded-full border border-emerald-300/15 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">Origen informado</span>
               <span className="rounded-full border border-cyan-300/15 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">{summaryLocationSourceBadge}</span>
               {hasConsumerComparableDistance
@@ -2296,10 +2296,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           <section id="sun-condition" className="scroll-mt-24 v3-space-y-3 rounded-2xl border border-white/5 bg-slate-950/35 p-4" aria-labelledby="sun-condition-title">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <span className="text-[9px] font-black uppercase tracking-[0.18em] text-cyan-300">Estado y sensores</span>
+                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300">Estado y sensores</span>
                 <h3 id="sun-condition-title" className="mt-1 text-sm font-black text-white">Condición informada del producto</h3>
               </div>
-              <span className={`rounded-full border px-2.5 py-1 text-[9px] font-black ${sealClosed ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : sealOpened ? "border-amber-300/25 bg-amber-500/10 text-amber-100" : "border-white/10 bg-slate-900 text-slate-300"}`}>
+              <span className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${sealClosed ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : sealOpened ? "border-amber-300/25 bg-amber-500/10 text-amber-100" : "border-white/10 bg-slate-900 text-slate-300"}`}>
                 {sealLabel}
               </span>
             </div>
@@ -2627,7 +2627,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <span className="block text-[9px] leading-4 font-bold uppercase tracking-[0.18em] text-cyan-300">Señal electrónica TagTamper</span>
+                      <span className="block text-[11px] leading-4 font-bold uppercase tracking-[0.18em] text-cyan-300">Señal electrónica TagTamper</span>
                       <strong className="mt-1 block text-sm text-slate-100">{ttEvidence.label}</strong>
                       <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-slate-400">{ttEvidence.summary}</p>
                     </div>
@@ -2647,10 +2647,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                       {ttEvidence.bytes.map((byte) => (
                         <div key={byte.role} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Byte {byte.index}</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Byte {byte.index}</span>
                             <code className="rounded-md bg-white/5 px-2 py-0.5 text-xs font-bold text-cyan-200">0x{byte.hex}</code>
                           </div>
-                          <span className="mt-2 block text-[10px] text-slate-400">{byte.title}</span>
+                          <span className="mt-2 block text-[11px] text-slate-400">{byte.title}</span>
                           <strong className={`mt-0.5 block text-xs ${
                             byte.state === "invalid" || byte.state === "unknown"
                               ? "text-amber-200"
@@ -2665,12 +2665,12 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                     </div>
                   )}
 
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] text-slate-600 dark:text-slate-300">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                     {ttEvidence.source && <span>fuente: {ttEvidence.source}</span>}
                     {ttEvidence.offset !== null && <span>offset: {ttEvidence.offset}</span>}
                     {ttEvidence.length !== null && <span>longitud: {ttEvidence.length} bytes</span>}
                   </div>
-                  <p className="mt-3 border-t border-white/5 pt-3 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  <p className="mt-3 border-t border-white/5 pt-3 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
                     Este detalle describe la señal electrónica TT reportada por la etiqueta. Por sí solo no prueba el contenido, la custodia ni la integridad física del producto.
                   </p>
                 </div>

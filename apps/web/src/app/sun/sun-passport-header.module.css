@@ -40,7 +40,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--header-muted);
-  font-size: 0.6875rem;
+  font-size: .6875rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -125,7 +125,7 @@
 
 .header .status > span:last-child {
   color: var(--header-muted);
-  font-size: 0.6875rem;
+  font-size: .6875rem;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -237,7 +237,7 @@
 }
 @media (max-width: 279px) {
   .header .brand { min-height: 3rem; }
-  .header .caption { left: 3rem; bottom: 0.2rem; font-size: 0.625rem; }
+  .header .caption { left: 3rem; bottom: 0.2rem; font-size: .6875rem; }
 }
 @media (forced-colors: active) {
   .header:global(.sun-passport-header) { --header-ink: CanvasText; --header-muted: CanvasText; --header-accent: Highlight; --header-line: CanvasText; --header-control: Canvas; --header-surface: Canvas; box-shadow: none; }

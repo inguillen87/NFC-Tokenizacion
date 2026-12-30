@@ -60,7 +60,7 @@
 .productImage { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 74px; height: 92px; border-radius: 11px; background: var(--home-soft); color: var(--home-accent); overflow: hidden; }
 .productImage img { object-fit: contain; max-width: 100%; height: 100%; }
 .productContent { min-width: 0; flex: 1; }
-.itemEyebrow { display: block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--home-muted); overflow-wrap: anywhere; line-height: 1.5; }
+.itemEyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--home-muted); overflow-wrap: anywhere; line-height: 1.5; }
 .productContent h3 { margin-top: 4px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
 .metadata { font-size: 12px; color: var(--home-muted); line-height: 1.55; overflow-wrap: anywhere; }
 .productContent .metadata { margin-top: 5px; }

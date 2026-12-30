@@ -78,7 +78,7 @@ export function BrandsVotingClient() {
       
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4">
         <div>
-          <span className="rounded-full border border-purple-400/25 bg-purple-400/5 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-purple-300 inline-flex items-center gap-1">
+          <span className="rounded-full border border-purple-400/25 bg-purple-400/5 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-purple-300 inline-flex items-center gap-1">
             <Sparkles className="h-3 w-3 animate-spin" />
             Demo de votaciones de club
           </span>
@@ -103,14 +103,14 @@ export function BrandsVotingClient() {
             <article key={poll.id} className="rounded-2xl border border-white/5 bg-slate-950/65 p-4 flex flex-col justify-between transition duration-300 hover:border-white/10">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-500 font-mono">{poll.brand}</span>
-                  <span className="rounded bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 text-[8px] font-bold text-purple-300">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 font-mono">{poll.brand}</span>
+                  <span className="rounded bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 text-[11px] font-bold text-purple-300">
                     {hasVoted ? "Selección simulada" : "Demo abierta"}
                   </span>
                 </div>
                 
                 <h3 className="mt-2 text-sm font-black text-white leading-snug tracking-tight">{poll.question}</h3>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">{poll.description}</p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{poll.description}</p>
 
                 {/* Options List */}
                 <div className="mt-4 v3-space-y-2.5">
@@ -158,7 +158,7 @@ export function BrandsVotingClient() {
               </div>
 
               {/* Status info */}
-              <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[9px] text-slate-500 font-bold">
+              <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-500 font-bold">
                 <span className="flex items-center gap-1">
                   <HelpCircle className="h-3 w-3 text-slate-600" />
                   Escenario ficticio

@@ -8,7 +8,7 @@
 .ring[data-kind="broken"] .edge{stroke:var(--status-ink);stroke-width:2;fill:var(--status-ink);clip-path:polygon(66% 0,100% 0,100% 100%,60% 100%,52% 74%,68% 52%,54% 34%);transform:translate(4px,2px) rotate(3deg);transform-origin:50% 50%}
 @media (prefers-reduced-motion:no-preference){
   .ring{transform-origin:50% 50%}
-  .ring[data-kind="stamp"]{animation:stamp .62s cubic-bezier(.2,1.35,.4,1) .15s both}
+  .ring[data-kind="stamp"]{animation:stamp .62s cubic-bezier(.25,1,.5,1) .15s both}
   .ring[data-kind="stamp"] .inner{transform-origin:50% 50%;animation:turn 1.5s cubic-bezier(.2,.8,.2,1) .2s both}
   .wave{transform-origin:50% 50%;animation:wave 1s ease-out .62s 2 both}
   .ring[data-kind="broken"]{animation:settle .5s ease-out .15s both}

@@ -70,13 +70,13 @@ export function TapClientExperience({ result }: { result: any }) {
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.3 }}
-                  className={`absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full border text-[10px] font-bold shadow-xl ${toneStyles.badge} z-20`}
+                  className={`absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full border text-[11px] font-bold shadow-xl ${toneStyles.badge} z-20`}
                >
                   Score técnico: {trustScore ?? "N/D"}
                </motion.div>
             </div>
 
-            <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400 mb-1">{result.product?.winery || "Bodega Premium"}</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400 mb-1">{result.product?.winery || "Bodega Premium"}</p>
             <h1 className="text-2xl font-bold text-white leading-tight mb-2 tracking-tight">{result.product?.name || "Producto Conectado"}</h1>
             <p className="text-xs text-slate-400">{result.product?.region || "Región no especificada"} · {result.product?.varietal || "Blend"}</p>
 
@@ -84,7 +84,7 @@ export function TapClientExperience({ result }: { result: any }) {
                <span className={`px-3 py-1 rounded border text-[11px] font-bold uppercase tracking-widest ${toneStyles.status}`}>
                   {statusLabel}
                </span>
-               <span className="text-[10px] text-slate-500 mt-2">NFC Tap #{result.identity?.scanCount ?? 1}</span>
+               <span className="text-[11px] text-slate-500 mt-2">NFC Tap #{result.identity?.scanCount ?? 1}</span>
             </div>
          </div>
       </motion.div>
@@ -175,7 +175,7 @@ export function TapClientExperience({ result }: { result: any }) {
                         </div>
                         <div>
                            <h3 className="text-sm font-bold text-white">Club Premium</h3>
-                           <p className="text-[10px] text-indigo-300 uppercase tracking-widest mt-0.5">BENEFICIOS</p>
+                           <p className="text-[11px] text-indigo-300 uppercase tracking-widest mt-0.5">BENEFICIOS</p>
                         </div>
                      </div>
                      <div className="v3-space-y-3 mb-5 relative z-10">
@@ -209,25 +209,25 @@ export function TapClientExperience({ result }: { result: any }) {
                   <div className="rounded-2xl border border-white/5 bg-slate-900/40 p-5">
                      <div className="flex justify-between items-center mb-6">
                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Trazabilidad</h4>
-                        <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">UID: {result.identity?.uid?.substring(0, 8)}...</span>
+                        <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">UID: {result.identity?.uid?.substring(0, 8)}...</span>
                      </div>
 
                      <div className="relative pl-4 v3-space-y-6 before:absolute before:inset-y-0 before:left-[7px] before:w-[2px] before:bg-slate-800">
                         <div className="relative">
                            <div className={`absolute -left-[20px] top-1 w-3 h-3 rounded-full border-2 border-slate-900 ${toneStyles.dot}`} />
-                           <p className="text-[10px] text-slate-500 font-mono mb-0.5">Ahora</p>
+                           <p className="text-[11px] text-slate-500 font-mono mb-0.5">Ahora</p>
                            <p className="text-xs font-bold text-white">Lectura actual</p>
                            <p className="text-[11px] text-slate-400 mt-1">Resultado técnico reportado. {isValid ? "Mensaje NFC validado; no certifica el contenido físico." : "Señal de riesgo detectada."}</p>
                         </div>
                         <div className="relative opacity-60">
                            <div className="absolute -left-[20px] top-1 w-3 h-3 rounded-full border-2 border-slate-900 bg-slate-600" />
-                           <p className="text-[10px] text-slate-500 font-mono mb-0.5">Hace 3 meses</p>
+                           <p className="text-[11px] text-slate-500 font-mono mb-0.5">Hace 3 meses</p>
                            <p className="text-xs font-bold text-white">Primer Enrolamiento</p>
                            <p className="text-[11px] text-slate-400 mt-1">Mendoza, Argentina (Origen)</p>
                         </div>
                         <div className="relative opacity-40">
                            <div className="absolute -left-[20px] top-1 w-3 h-3 rounded-full border-2 border-slate-900 bg-slate-700" />
-                           <p className="text-[10px] text-slate-500 font-mono mb-0.5">Febrero 2026</p>
+                           <p className="text-[11px] text-slate-500 font-mono mb-0.5">Febrero 2026</p>
                            <p className="text-xs font-bold text-white">Activación Criptográfica</p>
                            <p className="text-[11px] text-slate-400 mt-1">Lote DEMO-2026-02</p>
                         </div>

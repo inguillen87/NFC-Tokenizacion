@@ -277,11 +277,11 @@ export function SunServicesHub({
     <section className="sun-services-card rounded-3xl border border-white/10 bg-[#0a1020]/95 p-5 shadow-2xl shadow-black/20" aria-labelledby="sun-services-title" data-sun-dock-avoid>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-300">{isDemo ? demoCopy.eyebrow : "Servicios de la marca"}</span>
+          <span className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300">{isDemo ? demoCopy.eyebrow : "Servicios de la marca"}</span>
           <h2 id="sun-services-title" className="mt-1 text-xl font-black tracking-tight text-white">{isDemo ? demoCopy.title : "¿Qué querés hacer con este producto?"}</h2>
           <p className="mt-1 max-w-xl text-xs leading-5 text-slate-400">{isDemo ? demoCopy.subtitle : "Cada acción es opcional y se procesa por separado de la lectura NFC."}</p>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1.5 text-[10px] font-bold text-slate-300">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1.5 text-[11px] font-bold text-slate-300">
           <span className={`h-2 w-2 rounded-full ${freshnessState === "fresh" ? "bg-emerald-300" : "bg-amber-300"}`} aria-hidden="true" />
           {isDemo ? demoCopy.freshness : FRESHNESS_LABEL[freshnessState]}
         </span>
@@ -314,7 +314,7 @@ export function SunServicesHub({
             <Gift className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <span className="text-[9px] font-black uppercase tracking-[0.16em] text-violet-200">
+            <span className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-200">
               {promotion?.sourceLabel ? <span data-sun-server-evidence={(!isDemo).toString()}>{promotion.sourceLabel}</span> : "Beneficios publicados por la marca"}
             </span>
             {!promotionPublished ? (
@@ -323,11 +323,11 @@ export function SunServicesHub({
               <>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <h3 data-sun-server-evidence={(!isDemo).toString()} className="text-sm font-black text-white">{promotion?.title}</h3>
-                  {promotion?.state ? <span data-sun-server-evidence={(!isDemo).toString()} className="rounded-full border border-white/10 bg-slate-950/55 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-300">{promotion.state}</span> : null}
-                  {available.promotionDegraded ? <span className="rounded-full border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-100">Revisar lectura</span> : null}
+                  {promotion?.state ? <span data-sun-server-evidence={(!isDemo).toString()} className="rounded-full border border-white/10 bg-slate-950/55 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">{promotion.state}</span> : null}
+                  {available.promotionDegraded ? <span className="rounded-full border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-100">Revisar lectura</span> : null}
                 </div>
                 {promotion?.description ? <p data-sun-server-evidence={(!isDemo).toString()} className="mt-1 text-xs leading-5 text-slate-300">{promotion.description}</p> : null}
-                {publishedPoints ? <p className="mt-2 text-[10px] font-bold text-violet-200">{text(`${publishedPoints.toLocaleString(activeLocale || locale)} puntos informados por la marca · sujetos a sus condiciones`)}</p> : null}
+                {publishedPoints ? <p className="mt-2 text-[11px] font-bold text-violet-200">{text(`${publishedPoints.toLocaleString(activeLocale || locale)} puntos informados por la marca · sujetos a sus condiciones`)}</p> : null}
               </>
             ) : (
               <p className="mt-1 text-sm font-semibold leading-5 text-slate-300">
@@ -366,9 +366,9 @@ export function SunServicesHub({
                 </span>
                 <span className={`${styles.actionCopy} min-w-0`}>
                   <strong className="block text-xs font-black leading-4">{action.label}</strong>
-                  <small className="mt-1 block text-[10px] font-medium leading-4 text-slate-400">{action.detail}</small>
+                  <small className="mt-1 block text-[11px] font-medium leading-4 text-slate-400">{action.detail}</small>
                 </span>
-                {action.selected ? <span className={`${styles.selectedBadge} rounded-full bg-cyan-300 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-slate-950`}>{demoCopy.selectedBadge}</span> : null}
+                {action.selected ? <span className={`${styles.selectedBadge} rounded-full bg-cyan-300 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-slate-950`}>{demoCopy.selectedBadge}</span> : null}
               </div>
             );
           })}
@@ -383,7 +383,7 @@ export function SunServicesHub({
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-xs font-black leading-4">{action.label}</strong>
-                  <small className="mt-1 block text-[10px] font-medium leading-4 text-slate-400">{action.detail}</small>
+                  <small className="mt-1 block text-[11px] font-medium leading-4 text-slate-400">{action.detail}</small>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-cyan-200" aria-hidden="true" />
             </>;

@@ -157,7 +157,7 @@ export default function CorkClient() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
-                  <label className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition ${demoEnabled ? "cursor-pointer bg-purple-600 hover:bg-purple-500" : "cursor-not-allowed bg-slate-700 opacity-60"}`}>
+                  <label className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition ${demoEnabled ? "cursor-pointer bg-rose-700 hover:bg-rose-500" : "cursor-not-allowed bg-slate-700 opacity-60"}`}>
                     <Upload className="w-4 h-4" />
                     <span>Seleccionar Archivo</span>
                     <input type="file" accept="image/*" disabled={!demoEnabled} onChange={handleImageUpload} className="hidden" />
@@ -186,7 +186,7 @@ export default function CorkClient() {
                   {/* Scanning Animation laser line */}
                   {isScanning && (
                     <motion.div 
-                      className="absolute left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-indigo-500 shadow-[0_0_15px_rgba(168,85,247,0.8)] z-10"
+                      className="absolute left-0 right-0 h-1 bg-gradient-to-r from-rose-500 to-amber-500 shadow-[0_0_15px_rgba(244,63,94,0.7)] z-10"
                       initial={{ top: "0%" }}
                       animate={{ top: "100%" }}
                       transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
@@ -199,9 +199,9 @@ export default function CorkClient() {
                     <Button 
                       onClick={handleAnalyzeImage}
                       disabled={!demoEnabled}
-                      className="flex-1 bg-gradient-to-r from-purple-500 to-indigo-600 border-none text-white font-bold gap-2 text-xs"
+                      className="flex-1 bg-gradient-to-r from-rose-500 to-amber-600 border-none text-white font-bold gap-2 text-xs"
                     >
-                      <Sparkles className="w-4 h-4 text-purple-200" /> Ejecutar simulación
+                      <Sparkles className="w-4 h-4 text-rose-200" /> Ejecutar simulación
                     </Button>
                     <button 
                       onClick={() => { setSelectedImage(null); setResult(null); }}
@@ -220,7 +220,7 @@ export default function CorkClient() {
         <div className="v3-space-y-4">
           <div className="v3-space-y-1">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-purple-400" /> Simulador visual de corcho y cápsula
+              <Gauge className="w-4 h-4 text-rose-400" /> Simulador visual de corcho y cápsula
             </h3>
             <p className="text-xs text-slate-400">Escenarios aleatorios para validar la interfaz; no son resultados de análisis óptico.</p>
           </div>
@@ -228,9 +228,9 @@ export default function CorkClient() {
           <Card className="p-5 min-h-[300px] flex flex-col justify-center">
             {isScanning ? (
               <div className="text-center v3-space-y-3">
-                <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-3 border-purple-500 border-t-transparent" />
+                <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-3 border-rose-500 border-t-transparent" />
                 <p className="text-xs text-slate-300 font-mono">Generando escenario visual aleatorio...</p>
-                <p className="text-[10px] text-slate-500 font-mono">No se está analizando la imagen.</p>
+                <p className="text-[11px] text-slate-500 font-mono">No se está analizando la imagen.</p>
               </div>
             ) : result ? (
               <motion.div 
@@ -241,7 +241,7 @@ export default function CorkClient() {
                 {/* Header state verdict */}
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <div>
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded border ${
+                    <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded border ${
                       result.status === "success" 
                         ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
                         : result.status === "warn"
@@ -259,14 +259,14 @@ export default function CorkClient() {
                   {/* Score */}
                   <div className="v3-space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-purple-400" /> Score aleatorio simulado
+                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5 text-rose-400" /> Score aleatorio simulado
                       </span>
-                      <span className="font-mono text-purple-300 font-black">{result.conservationScore}/100</span>
+                      <span className="font-mono text-rose-300 font-black">{result.conservationScore}/100</span>
                     </div>
                     <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-white/5">
                       <div 
-                        className={`h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-500`}
+                        className={`h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500`}
                         style={{ width: `${result.conservationScore}%` }}
                       />
                     </div>
@@ -275,7 +275,7 @@ export default function CorkClient() {
                   {/* Humidity */}
                   <div className="v3-space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] flex items-center gap-1">
+                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1">
                         <Droplet className="w-3.5 h-3.5 text-cyan-400" /> Humedad aleatoria simulada
                       </span>
                       <span className="font-mono text-cyan-300 font-bold">{result.humidity}%</span>
@@ -286,13 +286,13 @@ export default function CorkClient() {
                         style={{ width: `${result.humidity}%` }}
                       />
                     </div>
-                    <p className="text-[8px] text-slate-500">No medida · no usar para decisiones de guarda o consumo.</p>
+                    <p className="text-[11px] text-slate-500">No medida · no usar para decisiones de guarda o consumo.</p>
                   </div>
 
                   {/* Seal tightness */}
                   <div className="v3-space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] flex items-center gap-1">
+                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1">
                         <Compass className="w-3.5 h-3.5 text-amber-400" /> Hermeticidad aleatoria simulada
                       </span>
                       <span className="font-mono text-amber-300 font-bold">{result.sealTightness}%</span>
@@ -308,10 +308,10 @@ export default function CorkClient() {
 
                 {/* Persistent evidence boundary */}
                 <div className="rounded-xl bg-slate-950/60 border border-white/5 p-3 flex gap-2.5 items-start">
-                  <AlertTriangle className="w-4.5 h-4.5 text-purple-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4.5 h-4.5 text-rose-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[8px] font-black uppercase tracking-wider text-purple-300">Límite de la demo</span>
-                    <p className="text-[10px] text-slate-300 mt-0.5 leading-relaxed">Estos valores aleatorios no son un diagnóstico ni una recomendación de guarda o consumo. Una capacidad real requeriría un modelo validado, mediciones instrumentales, QA y revisión experta.</p>
+                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-300">Límite de la demo</span>
+                    <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">Estos valores aleatorios no son un diagnóstico ni una recomendación de guarda o consumo. Una capacidad real requeriría un modelo validado, mediciones instrumentales, QA y revisión experta.</p>
                   </div>
                 </div>
 

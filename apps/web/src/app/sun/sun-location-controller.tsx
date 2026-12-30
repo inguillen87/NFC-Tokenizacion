@@ -114,11 +114,11 @@ export function SunLocationOriginHeading({
       className="flex flex-wrap items-end justify-between gap-3"
     >
       <div className="max-w-2xl">
-        <span className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-400">{text("Mapa del pasaporte")}</span>
+        <span className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-400">{text("Mapa del pasaporte")}</span>
         <h2 id="sun-origin-title" className={`${titleClassName || ""} mt-1 text-white`}>{text("Origen y zona compartida")}</h2>
         <p className="mt-1 text-xs leading-5 text-slate-400">{text("La zona fue compartida por el teléfono después del tap y con permiso. Se muestra separada del origen, sin inventar un recorrido.")}</p>
       </div>
-      <div className="flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[0.08em]">
+      <div className="flex flex-wrap gap-2 text-[11px] font-black uppercase tracking-[0.08em]">
         <span className="rounded-full border border-emerald-300/15 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">{text("Origen informado")}</span>
         <span className="rounded-full border border-cyan-300/15 bg-cyan-500/10 px-3 py-1.5 text-cyan-100">{text("Zona compartida por el teléfono")}</span>
       </div>

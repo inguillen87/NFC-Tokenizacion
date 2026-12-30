@@ -16,7 +16,7 @@
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; line-height: 1.7; overflow-wrap: anywhere; }
 .identity h2 { margin: 5px 0 7px; font-size: clamp(23px, 3vw, 32px); line-height: 1.2; overflow-wrap: anywhere; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
-.result { margin-top: 26px; padding: 22px; border-left: 4px solid var(--line); background: var(--soft); border-radius: 14px; }
+.result { margin-top: 26px; padding: 22px; border: 1px solid var(--line); background: var(--soft); border-radius: 14px; }
 .result[data-state="validated"] { border-left-color: var(--accent); }
 .result[data-state="attention"] { background: var(--warn-bg); border-left-color: var(--warn-ink); }
 .result[data-state="attention"] .eyebrow { color: var(--warn-ink); }

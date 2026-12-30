@@ -82,7 +82,7 @@ function destinationHost(value: string | null | undefined) {
 function Spec({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
-      <dt className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</dt>
+      <dt className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</dt>
       <dd data-sun-server-evidence="true" className="mt-1 text-sm font-bold leading-5 text-slate-100">{visible(value)}</dd>
     </div>
   );
@@ -190,7 +190,7 @@ export function AgroDppExperience(props: AgroDppExperienceProps) {
         <div className="flex items-start gap-3">
           <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-200"><Sprout aria-hidden="true" size={24} /></span>
           <div className="min-w-0">
-            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">Pasaporte digital agro</span>
+            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300">Pasaporte digital agro</span>
             <h1 data-sun-server-evidence="true" className="mt-1 text-2xl font-black leading-tight text-white">{profile.productName || props.productName}</h1>
             <p data-sun-server-evidence="true" className="mt-1 text-sm text-slate-300">{profile.brand || props.brand}</p>
           </div>
@@ -209,10 +209,10 @@ export function AgroDppExperience(props: AgroDppExperienceProps) {
             ? <AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0 text-amber-200" size={22} />
             : <ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0 text-cyan-200" size={22} />}
           <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">Confianza</span>
+            <span className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">Confianza</span>
             <h2 data-sun-server-evidence={(!props.isQr && online).toString()} className="mt-1 text-lg font-black text-white">{trust.title}</h2>
             <p data-sun-server-evidence={(!props.isQr && online).toString()} className="mt-1 text-sm leading-6 text-slate-300">{trust.summary}</p>
-            <div className="mt-3 flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-[0.12em]">
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black uppercase tracking-[0.12em]">
               <code className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-slate-200">{trust.code}</code>
               <code className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-slate-300">{trust.authenticationLevel}</code>
             </div>
@@ -254,14 +254,14 @@ export function AgroDppExperience(props: AgroDppExperienceProps) {
       </section>
 
       <section id="support" className="scroll-mt-24 rounded-3xl border border-white/10 bg-slate-950/80 p-5">
-        <div className="flex items-center gap-2"><Headphones aria-hidden="true" className="text-violet-300" size={20} /><h2 className="font-black text-white">Soporte y asesor</h2></div>
+        <div className="flex items-center gap-2"><Headphones aria-hidden="true" className="text-sky-300" size={20} /><h2 className="font-black text-white">Soporte y asesor</h2></div>
         <p className="mt-2 text-sm text-slate-400">{profile.support.label || "Canal de soporte configurado por la marca."}</p>
-        {supportHref ? <button type="button" disabled={!sensitiveGate.allowed} onClick={() => void runRecordedAction({ eventType: "ADVISOR_CONTACT_REQUESTED", placement: "support", href: supportHref, sensitive: true, doneMessage: "Solicitud de contacto registrada." })} className="mt-4 min-h-11 w-full rounded-2xl border border-violet-300/25 bg-violet-300/10 px-4 text-sm font-black text-violet-100 disabled:cursor-not-allowed disabled:opacity-45">Contactar a un asesor</button> : <p className="mt-4 text-xs text-slate-500">La marca todavía no publicó un canal de soporte.</p>}
+        {supportHref ? <button type="button" disabled={!sensitiveGate.allowed} onClick={() => void runRecordedAction({ eventType: "ADVISOR_CONTACT_REQUESTED", placement: "support", href: supportHref, sensitive: true, doneMessage: "Solicitud de contacto registrada." })} className="mt-4 min-h-11 w-full rounded-2xl border border-sky-300/25 bg-sky-300/10 px-4 text-sm font-black text-sky-100 disabled:cursor-not-allowed disabled:opacity-45">Contactar a un asesor</button> : <p className="mt-4 text-xs text-slate-500">La marca todavía no publicó un canal de soporte.</p>}
       </section>
 
       {profile.cropwiseUrl ? <section className="rounded-3xl border border-emerald-300/20 bg-emerald-300/[0.06] p-5"><div className="flex items-center gap-2"><Leaf aria-hidden="true" className="text-emerald-300" size={20} /><h2 className="font-black text-white">Herramienta agronómica</h2></div><p className="mt-2 text-sm leading-6 text-slate-400">Acceso externo configurado por la marca. nexID no afirma una integración nativa ni reemplaza la recomendación profesional.</p><button type="button" disabled={!sensitiveGate.allowed} onClick={() => void runRecordedAction({ eventType: "CROPWISE_CTA_CLICKED", placement: "cropwise", href: profile.cropwiseUrl, sensitive: true, data: { destinationHost: destinationHost(profile.cropwiseUrl) } })} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-300 px-4 text-sm font-black text-emerald-950 disabled:cursor-not-allowed disabled:opacity-45"><ExternalLink aria-hidden="true" size={16} /> Abrir Cropwise</button></section> : null}
 
-      {(profile.trainingUrl || profile.loyaltyUrl) ? <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5"><div className="flex items-center gap-2"><BookOpenCheck aria-hidden="true" className="text-cyan-300" size={20} /><h2 className="font-black text-white">Capacitación y beneficios</h2></div><div className="mt-4 grid gap-2">{profile.trainingUrl ? <button type="button" onClick={() => void runRecordedAction({ eventType: "TRAINING_STARTED", placement: "training", href: profile.trainingUrl, data: { destinationHost: destinationHost(profile.trainingUrl) } })} className="min-h-11 rounded-2xl border border-cyan-300/25 bg-cyan-300/10 px-4 text-sm font-black text-cyan-100">Comenzar capacitación</button> : null}{profile.loyaltyUrl ? <button type="button" disabled={!sensitiveGate.allowed} onClick={() => void runRecordedAction({ eventType: "LOYALTY_OFFER_VIEWED", placement: "loyalty_offer", href: profile.loyaltyUrl, sensitive: true, doneMessage: "Acceso al beneficio registrado.", data: { destinationHost: destinationHost(profile.loyaltyUrl) } })} className="min-h-11 rounded-2xl border border-violet-300/25 bg-violet-300/10 px-4 text-sm font-black text-violet-100 disabled:cursor-not-allowed disabled:opacity-45">Ver beneficio disponible</button> : null}</div><p className="mt-3 text-xs leading-5 text-slate-500">Abrir el beneficio registra intención, no adhesión. LOYALTY_JOINED, LEAD_CREATED y TRAINING_COMPLETED se registran únicamente cuando el sistema responsable confirma el resultado.</p></section> : null}
+      {(profile.trainingUrl || profile.loyaltyUrl) ? <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5"><div className="flex items-center gap-2"><BookOpenCheck aria-hidden="true" className="text-cyan-300" size={20} /><h2 className="font-black text-white">Capacitación y beneficios</h2></div><div className="mt-4 grid gap-2">{profile.trainingUrl ? <button type="button" onClick={() => void runRecordedAction({ eventType: "TRAINING_STARTED", placement: "training", href: profile.trainingUrl, data: { destinationHost: destinationHost(profile.trainingUrl) } })} className="min-h-11 rounded-2xl border border-cyan-300/25 bg-cyan-300/10 px-4 text-sm font-black text-cyan-100">Comenzar capacitación</button> : null}{profile.loyaltyUrl ? <button type="button" disabled={!sensitiveGate.allowed} onClick={() => void runRecordedAction({ eventType: "LOYALTY_OFFER_VIEWED", placement: "loyalty_offer", href: profile.loyaltyUrl, sensitive: true, doneMessage: "Acceso al beneficio registrado.", data: { destinationHost: destinationHost(profile.loyaltyUrl) } })} className="min-h-11 rounded-2xl border border-sky-300/25 bg-sky-300/10 px-4 text-sm font-black text-sky-100 disabled:cursor-not-allowed disabled:opacity-45">Ver beneficio disponible</button> : null}</div><p className="mt-3 text-xs leading-5 text-slate-500">Abrir el beneficio registra intención, no adhesión. LOYALTY_JOINED, LEAD_CREATED y TRAINING_COMPLETED se registran únicamente cuando el sistema responsable confirma el resultado.</p></section> : null}
 
       <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5">
         <div className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="text-cyan-300" size={20} /><h2 className="font-black text-white">Procedencia y eventos</h2></div>

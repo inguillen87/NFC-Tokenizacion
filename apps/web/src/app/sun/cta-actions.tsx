@@ -470,15 +470,15 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
   function renderStateBadge(actionKey: ActionKey) {
     const state = actionStates[actionKey];
     if (!policyAllowsAction(actionKey) && state === "idle") {
-      return <span className="rounded-full border border-slate-400/30 bg-slate-500/10 px-2 py-0.5 text-[10px] text-slate-200">No habilitada</span>;
+      return <span className="rounded-full border border-slate-400/30 bg-slate-500/10 px-2 py-0.5 text-[11px] text-slate-200">No habilitada</span>;
     }
     if (!commercialActionsAllowed && SECURITY_GATED_ACTIONS.has(actionKey) && state === "idle") {
-      return <span className="rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[10px] text-amber-100">Requiere verificación</span>;
+      return <span className="rounded-full border border-amber-300/35 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-100">Requiere verificación</span>;
     }
-    if (state === "loading") return <span className="rounded-full border border-cyan-300/40 bg-cyan-500/10 px-2 py-0.5 text-[10px] text-cyan-100">Procesando...</span>;
-    if (state === "success") return <span className="rounded-full border border-emerald-300/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-100">Recibido</span>;
-    if (state === "error") return <span className="rounded-full border border-rose-300/40 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-100">Error</span>;
-    return <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300">Disponible</span>;
+    if (state === "loading") return <span className="rounded-full border border-cyan-300/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] text-cyan-100">Procesando...</span>;
+    if (state === "success") return <span className="rounded-full border border-emerald-300/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-100">Recibido</span>;
+    if (state === "error") return <span className="rounded-full border border-rose-300/40 bg-rose-500/10 px-2 py-0.5 text-[11px] text-rose-100">Error</span>;
+    return <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[11px] text-slate-300">Disponible</span>;
   }
 
   function cardStateClass(actionKey: ActionKey) {
@@ -844,7 +844,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     <div className="sun-public-cta mt-4 v3-space-y-2">
       {showReportFlow ? (
         <section id="report-action" className="scroll-mt-24 rounded-2xl border border-amber-300/35 bg-amber-500/10 p-4 text-amber-50" aria-labelledby="report-action-title">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-200">Ayuda con esta lectura</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-200">Ayuda con esta lectura</p>
           <h3 id="report-action-title" className="mt-1 text-base font-black text-white">
             {isOpenedConsumerFlow ? "¿No reconocés esta apertura?" : "¿Querés avisar sobre esta lectura?"}
           </h3>
@@ -877,14 +877,14 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
           <div className="v3-space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
                 <h3 ref={receiptHeadingRef} tabIndex={-1} className="text-sm font-black text-white">Comprobante de Compra (Ticket/Factura)</h3>
               </div>
               <button
                 suppressHydrationWarning
                 type="button"
                 onClick={() => setShowReceiptForm(false)}
-                className="text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-white/10 rounded px-2 py-0.5"
+                className="text-[11px] font-bold text-slate-400 hover:text-slate-200 border border-white/10 rounded px-2 py-0.5"
               >
                 Cancelar
               </button>
@@ -892,7 +892,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
             
             <p className="text-[11px] text-slate-300">
               Para revisar la evidencia de compra antes de habilitar garantia, propiedad o tokenizacion NFT, subi tu ticket y completa los datos.
-              <span className="block mt-1 text-[10px] text-cyan-300/90 font-medium">
+              <span className="block mt-1 text-[11px] text-cyan-300/90 font-medium">
                 La ubicacion GPS y el canal de contacto son señales auxiliares de auditoria. No prueban identidad, compra ni ubicacion fisica del producto por si solos.
               </span>
             </p>
@@ -900,7 +900,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
             <div className="grid gap-3 sm:grid-cols-2">
               {/* File Uploader */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">Foto de Comprobante / Ticket</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">Foto de Comprobante / Ticket</label>
                 <div className="relative border border-dashed border-white/20 rounded-xl p-3 flex flex-col items-center justify-center bg-slate-950/40 hover:border-cyan-400/50 transition">
                   <input
                     type="file"
@@ -1009,16 +1009,16 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
                   {ocrLoading ? (
                     <div className="flex flex-col items-center justify-center gap-1.5 py-1">
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
-                      <span className="text-[10px] text-cyan-300 font-medium animate-pulse">Digitalizando con IA...</span>
+                      <span className="text-[11px] text-cyan-300 font-medium animate-pulse">Digitalizando con IA...</span>
                     </div>
                   ) : receiptFileData ? (
                     <div className="flex flex-col items-center gap-1">
                       <div className="flex items-center gap-2">
                         <img src={receiptFileData} className="w-8 h-8 object-cover rounded border border-white/10" alt="Preview" />
-                        <span className="text-[10px] font-mono text-emerald-300 max-w-[120px] truncate">{receiptFileName}</span>
+                        <span className="text-[11px] font-mono text-emerald-300 max-w-[120px] truncate">{receiptFileName}</span>
                       </div>
                       {ocrVerification && (
-                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${
+                        <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md border ${
                           ocrVerification.extractionReady
                             ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20 shadow-[0_0_8px_rgba(34,211,238,0.12)]"
                             : "bg-amber-500/10 text-amber-300 border-amber-500/20"
@@ -1031,13 +1031,13 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
                         </span>
                       )}
                       {ocrVerification ? (
-                        <span className="max-w-[240px] text-center text-[9px] leading-4 text-slate-400">{ocrVerification.message}</span>
+                        <span className="max-w-[240px] text-center text-[11px] leading-4 text-slate-400">{ocrVerification.message}</span>
                       ) : null}
                     </div>
                   ) : (
                     <>
                       <span className="text-xs text-slate-400">📁 Seleccionar o tomar foto</span>
-                      <span className="text-[9px] text-slate-500">JPG, PNG</span>
+                      <span className="text-[11px] text-slate-500">JPG, PNG</span>
                     </>
                   )}
                 </div>
@@ -1045,7 +1045,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
 
               {/* Establecimiento */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">Establecimiento / Vinoteca</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">Establecimiento / Vinoteca</label>
                 <input
                   type="text"
                   placeholder="Ej: Vinoteca Mendoza, Online Shop"
@@ -1057,7 +1057,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
 
               {/* Fecha de Compra */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">Fecha de Compra</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">Fecha de Compra</label>
                 <input
                   type="date"
                   value={receiptDate}
@@ -1068,7 +1068,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
 
               {/* Hora de Compra */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">Hora de Compra</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">Hora de Compra</label>
                 <input
                   type="time"
                   value={receiptTime}
@@ -1079,7 +1079,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
 
               {/* Precio */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">Precio Pagado (USD / ARS)</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">Precio Pagado (USD / ARS)</label>
                 <input
                   type="number"
                   placeholder="Ej: 45.00"
@@ -1091,7 +1091,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
 
               {/* WhatsApp como DNI */}
               <div className="v3-space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-300 block">DNI Digital Vinculado (Contacto)</label>
+                <label className="text-[11px] uppercase font-bold text-slate-300 block">DNI Digital Vinculado (Contacto)</label>
                 <input
                   type="text"
                   disabled
@@ -1110,7 +1110,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
               />
               <span>
                 <span className="block text-[11px] font-black text-cyan-100">Incluir zona en la solicitud de propiedad (opcional)</span>
-                <span className="mt-1 block text-[10px] leading-relaxed text-cyan-100/70">
+                <span className="mt-1 block text-[11px] leading-relaxed text-cyan-100/70">
                   Solo se solicita si marcas esta opcion. Se redondea antes de enviarla, no guarda GPS exacto y no demuestra compra, custodia ni recorrido fisico.
                 </span>
               </span>
@@ -1126,11 +1126,11 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
               {pending ? "Procesando autorizacion..." : ocrVerification?.authorizationConfirmed ? "Enviar autorización y activar beneficios" : "Esperando aprobación de la marca o comprobante firmado"}
             </button>
             {!ocrVerification?.authorizationConfirmed ? (
-              <p className="text-[10px] text-amber-300 text-center">
+              <p className="text-[11px] text-amber-300 text-center">
                 * La lectura automática sólo extrae los datos del comprobante. No valida pago, producto ni titularidad: la propiedad sigue bloqueada hasta recibir aprobación de la marca o un comprobante de caja firmado.
               </p>
             ) : !receiptFileData || !receiptEstablishment.trim() || !receiptDate || !receiptPrice ? (
-              <p className="text-[10px] text-amber-300 text-center">
+              <p className="text-[11px] text-amber-300 text-center">
                 * Para mayor seguridad, todos los campos y la foto del ticket son obligatorios.
               </p>
             ) : null}
@@ -1139,7 +1139,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
           <>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] opacity-80">{isOpenedConsumerFlow ? "Si vos abriste el sello" : "Tu producto, tu cuenta"}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] opacity-80">{isOpenedConsumerFlow ? "Si vos abriste el sello" : "Tu producto, tu cuenta"}</p>
                 <h3 className="mt-1 text-sm font-black text-white">{isOpenedConsumerFlow ? "Continuar con postventa" : "Activar garantía o beneficios"}</h3>
                 <p className="mt-1 text-[11px] leading-5 opacity-85">
                   {selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.claimIntro, isOpenedConsumerFlow
@@ -1148,14 +1148,14 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
                 </p>
               </div>
               <div className="shrink-0 rounded-xl border border-white/15 bg-slate-950/50 px-3 py-2 text-right">
-                <span className="block text-[10px] uppercase tracking-[0.12em] opacity-70">Estado</span>
+                <span className="block text-[11px] uppercase tracking-[0.12em] opacity-70">Estado</span>
                 <strong className="text-xs text-white">{ownerClaimState}</strong>
               </div>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-4">
               {ownerClaimSteps.map((step) => (
                 <div key={step.label} className="rounded-xl border border-white/10 bg-slate-950/35 p-2">
-                  <p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-300">{step.label}</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-300">{step.label}</p>
                   <span className="mt-1 block text-[11px] font-bold text-white">
                     {step.label.includes("celular") && isAuthenticated
                       ? "Canal confirmado"
@@ -1220,7 +1220,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
         </button>
         </div>
         {rightsPolicy ? (
-          <p className="mt-3 rounded-xl border border-white/10 bg-slate-950/45 p-2 text-[10px] leading-4 text-slate-400">
+          <p className="mt-3 rounded-xl border border-white/10 bg-slate-950/45 p-2 text-[11px] leading-4 text-slate-400">
             Configuración técnica: propiedad {labelPolicy(rightsPolicy.claimMode)} · token {labelPolicy(rightsPolicy.tokenizationPolicy)} · marketplace {labelPolicy(rightsPolicy.marketplaceMode)}
           </p>
         ) : null}
@@ -1234,7 +1234,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
         <form className="rounded-2xl border border-cyan-300/25 bg-slate-950/80 p-3 text-xs text-slate-200" aria-busy={claimAuthLoading} onSubmit={(event) => { event.preventDefault(); void (claimAuthStarted ? verifyClaimAuthAndRetry() : startClaimAuth()); }}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
               <h3 className="mt-1 text-sm font-black text-white">Confirma tu email o celular</h3>
               <p id="sun-claim-contact-help" className="mt-1 text-[11px] leading-5 text-slate-300">
                 El codigo solo confirma el canal de contacto. La botella no se asocia a una cuenta ni propiedad sin comprobante aprobado y politica de marca.

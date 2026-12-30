@@ -260,7 +260,7 @@
   border-radius: 999px;
   color: #99f6e4;
   background: rgba(15, 118, 110, 0.2);
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 900;
 }
 
@@ -328,7 +328,7 @@
   padding: 0.25rem 0.55rem;
   color: #cffafe;
   background: rgba(8, 145, 178, 0.12);
-  font-size: 0.6875rem;
+  font-size: .6875rem;
   font-weight: 850;
   letter-spacing: 0.05em;
   line-height: 1;
@@ -424,7 +424,7 @@
 .popupEyebrow {
   display: block;
   color: var(--map-ui-muted);
-  font-size: 0.6rem;
+  font-size: .6875rem;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -439,7 +439,7 @@
 .popupMeta {
   margin: 0.3rem 0 0;
   color: var(--map-ui-muted);
-  font-size: 0.68rem;
+  font-size: .6875rem;
   line-height: 1.4;
 }
 
@@ -495,7 +495,7 @@
   background: var(--map-ui-bg);
   max-width: calc(100% - 0.5rem);
   white-space: normal;
-  font-size: 0.65rem;
+  font-size: .6875rem;
 }
 
 .map :global(.maplibregl-ctrl-attrib a) {
@@ -674,7 +674,7 @@
 
 /* Explicit controls: expansion stays in NexID; provider links require a deliberate action. */
 .mapToolbar{position:relative;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.85rem;padding:1rem;background:var(--map-ui-bg);color:var(--map-ui-ink);border-bottom:1px solid var(--map-ui-line)}
-.toolbarIntro{min-width:0}.toolbarIntro>span{font-size:.6rem;font-weight:800;letter-spacing:.12em;color:var(--map-ui-accent)}.toolbarIntro p{font-size:.75rem;line-height:1.5;margin:.25rem 0 0;color:var(--map-ui-muted)}
+.toolbarIntro{min-width:0}.toolbarIntro>span{font-size:.6875rem;font-weight:800;letter-spacing:.12em;color:var(--map-ui-accent)}.toolbarIntro p{font-size:.75rem;line-height:1.5;margin:.25rem 0 0;color:var(--map-ui-muted)}
 .toolbarActions{display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap;max-width:100%}
 .expandButton,.externalMenu>summary{display:inline-flex;min-height:2.75rem;align-items:center;justify-content:center;gap:.5rem;padding:.55rem .8rem;border:1px solid var(--map-ui-line);border-radius:.65rem;background:var(--map-ui-hover);color:var(--map-ui-ink);font:750 .75rem/1.5 system-ui,sans-serif;cursor:pointer}
 .expandButton:disabled{opacity:.55;cursor:default}.expandButton:focus-visible,.externalMenu>summary:focus-visible,.externalChoices a:focus-visible{outline:2px solid var(--map-ui-accent);outline-offset:3px}.expandButton:hover,.externalMenu>summary:hover{border-color:var(--map-ui-accent)}

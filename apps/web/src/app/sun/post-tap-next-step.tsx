@@ -172,7 +172,7 @@ export function PostTapNextStep({
             <LockKeyhole className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-200">Acciones protegidas</span>
+            <span className="text-[11px] font-black uppercase tracking-[0.16em] text-amber-200">Acciones protegidas</span>
             <h2 id="post-tap-blocked-title" className="mt-1 text-base font-black text-white">{protectedTitle}</h2>
             <p className="mt-1 text-xs leading-5 text-amber-50/80">{protectedCopy}</p>
           </div>
@@ -264,7 +264,7 @@ export function PostTapNextStep({
       </span>
       <span>
         <strong className="block text-xs font-black leading-4">{action.label}</strong>
-        <small className="mt-0.5 block text-[10px] leading-4 text-slate-400">{action.help}</small>
+        <small className="mt-0.5 block text-[11px] leading-4 text-slate-400">{action.help}</small>
       </span>
     </>;
     const className = "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/50 p-3 text-left text-white transition hover:border-cyan-300/25 hover:bg-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300";
@@ -293,7 +293,7 @@ export function PostTapNextStep({
       <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
       <span className="text-left">
         <strong className="block text-sm font-black leading-tight">{guidedPrimary}</strong>
-        <small className="mt-1 block text-[10px] font-semibold leading-4 text-slate-800">{guidedPrimaryHelp}</small>
+        <small className="mt-1 block text-[11px] font-semibold leading-4 text-slate-800">{guidedPrimaryHelp}</small>
       </span>
     </span>
     <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -302,7 +302,7 @@ export function PostTapNextStep({
   return (
     <section data-testid="post-tap-next-step" className={`rounded-3xl border p-5 shadow-xl ${isOpenedSeal ? "border-amber-300/30 bg-gradient-to-br from-amber-500/12 via-slate-950/85 to-orange-500/10" : "border-emerald-300/20 bg-gradient-to-br from-emerald-500/10 via-slate-950/85 to-cyan-500/10"}`} aria-labelledby="post-tap-next-step-title">
       <header>
-        <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${isOpenedSeal ? "border-amber-300/30 bg-amber-500/10 text-amber-200" : "border-emerald-300/20 bg-emerald-500/10 text-emerald-200"}`}>
+        <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] ${isOpenedSeal ? "border-amber-300/30 bg-amber-500/10 text-amber-200" : "border-emerald-300/20 bg-emerald-500/10 text-emerald-200"}`}>
           {isOpenedSeal ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
           {guidedBadge}
         </span>
@@ -312,15 +312,15 @@ export function PostTapNextStep({
 
       <ol className="mt-4 grid gap-2 sm:grid-cols-3" aria-label="Progreso después del tap">
         <li className="rounded-2xl border border-emerald-300/20 bg-emerald-500/10 p-3">
-          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-200">1 · listo</span>
+          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-200">1 · listo</span>
           <strong className="mt-1 block text-xs text-white">Lectura lista</strong>
         </li>
         <li className="rounded-2xl border border-cyan-300/25 bg-cyan-500/10 p-3" aria-current="step">
-          <span className="text-[9px] font-black uppercase tracking-wider text-cyan-200">2 · ahora</span>
+          <span className="text-[11px] font-black uppercase tracking-wider text-cyan-200">2 · ahora</span>
           <strong className="mt-1 block text-xs text-white">Elegí una opción</strong>
         </li>
         <li className="rounded-2xl border border-white/10 bg-slate-950/45 p-3">
-          <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">3 · después</span>
+          <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">3 · después</span>
           <strong className="mt-1 block text-xs text-white">Confirmación si hace falta</strong>
         </li>
       </ol>

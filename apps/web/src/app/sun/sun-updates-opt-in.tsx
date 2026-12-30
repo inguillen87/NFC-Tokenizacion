@@ -97,7 +97,7 @@ export function SunUpdatesOptIn({
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
             <strong className="block text-xs">Suscripción solicitada</strong>
-            <p className="mt-1 text-[10px] leading-4 opacity-80">La marca puede comunicarse por el canal autorizado. Podrás pedir la baja desde cualquier mensaje.</p>
+            <p className="mt-1 text-[11px] leading-4 opacity-80">La marca puede comunicarse por el canal autorizado. Podrás pedir la baja desde cualquier mensaje.</p>
           </div>
         </div>
       ) : (
@@ -115,7 +115,7 @@ export function SunUpdatesOptIn({
 
           {open ? (
             <form id="sun-updates-form" className="mt-3 v3-space-y-3" onSubmit={submit}>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Nombre <span className="normal-case tracking-normal text-slate-500">(opcional)</span>
                 <input
                   value={name}
@@ -125,7 +125,7 @@ export function SunUpdatesOptIn({
                   placeholder="Tu nombre"
                 />
               </label>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Email o WhatsApp
                 <input
                   required
@@ -137,7 +137,7 @@ export function SunUpdatesOptIn({
                   placeholder="mail@ejemplo.com o +54 9..."
                 />
               </label>
-              <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-[10px] leading-4 text-slate-300">
+              <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-white/10 bg-slate-950/45 p-3 text-[11px] leading-4 text-slate-300">
                 <input
                   required
                   type="checkbox"
@@ -155,7 +155,7 @@ export function SunUpdatesOptIn({
                 <Send className="h-4 w-4" aria-hidden="true" />
                 {state === "submitting" ? "Guardando autorización..." : "Confirmar suscripción"}
               </button>
-              {state === "error" ? <p className="text-center text-[10px] text-rose-200" role="alert">No pudimos guardar la autorización. Reintentá en unos segundos.</p> : null}
+              {state === "error" ? <p className="text-center text-[11px] text-rose-200" role="alert">No pudimos guardar la autorización. Reintentá en unos segundos.</p> : null}
             </form>
           ) : null}
         </>

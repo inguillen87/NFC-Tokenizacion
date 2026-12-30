@@ -42,20 +42,20 @@ export default async function PassportPage({ searchParams }: { searchParams?: Pr
               <UserCheck className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <p className={styles.amber+" text-[10px] font-black uppercase tracking-[0.2em]"}>Datos de tu cuenta</p>
+              <p className={styles.amber+" text-[11px] font-black uppercase tracking-[0.2em]"}>Datos de tu cuenta</p>
               <h2 className={styles.primary+" text-xl font-black mt-0.5 break-words"}>{consumer.display_name || "Nombre no informado"}</h2>
               <p className={styles.muted+" text-[11px] font-mono break-all"}>{contact.kind === "email" ? contact.value : `${contact.label}: ${contact.value}`}</p>
             </div>
           </div>
           
-          <span data-testid="consumer-passport-account-status" className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-wider self-start sm:self-center ${styles.status} ${tone}`}>
+          <span data-testid="consumer-passport-account-status" className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-wider self-start sm:self-center ${styles.status} ${tone}`}>
             {accountStatusLabel}
           </span>
         </div>
 
         <div className={styles.detailGrid+" mt-4 grid gap-3 text-xs sm:grid-cols-2"}>
-          <p><span className={styles.muted+" block text-[9px] uppercase tracking-wider font-bold mb-0.5"}>Tipo de cuenta</span>Cuenta nexID</p>
-          <p><span className={styles.muted+" block text-[9px] uppercase tracking-wider font-bold mb-0.5"}>Estado de tu cuenta</span>{accountStatusLabel}</p>
+          <p><span className={styles.muted+" block text-[11px] uppercase tracking-wider font-bold mb-0.5"}>Tipo de cuenta</span>Cuenta nexID</p>
+          <p><span className={styles.muted+" block text-[11px] uppercase tracking-wider font-bold mb-0.5"}>Estado de tu cuenta</span>{accountStatusLabel}</p>
         </div>
       </section>
 
@@ -70,11 +70,11 @@ export default async function PassportPage({ searchParams }: { searchParams?: Pr
           return (
             <article key={title} className={styles.featureCard+" rounded-3xl border p-5 transition duration-300"}>
               <div className="flex items-center justify-between">
-                <span className={styles.muted+" text-[10px] font-black uppercase tracking-wider"}>{title}</span>
+                <span className={styles.muted+" text-[11px] font-black uppercase tracking-wider"}>{title}</span>
                 <FeatureIcon className={`h-4.5 w-4.5 ${colorClass}`} />
               </div>
               <p className={styles.primary+" mt-3 text-lg font-black leading-tight"}>{value}</p>
-              <p className={styles.muted+" mt-1.5 text-[10px] leading-relaxed"}>{desc}</p>
+              <p className={styles.muted+" mt-1.5 text-[11px] leading-relaxed"}>{desc}</p>
             </article>
           );
         })}

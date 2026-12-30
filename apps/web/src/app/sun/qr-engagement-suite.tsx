@@ -708,7 +708,7 @@ export function QREngagementSuite({
         ) : null}
         {visibleTab === "sommelier" && availability.sommelier && (
           <div className="v3-space-y-4">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-slate-400">
               <span>{chatCopy.label}</span>
               <span className="flex items-center gap-1 text-amber-400"><Sparkles className="h-3 w-3" aria-hidden="true" /> {chatCopy.general}</span>
             </div>
@@ -741,9 +741,9 @@ export function QREngagementSuite({
               {isTyping && (
                 <div className="flex justify-start">
                   <div className="flex items-center gap-1.5 rounded-xl border border-white/5 bg-slate-900 px-3.5 py-2.5 text-slate-400">
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0.2s]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0.4s]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:0.2s]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:0.4s]" />
                   </div>
                 </div>
               )}
@@ -790,7 +790,7 @@ export function QREngagementSuite({
               <Link href="/me/rewards" className="mt-3 inline-flex min-h-11 items-center underline">{triviaCopy.benefits}</Link>
             </div> : !showTriviaResult ? (
               <div className="v3-space-y-4">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-slate-400">
                   <span className="flex items-center gap-1 text-cyan-200"><Brain className="h-3.5 w-3.5" aria-hidden="true" /> {isDemoPreview ? quizCopy.demoTitle : quizCopy.title}</span>
                   <span>{triviaLoading ? quizCopy.loading : showReadOnlyReloadedTrivia ? triviaCopy.currentQuestions : quizCopy.question(triviaStep + 1, triviaQuestions.length)}</span>
                 </div>
@@ -892,7 +892,7 @@ export function QREngagementSuite({
                   <div className="v3-space-y-2 text-left">
                     {triviaResult.explanations.slice(0, 3).map((item) => (
                       <div key={item.id} className="rounded-xl border border-white/10 bg-slate-950/70 p-3">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-cyan-200">
+                        <div className="text-[11px] font-black uppercase tracking-wider text-cyan-200">
                           {item.correct ? quizCopy.correct : quizCopy.learn}
                         </div>
                         <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{item.explanation}</p>
@@ -944,7 +944,7 @@ export function QREngagementSuite({
                 </div>
 
                 <div className="v3-space-y-2">
-                  <label htmlFor={commentId} className="block text-[10px] font-black uppercase tracking-wider text-slate-400">{feedbackCopy.comment}</label>
+                  <label htmlFor={commentId} className="block text-[11px] font-black uppercase tracking-wider text-slate-400">{feedbackCopy.comment}</label>
                   <textarea
                     id={commentId}
                     rows={3}
@@ -1019,7 +1019,7 @@ export function QREngagementSuite({
                 </div>
 
                 <div className="v3-space-y-3.5">
-                  <label className="block v3-space-y-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <label className="block v3-space-y-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
                     Nombre
                     <input
                       type="text"
@@ -1030,7 +1030,7 @@ export function QREngagementSuite({
                       className="block w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2.5 text-xs normal-case tracking-normal text-slate-100 placeholder:text-slate-500 transition focus:border-amber-500 focus:outline-hidden"
                     />
                   </label>
-                  <label className="block v3-space-y-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  <label className="block v3-space-y-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
                     WhatsApp o email
                     <input
                       type="text"
@@ -1042,7 +1042,7 @@ export function QREngagementSuite({
                     />
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="block v3-space-y-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <label className="block v3-space-y-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
                       Ocasión
                       <select
                         title="Contexto de compra o consumo"
@@ -1056,7 +1056,7 @@ export function QREngagementSuite({
                         <option value="festejo_especial">Festejo especial</option>
                       </select>
                     </label>
-                    <label className="block v3-space-y-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <label className="block v3-space-y-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
                       Género
                       <select
                         title="Dato opcional para segmentación agregada"

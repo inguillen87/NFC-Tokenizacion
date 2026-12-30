@@ -355,7 +355,7 @@ export function MetamaskSandboxCard({
       <div className="border-b border-white/10 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200">
+            <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-cyan-200">
               <Shield className="h-4 w-4" aria-hidden="true" />
               Web3 opcional
             </p>
@@ -365,7 +365,7 @@ export function MetamaskSandboxCard({
               ownership digital, crear su representación digital, publicarla o transferir ese registro. La firma no prueba el objeto físico.
             </p>
           </div>
-          <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${
+          <span className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] ${
             isControlVerified
               ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-200"
               : address
@@ -379,17 +379,17 @@ export function MetamaskSandboxCard({
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
             <Wallet className="h-5 w-5 text-cyan-200" aria-hidden="true" />
-            <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Wallet</p>
+            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Wallet</p>
             <p className="mt-1 truncate font-mono text-sm font-black text-white">{address ? shortAddress(address) : "No conectada"}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
             <Network className="h-5 w-5 text-violet-200" aria-hidden="true" />
-            <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Red</p>
+            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Red</p>
             <p className="mt-1 text-sm font-black text-white">{networkLabel}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
             <Activity className="h-5 w-5 text-emerald-200" aria-hidden="true" />
-            <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Provider</p>
+            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Provider</p>
             <p className="mt-1 text-sm font-black text-white">{walletProviderLabel}</p>
           </div>
         </div>
