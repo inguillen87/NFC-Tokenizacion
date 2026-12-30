@@ -16,7 +16,8 @@ import { SunProductImage } from "./sun-product-image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { preferTapLanguage } from "../../lib/tap-language";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowDown, ArrowLeft, ChevronDown, ChevronRight, Info, MapPin, MessageCircle, Package, PackageCheck, PackageOpen, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { DeferredCtaActions, DeferredQREngagementSuite } from "./sun-deferred-consumer-tools";
@@ -568,7 +569,13 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     && readParam(params, "demo") === "1"
     && readParam(params, "source") === "demo-lab";
   const requestedDemoLocale = readParam(params, "locale");
-  const requestedLanguage = readParam(params, "lang");
+  // En un tap físico el `lang` del enlace sale del país de la IP; se prioriza el idioma elegido y el del teléfono.
+  const requestedLanguage = preferTapLanguage({
+    lang: readParam(params, "lang"),
+    source: readParam(params, "source"),
+    savedLocale: (await cookies()).get("locale")?.value,
+    acceptLanguage: (await headers()).get("accept-language"),
+  });
   const webI18n = await getWebI18n(requestedLanguage || (isDemoLabHandoff ? requestedDemoLocale : null));
   const locale = webI18n.locale;
   const syngentaCopy = syngentaDemo ? syngentaDemoCopy(locale, demoScenario) : null;

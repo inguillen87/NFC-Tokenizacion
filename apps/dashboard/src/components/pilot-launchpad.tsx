@@ -27,7 +27,7 @@ function PilotWorkspace({ model, tenantLabel }: { model: PilotLaunchpadModel; te
  useEffect(() => { if (bid) { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }, [bid]);
  const scoped = model.tenant ? `/onboarding?${new URLSearchParams({ tenant: model.tenant })}` : '/onboarding';
  const checkedDate = model.checkedAt ? new Date(model.checkedAt) : null;
- const stamp = checkedDate && Number.isFinite(checkedDate.getTime()) ? new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' }).format(checkedDate) + ' (hora de Argentina)' : null;
+ const stamp = checkedDate && Number.isFinite(checkedDate.getTime()) ? new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }).format(checkedDate) + ' (hora de Argentina)' : null;
  return <section className={styles.launchpad} data-testid="pilot-launchpad" aria-labelledby="pilot-title">
   <header className={styles.hero}>
    <div><p className={styles.eyebrow}><FileCheck2 aria-hidden="true" /> Puesta en marcha · nexID</p><h1 id="pilot-title">Del lote al pasaporte digital</h1><p>Elegí el lote y abrí la tarea que necesitás. Su expediente conserva el contenido, las unidades y la evidencia de cada etapa.</p></div>

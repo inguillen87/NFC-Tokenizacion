@@ -65,7 +65,7 @@ export const TicketReferenceLookup = forwardRef<TicketReferenceLookupHandle, {
           {ticket.detail_state !== "available" ? <p className="mt-4 text-sm text-slate-300">{ticket.detail_state === "unavailable" ? copy.detailUnavailable : copy.detailMissing}</p> : null}
           <dl className="mt-4 space-y-3 text-sm text-slate-300">
             <div><dt className="font-semibold">{copy.status}</dt><dd>{statusLabel}</dd></div>
-            <div><dt className="font-semibold">{copy.created}</dt><dd><time dateTime={String(ticket.created_at)}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(String(ticket.created_at)))} UTC</time></dd></div>
+            <div><dt className="font-semibold">{copy.created}</dt><dd><time dateTime={String(ticket.created_at)}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", hour12: false, timeZone: "UTC" }).format(new Date(String(ticket.created_at)))} UTC</time></dd></div>
             <div><dt className="font-semibold">{copy.tenant}</dt><dd className="break-all">{String(ticket.tenant_name || ticket.tenant_slug || copy.noContact)}</dd></div>
             {category ? <div><dt className="font-semibold">{copy.category}</dt><dd>{category}</dd></div> : null}
             <div><dt className="font-semibold">{copy.contact}</dt><dd className="break-all">{projection.contact || copy.noContact}</dd></div>

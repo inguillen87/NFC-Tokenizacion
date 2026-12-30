@@ -93,7 +93,7 @@ function formatDate(value?: string | null) {
   if (!value) return "Sin procesar";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Sin procesar";
-  return date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
+  return date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 const TOKENIZATION_ERROR_LABEL: Record<string, string> = {

@@ -6,7 +6,7 @@ import {readTraceJson,traceSummary,eventLabels,actionLabels,stepLabels,dispositi
 import {parseTracePage,tracePageParams,tracePageTimeline,emptyTraceQuery,normalizedTraceQuery,type TracePage,type TraceQuery} from '../lib/trace-page';
 import {tracePageExports} from '../lib/trace-page-export';
 import styles from './batch-traceability-workspace.module.css';
-const format=(value:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value))+' UTC';
+const format=(value:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short', hour12: false,timeZone:'UTC'}).format(new Date(value))+' UTC';
 function defaultDates(){const to=new Date().toISOString().slice(0,10);return {from:new Date(Date.parse(to)-29*86400000).toISOString().slice(0,10),to};}
 const title=(e:TraceEvent|CustodyEvent)=>e.kind==='epcis'?(eventLabels[e.type]||e.type):(custodyLabels[e.type]||'Movimiento de custodia');
 const keyOf=(e:{kind:string;id:string})=>e.kind+':'+e.id;

@@ -25,7 +25,7 @@ export function parseEditorialQueue(raw:unknown,tenant:string,f:QueueFilters,exp
 }
 export function queueParams(tenant:string,f:QueueFilters,cursor:string|null=null){const p=new URLSearchParams();if(tenant)p.set('tenant',tenant);if(f.q.trim())p.set('q',f.q.trim());if(f.state)p.set('state',f.state);if(f.view==='mine')p.set('view','mine');if(cursor)p.set('cursor',cursor);return p;}
 export function queueStudioHref(item:Pick<QueueItem,'bid'|'tenant'>){return `/batches/${encodeURIComponent(item.bid)}/passport?${new URLSearchParams({tenant:item.tenant})}`;}
-export function queueDate(value:string){return new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'}).format(new Date(value))+' UTC';}
+export function queueDate(value:string){return new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short', hour12: false}).format(new Date(value))+' UTC';}
 
 /** Reject malformed filters before reading; do not silently broaden a shared link. */
 export function normalizeQueueFilters(input:unknown):QueueFilters {

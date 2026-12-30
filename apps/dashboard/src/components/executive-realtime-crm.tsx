@@ -204,7 +204,7 @@ function formatDateInZone(value: unknown, timeZone: string) {
 }
 
 function formatDateTimeInZone(value: unknown, timeZone: string) {
-  return formatInTimeZone(value, timeZone, { dateStyle: "short", timeStyle: "medium" });
+  return formatInTimeZone(value, timeZone, { dateStyle: "short", timeStyle: "medium", hour12: false });
 }
 
 function timezoneLabel(timeZone: string) {

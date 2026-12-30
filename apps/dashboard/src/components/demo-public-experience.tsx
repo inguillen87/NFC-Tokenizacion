@@ -65,7 +65,7 @@ function formatTimestamp(value?: string) {
   if (!value) return "sin eventos";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false }).format(date);
 }
 
 function resultTone(result?: string) {

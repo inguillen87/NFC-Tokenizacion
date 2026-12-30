@@ -41,7 +41,7 @@ export function TopProductsTable({ items }: { items: ProductRow[] }) {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right text-slate-400 font-mono text-[11px]">
-                  {item.lastSeenAt ? new Date(item.lastSeenAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }) : "N/A"}
+                  {item.lastSeenAt ? new Date(item.lastSeenAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) : "N/A"}
                 </td>
               </tr>
             );

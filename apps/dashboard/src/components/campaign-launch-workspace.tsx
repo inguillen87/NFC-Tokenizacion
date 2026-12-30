@@ -4,7 +4,7 @@ import {ArrowLeft,CheckCircle2,ShieldCheck,Users,Wallet,FlaskConical,RefreshCw,F
 import {boundedDossierJson} from '../lib/batch-dossier-readings';
 import {parseLaunchBoard,parseLaunchDetail,checkLaunchReceipt,minorInput,launchMoney,launchReport,launchActions,launchStates,type LaunchBoard,type LaunchDetail,type LaunchSettings} from '../lib/campaign-launch';
 import styles from './campaign-launch-workspace.module.css';
-const when=(s:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}).format(new Date(s))+' UTC';
+const when=(s:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short', hour12: false,timeZone:'UTC'}).format(new Date(s))+' UTC';
 export function CampaignLaunchWorkspace({initial,initialDetail,tenantScope,global}:{initial:LaunchBoard|null;initialDetail:LaunchDetail|null;tenantScope:string;global:boolean}){
  const [tenantOptions,setTenantOptions]=useState(initial?.tenantOptions||[]);
  const [board,setBoard]=useState(initial),[detail,setDetail]=useState(initialDetail),[tenant,setTenant]=useState(tenantScope),[query,setQuery]=useState(''),[tab,setTab]=useState<'prepare'|'result'|'history'>('prepare'),[busy,setBusy]=useState(false),[message,setMessage]=useState(initial?'':'No se pudo confirmar la consulta.'),[uncertain,setUncertain]=useState(false),[modal,setModal]=useState<{action:string;settings?:LaunchSettings}|null>(null),[note,setNote]=useState(''),[confirm,setConfirm]=useState(false);

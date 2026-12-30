@@ -7,7 +7,7 @@ import {reconciliationRows,filterReconciliation,closureReadiness,type Reconcilia
 import {taskLink} from '../lib/recall-assigned-tasks';
 import styles from './recall-reconciliation.module.css';
 const labels={acknowledgement:'Acuse pendiente',quantities:'Cantidades pendientes',complete:'Destino conciliado'};
-const date=(v:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(v))+' UTC';
+const date=(v:string)=>new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short', hour12: false,timeZone:'UTC'}).format(new Date(v))+' UTC';
 type Props={record:RecallRecord;actor:RecallActor;members:{id:string;label:string}[];blocked:boolean;onAction:(action:string,destinationId?:string)=>void;onClosure:(action:'request_close'|'close')=>void;onCopy:(id:string)=>void;onEvidence:(id:string)=>void};
 export function RecallReconciliation({record,actor,members,blocked,onAction,onClosure,onCopy,onEvidence}:Props){
  const [state,setState]=useState<ReconciliationFilter>('all'),[assignee,setAssignee]=useState(''),[search,setSearch]=useState('');

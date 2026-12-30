@@ -152,7 +152,7 @@ type StatusTone = "success" | "pending" | "danger" | "neutral";
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
-  timeStyle: "short",
+  timeStyle: "short", hour12: false,
   timeZone: "UTC",
 });
 

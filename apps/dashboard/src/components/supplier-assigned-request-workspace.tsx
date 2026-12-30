@@ -19,7 +19,7 @@ const summaryCards: { filter: AssignedWorkbenchFilter; label: string }[] = [
 function activityLabel(value: string) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Fecha sin confirmar";
-  return `${new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
+  return `${new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false, timeZone: "UTC" }).format(date)} UTC`;
 }
 
 export function SupplierAssignedRequestWorkspace({ access, initialRequestId = "" }: { access: SupplierRequestAccess; initialRequestId?: string }) {

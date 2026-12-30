@@ -49,7 +49,7 @@ async function getTags(context: AdminPageContext, params: URLSearchParams): Prom
 function formatDate(value: string | null) {
   if (!value) return "-";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function pageParams(query: Record<string, string | undefined>, nextPage: number) {

@@ -42,7 +42,7 @@ const PHYSICAL_TAP_EVENT_TYPES = new Set(["TAP_VALID", "TAP_INVALID", "REPLAY_SU
 const NUMBER_FORMATTER = new Intl.NumberFormat("es-AR");
 const DATE_FORMATTER = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
-  timeStyle: "short",
+  timeStyle: "short", hour12: false,
   timeZone: "America/Argentina/Buenos_Aires",
 });
 

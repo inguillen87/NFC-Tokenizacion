@@ -41,7 +41,7 @@ type OfflineHistoryResult =
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
-  timeStyle: "short",
+  timeStyle: "short", hour12: false,
 });
 
 function formatDate(value: string) {

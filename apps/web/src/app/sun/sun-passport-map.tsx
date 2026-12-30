@@ -272,7 +272,7 @@ function originPresentation(point: SunPassportMapLocation | null, referenceConte
     ? locale === "en"
       ? { eyebrow: "Vineyard · public point", meta: "Official website reference" }
       : locale === "pt-BR"
-        ? { eyebrow: "Vinhedo · ponto público", meta: "Referência do site oficial" }
+        ? { eyebrow: "Vinícola · ponto público", meta: "Referência do site oficial" }
         : { eyebrow: "Viña · punto público", meta: "Referencia del sitio oficial" }
     : locale === "en"
       ? { eyebrow: "Declared origin", meta: "Reported by the company" }

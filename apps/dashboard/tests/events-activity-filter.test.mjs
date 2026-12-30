@@ -102,7 +102,7 @@ test("risk URL renders only the bounded risk sample and keeps authentication ind
   // La fila lleva el código (para el color) y la tabla lo muestra como "Riesgo explícito".
   assert.equal(result.renderedRows[0].status, "RISK");
   assert.equal(result.renderedRows[0].authentication, "Verificada");
-  assert.equal(result.renderedRows[0].time, new Date("2026-09-06T01:22:18Z").toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }));
+  assert.equal(result.renderedRows[0].time, new Date("2026-09-06T01:22:18Z").toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }));
   assert.match(result.html, /hora de Argentina \(UTC−03:00\)/);
   assert.match(result.html, /2 de 6 eventos de la muestra/);
   assert.match(result.html, /no al historial completo/);

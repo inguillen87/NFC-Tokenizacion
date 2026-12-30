@@ -46,7 +46,7 @@ function formatMoment(value: string | null) {
   if (Number.isNaN(date.valueOf())) return "Fecha no informada";
   return new Intl.DateTimeFormat("es-AR", {
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "short", hour12: false,
   }).format(date);
 }
 

@@ -190,7 +190,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     device: [row.device?.os, row.device?.browser, row.device?.deviceType, row.device?.timezone].filter((part) => part && !/^(no informad|unknown$)/i.test(String(part))).join(" · ") || "—",
     source: EVENT_SOURCE_LABEL[String(row.source || "").toLowerCase()] ?? row.source,
     reason: row.reason ? eventReasonLabel(row.reason) : "—",
-    time: Number.isFinite(Date.parse(row.createdAt)) ? new Date(row.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }) : "No informada",
+    time: Number.isFinite(Date.parse(row.createdAt)) ? new Date(row.createdAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) : "No informada",
   }));
 
   return (

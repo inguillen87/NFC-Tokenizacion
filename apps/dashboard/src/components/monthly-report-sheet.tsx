@@ -50,7 +50,7 @@ export function MonthlyReportSheet({ report: r, tenantName, tenant }: { report: 
           )}
         </section>
         <footer className={styles.foot}>
-          Generado el {new Date(r.generatedAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" })} (hora de Argentina). Solo lecturas reales, sin robots ni demostraciones. Una lectura no equivale a una persona ni a una venta. El país es aproximado. Las lecturas repetidas y las alertas de precinto son señales para revisar, no fraudes confirmados.
+          Generado el {new Date(r.generatedAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })} (hora de Argentina). Solo lecturas reales, sin robots ni demostraciones. Una lectura no equivale a una persona ni a una venta. El país es aproximado. Las lecturas repetidas y las alertas de precinto son señales para revisar, no fraudes confirmados.
         </footer>
       </article>
     </div>

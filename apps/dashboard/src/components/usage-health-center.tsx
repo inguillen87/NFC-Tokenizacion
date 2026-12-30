@@ -9,7 +9,7 @@ import { RUNBOOKS } from "../lib/usage-health-runbooks";
 import styles from "./usage-health.module.css";
 const number = (value:number|null|undefined) => value==null ? "—" : value.toLocaleString("es-AR");
 const percent = (value:number|null) => value===null ? "—" : `${(value*100).toLocaleString("es-AR",{maximumFractionDigits:3})}%`;
-const time = (value:string) => new Intl.DateTimeFormat("es-AR",{dateStyle:"short",timeStyle:"medium",timeZone:"UTC"}).format(new Date(value));
+const time = (value:string) => new Intl.DateTimeFormat("es-AR",{dateStyle:"short",timeStyle:"medium", hour12: false,timeZone:"UTC"}).format(new Date(value));
 const signalValue=(value:number,unit:string)=>unit==="count"?number(value):value<60?`${Math.round(value)} s`:value<3600?`${Math.round(value/60)} min`:`${(value/3600).toFixed(1)} h`;
 export function UsageHealthCenter({health,sdk,canExport,loadSdkHref,links}:{health:Reading<HealthSnapshot>;sdk:Reading<SdkUsage>;canExport:boolean;loadSdkHref:string|null;links:Partial<Record<ServiceId,string>>}) {
   const router=useRouter();const [pending,startTransition]=useTransition();const [cooldown,setCooldown]=useState(false);

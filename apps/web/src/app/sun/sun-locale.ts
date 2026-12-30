@@ -15,6 +15,16 @@ export const SUN_LOCALE_COOKIE = "locale";
  * the evidence returned by the server.
  */
 export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
+  { es: "Ensamblaje de cinco cepas", pt: "Corte de cinco castas", en: "Five-variety blend" },
+  { es: "Tecnología no informada", pt: "Tecnologia não informada", en: "Technology not reported" },
+  { es: "Fuente de esta lectura", pt: "Fonte desta leitura", en: "Source of this reading" },
+  { es: "Exposición baja (simulada)", pt: "Exposição baixa (simulada)", en: "Low exposure (simulated)" },
+  { es: "Declaró", pt: "Declarou", en: "Declared" },
+  { es: "Ubicación", pt: "Localização", en: "Location" },
+  { es: "Sin anclaje on-chain", pt: "Sem ancoragem on-chain", en: "No on-chain anchor" },
+  { es: "Servicios y beneficios del producto", pt: "Serviços e benefícios do produto", en: "Product services and benefits" },
+  { es: "Referencia visual", pt: "Referência visual", en: "Visual reference" },
+  { es: "Fotografía: Valle Secreto", pt: "Fotografia: Valle Secreto", en: "Photography: Valle Secreto" },
   { es: "Lectura no válida · demo", pt: "Leitura inválida · demo", en: "Invalid reading · demo" },
   { es: "La lectura de muestra no es válida", pt: "A leitura de exemplo é inválida", en: "The sample reading is invalid" },
   { es: "Simulación sin tap físico: la lectura no permite confirmar identidad ni sello. Las acciones protegidas permanecen bloqueadas; no se evaluó un producto real.", pt: "Simulação sem toque físico: a leitura não confirma identidade nem lacre. As ações protegidas permanecem bloqueadas; nenhum produto real foi avaliado.", en: "Simulation without a physical tap: the reading cannot confirm identity or seal. Protected actions remain blocked; no real product was assessed." },
@@ -655,10 +665,22 @@ function translatePattern(value: string, locale: SunLocale): string | null {
 export function translateSunUiText(value: string, locale: SunLocale): string {
   const normalized = normalizeText(value);
   if (!normalized) return value;
+  const pick = (entry: SunTranslation) => (locale === "pt-BR" ? entry.pt : locale === "en" ? entry.en : entry.es);
   const entry = translationIndex.get(normalized);
-  const translated = entry
-    ? locale === "pt-BR" ? entry.pt : locale === "en" ? entry.en : entry.es
-    : translatePattern(normalized, locale);
+  let translated = entry ? pick(entry) : translatePattern(normalized, locale);
+  if (!translated || translated === normalized) {
+    // Rótulos como "Origen:" y textos compuestos "A · B": se traduce cada parte conocida y se conserva el resto tal cual.
+    const colon = normalized.endsWith(":") ? ":" : "";
+    const parts = (colon ? normalized.slice(0, -1) : normalized).split(" · ");
+    let changed = false;
+    const rebuilt = parts.map((part) => {
+      const known = translationIndex.get(part.trim());
+      const next = known ? pick(known) : part;
+      if (next !== part) changed = true;
+      return next;
+    }).join(" · ");
+    translated = changed ? `${rebuilt}${colon}` : null;
+  }
   if (!translated || translated === normalized) return value;
 
   const leading = value.match(/^\s*/)?.[0] || "";

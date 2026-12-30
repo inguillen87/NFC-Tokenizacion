@@ -33,7 +33,7 @@ export function TicketWorkflow({ ticket, tenantScope, locale, onCurrent, onNavig
   const [reloadNotice, setReloadNotice] = useState(false);
   useEffect(() => () => { reader.current?.cancel(); writer.current?.dispose(); }, []);
   const statusLabel = (value: string) => ["open", "pending", "closed"].includes(value) ? copy[value as "open"] : value || copy.unknown;
-  const moment = (value: string) => `${new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value))} UTC`;
+  const moment = (value: string) => `${new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", hour12: false, timeZone: "UTC" }).format(new Date(value))} UTC`;
 
   async function load(cursor?: string, afterConflict = false) {
     if (writer.current!.isBusy()) return;

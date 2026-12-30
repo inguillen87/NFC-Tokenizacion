@@ -86,7 +86,7 @@ function place(city: string | null | undefined, country: string | null | undefin
 function formatDate(value: string | null | undefined) {
   if (!value) return "-";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
+  return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

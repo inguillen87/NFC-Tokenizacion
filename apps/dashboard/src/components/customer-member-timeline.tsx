@@ -111,7 +111,7 @@ function eventCopy(event: CustomerMemberTimelineEntry) {
 }
 
 function formatMoment(value: string) {
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false }).format(new Date(value));
 }
 
 function timelineStateCopy(state: CustomerMemberTimelineState["availability"]) {

@@ -763,11 +763,11 @@ export function DashboardShellInner({
           {forbidden ? (
             <div className="rounded-[2rem] border border-rose-500/20 bg-rose-950/20 p-8 text-center max-w-lg mx-auto mt-10 shadow-2xl backdrop-blur-xl">
               <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-2xl mx-auto mb-4">🔒</div>
-              <h2 className="text-lg font-bold text-white mb-2">Access Denied</h2>
-              <p className="text-sm text-rose-200/70 mb-6">Your current role does not have access to this module.</p>
+              <h2 className="text-lg font-bold text-white mb-2">{locale === "en" ? "Access Denied" : locale === "pt-BR" ? "Sem acesso a esta seção" : "Sin acceso a esta sección"}</h2>
+              <p className="text-sm text-rose-200/70 mb-6">{locale === "en" ? "Your current role does not have access to this module." : locale === "pt-BR" ? "Seu perfil atual não tem permissão para abrir este módulo. Se precisar, peça a quem administra a empresa." : "Tu rol actual no tiene permiso para abrir este módulo. Si lo necesitás, pedíselo a quien administra la empresa."}</p>
               <div className="flex justify-center gap-3">
-                <Link prefetch={false} href="/" className="rounded-xl border border-white/10 bg-slate-900 px-6 py-3 text-xs font-bold text-white transition hover:bg-slate-800 shadow-lg">Back to Overview</Link>
-                {canAccessDemoLab ? <Link prefetch={false} href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-6 py-3 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Open Demo Lab</Link> : null}
+                <Link prefetch={false} href="/" className="rounded-xl border border-white/10 bg-slate-900 px-6 py-3 text-xs font-bold text-white transition hover:bg-slate-800 shadow-lg">{locale === "en" ? "Back to Overview" : locale === "pt-BR" ? "Voltar ao início" : "Volver al inicio"}</Link>
+                {canAccessDemoLab ? <Link prefetch={false} href={DASHBOARD_DESTINATIONS.demoLab.href} className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-6 py-3 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">{locale === "en" ? "Open Demo Lab" : locale === "pt-BR" ? "Abrir Demo Lab" : "Abrir Demo Lab"}</Link> : null}
               </div>
             </div>
           ) : children}
