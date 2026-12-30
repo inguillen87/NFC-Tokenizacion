@@ -1,6 +1,5 @@
 import "../generated/sun-root.css";
 import "./passport-frame.css";
-import "../polish.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";

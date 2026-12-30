@@ -1,19 +1,19 @@
-/* Pulido aditivo de nexID para la cuenta del cliente y el pasaporte.
+/* Pulido aditivo de nexID para toda la web: landing, recorrido del producto, cuenta del cliente y pasaporte.
    Regla de oro: no cambia colores, tamaños, textos ni estructura. Todo va en :where() (especificidad cero),
    así que cualquier estilo existente gana siempre; si el navegador no soporta algo, la página queda como estaba. */
 
 /* 1. Foco de teclado siempre visible, solo donde no había uno definido. */
-:where(#consumer-portal-content, main.sun-tap-experience) :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+:where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--portal-accent, #67e8f9);
   outline-offset: 3px;
 }
 
 /* 2. Respuesta al tacto: el botón "cede" apenas al presionarlo. */
 @media (prefers-reduced-motion: no-preference) {
-  :where(#consumer-portal-content, main.sun-tap-experience) :where(button, [role="button"]):where(:not(:disabled)) {
+  :where(button, [role="button"]):where(:not(:disabled)) {
     transition: transform .14s cubic-bezier(.25, 1, .5, 1);
   }
-  :where(#consumer-portal-content, main.sun-tap-experience) :where(button, [role="button"]):where(:not(:disabled)):active {
+  :where(button, [role="button"]):where(:not(:disabled)):active {
     transform: translateY(1px) scale(.985);
   }
 }
@@ -43,4 +43,40 @@
 /* Sin estado final: termina en el valor propio de cada tarjeta, así no pisa opacidades ni posiciones existentes. */
 @keyframes nexid-rise {
   from { opacity: .001; translate: 0 14px; }
+}
+
+/* 5. Tipografía: títulos con renglones parejos y párrafos sin palabras huérfanas; números alineados en tablas. */
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p, li, blockquote, figcaption, dd) { text-wrap: pretty; }
+:where(table, time, data, output) { font-variant-numeric: tabular-nums; }
+
+/* 6. Color de marca en los detalles nativos, igual en claro y en oscuro: selección de texto, cursor y controles. */
+:where(html) { accent-color: #0d9488; }
+:where(input, textarea, [contenteditable="true"]) { caret-color: #14b8a6; }
+:where(html) ::selection { background: color-mix(in srgb, #2fe1c3 36%, transparent); }
+
+/* 7. Barra de avance de lectura en la landing y en el recorrido del producto.
+      Solo aparece si la página tiene scroll y el navegador soporta animaciones por scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html:has(#main-content, [data-reading-progress]))::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      z-index: 2147483000;
+      pointer-events: none;
+      background: linear-gradient(90deg, #2fe1c3, #60a5fa);
+      transform-origin: 0 50%;
+      scale: 0 1;
+      animation: nexid-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes nexid-progress {
+  to { scale: 1 1; }
+}
+@media print {
+  :where(html)::after { display: none; }
 }

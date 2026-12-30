@@ -12,7 +12,7 @@ export function ProductJourneyView({ data, locale, basePath, elabelPath }: { dat
   const totals = journeyTotals(data.journey.stages);
   const stageId = (key: string) => `etapa-${key}`;
   return (
-    <main className={styles.page} lang={locale}>
+    <main className={styles.page} lang={locale} data-reading-progress="">
       <div className={styles.wrap}>
         <div className={styles.topbar}>
           <JourneyShare title={`${data.journey.title || c.defaultTitle} · ${data.tenantName}`} locale={locale} />
@@ -73,6 +73,6 @@ export function ProductJourneyView({ data, locale, basePath, elabelPath }: { dat
 export function ProductJourneyUnavailable({ locale }: { locale: JourneyLocale }) {
   const c = JOURNEY_COPY[locale];
   return (
-    <main className={styles.page} lang={locale}><div className={styles.wrap}><header className={styles.hero}><h1 className={styles.title}>{c.notFound}</h1><p className={styles.sub}>{c.notFoundBody}</p></header></div></main>
+    <main className={styles.page} lang={locale} data-reading-progress=""><div className={styles.wrap}><header className={styles.hero}><h1 className={styles.title}>{c.notFound}</h1><p className={styles.sub}>{c.notFoundBody}</p></header></div></main>
   );
 }

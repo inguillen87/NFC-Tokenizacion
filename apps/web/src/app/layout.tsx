@@ -9,6 +9,7 @@ import "./generated/root-base.css";
 import "./view-transitions.css";
 import "./motion-runtime.css";
 import "./interaction-polish.css";
+import "./polish.css";
 import { nexidFontVariables } from "../styles/fonts";
 import { siteConfig } from "@product/config";
 import { ContextualHelpBot } from "../components/contextual-helpbot";

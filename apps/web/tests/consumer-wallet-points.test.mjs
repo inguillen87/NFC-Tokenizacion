@@ -192,3 +192,18 @@ test("new point cards use inherited light/dark tokens and do not add polling or 
   assert.doesNotMatch(modelSource, /fetch\(|Date\.now|Math\.random|setInterval/);
   assert.doesNotMatch(pageSource, /toNumber|setInterval|setTimeout|method="post"/);
 });
+
+test("la capa de pulido es una sola, idéntica en la web y el panel, y nunca pisa estilos existentes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const web = await readFile(new URL("../src/app/polish.css", import.meta.url), "utf8");
+  const panel = await readFile(new URL("../../dashboard/src/app/polish.css", import.meta.url), "utf8");
+  assert.equal(panel, web, "si se cambia una, se copia a la otra");
+  const css = web.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const selector of css.match(/[^{}@]+(?=\{)/g).map((s) => s.trim()).filter((s) => s && !/^(from|to|\d+%)$/.test(s) && !/^(media|supports|keyframes)\b/.test(s))) {
+    assert.match(selector, /^:where\(/, `especificidad cero: ${selector}`);
+  }
+  assert.doesNotMatch(css, /!important/);
+  assert.equal((css.match(/animation(-timeline)?:/g) || []).length > 0 && /@supports \(animation-timeline: view\(\)\)/.test(css) && /@supports \(animation-timeline: scroll\(\)\)/.test(css), true);
+  const root = await readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
+  assert.match(root, /import "\.\/polish\.css";/);
+});
