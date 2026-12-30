@@ -192,6 +192,21 @@ export function DashboardShellInner({
   const navigationRef = useRef<HTMLElement>(null);
   const navigationTriggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const mainRegionRef = useRef<HTMLDivElement>(null);
+  // Un solo "contenido principal" por pantalla: muchas páginas ya traen su propio <main>;
+  // sólo cuando falta, este contenedor asume ese rol para lectores de pantalla.
+  useEffect(() => {
+    const region = mainRegionRef.current;
+    if (!region) return;
+    const sync = () => {
+      if (region.querySelector("main, [role='main']")) region.removeAttribute("role");
+      else region.setAttribute("role", "main");
+    };
+    sync();
+    // El contenido llega por partes (carga diferida); se vuelve a comprobar sin observar cada cambio del DOM.
+    const timers = [400, 1500, 4000].map((delay) => window.setTimeout(sync, delay));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [pathname]);
   useMobileNavigation(isMobileSidebarOpen, setIsMobileSidebarOpen, navigationRef, navigationTriggerRef, contentRef);
   const sessionLabel = sessionWorkspaceLabel({
     label: currentLabel,
@@ -759,7 +774,7 @@ export function DashboardShellInner({
           </div>
         ) : null}
 
-        <main id="panel-contenido" tabIndex={-1} className="p-4 outline-none lg:p-8">
+        <div id="panel-contenido" ref={mainRegionRef} tabIndex={-1} className="p-4 outline-none lg:p-8">
           {forbidden ? (
             <div className="rounded-[2rem] border border-rose-500/20 bg-rose-950/20 p-8 text-center max-w-lg mx-auto mt-10 shadow-2xl backdrop-blur-xl">
               <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-2xl mx-auto mb-4">🔒</div>
@@ -771,7 +786,7 @@ export function DashboardShellInner({
               </div>
             </div>
           ) : children}
-        </main>
+        </div>
 
         <nav aria-label="Navegación rápida" className="dashboard-mobile-dock fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-slate-950/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-4 gap-2">
