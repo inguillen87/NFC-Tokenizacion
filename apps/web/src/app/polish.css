@@ -81,3 +81,29 @@
 @media print {
   :where(html)::after { display: none; }
 }
+
+/* 8. Barras de desplazamiento con el color de la marca; el riel transparente acompaña claro y oscuro. No cambia el ancho. */
+:where(html) { scrollbar-color: color-mix(in srgb, #14b8a6 58%, #64748b) transparent; }
+
+/* 9. En tablas, la fila bajo el mouse se resalta apenas: ayuda a no perder el renglón al leer datos. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.dashboard-main, #consumer-portal-content, #main-content) :where(tbody tr) {
+    transition: background-color .16s ease-out;
+  }
+  :where(.dashboard-main, #consumer-portal-content, #main-content) :where(tbody tr):hover {
+    background-color: color-mix(in srgb, #14b8a6 9%, transparent);
+  }
+}
+
+/* 10. Al llegar por un enlace interno, el destino no queda tapado por el encabezado fijo y se marca un instante. */
+:where(:target) { scroll-margin-top: 5.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(:target) { animation: nexid-target 1.4s ease-out 1; }
+}
+@keyframes nexid-target {
+  from { outline: 3px solid color-mix(in srgb, #2fe1c3 85%, transparent); outline-offset: 6px; }
+  to { outline: 3px solid transparent; outline-offset: 6px; }
+}
+
+/* 11. Los campos de formulario cambian de borde y sombra con suavidad al enfocarlos. */
+:where(input, select, textarea) { transition: border-color .16s ease-out, box-shadow .16s ease-out; }
