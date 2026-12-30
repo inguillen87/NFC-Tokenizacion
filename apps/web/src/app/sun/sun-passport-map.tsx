@@ -269,8 +269,16 @@ function originPresentation(point: SunPassportMapLocation | null, referenceConte
         : { eyebrow: "Sede de referencia · punto público", meta: "Domicilio público de contacto, no origen de fabricación" };
   }
   return point?.source === "public_producer_reference"
-    ? { eyebrow: "Viña · punto público", meta: "Referencia del sitio oficial" }
-    : { eyebrow: "Origen declarado", meta: "Informado por la empresa" };
+    ? locale === "en"
+      ? { eyebrow: "Vineyard · public point", meta: "Official website reference" }
+      : locale === "pt-BR"
+        ? { eyebrow: "Vinhedo · ponto público", meta: "Referência do site oficial" }
+        : { eyebrow: "Viña · punto público", meta: "Referencia del sitio oficial" }
+    : locale === "en"
+      ? { eyebrow: "Declared origin", meta: "Reported by the company" }
+      : locale === "pt-BR"
+        ? { eyebrow: "Origem declarada", meta: "Informada pela empresa" }
+        : { eyebrow: "Origen declarado", meta: "Informado por la empresa" };
 }
 
 function tapSourcePresentation(point: SunPassportMapLocation | null, locale: SunLocale = "es-AR") {
@@ -424,7 +432,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         const geography = cartography === "reference" && referenceContext === "agro" ? await loadSyngentaMapGeography() : null;
         if (disposed || !mapContainerRef.current) return;
         const styleForTheme = (light: boolean) => {
-          const style = cartography === "reference" ? sunReferenceMapStyle(light) : mapStyleForTheme(light);
+          const style = cartography === "reference" ? sunReferenceMapStyle(light, locale) : mapStyleForTheme(light);
           const source = style.sources.geography;
           if (geography && source?.type === "geojson") source.data = geography;
           return style;

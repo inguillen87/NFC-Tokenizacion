@@ -21,7 +21,7 @@ test("SUN uses a real lazy-loaded MapLibre map and keeps the landing map untouch
   assert.match(map, /IntersectionObserver/);
   assert.match(map, /new maplibre\.Map/);
   assert.match(map, /fitBounds/);
-  assert.match(map, /const style = cartography === "reference" \? sunReferenceMapStyle\(light\) : mapStyleForTheme\(light\)/);
+  assert.match(map, /const style = cartography === "reference" \? sunReferenceMapStyle\(light, locale\) : mapStyleForTheme\(light\)/);
   assert.match(map, /style: styleForTheme\(isLightTheme\(\)\)/);
   assert.match(map, /data-basemap=\{cartography === "reference" \? "local-reference" : "configured-raster"\}/);
   assert.match(map, /cartography\?: "reference"/);

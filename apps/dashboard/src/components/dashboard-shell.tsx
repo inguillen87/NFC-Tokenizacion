@@ -486,6 +486,7 @@ export function DashboardShellInner({
 
   return (
     <div className="dashboard-shell-root flex min-h-screen flex-col bg-[#020617] text-slate-200 lg:flex-row">
+      <a href="#panel-contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-2xl">Saltar al contenido</a>
       {/* Backdrop for mobile sidebar drawer */}
       {isMobileSidebarOpen && (
         <div
@@ -758,7 +759,7 @@ export function DashboardShellInner({
           </div>
         ) : null}
 
-        <div className="p-4 lg:p-8">
+        <main id="panel-contenido" tabIndex={-1} className="p-4 outline-none lg:p-8">
           {forbidden ? (
             <div className="rounded-[2rem] border border-rose-500/20 bg-rose-950/20 p-8 text-center max-w-lg mx-auto mt-10 shadow-2xl backdrop-blur-xl">
               <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-2xl mx-auto mb-4">🔒</div>
@@ -770,7 +771,7 @@ export function DashboardShellInner({
               </div>
             </div>
           ) : children}
-        </div>
+        </main>
 
         <nav aria-label="Navegación rápida" className="dashboard-mobile-dock fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-slate-950/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-4 gap-2">
