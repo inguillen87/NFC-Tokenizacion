@@ -108,6 +108,7 @@ export function SunLocationExperience({
           showRoute={showRoute}
           distanceLabel={effectiveDistanceLabel}
           tapTimeLabel={effectiveTapTime}
+          locale={locale}
         />
       </div>
     </>

@@ -346,6 +346,7 @@ function tapSourcePresentation(point: SunPassportMapLocation | null) {
 }
 
 export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeLabel, cartography, referenceContext, locale = "es-AR" }: SunPassportMapProps) {
+  const tr = (es: string, en: string, pt: string) => (locale === "en" ? en : locale === "pt-BR" ? pt : es);
   const mapId = useId();
   const mapFrameRef = useRef<HTMLDivElement | null>(null);
   const expandButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -892,20 +893,20 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
       data-location-source={tapPresentation.kind}
     >
       <div className={styles.mapToolbar}>
-        <div className={styles.toolbarIntro}><span>{isAgroReference ? agroMapCopy.title : cartography === "reference" ? "VIÑA Y EXPERIENCIA DE MUESTRA" : "UBICACIONES DE ESTA LECTURA"}</span><p>{isAgroReference ? agroMapCopy.intro : cartography === "reference" ? "Mapa general, sin calles. Explorá ambos puntos." : "Explorá el mapa sin salir del pasaporte."}</p></div>
+        <div className={styles.toolbarIntro}><span>{isAgroReference ? agroMapCopy.title : cartography === "reference" ? tr("VIÑA Y EXPERIENCIA DE MUESTRA", "SAMPLE VINEYARD AND EXPERIENCE", "VINHEDO E EXPERIÊNCIA DE AMOSTRA") : tr("UBICACIONES DE ESTA LECTURA", "LOCATIONS FOR THIS READING", "LOCAIS DESTA LEITURA")}</span><p>{isAgroReference ? agroMapCopy.intro : cartography === "reference" ? tr("Mapa general, sin calles. Explorá ambos puntos.", "Overview map, no streets. Explore both points.", "Mapa geral, sem ruas. Explore os dois pontos.") : tr("Explorá el mapa sin salir del pasaporte.", "Explore the map without leaving the passport.", "Explore o mapa sem sair do passaporte.")}</p></div>
         <div className={styles.toolbarActions}>
-          <button ref={expandButtonRef} type="button" className={styles.expandButton} aria-expanded={expanded} aria-controls={mapId} disabled={!points.length} onClick={toggleExpanded}>{expanded ? "Reducir mapa" : "Ampliar mapa"}</button>
+          <button ref={expandButtonRef} type="button" className={styles.expandButton} aria-expanded={expanded} aria-controls={mapId} disabled={!points.length} onClick={toggleExpanded}>{expanded ? tr("Reducir mapa", "Collapse map", "Reduzir mapa") : tr("Ampliar mapa", "Expand map", "Ampliar mapa")}</button>
           {(originHref || tapHref) ? <details className={styles.externalMenu}>
-            <summary><span>Abrir en Google Maps</span><span aria-hidden="true">↗</span></summary>
+            <summary><span>{tr("Abrir en Google Maps", "Open in Google Maps", "Abrir no Google Maps")}</span><span aria-hidden="true">↗</span></summary>
             <div className={styles.externalChoices}>
-              <p>Se abrirá una aplicación externa con las coordenadas públicas elegidas. No se envían el identificador ni el enlace de esta lectura.</p>
+              <p>{tr("Se abrirá una aplicación externa con las coordenadas públicas elegidas. No se envían el identificador ni el enlace de esta lectura.", "An external app will open with the chosen public coordinates. The identifier and the link of this reading are not sent.", "Um aplicativo externo será aberto com as coordenadas públicas escolhidas. O identificador e o link desta leitura não são enviados.")}</p>
               {comparisonHref ? <>
-                <a href={comparisonHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Ver ambos en Google Maps ↗</a>
+                <a href={comparisonHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{tr("Ver ambos en Google Maps ↗", "See both in Google Maps ↗", "Ver ambos no Google Maps ↗")}</a>
                 <small>{isAgroReference ? (locale === "en" ? "Google may suggest a route between this public office and your approximate area. It does not represent the container's journey." : locale === "pt-BR" ? "O Google pode sugerir uma rota entre esta sede pública e sua área aproximada. Não representa o percurso da embalagem." : "Google puede proponer una ruta entre esta sede pública y tu zona aproximada. No representa el recorrido del envase.") : "Google puede calcular una ruta sugerida entre el origen declarado y la zona aproximada compartida. No representa el recorrido del producto."}</small>
               </> : null}
-              {originHref ? <a href={originHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{isAgroReference ? agroMapCopy.openOffice : "Abrir origen declarado ↗"}</a> : null}
-              {tapHref ? <a href={tapHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{tap?.source === "ip_geo" || tap?.source === "edge_ip_approx" ? "Ver zona estimada de red ↗" : "Abrir zona compartida ↗"}</a> : null}
-              {!comparisonHref && (tap?.source === "ip_geo" || tap?.source === "edge_ip_approx") ? <small>La zona estimada por la red no se usa como destino preciso ni para calcular una ruta.</small> : null}
+              {originHref ? <a href={originHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{isAgroReference ? agroMapCopy.openOffice : tr("Abrir origen declarado ↗", "Open declared origin ↗", "Abrir origem declarada ↗")}</a> : null}
+              {tapHref ? <a href={tapHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{tap?.source === "ip_geo" || tap?.source === "edge_ip_approx" ? tr("Ver zona estimada de red ↗", "See network-estimated area ↗", "Ver área estimada pela rede ↗") : tr("Abrir zona compartida ↗", "Open shared area ↗", "Abrir área compartilhada ↗")}</a> : null}
+              {!comparisonHref && (tap?.source === "ip_geo" || tap?.source === "edge_ip_approx") ? <small>{tr("La zona estimada por la red no se usa como destino preciso ni para calcular una ruta.", "The network-estimated area is not used as a precise destination or to calculate a route.", "A área estimada pela rede não é usada como destino preciso nem para calcular uma rota.")}</small> : null}
             </div>
           </details> : null}
         </div>
@@ -918,8 +919,8 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           <div className={styles.loading} aria-live="polite">
             <div>
               <span className={styles.loadingDot} data-waiting={loadState === "waiting"} aria-hidden="true"/>
-              <strong>{loadState === "waiting" ? "Mapa disponible al llegar a esta sección" : "Cargando cartografía"}</strong>
-              <p className="mt-1 text-xs">{loadState === "waiting" ? "Se carga al acercarte para priorizar el pasaporte." : "Las ubicaciones informadas siguen disponibles en la lista."}</p>
+              <strong>{loadState === "waiting" ? tr("Mapa disponible al llegar a esta sección", "Map available when you reach this section", "Mapa disponível ao chegar a esta seção") : tr("Cargando cartografía", "Loading map", "Carregando cartografia")}</strong>
+              <p className="mt-1 text-xs">{loadState === "waiting" ? tr("Se carga al acercarte para priorizar el pasaporte.", "It loads as you approach, to prioritize the passport.", "Carrega ao se aproximar, para priorizar o passaporte.") : tr("Las ubicaciones informadas siguen disponibles en la lista.", "The reported locations remain available in the list.", "Os locais informados continuam disponíveis na lista.")}</p>
             </div>
           </div>
         ) : null}
