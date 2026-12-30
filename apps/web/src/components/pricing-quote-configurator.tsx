@@ -412,24 +412,24 @@ export function PricingQuoteConfigurator({ locale }: { locale: PricingLocale }) 
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/60" aria-labelledby="carrier-comparison-title">
-        <header className="grid gap-3 border-b border-slate-200 p-6 md:p-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-cyan-50 text-cyan-700"><Boxes className="h-6 w-6" aria-hidden="true" /></div>
+      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/60 dark:border-white/10 dark:bg-slate-950/70 dark:shadow-none" aria-labelledby="carrier-comparison-title">
+        <header className="grid gap-3 border-b border-slate-200 dark:border-white/10 p-6 md:p-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-cyan-50 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-300"><Boxes className="h-6 w-6" aria-hidden="true" /></div>
           <div>
-            <span className="text-xs font-black uppercase tracking-[0.16em] text-cyan-700">{copy.compareEyebrow}</span>
-            <h2 id="carrier-comparison-title" className="mt-1 text-2xl font-black text-slate-950 md:text-3xl">{copy.compareTitle}</h2>
-            <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{copy.compareBody}</p>
+            <span className="text-xs font-black uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">{copy.compareEyebrow}</span>
+            <h2 id="carrier-comparison-title" className="mt-1 text-2xl font-black text-slate-950 dark:text-white md:text-3xl">{copy.compareTitle}</h2>
+            <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600 dark:text-slate-300">{copy.compareBody}</p>
           </div>
         </header>
         <div className="grid gap-3 p-4 md:hidden">
           {copy.compareRows.map((row) => (
-            <article key={`mobile-${row[0]}`} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <h3 className="text-base font-black text-cyan-800">{row[0]}</h3>
+            <article key={`mobile-${row[0]}`} className="rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] p-4">
+              <h3 className="text-base font-black text-cyan-800 dark:text-cyan-300">{row[0]}</h3>
               <dl className="mt-3 grid gap-3">
                 {row.slice(1).map((cell, index) => (
                   <div key={`${row[0]}-mobile-${index}`}>
-                    <dt className="text-[0.62rem] font-black uppercase tracking-wider text-slate-500">{copy.compareHeaders[index + 1]}</dt>
-                    <dd className={`mt-1 text-sm leading-5 ${index === 3 ? "font-bold text-amber-800" : "text-slate-700"}`}>{cell}</dd>
+                    <dt className="text-[0.62rem] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{copy.compareHeaders[index + 1]}</dt>
+                    <dd className={`mt-1 text-sm leading-5 ${index === 3 ? "font-bold text-amber-800 dark:text-amber-300" : "text-slate-700 dark:text-slate-200"}`}>{cell}</dd>
                   </div>
                 ))}
               </dl>
@@ -438,19 +438,19 @@ export function PricingQuoteConfigurator({ locale }: { locale: PricingLocale }) 
         </div>
         <div className="hidden max-w-full overflow-x-auto md:block">
           <table className="w-full min-w-[920px] border-collapse">
-            <thead className="bg-slate-50">
-              <tr>{copy.compareHeaders.map((header) => <th key={header} className="border-b border-slate-200 p-4 text-left text-[0.68rem] font-black uppercase tracking-wider text-slate-700">{header}</th>)}</tr>
+            <thead className="bg-slate-50 dark:bg-white/[0.05]">
+              <tr>{copy.compareHeaders.map((header) => <th key={header} className="border-b border-slate-200 dark:border-white/10 p-4 text-left text-[0.68rem] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">{header}</th>)}</tr>
             </thead>
             <tbody>
               {copy.compareRows.map((row) => (
-                <tr key={row[0]} className="odd:bg-white even:bg-slate-50/60">
-                  {row.map((cell, index) => <td key={`${row[0]}-${index}`} className={`border-b border-slate-100 p-4 align-top text-sm leading-6 ${index === 0 ? "font-black text-cyan-800" : index === 4 ? "font-bold text-amber-800" : "text-slate-600"}`}>{cell}</td>)}
+                <tr key={row[0]} className="odd:bg-white even:bg-slate-50/60 dark:odd:bg-transparent dark:even:bg-white/[0.03]">
+                  {row.map((cell, index) => <td key={`${row[0]}-${index}`} className={`border-b border-slate-100 dark:border-white/[0.07] p-4 align-top text-sm leading-6 ${index === 0 ? "font-black text-cyan-800 dark:text-cyan-300" : index === 4 ? "font-bold text-amber-800 dark:text-amber-300" : "text-slate-600 dark:text-slate-300"}`}>{cell}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="flex items-start gap-2 bg-amber-50 p-4 text-xs leading-5 text-amber-950 md:px-8">
+        <div className="flex items-start gap-2 bg-amber-50 p-4 text-xs leading-5 text-amber-950 dark:bg-amber-400/10 dark:text-amber-100 md:px-8">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{copy.compareBody}
         </div>
       </section>
