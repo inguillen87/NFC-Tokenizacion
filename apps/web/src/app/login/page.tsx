@@ -48,7 +48,7 @@ export default async function WebLoginPage({ searchParams }: { searchParams?: Pr
             <div className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/70 px-3 py-2">
               <BrandHomeLink locale={locale} markOnly size={44} variant="pulse" />
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200">Acceso nexID</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Acceso nexID</p>
                 <p className="text-sm font-black text-white">{isConsumerAccess ? "Mi cuenta" : "Elegí tu espacio"}</p>
               </div>
             </div>

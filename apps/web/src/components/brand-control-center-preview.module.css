@@ -212,7 +212,7 @@
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 0 0 0.45rem var(--accent-soft), 0 0 2rem var(--accent-glow);
   color: var(--accent-strong);
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 950;
   letter-spacing: 0.06em;
   transform: translate(-50%, -50%);
@@ -323,7 +323,7 @@
 .modeTabs button > span {
   grid-row: 1 / span 2;
   color: #4d6b7c;
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 950;
   letter-spacing: 0.08em;
 }
@@ -765,7 +765,7 @@
 .tagNode small,
 .productNode small {
   color: #4d6b7c;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -849,7 +849,7 @@
 
 .phoneHero small {
   color: var(--accent-strong);
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1326,7 +1326,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent-soft) 58%, var(--surface));
   color: var(--accent-strong);
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 840;
   line-height: 1.2;
 }

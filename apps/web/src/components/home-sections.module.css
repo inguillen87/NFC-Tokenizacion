@@ -1,7 +1,7 @@
 .landing, .hero {
   --hero-ink: #172f39;
   --hero-muted: #526772;
-  --hero-accent: #087f78;
+  --hero-accent: #06726c;
   --hero-line: #dae7e7;
   --hero-paper: #f7faf9;
 }
@@ -91,7 +91,7 @@
 .landing :global(.simple-trust-flow-intro)::after { display: none; }
 .landing :global(.simple-trust-flow-steps > li) { box-shadow: none; }
 .landing :global(.simple-trust-flow-cta) {
-  background: #087f78 !important;
+  background: #06726c !important;
   color: #fff !important;
   box-shadow: none !important;
   border-color: transparent;
@@ -109,7 +109,7 @@
   .hero .media { top: auto !important; bottom: .75rem; right: .75rem !important; left: .75rem !important; height: 17rem !important; overflow: hidden; border-radius: 1.4rem; }
   .hero .media :global(.hero-immersive-image) { object-fit: contain !important; object-position: center !important; }
   .hero .media :global(.hero-immersive-veil) { background: linear-gradient(180deg, var(--hero-paper), transparent 18%, transparent 76%, var(--hero-paper)) !important; }
-  .eyebrow { margin-bottom: 1.25rem; font-size: .66rem; letter-spacing: .09em; }
+  .eyebrow { margin-bottom: 1.25rem; font-size: .6875rem; letter-spacing: .09em; }
   .title { font-size: clamp(2.6rem, 9vw, 3.7rem); max-width: 13ch; }
   .body { font-size: .95rem; margin-top: 1.25rem; }
   .actions { margin-top: 1.5rem; }

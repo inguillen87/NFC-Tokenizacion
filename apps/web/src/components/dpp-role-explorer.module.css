@@ -193,7 +193,7 @@
   border-radius: 0.72rem;
   background: color-mix(in srgb, var(--guide-tone) 12%, white);
   color: color-mix(in srgb, var(--guide-tone) 86%, #10233f);
-  font-size: 0.64rem;
+  font-size: .6875rem;
   font-weight: 950;
   letter-spacing: 0.08em;
 }
@@ -503,7 +503,7 @@
 .recordIdentity small,
 .recordMeta small {
   color: #6b8197;
-  font-size: 0.64rem;
+  font-size: .6875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -619,7 +619,7 @@
   display: block;
   margin-bottom: 0.18rem;
   color: var(--role-accent-strong);
-  font-size: 0.64rem;
+  font-size: .6875rem;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -718,7 +718,7 @@
   top: 0.8rem;
   right: 0.8rem;
   color: color-mix(in srgb, var(--journey-tone) 74%, #60778d);
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 950;
   letter-spacing: 0.1em;
 }
@@ -748,7 +748,7 @@
   padding-top: 0.52rem;
   border-top: 1px solid color-mix(in srgb, var(--journey-tone) 22%, transparent);
   color: #667c91;
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 680;
   line-height: 1.42;
 }
@@ -829,7 +829,7 @@
 
 .technicalDetails > summary small {
   color: #71859a;
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 680;
 }
 
@@ -863,7 +863,7 @@
 .tableHeader {
   padding: 1.1rem 1.1rem 0.5rem;
   color: #72869b;
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -902,7 +902,7 @@
 .fieldPrimary small,
 .fieldDetails dt {
   color: #71859a;
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 800;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -939,7 +939,7 @@
   margin: 0;
   overflow: hidden;
   color: #4a637d;
-  font-size: 0.67rem;
+  font-size: .6875rem;
   font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -957,7 +957,7 @@
   border-radius: 999px;
   background: #edfbf6;
   color: #087968;
-  font-size: 0.64rem;
+  font-size: .6875rem;
   font-weight: 850;
   line-height: 1.15;
 }
@@ -1033,13 +1033,13 @@
 
 .legendItem strong {
   color: #24405b;
-  font-size: 0.67rem;
+  font-size: .6875rem;
   font-weight: 850;
 }
 
 .legendItem small {
   color: #687e94;
-  font-size: 0.61rem;
+  font-size: .6875rem;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -1059,7 +1059,7 @@
   gap: 0.45rem;
   margin: 0;
   color: #5c7288;
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 700;
   line-height: 1.45;
 }
