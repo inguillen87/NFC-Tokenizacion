@@ -1,0 +1,46 @@
+/* Pulido aditivo de nexID para la cuenta del cliente y el pasaporte.
+   Regla de oro: no cambia colores, tamaños, textos ni estructura. Todo va en :where() (especificidad cero),
+   así que cualquier estilo existente gana siempre; si el navegador no soporta algo, la página queda como estaba. */
+
+/* 1. Foco de teclado siempre visible, solo donde no había uno definido. */
+:where(#consumer-portal-content, main.sun-tap-experience) :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--portal-accent, #67e8f9);
+  outline-offset: 3px;
+}
+
+/* 2. Respuesta al tacto: el botón "cede" apenas al presionarlo. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(#consumer-portal-content, main.sun-tap-experience) :where(button, [role="button"]):where(:not(:disabled)) {
+    transition: transform .14s cubic-bezier(.25, 1, .5, 1);
+  }
+  :where(#consumer-portal-content, main.sun-tap-experience) :where(button, [role="button"]):where(:not(:disabled)):active {
+    transform: translateY(1px) scale(.985);
+  }
+}
+
+/* 3. Con mouse, las tarjetas de la cuenta se elevan apenas al pasar por encima. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(#consumer-portal-content) :where(article) {
+    transition: transform .22s cubic-bezier(.25, 1, .5, 1), box-shadow .22s cubic-bezier(.25, 1, .5, 1);
+  }
+  :where(#consumer-portal-content) :where(article):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px -18px rgb(0 0 0 / .55);
+  }
+}
+
+/* 4. Las tarjetas de la cuenta aparecen suavemente al entrar en pantalla.
+      Lo que ya está a la vista al cargar se muestra completo; sin soporte del navegador, no pasa nada. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(#consumer-portal-content) :where(article) {
+      animation: nexid-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 26%;
+    }
+  }
+}
+/* Sin estado final: termina en el valor propio de cada tarjeta, así no pisa opacidades ni posiciones existentes. */
+@keyframes nexid-rise {
+  from { opacity: .001; translate: 0 14px; }
+}
