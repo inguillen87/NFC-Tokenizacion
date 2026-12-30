@@ -3,6 +3,7 @@ import { SunSealRing } from "./sun-seal-ring";
 import { resolveSunEntry, type SunAvailability } from "./sun-availability";
 import { ProductNoticeProvider } from "../../lib/product-notice-resource";
 import { WineElabelLink } from "./wine-elabel-link";
+import { JourneyTelemetryNote } from "./journey-telemetry-note";
 import { JourneyLink } from "./journey-link";
 import { GoogleWalletButton } from "./google-wallet-button";
 import { PrizeCard } from "./prize-card";
@@ -1856,7 +1857,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               </div>
             </div>
 
-            {isSnapshotView && !isDemoPreview ? (
+            {isSnapshotView && !isDemoPreview && ["closed", "opened", "verified"].includes(consumerStatus.tone) ? (
               <aside data-testid="sun-summary-historical-notice" role="note" className={passportStyles.historicalNotice}>
                 <History aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={2.2} />
                 <div>
@@ -2161,7 +2162,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{originDisplay}</span>
               </div>
               <div className="border-t border-white/5 pt-2.5">
-                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">Lectura</span>
+                <span className="text-[11px] uppercase text-slate-600 dark:text-slate-300 block">{isNetworkEstimatedLocation ? "Zona estimada por red" : "Lectura"}</span>
                 <span data-sun-server-evidence="true" className="text-xs font-semibold text-slate-200 mt-0.5 block">{tapDisplay}</span>
               </div>
             </div>
@@ -2182,7 +2183,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           <ol className="sun-result-journey" aria-label="Datos principales de esta lectura">
             <li>
               <span>01</span>
-              <div><small>Lote</small><strong data-sun-server-evidence="true">{batchDisplay}</strong></div>
+              <div><small>Lote</small>{batchDisplay ? <strong data-sun-server-evidence="true">{batchDisplay}</strong> : <strong>No informado</strong>}</div>
             </li>
             <li>
               <span>02</span>
@@ -2210,10 +2211,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               <div><span>Sello</span><strong>{consumerSealLabel}</strong></div>
               <div><span>Tecnología</span><strong data-sun-server-evidence="true">{carrierLabel}</strong></div>
               <div><span>Indicador técnico</span><strong>{trustScore == null ? "No reportado" : `${trustScore}/100`}</strong></div>
-              <div><span>Lote / batch</span><strong data-sun-server-evidence="true">{batchDisplay}</strong></div>
+              <div><span>Lote / batch</span>{batchDisplay ? <strong data-sun-server-evidence="true">{batchDisplay}</strong> : <strong>No informado</strong>}</div>
               <div><span>UID del tag</span><strong data-sun-server-evidence="true">{visibleUid}</strong></div>
               <div><span>Origen declarado</span><strong data-sun-server-evidence="true">{originDisplay}</strong></div>
-              <div><span>Lectura registrada</span><strong data-sun-server-evidence="true">{tapDisplay}</strong></div>
+              <div><span>{isNetworkEstimatedLocation ? "Zona estimada por red" : "Lectura registrada"}</span><strong data-sun-server-evidence="true">{tapDisplay}</strong></div>
             </div>
             <p className="sun-result-card__boundary">
               {isManualOpenedState
@@ -2416,9 +2417,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               ) : null}
             </div>
           ) : (
-            <p role="status" className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-              Sin telemetría IoT asociada a este lote: no inferimos temperatura, humedad ni golpes sin evidencia.
-            </p>
+            <JourneyTelemetryNote tenant={String(result.identity?.tenantSlug || "")} bid={String(result.identity?.bid || "")} enabled={!isDemoPreview && result.ok === true} />
           )}
           </section>
           )}

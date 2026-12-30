@@ -111,8 +111,15 @@ test("real taps never fabricate sensor history, tasting awards or chain-of-custo
   assert.match(page, /sensorEvidenceKind === "reported"/);
   assert.match(page, /const usesDemoSensorEvidence = isDemoPreview && !syngentaDemo && !hasReportedSensorEvidence/);
   assert.match(page, /usesDemoSensorEvidence \? "15\.2°C" : "N\/A"/);
-  assert.match(page, /Sin telemetr[ií]a IoT asociada a este lote/i);
-  assert.match(page, /no inferimos temperatura, humedad ni golpes sin evidencia/i);
+  // La frase vive en una nota propia: por defecto afirma que no hay telemetría y sólo menciona
+  // sensores cuando la empresa publicó la historia del lote, enlazándola en vez de inventar valores.
+  const telemetryNote = await readFile(new URL("../src/app/sun/journey-telemetry-note.tsx", import.meta.url), "utf8");
+  assert.match(page, /<JourneyTelemetryNote tenant=\{String\(result\.identity\?\.tenantSlug \|\| ""\)\} bid=\{String\(result\.identity\?\.bid \|\| ""\)\} enabled=\{!isDemoPreview && result\.ok === true\} \/>/);
+  assert.match(telemetryNote, /Sin telemetr[ií]a IoT asociada a este lote/i);
+  assert.match(telemetryNote, /no inferimos temperatura, humedad ni golpes sin evidencia/i);
+  assert.match(telemetryNote, /b\?\.ok && b\.published && sensors > 0 && typeof b\.path === "string" && b\.path\.startsWith\("\/historia\/"\)/);
+  assert.match(telemetryNote, /\{journey \? \(/);
+  assert.doesNotMatch(telemetryNote, /°C|% HR|temperatureC|humidityPct/);
   assert.match(page, /const hasDeclaredSensorEvidence/);
   assert.match(page, /sensorEvidenceKind === "declared_static"/);
   assert.match(page, /DEMO \/ JSON/);
