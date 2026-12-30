@@ -19,8 +19,11 @@
 @media (prefers-reduced-motion: reduce) { .review { animation: none; } }
 
 .invite { display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; }
+/* En columnas angostas (celular) el botón baja en vez de aplastar el texto. */
+.invite { flex-wrap: wrap; }
+.invite > div { flex: 1 1 14rem; min-width: 0; }
 .footer { margin-top: 0.85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.72rem; opacity: 0.9; }
-.cta { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; border-radius: 999px; padding: 0.55rem 0.95rem; font-weight: 800; font-size: 0.85rem; text-decoration: none; color: #fff; background: var(--passport-accent, #0d9488); box-shadow: 0 6px 18px color-mix(in srgb, var(--passport-accent, #0d9488) 30%, transparent); transition: transform 0.15s ease; }
+.cta { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; border-radius: 999px; padding: 0.55rem 0.95rem; font-weight: 800; font-size: 0.85rem; text-decoration: none; color: #06281f; background: var(--passport-accent, #0d9488); box-shadow: 0 6px 18px color-mix(in srgb, var(--passport-accent, #0d9488) 30%, transparent); transition: transform 0.15s ease; }
 .cta:hover { transform: translateY(-1px); }
 .cta:focus-visible { outline: 3px solid color-mix(in srgb, var(--passport-accent, #0d9488) 45%, transparent); outline-offset: 2px; }
 .reward { margin-left: 0.35rem; border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.75rem; font-weight: 900; background: rgba(255,255,255,0.22); }
@@ -32,3 +35,7 @@
 .helpfulButton b { font-weight: 900; }
 .helpfulOn { border-color: var(--passport-accent, #0d9488); background: color-mix(in srgb, var(--passport-accent, #0d9488) 16%, transparent); }
 .helpfulNote { font-weight: 600; }
+
+/* El acento es claro en oscuro y oscuro en claro: el texto del botón acompaña para que siempre se lea. */
+:global(html:is(.theme-light, [data-theme="light"])) .cta { color: #fff; }
+.reward { background: color-mix(in srgb, currentColor 16%, transparent); }

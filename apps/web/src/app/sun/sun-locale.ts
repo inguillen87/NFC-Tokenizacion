@@ -15,6 +15,9 @@ export const SUN_LOCALE_COOKIE = "locale";
  * the evidence returned by the server.
  */
 export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
+  { es: "Su club de beneficios está activo.", pt: "O clube de benefícios está ativo.", en: "Its rewards club is active." },
+  { es: "por cada lectura válida.", pt: "por cada leitura válida.", en: "for every valid read." },
+  { es: "Ver beneficios del club", pt: "Ver benefícios do clube", en: "See club rewards" },
   { es: "Copia guardada · no es una verificación nueva", pt: "Cópia salva · não é uma nova verificação", en: "Saved copy · not a new verification" },
   { es: "Recargar o compartir este enlace no vuelve a leer la etiqueta. Para verificar ahora, tocá la etiqueta con el teléfono.", pt: "Recarregar ou compartilhar este link não lê a etiqueta de novo. Para verificar agora, encoste o telefone na etiqueta.", en: "Reloading or sharing this link does not read the tag again. To verify now, tap the tag with your phone." },
   { es: "Ensamblaje de cinco cepas", pt: "Corte de cinco castas", en: "Five-variety blend" },

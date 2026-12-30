@@ -210,6 +210,8 @@ export function SunServicesHub({
   const isDemo = freshnessState === "demo";
   const configured = resolveTenantActionAvailability({ configuration, verifiedTenant, isDemoPreview: isDemo });
   const demoCopy = DEMO_COPY[activeLocale || locale];
+  // Sin promoción puntual, si la marca tiene un club activo se lo muestra en vez de dejar el bloque vacío.
+  const clubProgram = !isDemo && configured.state !== "unavailable" ? configured.configuration?.program ?? null : null;
   const promotionPublished = typeof promotion?.title === "string" && Boolean(promotion.title.trim()) && (isDemo || promotion.state === "published");
   const available = resolveSunServicesHubAvailability({
     riskState,
@@ -318,7 +320,17 @@ export function SunServicesHub({
               {promotion?.sourceLabel ? <span data-sun-server-evidence={(!isDemo).toString()}>{promotion.sourceLabel}</span> : "Beneficios publicados por la marca"}
             </span>
             {!promotionPublished ? (
-              <p className="mt-1 text-sm font-semibold leading-5 text-slate-300">La marca no publicó una promoción para este producto</p>
+              <>
+                <p className="mt-1 text-sm font-semibold leading-5 text-slate-300">La marca no publicó una promoción para este producto</p>
+                {clubProgram ? (
+                  <p data-testid="sun-services-club" className="mt-1.5 text-xs leading-5 text-slate-300">
+                    <strong data-sun-server-evidence="true" className="font-black text-violet-100">{clubProgram.name}</strong>{" · "}
+                    <span>{text("Su club de beneficios está activo.")}</span>
+                    {clubProgram.pointsPerValidTap ? <>{" "}<span data-sun-server-evidence="true">+{clubProgram.pointsPerValidTap.toLocaleString(activeLocale || locale)} {clubProgram.pointsName}</span>{" "}<span>{text("por cada lectura válida.")}</span></> : null}
+                    {" "}<a href="/me/rewards" className="font-black text-violet-100 underline underline-offset-2">{text("Ver beneficios del club")} →</a>
+                  </p>
+                ) : null}
+              </>
             ) : available.promotionVisible ? (
               <>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
