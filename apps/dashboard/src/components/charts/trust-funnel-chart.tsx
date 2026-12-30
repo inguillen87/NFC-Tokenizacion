@@ -4,7 +4,7 @@ import { ChartEmptyState, useReducedMotion } from "./chart-utils";
 
 export type TrustFunnelPoint = { stage: string; value: number };
 
-const BARS = ["from-cyan-400 to-sky-500", "from-emerald-400 to-teal-500", "from-indigo-400 to-violet-500", "from-amber-300 to-orange-400"];
+const BARS = ["from-cyan-400 to-sky-500", "from-emerald-400 to-teal-500", "from-sky-400 to-teal-500", "from-amber-300 to-orange-400"];
 
 /**
  * Horizontal step funnel: each stage is a bar proportional to the first stage,

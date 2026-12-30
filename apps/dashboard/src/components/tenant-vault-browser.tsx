@@ -256,7 +256,7 @@ export function TenantVaultBrowser({ vault }: { vault: TenantVaultPayload }) {
       ) : null}
 
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-200">Folder browser</p><h2 className="mt-2 text-xl font-black text-white">Órdenes y evidencia</h2></div><span className="text-xs text-slate-500">Actualizado {formatDate(vault.generated_at)}</span></div>
+        <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-slate-100">Folder browser</p><h2 className="mt-2 text-xl font-black text-white">Órdenes y evidencia</h2></div><span className="text-xs text-slate-500">Actualizado {formatDate(vault.generated_at)}</span></div>
         {vault.orders.length ? vault.orders.map((order, index) => <OrderTree key={order.id} order={order} operator={operator} defaultOpen={index === 0} />) : (
           <Card className="p-8 text-center"><FolderClosed className="mx-auto h-8 w-8 text-slate-500" /><h3 className="mt-4 font-bold text-white">Sin órdenes de proveedor</h3><p className="mt-2 text-sm text-slate-400">La bóveda está vacía y no genera registros simulados.</p></Card>
         )}

@@ -229,7 +229,7 @@
 }
 
 .sourceList span {
-  border-left: 2px solid var(--proof-border-strong);
+  border:1px solid var(--proof-border-strong);
   color: var(--proof-muted);
   padding: 0.2rem 0.55rem;
   font-size: 0.72rem;
@@ -603,7 +603,7 @@
 
 .publicCaseHeading > span {
   flex: 0 0 auto;
-  border-left: 2px solid var(--proof-accent);
+  border:1px solid var(--proof-accent);
   color: var(--proof-muted);
   padding-left: 0.55rem;
   font-size: 0.68rem;

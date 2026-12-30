@@ -158,7 +158,7 @@ export function DemoOpsMap({
         <div className="rounded-xl border border-white/5 bg-slate-900/40 p-3 text-xs">
           <span className="text-slate-400">Zonas con riesgo</span>
           <b className="mt-1 block text-sm font-black text-rose-400 flex items-center gap-1">
-            <ShieldAlert className="h-3.5 w-3.5 inline animate-bounce" /> {riskCount}
+            <ShieldAlert className="h-3.5 w-3.5 inline" /> {riskCount}
           </b>
         </div>
       </div>

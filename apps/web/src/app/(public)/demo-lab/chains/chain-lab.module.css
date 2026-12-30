@@ -597,7 +597,7 @@
 }
 
 .goalGrid em {
-  border-left: 2px solid var(--lab-violet);
+  border:1px solid var(--lab-violet);
   padding-left: 0.65rem;
   color: var(--lab-text-muted);
 }

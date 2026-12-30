@@ -16084,7 +16084,7 @@ html.theme-light .demo-lab-studio-product .demo-lab-cinematic-render--studio .de
 }
 
 .demo-lab-product-scene--blocked .demo-lab-nfc-seal {
-  animation: demo-nfc-blocked-jolt 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: demo-nfc-blocked-jolt 520ms cubic-bezier(.25,1,.5,1) both;
 }
 
 .demo-lab-nfc-seal-half {
@@ -32446,7 +32446,7 @@ html.theme-light .demo-lab-premium-scene__ribbon span {
   padding: 13px;
   color: #cbd5e1;
   text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.25s cubic-bezier(.25,1,.5,1),
               box-shadow 0.25s ease,
               border-color 0.25s ease,
               background 0.25s ease;
@@ -45083,7 +45083,7 @@ html[data-theme="light"] .offline-phone-screen .text-slate-200 {
 
 /* Premium card hover system */
 .nexid-card-hover {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.3s cubic-bezier(.25,1,.5,1),
               box-shadow 0.3s ease,
               border-color 0.3s ease;
 }
@@ -45094,7 +45094,7 @@ html[data-theme="light"] .offline-phone-screen .text-slate-200 {
 
 /* Hub scenario card — premium hover (mirrors demo-lab-trust-scenario upgrade) */
 .demo-lab-hub-card {
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.25s cubic-bezier(.25,1,.5,1),
               box-shadow 0.25s ease,
               border-color 0.25s ease,
               background 0.25s ease;

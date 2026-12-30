@@ -697,7 +697,7 @@ Acción recomendada: ${recommendation}
           </div>
           <div className="bg-slate-950/60 border border-indigo-500/20 rounded-xl p-3 text-center">
             <span className="text-[10px] text-indigo-400 uppercase tracking-widest">Zonas reportadas</span>
-            <div className="text-2xl font-black text-indigo-300 mt-1">{liveMetrics.uniqueCities}</div>
+            <div className="text-2xl font-black text-slate-100 mt-1">{liveMetrics.uniqueCities}</div>
           </div>
           <div className="bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 text-center">
             <span className="text-[10px] text-amber-400 uppercase tracking-widest">GPS reportado</span>

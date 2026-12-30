@@ -208,7 +208,7 @@
 
 .warning {
   border: 1px solid var(--growth-border);
-  border-inline-start: 3px solid var(--growth-warning);
+  border:1px solid var(--growth-warning);
   border-radius: 1rem;
   background: var(--growth-soft-surface);
   color: var(--growth-warning);

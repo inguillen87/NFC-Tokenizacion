@@ -626,7 +626,7 @@
   grid-template-columns: 1.8rem minmax(0, 1fr);
   gap: 0.55rem;
   min-width: 0;
-  border-left: 2px solid var(--composer-border-strong);
+  border:1px solid var(--composer-border-strong);
   padding: 0.35rem 0 0.35rem 0.6rem;
 }
 

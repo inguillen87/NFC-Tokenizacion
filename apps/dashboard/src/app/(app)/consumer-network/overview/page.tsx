@@ -336,7 +336,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         </article>
         <article className="rounded-xl border border-violet-500/20 bg-violet-950/20 p-4">
           <p className="text-xs uppercase tracking-widest text-violet-300">Actividad sin actor</p>
-          <p className="mt-2 text-3xl font-bold text-violet-100">{overviewReady ? Number(overview.activityWithoutActor) : "—"}</p>
+          <p className="mt-2 text-3xl font-bold text-slate-100">{overviewReady ? Number(overview.activityWithoutActor) : "—"}</p>
           <p className="mt-1 text-xs text-violet-200">Eventos aún no vinculados a un actor conocido.</p>
         </article>
       </div>

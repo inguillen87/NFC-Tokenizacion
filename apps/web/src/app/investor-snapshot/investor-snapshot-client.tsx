@@ -2080,9 +2080,9 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                 ) : aiThinking ? (
                   <div className="flex flex-col items-center justify-center v3-space-y-2 py-4">
                     <div className="flex v3-space-x-1.5">
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                      <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
                     </div>
                     <span className="text-[10px] lg:text-xs font-mono text-cyan-400/80 tracking-widest uppercase">Calculando escenario...</span>
                   </div>

@@ -2108,7 +2108,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       title="Analizar el texto y generar una version premium segun el tono seleccionado"
                       onClick={handleOptimizeText}
                       disabled={isOptimizing || !draftText.trim()}
-                      className="w-full gap-2 py-2.5 bg-gradient-to-r from-purple-500 to-indigo-600 border-none text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none"
+                      className="w-full gap-2 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 border-none text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none"
                     >
                       {isOptimizing ? (
                         <>
@@ -2215,7 +2215,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     
                     <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-white/5">
                       <motion.div
-                        className="bg-gradient-to-r from-purple-500 to-indigo-500 h-full rounded-full"
+                        className="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full"
                         animate={{ width: `${analysis.viralityScore}%` }}
                         transition={{ duration: 0.6 }}
                       />
@@ -2326,9 +2326,9 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
 
             {isBotTyping && (
               <div className="bg-slate-900/80 border border-white/5 text-slate-300 p-3 rounded-2xl rounded-bl-none mr-auto max-w-[80%] flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
               </div>
             )}
           </div>

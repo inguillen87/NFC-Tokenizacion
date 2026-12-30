@@ -77,7 +77,7 @@
 .previewCaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem; margin-bottom: .6rem; color: #e2f3f7; font-size: .875rem; font-weight: 750; }
 .previewCaption span { border: 1px solid rgb(165 243 252 / .3); border-radius: 999px; padding: .15rem .55rem; color: #a5f3fc; font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .consumerDetails .previewStack { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
-.previewCard { --tone: #2fe1c3; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; overflow: hidden; border: 1px solid rgb(148 163 184 / .22); border-left: 3px solid var(--tone); border-radius: .9rem; padding: .7rem .8rem; background: linear-gradient(135deg, rgb(15 35 48 / .9), rgb(10 24 34 / .9)); }
+.previewCard { --tone: #2fe1c3; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; overflow: hidden; border: 1px solid rgb(148 163 184 / .22); border:1px solid var(--tone); border-radius: .9rem; padding: .7rem .8rem; background: linear-gradient(135deg, rgb(15 35 48 / .9), rgb(10 24 34 / .9)); }
 .previewCard[data-tone="warranty"] { --tone: #60a5fa; }
 .previewCard[data-tone="benefit"] { --tone: #c084fc; }
 .previewCard small { display: block; color: #9fb4c3; font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

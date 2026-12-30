@@ -139,7 +139,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         name: isEn ? "Wine + VIP transfer" : isBr ? "Vinhos + traslado VIP" : "Vinos + traslados VIP",
         industry: isEn ? "Beverages and tourism" : isBr ? "Bebidas e turismo" : "Bebidas y turismo",
         icon: <Wine className="h-4 w-4" />,
-        activeBg: "bg-gradient-to-r from-purple-600 to-violet-500",
+        activeBg: "bg-gradient-to-r from-teal-600 to-emerald-500",
         activeBorder: "border-purple-500",
         scannedProduct: isEn ? "Premium wine demo lot" : isBr ? "Lote demo de vinho premium" : "Lote demo de vino premium",
         scannedBatch: "DEMO-WINE-2026-001",

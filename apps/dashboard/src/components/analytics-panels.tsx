@@ -667,7 +667,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p><p className="mt-1 text-2xl font-semibold text-cyan-200">{api.scans ?? 0}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Mensajes válidos</p><p className="mt-1 text-2xl font-semibold text-emerald-300">{scansTotal > 0 && validRate != null ? `${validRate.toFixed(1)}%` : "N/D"}</p></div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Riesgo</p><p className="mt-1 text-2xl font-semibold text-amber-200">{riskRate}</p></div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Cobertura</p><p className="mt-1 text-2xl font-semibold text-indigo-200">{journeyCoverage == null ? "sin base" : `${journeyCoverage.toFixed(1)}%`}</p></div>
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Cobertura</p><p className="mt-1 text-2xl font-semibold text-slate-100">{journeyCoverage == null ? "sin base" : `${journeyCoverage.toFixed(1)}%`}</p></div>
           </div>
         </OpsPanel></details>
         <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Síntesis calculada del período · sin consultas a IA</summary><OpsPanel title="Síntesis del período" subtitle={summaryTruth.subtitle}>
@@ -748,7 +748,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           </div>
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Cobertura</p>
-            <p className="mt-1 text-2xl font-semibold text-indigo-200">{journeyCoverage == null ? "sin base" : `${journeyCoverage.toFixed(1)}%`}</p>
+            <p className="mt-1 text-2xl font-semibold text-slate-100">{journeyCoverage == null ? "sin base" : `${journeyCoverage.toFixed(1)}%`}</p>
             <p className="text-xs text-slate-400">UIDs con puntos inicial y final reportados; no implica una ruta.</p>
           </div>
         </div>

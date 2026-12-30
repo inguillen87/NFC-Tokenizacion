@@ -545,7 +545,7 @@ const HUB_SCENARIOS: HubScenario[] = [
   {
     id: "polygon-ownership",
     icon: Box,
-    color: "from-violet-400 to-purple-500",
+    color: "from-teal-400 to-emerald-500",
     border: "hover:border-violet-400/50",
     shadow: "hover:shadow-violet-500/20",
     accent: "bg-violet-500/30 text-violet-200",
