@@ -30,5 +30,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
   if (!capability.ok) return json({ ok: false, error: "fresh_tap_capability_required", fresh_token_status: capability.reason }, 403);
   const result = await claimPointsForConsumer({ consumerId: consumer.id, eventId });
   if (result.ok) await scheduleLoyaltyCardRefresh(req, { consumerId: String(consumer.id), tenantId: event.tenant_id });
+  if (result.ok) {
+    // Recibo explícito para la pantalla del cliente: solo afirma puntos nuevos cuando el libro de puntos los registró.
+    const { member: _member, ...receipt } = result as typeof result & { member?: unknown };
+    const awarded = "awarded" in result && result.awarded === true, points = "points" in result ? Number(result.points) : 0;
+    const status = awarded && Number.isSafeInteger(points) && points > 0 ? "added" : "reason" in result && result.reason === "already_awarded" ? "already_added" : "not_awarded";
+    return json({ ...receipt, tap_points: { event_id: String(event.id), status, points: status === "added" ? points : 0 } }, 200);
+  }
   return json(result, result.ok ? 200 : "status" in result && typeof result.status === "number" ? result.status : 400);
 }

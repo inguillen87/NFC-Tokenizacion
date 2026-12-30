@@ -3,7 +3,7 @@ export type AssociationLocale = "es-AR" | "en" | "pt-BR";
 type Copy = {
   eyebrow: string; title: string; intro: string; reference: string; choose: string; checking: string; active: string;
   loginNeeded: string; login: string; checkError: string; checkAgain: string; sending: string; retry: string;
-  results: string; done: string; products: string; benefits: string; freshHelp: string;
+  results: string; done: string; products: string; benefits: string; pointUnit: (n: number) => string; freshHelp: string;
   alternatives: string; readingDetails: string; history: string; subtitle: string;
   pinLabel: string; pinHelp: string; pinInputError: string;
   titles: Record<TapAssociationOutcome, string>;
@@ -16,12 +16,13 @@ export function associationLocale(value: string): AssociationLocale {
 export const associationCopy: Record<AssociationLocale, Copy> = {
   "es-AR": {
     eyebrow: "Después de tu TAP", title: "¿Qué querés hacer con este producto?", reference: "Referencia de lectura",
+    pointUnit: n => n === 1 ? "1 punto" : `${n.toLocaleString("es-AR")} puntos`,
     subtitle: "Elegí una opción y confirmala para continuar.", alternatives: "Otras opciones", readingDetails: "Sobre esta lectura", history: "Ver historial de lecturas", benefits: "Ver mis beneficios",
     pinLabel: "PIN del producto, si la marca lo pide",
     pinHelp: "Usá el PIN que te entregó la marca. Es distinto al código de acceso por email o WhatsApp.",
     pinInputError: "Revisá el PIN e ingresalo tal como te lo entregó la marca, sin espacios. No enviamos la solicitud.",
     titles: {
-      saved: "Producto guardado", linked: "Vínculo confirmado", claimed: "Titularidad registrada", enrolled: "Inscripción confirmada",
+      saved: "Producto guardado", linked: "Vínculo confirmado", claimed: "Titularidad registrada", enrolled: "Inscripción confirmada", points_added: "Puntos sumados", points_already: "Esta lectura ya había sumado", points_none: "Esta lectura no suma puntos",
       recorded_pending: "Registro pendiente de confirmación", committed_unknown: "Revisá el registro en tu cuenta", review_required: "Hace falta una revisión",
       fresh_required: "Necesitás otra lectura", fresh_expired: "La lectura venció", fresh_used: "Esta lectura ya se usó", session_required: "Iniciá sesión para continuar",
       membership_inactive: "Tu vínculo con la marca está inactivo",
@@ -40,10 +41,14 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
       join: { label: "Vincularme con la empresa", detail: "Vincula tu cuenta con la empresa y guarda el producto. No autoriza mensajes comerciales ni inscribe en beneficios.", button: "Vincular mi cuenta y guardar producto", title: "Vinculá tu cuenta con la empresa", subtitle: "Revisá cómo conectar con la marca antes de confirmar." },
       claim: { label: "Solicitar titularidad digital", detail: "La empresa valida los requisitos. El proceso también puede guardar el producto y vincular tu cuenta. No transfiere un NFT ni activa garantía.", button: "Solicitar registro de titularidad", title: "Solicitá la titularidad digital", subtitle: "Revisá los requisitos de la marca antes de confirmar." },
       rewards: { label: "Inscribirme en beneficios", detail: "Solicita inscripción en el programa disponible. No canjea premios ni confirma puntos nuevos.", button: "Solicitar inscripción en beneficios", title: "Solicitá la inscripción en beneficios", subtitle: "Confirmá si querés participar. La marca valida los requisitos." },
+      points: { label: "Sumar los puntos de este producto", detail: "Te suma al programa de la marca y acredita los puntos de esta lectura, si la marca los ofrece. Cada lectura suma una sola vez. No canjea premios.", button: "Sumar mis puntos", title: "Sumá los puntos de este producto", subtitle: "Confirmá para acreditar los puntos de esta lectura en tu cuenta." },
     },
     outcomes: {
       saved: "Producto guardado y vinculado a tu cuenta y a la empresa.", linked: "Vínculo con la empresa confirmado; el producto quedó guardado.",
       claimed: "Titularidad digital registrada en nexID. No se ejecutó una transferencia NFT ni se activó garantía.", enrolled: "Inscripción confirmada. No se realizó un canje ni se confirmaron puntos nuevos.",
+      points_added: "Sumaste {points} en el programa de la marca con esta lectura. El producto quedó guardado en tu cuenta. No se realizó ningún canje.",
+      points_already: "Esta lectura ya había sumado sus puntos en tu cuenta. No se sumaron puntos nuevos: cada lectura suma una sola vez.",
+      points_none: "Quedaste en el programa de la marca, pero esta lectura no sumó puntos según sus reglas. Otro TAP no garantiza que sume.",
       recorded_pending: "La titularidad quedó registrada, pero falta completar su confirmación técnica. Revisá tu colección; no volveremos a enviar esta acción.",
       committed_unknown: "El servidor informó un registro realizado, pero el resultado completo no está confirmado. Revisá tu colección antes de continuar.",
       review_required: "La empresa exige una revisión adicional. Esta respuesta no creó una solicitud de revisión ni registró titularidad.",
@@ -62,12 +67,13 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
   },
   en: {
     eyebrow: "After your tap", title: "What would you like to do with this product?", reference: "Reading reference",
+    pointUnit: n => n === 1 ? "1 point" : `${n.toLocaleString("en-US")} points`,
     subtitle: "Choose an option and confirm it to continue.", alternatives: "Other options", readingDetails: "About this reading", history: "View reading history", benefits: "View my benefits",
     pinLabel: "Product PIN, if required by the brand",
     pinHelp: "Use the PIN the brand gave you. It is different from your email or WhatsApp sign-in code.",
     pinInputError: "Check the PIN and enter it exactly as the brand gave it to you, without spaces. No request was sent.",
     titles: {
-      saved: "Product saved", linked: "Connection confirmed", claimed: "Digital title registered", enrolled: "Enrollment confirmed",
+      saved: "Product saved", linked: "Connection confirmed", claimed: "Digital title registered", enrolled: "Enrollment confirmed", points_added: "Points added", points_already: "This reading already earned points", points_none: "This reading earns no points",
       recorded_pending: "Record awaiting confirmation", committed_unknown: "Review the record in your account", review_required: "Additional review needed",
       fresh_required: "A new reading is needed", fresh_expired: "This reading has expired", fresh_used: "This reading was already used", session_required: "Sign in to continue",
       membership_inactive: "Your connection with this brand is inactive",
@@ -84,9 +90,13 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
       join: { label: "Connect with the company", detail: "Links your account to the company and saves the product. Does not authorize marketing messages or enroll in rewards.", button: "Link my account and save product", title: "Connect your account with the company", subtitle: "Review how to connect with the brand before confirming." },
       claim: { label: "Request digital title", detail: "The company checks its requirements. The process may also save the product and link your account. It does not transfer an NFT or activate a warranty.", button: "Request digital title registration", title: "Request digital title", subtitle: "Review the brand's requirements before confirming." },
       rewards: { label: "Enroll in benefits", detail: "Requests enrollment in the available program. Does not redeem rewards or confirm new points.", button: "Request benefits enrollment", title: "Request benefits enrollment", subtitle: "Confirm if you want to participate. The brand checks its requirements." },
+      points: { label: "Add this product's points", detail: "Adds you to the brand's program and credits this reading's points, if the brand offers them. Each reading earns once. Does not redeem rewards.", button: "Add my points", title: "Add this product's points", subtitle: "Confirm to credit this reading's points to your account." },
     },
     outcomes: {
       saved: "Product saved and linked to your account and the company.", linked: "Company connection confirmed; the product was saved.", claimed: "Digital title registered in nexID. No NFT transfer or warranty activation took place.", enrolled: "Enrollment confirmed. No redemption or new points were confirmed.",
+      points_added: "You earned {points} in the brand's program with this reading. The product was saved to your account. Nothing was redeemed.",
+      points_already: "This reading had already earned its points in your account. No new points were added: each reading earns once.",
+      points_none: "You are in the brand's program, but this reading earned no points under its rules. Another tap does not guarantee points.",
       recorded_pending: "Digital title was recorded, but technical confirmation is incomplete. Review your collection; we will not resend this action.", committed_unknown: "The server reported a committed record, but the full result is unconfirmed. Review your collection before continuing.",
       review_required: "The company requires additional review. This response did not create a review request or register title.", fresh_required: "To request this action again, make a new tap and complete the brand's requirements on that screen. A new reading does not remove its restrictions. Your session remains active.", session_required: "Your session is not active. Sign in and confirm this action again.", no_program: "The company has no active benefits program for this reading.",
       pin_required: "Title was not registered. Ask the brand for the PIN. This reading was already used for the request: have the PIN ready and tap the tag again before confirming.",
@@ -101,12 +111,13 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
   },
   "pt-BR": {
     eyebrow: "Depois do seu toque", title: "O que você quer fazer com este produto?", reference: "Referência da leitura",
+    pointUnit: n => n === 1 ? "1 ponto" : `${n.toLocaleString("pt-BR")} pontos`,
     subtitle: "Escolha uma opção e confirme para continuar.", alternatives: "Outras opções", readingDetails: "Sobre esta leitura", history: "Ver histórico de leituras", benefits: "Ver meus benefícios",
     pinLabel: "PIN do produto, se a marca exigir",
     pinHelp: "Use o PIN que a marca forneceu. Ele é diferente do código de acesso por email ou WhatsApp.",
     pinInputError: "Confira o PIN e digite exatamente como a marca forneceu, sem espaços. Nenhuma solicitação foi enviada.",
     titles: {
-      saved: "Produto guardado", linked: "Vínculo confirmado", claimed: "Titularidade registrada", enrolled: "Inscrição confirmada",
+      saved: "Produto guardado", linked: "Vínculo confirmado", claimed: "Titularidade registrada", enrolled: "Inscrição confirmada", points_added: "Pontos somados", points_already: "Esta leitura já tinha somado", points_none: "Esta leitura não soma pontos",
       recorded_pending: "Registro aguardando confirmação", committed_unknown: "Revise o registro na sua conta", review_required: "Análise adicional necessária",
       fresh_required: "É necessária outra leitura", fresh_expired: "A leitura expirou", fresh_used: "Esta leitura já foi usada", session_required: "Entre para continuar",
       membership_inactive: "Seu vínculo com a marca está inativo",
@@ -123,9 +134,13 @@ export const associationCopy: Record<AssociationLocale, Copy> = {
       join: { label: "Vincular-me à empresa", detail: "Vincula sua conta à empresa e guarda o produto. Não autoriza mensagens comerciais nem inscreve em benefícios.", button: "Vincular minha conta e guardar produto", title: "Vincule sua conta à empresa", subtitle: "Confira como se conectar com a marca antes de confirmar." },
       claim: { label: "Solicitar titularidade digital", detail: "A empresa valida os requisitos. O processo também pode guardar o produto e vincular sua conta. Não transfere NFT nem ativa garantia.", button: "Solicitar registro de titularidade", title: "Solicite a titularidade digital", subtitle: "Confira os requisitos da marca antes de confirmar." },
       rewards: { label: "Inscrever-me em benefícios", detail: "Solicita inscrição no programa disponível. Não resgata prêmios nem confirma novos pontos.", button: "Solicitar inscrição em benefícios", title: "Solicite a inscrição em benefícios", subtitle: "Confirme se deseja participar. A marca verifica os requisitos." },
+      points: { label: "Somar os pontos deste produto", detail: "Inclui você no programa da marca e credita os pontos desta leitura, se a marca oferecer. Cada leitura soma uma única vez. Não resgata prêmios.", button: "Somar meus pontos", title: "Some os pontos deste produto", subtitle: "Confirme para creditar os pontos desta leitura na sua conta." },
     },
     outcomes: {
       saved: "Produto guardado e vinculado à sua conta e à empresa.", linked: "Vínculo com a empresa confirmado; o produto foi guardado.", claimed: "Titularidade digital registrada no nexID. Não houve transferência NFT nem ativação de garantia.", enrolled: "Inscrição confirmada. Nenhum resgate ou novo ponto foi confirmado.",
+      points_added: "Você somou {points} no programa da marca com esta leitura. O produto ficou salvo na sua conta. Nenhum resgate foi feito.",
+      points_already: "Esta leitura já tinha somado seus pontos na sua conta. Nenhum ponto novo foi somado: cada leitura soma uma única vez.",
+      points_none: "Você está no programa da marca, mas esta leitura não somou pontos pelas regras dela. Outro TAP não garante pontos.",
       recorded_pending: "A titularidade foi registrada, mas falta a confirmação técnica. Revise sua coleção; não enviaremos esta ação novamente.", committed_unknown: "O servidor informou um registro realizado, mas o resultado completo não foi confirmado. Revise sua coleção antes de continuar.",
       review_required: "A empresa exige análise adicional. Esta resposta não criou uma solicitação de análise nem registrou titularidade.", fresh_required: "Para solicitar esta ação novamente, faça um novo toque e conclua os requisitos da marca nessa tela. Uma nova leitura não elimina suas restrições. Sua sessão continua ativa.", session_required: "A sessão não está ativa. Entre e confirme esta ação novamente.", no_program: "A empresa não tem um programa de benefícios ativo para esta leitura.",
       pin_required: "A titularidade não foi registrada. Peça o PIN à marca. Esta leitura já foi usada na solicitação: tenha o PIN em mãos e aproxime o celular da etiqueta novamente antes de confirmar.",

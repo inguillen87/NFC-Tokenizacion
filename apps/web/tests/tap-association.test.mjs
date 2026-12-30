@@ -18,8 +18,9 @@ const successPayloads = {
   join: { ok: true, membership: { id: "membership-1", status: "active" } },
   claim: { ok: true, eventId: 715, ownership_scope: titleScope, ownership: { status: "claimed" } },
   rewards: { ok: true, enrollment_status: "enrolled", member: { id: "member-1", status: "enrolled", pointsBalance: 0 } },
+  points: { ok: true, tap_points: { event_id: "715", status: "already_added", points: 0 } },
 };
-const outcome = { save: "saved", join: "linked", claim: "claimed", rewards: "enrolled" };
+const outcome = { save: "saved", join: "linked", claim: "claimed", rewards: "enrolled", points: "points_already" };
 
 function compile(code, name, loader = require) {
   const { outputText } = ts.transpileModule(code, {
@@ -34,6 +35,7 @@ const copy = compile(copySource, "tap-association-copy.ts");
 function render(query) {
   const dependencies = request => {
     if (request === "next/navigation") return { useSearchParams: () => new URLSearchParams(query), useRouter: () => ({ refresh() {} }) };
+    if (request === "../wallet/loyalty-wallet-button") return { LoyaltyWalletButton: ({ tenant }) => React.createElement("div", { "data-client": "loyalty-wallet", "data-tenant": tenant }) };
     if (request === "next/link") return { __esModule: true, default: ({ children, prefetch, ...props }) => React.createElement("a", props, children) };
     if (request === "./tap-association-model") return model;
     if (request === "./tap-association-copy") return copy;
@@ -86,7 +88,7 @@ test("session distinguishes active, signed-out 200 and 401, and unavailable resp
 
 test("each confirmation builds only the selected endpoint and excludes identity, points and capability claims", () => {
   const ctx = context("action=products&fresh_token=secret&email=other@example.com&points=1000");
-  const paths = { save: "consumer/save-product", join: "consumer/join-tenant", claim: "consumer/claim", rewards: "loyalty/enroll" };
+  const paths = { save: "consumer/save-product", join: "consumer/join-tenant", claim: "consumer/claim", rewards: "loyalty/enroll", points: "consumer/claim-points" };
   for (const action of model.TAP_ASSOCIATION_ACTIONS) {
     const request = model.tapAssociationRequest(ctx, action, "en");
     assert.equal(request.path, `/api/mobile/passport/715/${paths[action]}`);
@@ -309,15 +311,15 @@ test("confirmed receipts refresh portal reads once per explicit action and never
   const requests = [];
   const runner = model.createTapAssociationRunner(context(), async path => {
     requests.push(path);
-    const action = { "save-product": "save", "join-tenant": "join", claim: "claim", enroll: "rewards" }[path.split("/").at(-1)];
+    const action = { "save-product": "save", "join-tenant": "join", claim: "claim", enroll: "rewards", "claim-points": "points" }[path.split("/").at(-1)];
     return { status: 200, payload: successPayloads[action] };
   }, () => { refreshes++; });
   for (const action of model.TAP_ASSOCIATION_ACTIONS) {
     assert.equal((await runner.run(action)).outcome, outcome[action]);
     assert.equal(await runner.run(action), null);
   }
-  assert.equal(requests.length, 4);
-  assert.equal(refreshes, 4);
+  assert.equal(requests.length, 5);
+  assert.equal(refreshes, 5);
   assert.equal(runner.state().results.save.outcome, "saved", "revalidation retains confirmed feedback");
   runner.dispose();
 });
@@ -430,7 +432,7 @@ test("context disposal aborts work and suppresses a late response; new event sta
 
 test("actual banner SSR exposes labeled single-choice controls and waits for session without granting trust", () => {
   const html = render("fromTap=1&eventId=715&action=products");
-  assert.equal((html.match(/type="radio"/g) || []).length, 4);
+  assert.equal((html.match(/type="radio"/g) || []).length, 5);
   assert.match(html, /<fieldset[^>]*>[\s\S]*<legend>Una acción por vez<\/legend>/);
   const checked = [...html.matchAll(/<input\b([^>]*\bchecked=""[^>]*)>/g)];
   assert.equal(checked.length, 1);
@@ -576,4 +578,25 @@ test("an existing title cannot resend or refresh a denied claim and leaves anoth
     assert.equal(await runner.run("claim"), null);
     runner.dispose();
   }
+});
+
+test("tap points are reported only from the server receipt for this exact reading", () => {
+  const receipt = (status, points, event = "715") => ({ ok: true, tap_points: { event_id: event, status, points }, member: { pointsBalance: 9999 }, points: 9999 });
+  assert.deepEqual(model.tapAssociationResult("points", "715", 200, receipt("added", 10)), { outcome: "points_added", retryable: false, points: 10 });
+  assert.deepEqual(model.tapAssociationResult("points", "715", 200, receipt("already_added", 0)), { outcome: "points_already", retryable: false });
+  assert.deepEqual(model.tapAssociationResult("points", "715", 200, receipt("not_awarded", 0)), { outcome: "points_none", retryable: false });
+  for (const bad of [receipt("added", 0), receipt("added", -5), receipt("added", 1.5), receipt("added", "10"), receipt("added", 2_000_000), receipt("added", 10, "716"), receipt("added", 10, 715), { ok: true, points: 10, awarded: true }, { ok: true, enrollment_status: "enrolled", member: { id: "m", status: "enrolled" } }]) {
+    assert.equal(model.tapAssociationResult("points", "715", 200, bad).outcome, "unconfirmed");
+  }
+  for (const http of [199, 300, 401, 403, 500]) assert.notEqual(model.tapAssociationResult("points", "715", http, receipt("added", 10)).outcome, "points_added");
+  assert.notEqual(model.tapAssociationResult("rewards", "715", 200, receipt("added", 10)).outcome, "points_added", "another action never reports points");
+  assert.deepEqual(model.tapAssociationResult("points", "715", 404, { ok: false, error: "program_not_found" }), { outcome: "no_program", retryable: false });
+  assert.deepEqual(model.tapAssociationResult("points", "715", 409, { ok: false, error: "tap_points_not_configured" }), { outcome: "no_program", retryable: false });
+  assert.equal(model.tapAssociationConfirmed({ outcome: "points_added", retryable: false }), true);
+  assert.equal(model.tapAssociationConfirmed({ outcome: "points_none", retryable: false }), false);
+  for (const locale of ["es-AR", "en", "pt-BR"]) {
+    assert.match(copy.associationCopy[locale].outcomes.points_added, /\{points\}/);
+    assert.equal(copy.associationCopy[locale].pointUnit(1).startsWith("1 "), true);
+  }
+  assert.equal(copy.associationCopy["es-AR"].pointUnit(1500), "1.500 puntos");
 });

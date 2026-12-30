@@ -1,13 +1,13 @@
-export const TAP_ASSOCIATION_ACTIONS = ["save", "join", "claim", "rewards"] as const;
+export const TAP_ASSOCIATION_ACTIONS = ["save", "join", "claim", "rewards", "points"] as const;
 export type TapAssociationAction = typeof TAP_ASSOCIATION_ACTIONS[number];
 export type TapAssociationContext = { eventId: string; tenant: string; bid: string; preferred: TapAssociationAction | null; key: string };
-export type TapAssociationOutcome = "saved" | "linked" | "claimed" | "enrolled" | "recorded_pending" | "committed_unknown"
+export type TapAssociationOutcome = "saved" | "linked" | "claimed" | "enrolled" | "points_added" | "points_already" | "points_none" | "recorded_pending" | "committed_unknown"
   | "review_required" | "fresh_required" | "fresh_expired" | "fresh_used" | "pin_required" | "pin_invalid" | "pin_locked"
   | "session_required" | "no_program" | "membership_inactive" | "ownership_conflict" | "blocked" | "unconfirmed";
-export type TapAssociationResult = { outcome: TapAssociationOutcome; retryable: boolean };
+export type TapAssociationResult = { outcome: TapAssociationOutcome; retryable: boolean; points?: number };
 export type TapAssociationState = { pending: TapAssociationAction | null; results: Partial<Record<TapAssociationAction, TapAssociationResult>> };
 export type TapAssociationSession = "checking" | "active" | "none" | "unavailable";
-const ENDPOINTS: Record<TapAssociationAction, string> = { save: "consumer/save-product", join: "consumer/join-tenant", claim: "consumer/claim", rewards: "loyalty/enroll" };
+const ENDPOINTS: Record<TapAssociationAction, string> = { save: "consumer/save-product", join: "consumer/join-tenant", claim: "consumer/claim", rewards: "loyalty/enroll", points: "consumer/claim-points" };
 
 export function tapAssociationContext(params: URLSearchParams): TapAssociationContext | null {
   if (!["1", "true", "yes"].includes((params.get("fromTap") || "").toLowerCase())) return null;
@@ -67,6 +67,15 @@ export function tapAssociationResult(action: TapAssociationAction, eventId: stri
       && typeof member.id === "string" && member.id.length > 0 && member.id.length <= 128
       && member.id === member.id.trim() && !/[\u0000-\u0020\u007f]/.test(member.id)
       && (member.status === "enrolled" || member.status === "verified")) return { outcome: "enrolled", retryable: false };
+    // Los puntos solo se afirman con el recibo del servidor para esta misma lectura; un saldo nunca los inventa.
+    const tapPoints = record(payload.tap_points);
+    if (action === "points" && tapPoints.event_id === eventId) {
+      if (tapPoints.status === "added" && Number.isSafeInteger(tapPoints.points) && (tapPoints.points as number) > 0 && (tapPoints.points as number) <= 1_000_000) {
+        return { outcome: "points_added", retryable: false, points: tapPoints.points as number };
+      }
+      if (tapPoints.status === "already_added") return { outcome: "points_already", retryable: false };
+      if (tapPoints.status === "not_awarded") return { outcome: "points_none", retryable: false };
+    }
   }
   const error = String(payload.error || payload.reason || "");
   if (status === 401) return { outcome: "session_required", retryable: true };
@@ -92,13 +101,13 @@ export function tapAssociationResult(action: TapAssociationAction, eventId: stri
   if (action === "claim" && error === "claim_pin_locked") return { outcome: "pin_locked", retryable: false };
   if (["fresh_tap_capability_required", "fresh_physical_tap_required_for_ownership", "snapshot_blocked"].includes(error)) return { outcome: "fresh_required", retryable: false };
   if (error === "ownership_manual_review_required" || payload.review_required === true) return { outcome: "review_required", retryable: false };
-  if (error === "no_active_program") return { outcome: "no_program", retryable: false };
+  if (error === "no_active_program" || (action === "points" && (error === "program_not_found" || error === "tap_points_not_configured"))) return { outcome: "no_program", retryable: false };
   if ([400, 403, 404, 409, 422].includes(status)) return { outcome: "blocked", retryable: false };
   return { outcome: "unconfirmed", retryable: true };
 }
 
 export function tapAssociationConfirmed(result: TapAssociationResult) {
-  return ["saved", "linked", "claimed", "enrolled"].includes(result.outcome);
+  return ["saved", "linked", "claimed", "enrolled", "points_added", "points_already"].includes(result.outcome);
 }
 type Transport = (path: string, body: Record<string, unknown>, signal: AbortSignal) => Promise<{ status: number; payload: unknown }>;
 /** One explicit request at a time; committed actions cannot be resent.

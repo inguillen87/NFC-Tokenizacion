@@ -1,5 +1,6 @@
 "use client";
 
+import { LoyaltyWalletButton } from "../wallet/loyalty-wallet-button";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -128,7 +129,9 @@ function AssociationCard({ context }: { context: TapAssociationContext }) {
 
   const selectedResult = selected ? state.results[selected] : null;
   const hasResults = Object.keys(state.results).length > 0;
-  const enrollmentConfirmed = state.results.rewards?.outcome === "enrolled";
+  const pointsOutcome = state.results.points?.outcome;
+  const pointsConfirmed = pointsOutcome === "points_added" || pointsOutcome === "points_already";
+  const enrollmentConfirmed = state.results.rewards?.outcome === "enrolled" || pointsConfirmed || pointsOutcome === "points_none";
   const loginHref = tapAssociationLoginHref({ ...context, preferred: selected });
   const renderChoice = (action: TapAssociationAction) => <label key={action} className={styles.choice} data-selected={selected === action} data-primary={action === primaryChoice}>
     <input type="radio" name="tap-association-action" data-testid={`tap-association-option-${action}`} value={action} checked={selected === action} onChange={() => { setSelected(action); setClaimPin(""); setPinInputInvalid(false); }} />
@@ -166,8 +169,9 @@ function AssociationCard({ context }: { context: TapAssociationContext }) {
     {hasResults ? <section className={styles.results} aria-labelledby="tap-association-results">
       <h3 id="tap-association-results" tabIndex={-1} ref={resultFocus}>{copy.results}</h3>
       <ul aria-live="polite">{TAP_ASSOCIATION_ACTIONS.map(action => state.results[action] ? <li key={action} data-testid={`tap-association-result-${action}`} data-outcome={state.results[action]?.outcome}>
-        <span className={styles.resultAction}>{copy.actions[action].label}</span><h4>{copy.titles[state.results[action]!.outcome]}</h4><p>{copy.outcomes[state.results[action]!.outcome]}</p>
+        <span className={styles.resultAction}>{copy.actions[action].label}</span><h4>{copy.titles[state.results[action]!.outcome]}</h4><p>{copy.outcomes[state.results[action]!.outcome].replace("{points}", copy.pointUnit(state.results[action]!.points ?? 0))}</p>
       </li> : null)}</ul>
+      {pointsConfirmed && context.tenant ? <LoyaltyWalletButton tenant={context.tenant} brand={context.tenant} /> : null}
       {enrollmentConfirmed ? <Link href="/me/rewards" className={styles.collectionLink} data-testid="tap-association-benefits" prefetch={false}>{copy.benefits}</Link> : null}
       <Link href={`/me/products?focus=${context.eventId}`} className={enrollmentConfirmed ? styles.historyLink : styles.collectionLink} prefetch={false}>{copy.products}</Link>
       <Link href="/me/taps" className={styles.historyLink} prefetch={false}>{copy.history}</Link>

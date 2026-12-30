@@ -81,3 +81,11 @@ test("emitir la tarjeta exige sesión del titular y rechaza otros orígenes", as
   assert.ok(post.indexOf("getConsumerFromRequest") < post.indexOf("readLoyaltyCard"));
   assert.ok(!/body\.(consumerId|balance|points)/.test(post));
 });
+
+test("el recibo de puntos del tap solo afirma puntos nuevos si el libro los registró", async () => {
+  const route = await readFile(new URL("../src/app/mobile/passport/[eventId]/consumer/claim-points/route.ts", import.meta.url), "utf8");
+  assert.ok(route.indexOf("consumeSunFreshHandoff") < route.indexOf("claimPointsForConsumer("), "la lectura vigente se exige antes de sumar");
+  assert.match(route, /const status = awarded && Number\.isSafeInteger\(points\) && points > 0 \? "added"/);
+  assert.match(route, /points: status === "added" \? points : 0/);
+  assert.match(route, /const \{ member: _member, \.\.\.receipt \} = result/, "la ficha del socio no viaja en la respuesta");
+});

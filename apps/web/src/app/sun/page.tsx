@@ -1147,7 +1147,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   };
   const registerHref = localizeHref(result.cta?.registerUrl) || withTapQuery("/me", "register");
   const walletHref = withTapQuery("/me/wallet", "wallet");
-  const rewardsHref = localizeHref(result.cta?.rewardsUrl) || withTapQuery("/me/rewards", "rewards");
+  // El botón de beneficios del pasaporte lleva a sumar los puntos de esta lectura (incluye la inscripción al programa).
+  const rewardsHref = (localizeHref(result.cta?.rewardsUrl) || withTapQuery("/me/rewards", "points")).replace(/([?&])action=rewards(?=&|#|$)/, "$1action=points");
   const tapMarketplaceHref = localizeHref(result.cta?.marketplaceUrl) || withTapQuery(marketplaceHref, "marketplace");
   const certificateShareToken = String(result.certificate?.shareToken || "").trim();
   const certificateHref = !isDemoPreview && !isQrScan && certificateShareToken && /^\d+$/.test(eventId)

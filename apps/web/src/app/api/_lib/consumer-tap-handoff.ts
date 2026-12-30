@@ -5,7 +5,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 const MAX_TOKEN_CHARS = 3400;
 const EVENT_ID = /^[1-9][0-9]{0,18}$/;
 const CAPABILITY_FIELDS = ["fresh_token", "freshToken", "sun_fresh", "sunFresh"] as const;
-const ACTION_PATH = /^\/mobile\/passport\/([1-9][0-9]{0,18})\/(?:consumer\/(?:save-product|join-tenant|claim)|loyalty\/enroll)$/;
+const ACTION_PATH = /^\/mobile\/passport\/([1-9][0-9]{0,18})\/(?:consumer\/(?:save-product|join-tenant|claim|claim-points)|loyalty\/enroll)$/;
 
 type JsonRecord = Record<string, unknown>;
 type Forward = (req: Request, targetPath: string) => Promise<Response>;
