@@ -21,7 +21,7 @@
 .historical{min-width:0}.historical>div{margin-top:12px}
 .roomShell :global(.nexid-crm-header){min-height:0!important;padding:7px 12px!important;gap:6px 12px!important;grid-template-columns:minmax(240px,1fr) auto!important;}
 .roomShell :global(.nexid-crm-header h1){font-size:19px!important;line-height:1.2!important;}
-.roomShell :global(.nexid-crm-identity p){font-size:10px!important;}
+.roomShell :global(.nexid-crm-identity p){font-size:11px!important;}
 .roomShell :global(.nexid-crm-header-status){gap:8px!important;}
 @media(min-width:1024px){.roomShell :global(.nexid-crm-header-status){flex-wrap:nowrap!important;}}
 .roomShell :global(.nexid-crm-header-status)>span:nth-child(3),.roomShell :global(.nexid-crm-header-status)>span:nth-child(4){display:none!important;}
@@ -56,7 +56,7 @@
 
 .roomMetrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex-shrink:0;width:100%}
 .roomMetrics>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--crm-border,rgba(110,210,230,.2));background:var(--crm-surface,#102033);border-radius:12px;padding:11px 16px}
-.roomMetrics span{font-size:12px;font-weight:750;color:var(--crm-muted,#b3c5d5)}.roomMetrics strong{font-size:29px;font-weight:850;color:var(--crm-text,#eef7ff);font-variant-numeric:tabular-nums}.roomMetrics>p{grid-column:1/-1;font-size:10px;margin:0;opacity:.8}
+.roomMetrics span{font-size:12px;font-weight:750;color:var(--crm-muted,#b3c5d5)}.roomMetrics strong{font-size:29px;font-weight:850;color:var(--crm-text,#eef7ff);font-variant-numeric:tabular-nums}.roomMetrics>p{grid-column:1/-1;font-size:11px;margin:0;opacity:.8}
 @media(min-width:1024px){
 .roomShell[data-display-mode="room"]{grid-template-columns:1fr!important}
 .roomShell[data-display-mode="room"]> :global(.nexid-crm-rail){display:none!important}

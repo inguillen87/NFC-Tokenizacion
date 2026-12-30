@@ -96,13 +96,13 @@ export default async function TenantOffersPage({ searchParams }: { searchParams?
                 <tr key={`${item.id}-${idx}`} className="transition-colors hover:bg-white/5">
                   <td className="px-4 py-3">
                     <p className="font-bold text-white">{item.title}</p>
-                    <p className="text-[10px] text-slate-500">{item.description}</p>
+                    <p className="text-[11px] text-slate-500">{item.description}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-300">
                     {item.product_title || "Genérico (sin producto)"}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-400">
+                    <span className="inline-flex rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-400">
                       {item.visibility || "global_network"}
                     </span>
                   </td>
@@ -110,7 +110,7 @@ export default async function TenantOffersPage({ searchParams }: { searchParams?
                     {item.type || "discount"}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <span className={`inline-flex rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    <span className={`inline-flex rounded px-2 py-0.5 text-[11px] font-bold uppercase ${
                       isPaused ? "bg-slate-500/20 text-slate-400" : "bg-emerald-500/20 text-emerald-400"
                     }`}>
                       {item.status || "active"}

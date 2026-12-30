@@ -26,7 +26,7 @@
 
 .eyebrow {
   color: var(--setup-cyan);
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.13em;
@@ -92,7 +92,7 @@
 
 .stepIntro > span {
   color: var(--setup-cyan);
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 900;
 }
 
@@ -159,7 +159,7 @@
 .verticalOption small {
   margin-top: 0.35rem;
   color: var(--setup-muted);
-  font-size: 0.66rem;
+  font-size: .6875rem;
   line-height: 1.45;
 }
 
@@ -179,7 +179,7 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--setup-muted);
-  font-size: 0.67rem;
+  font-size: .6875rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;

@@ -239,15 +239,15 @@ export default async function SettingsPage() {
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Modo</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Modo</p>
                 <p className="mt-2 text-sm font-bold text-white">{workspaceMode}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Empresa</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Empresa</p>
                 <p className="mt-2 text-sm font-bold text-white">{tenantDisplayName(tenantSlug, "Global")}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Permisos</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Permisos</p>
                 <p className="mt-2 truncate text-sm font-bold text-white">{permissionSummary(session.permissions)}</p>
               </div>
             </div>
@@ -275,7 +275,7 @@ export default async function SettingsPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Estado de cuenta</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Estado de cuenta</p>
               <div className="mt-3 space-y-2 text-sm">
                 <p className="flex items-center justify-between gap-3 text-slate-300">
                   <span>Setup</span>

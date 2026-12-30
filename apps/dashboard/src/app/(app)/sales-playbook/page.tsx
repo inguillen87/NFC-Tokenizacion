@@ -199,10 +199,10 @@ export default function SalesPlaybookPage() {
       <section className="print-block rounded-2xl border border-cyan-500/20 bg-slate-950 p-6 shadow-xl">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">Arquitectura actual · alcance verificable</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-cyan-300">Arquitectura actual · alcance verificable</p>
             <h2 className="mt-1 text-lg font-bold text-white print-title">Qué puede vender nexID hoy</h2>
           </div>
-          <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[9px] font-black uppercase tracking-wider text-emerald-300">
+          <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-300">
             Vercel + Neon
           </span>
         </div>
@@ -247,7 +247,7 @@ export default function SalesPlaybookPage() {
         <div className="overflow-x-auto">
           <table className="print-table w-full border-collapse text-left text-xs text-slate-300">
             <thead>
-              <tr className="border-b border-white/10 text-[10px] font-black uppercase text-slate-400 bg-slate-900/50 print-bg-dark">
+              <tr className="border-b border-white/10 text-[11px] font-black uppercase text-slate-400 bg-slate-900/50 print-bg-dark">
                 <th className="p-3">Característica</th>
                 <th className="p-3">Código QR Tradicional</th>
                 <th className="p-3 text-cyan-300">nexID NFC (NTAG 424 DNA)</th>
@@ -369,7 +369,7 @@ export default function SalesPlaybookPage() {
             }
           ].map((item, idx) => (
             <div key={idx} className="rounded-xl border border-white/5 bg-slate-950/40 p-4 space-y-2 relative">
-              <span className="absolute -top-2.5 -left-2 flex h-6 w-6 items-center justify-center rounded-full bg-purple-500 text-[10px] font-black text-slate-950">
+              <span className="absolute -top-2.5 -left-2 flex h-6 w-6 items-center justify-center rounded-full bg-purple-500 text-[11px] font-black text-slate-950">
                 {idx + 1}
               </span>
               <h4 className="text-xs font-black text-white pt-1">{item.step}</h4>

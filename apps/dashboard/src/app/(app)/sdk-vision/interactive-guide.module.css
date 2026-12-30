@@ -242,7 +242,7 @@
   border-radius: 3px;
   color: var(--guide-muted);
   background: transparent;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 800;
 }
 
@@ -268,7 +268,7 @@
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid rgba(92, 224, 238, 0.16);
   color: #8fb6c7;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 700;
 }
 
@@ -355,6 +355,6 @@
 
   .codeShell pre {
     min-height: 20rem;
-    font-size: 0.66rem;
+    font-size: .6875rem;
   }
 }

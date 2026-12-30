@@ -96,7 +96,7 @@ function LayerSummary({
       <div className="flex items-start gap-3">
         <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] opacity-75">{eyebrow}</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.14em] opacity-75">{eyebrow}</p>
           <h2 className="mt-1 text-base font-black text-white">{title}</h2>
           <p className="mt-2 text-sm leading-6 text-slate-300">{body}</p>
         </div>

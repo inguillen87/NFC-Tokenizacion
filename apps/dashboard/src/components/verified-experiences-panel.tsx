@@ -235,7 +235,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
         <div className="mt-5 grid gap-3 md:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{stat.label}</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">{stat.label}</p>
               <p className="mt-2 text-2xl font-black text-white">{stat.value}</p>
               <p className="mt-1 text-xs leading-5 text-slate-400">{stat.detail}</p>
             </div>
@@ -271,7 +271,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
               <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className={`rounded-2xl border border-white/10 bg-slate-950/55 p-4 ${experience.rawStatus === "rejected" ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">{experience.tenant}</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">{experience.tenant}</p>
                     <h3 className="mt-1 text-base font-black text-white">{experience.product}</h3>
                     <p className="mt-1 text-xs text-slate-400">{experience.location}</p>
                   </div>
@@ -279,11 +279,11 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
                 </div>
                 <p className="mt-4 text-sm leading-6 text-slate-200">&quot;{experience.quote}&quot;</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <span className="rounded-full border border-emerald-300/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-100">{experience.badge}</span>
-                  <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[10px] font-bold text-cyan-100">
+                  <span className="rounded-full border border-emerald-300/25 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-100">{experience.badge}</span>
+                  <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[11px] font-bold text-cyan-100">
                     {experience.trust === null ? "Confianza no informada" : `Confianza ${experience.trust}/100`}
                   </span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-slate-300">{experience.status}</span>
+                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-bold text-slate-300">{experience.status}</span>
                 </div>
                 {availability === "ready" && experience.id ? <ExperienceModerationActions id={experience.id} status={experience.rawStatus} brandResponse={experience.brandResponse} /> : null}
               </article>

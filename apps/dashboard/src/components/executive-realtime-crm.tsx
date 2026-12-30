@@ -415,7 +415,7 @@ function MetricCard({
           <span className="shrink-0" style={{ color }}>{icon}</span>
           <span className="min-w-0 break-words">{label}</span>
         </div>
-        <span data-testid="crm-metric-delta" className={`max-w-full break-words rounded-full px-2 py-0.5 text-[10px] font-bold ${tone === "red" ? "bg-red-400/10 text-red-300" : "bg-emerald-400/10 text-emerald-300"}`}>{delta}</span>
+        <span data-testid="crm-metric-delta" className={`max-w-full break-words rounded-full px-2 py-0.5 text-[11px] font-bold ${tone === "red" ? "bg-red-400/10 text-red-300" : "bg-emerald-400/10 text-emerald-300"}`}>{delta}</span>
       </div>
       <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" title="Valor de la ventana activa">
         <p className="nexid-crm-metric-value text-[30px] font-black leading-none tracking-[-0.04em] text-white tabular-nums">{value}</p>
@@ -423,9 +423,9 @@ function MetricCard({
           <MiniSparkline data={data} color={color} dataKey={dataKey} />
         </div>
       </div>
-      <details className="nexid-crm-metric-help mt-2 text-[10.5px] leading-4 text-slate-400">
+      <details className="nexid-crm-metric-help mt-2 text-[11px] leading-4 text-slate-400">
         <summary className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 rounded-md px-1 font-bold text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
-          <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-full border border-current text-[9px]">i</span>¿Qué mide?
+          <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-full border border-current text-[11px]">i</span>¿Qué mide?
         </summary>
         <p className="mt-1">{help}</p>
       </details>
@@ -464,7 +464,7 @@ function FunnelNode({
         <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
           <div className="h-full rounded-full" style={{ width: `${width}%`, background: tone }} />
         </div>
-        <div className="mt-1 flex items-baseline justify-between gap-2 text-[10px] leading-3">
+        <div className="mt-1 flex items-baseline justify-between gap-2 text-[11px] leading-3">
           <span className="truncate text-slate-500">{detail}</span>
           <span className="shrink-0 text-slate-400">{pctLabel || formatPercent(pct)}</span>
         </div>
@@ -1245,7 +1245,7 @@ export function ExecutiveRealtimeCrm({
         <div className="nexid-crm-header-status order-2 ml-auto flex min-w-0 w-auto flex-wrap items-center justify-end gap-3 text-xs text-slate-300">
           <span className="flex items-center gap-2" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> Canal: {streamHealth.label}</span>
           <span data-testid="crm-source-badge" className={`rounded-full border px-2.5 py-1 font-semibold ${sourcePresentation.badge}`} title={sourcePresentation.detail}>Fuente: {sourcePresentation.label}</span>
-          <span className="hidden items-center gap-2 2xl:flex" title={operationalTimeZone.isFallback ? "Zona no confirmada: horario mostrado en UTC" : `Zona informada para la operación: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[10px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
+          <span className="hidden items-center gap-2 2xl:flex" title={operationalTimeZone.isFallback ? "Zona no confirmada: horario mostrado en UTC" : `Zona informada para la operación: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[11px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
           <span className="hidden items-center gap-2 2xl:flex"><CalendarDays className="h-4 w-4 text-slate-500" /> {todayLabel}</span>
           <button ref={controlRoom.buttonRef} type="button" data-testid="control-room-toggle" aria-pressed={controlRoom.enabled} onClick={()=>void controlRoom.toggle()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 text-xs font-bold"><Expand className="h-4 w-4"/>{controlRoom.enabled ? "Salir de modo sala" : "Modo sala"}</button>
           <div className="nexid-crm-theme-control shrink-0" data-testid="crm-theme-control">
@@ -1281,7 +1281,7 @@ export function ExecutiveRealtimeCrm({
               title={item.disabled ? item.disabledReason : item.title}
               onClick={item.action}
               disabled={item.disabled}
-              className={`group relative flex h-14 w-16 flex-col items-center justify-center gap-1 rounded-xl border text-[9px] font-black uppercase tracking-[0.04em] transition ${item.disabled ? "cursor-not-allowed border-white/5 text-slate-600" : item.active ? "border-cyan-300/50 bg-cyan-400/16 text-cyan-100 shadow-[0_0_22px_rgba(34,211,238,.18)]" : "border-white/6 text-slate-400 hover:border-cyan-300/25 hover:bg-white/5 hover:text-white"}`}
+              className={`group relative flex h-14 w-16 flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-black uppercase tracking-[0.04em] transition ${item.disabled ? "cursor-not-allowed border-white/5 text-slate-600" : item.active ? "border-cyan-300/50 bg-cyan-400/16 text-cyan-100 shadow-[0_0_22px_rgba(34,211,238,.18)]" : "border-white/6 text-slate-400 hover:border-cyan-300/25 hover:bg-white/5 hover:text-white"}`}
             >
               {item.icon}
               <span className="max-w-full truncate">{item.short}</span>
@@ -1304,7 +1304,7 @@ export function ExecutiveRealtimeCrm({
           <section className="mx-auto w-full max-w-[1600px] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-300/15 bg-slate-950/55 px-4 py-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">CRM · evidencia física de la empresa</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">CRM · evidencia física de la empresa</p>
                 <h2 className="mt-1 text-xl font-black text-white">TAP físicos en tiempo operativo</h2>
               </div>
               <button type="button" aria-label="Volver al mapa y CRM" onClick={() => selectActiveView("overview")} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-slate-100 transition hover:border-cyan-300/30 hover:bg-cyan-400/10">
@@ -1342,7 +1342,7 @@ export function ExecutiveRealtimeCrm({
             <MetricCard icon={<Megaphone className="h-5 w-5" />} label="Consentimiento por canal" value={valuesUnavailable ? "—" : formatPercent(metrics.channelConsentRate)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.channelConsented} ${metrics.channelConsented === 1 ? "interacción" : "interacciones"}`} help="Actor conocido con consentimiento vigente para WhatsApp, teléfono o email. Consentimientos genéricos no habilitan contacto." tone="green" data={valuesUnavailable ? [] : windowSeries} dataKey="consented" />
             <MetricCard icon={<Target className="h-5 w-5" />} label="Señales comerciales" value={valuesUnavailable ? "—" : formatNumber(metrics.commercialSignals)} delta={valuesUnavailable ? "sin confirmar" : `${metrics.geoCommercialSignals} con zona útil`} help="Actividad event-level: producto reconocido, actor asociado, tipo elegible y canal consentido. No representa audiencia, contactos ni destinatarios; éstos se resuelven server-side con permisos." tone="blue" data={valuesUnavailable ? [] : windowSeries} dataKey="consented" />
           </div>
-          <p data-testid="crm-recent-events-sample-note" className="px-1 text-[10px] leading-4 text-slate-500">
+          <p data-testid="crm-recent-events-sample-note" className="px-1 text-[11px] leading-4 text-slate-500">
             Indicadores calculados sobre hasta 50 eventos recientes visibles. {recentEventSample.limitReached ? "La muestra alcanzó el límite; puede haber más eventos en la ventana." : "No se presenta este recorte como un total histórico."}
           </p>
 
@@ -1487,14 +1487,14 @@ export function ExecutiveRealtimeCrm({
                   <summary>Cómo leer la capa y su evidencia</summary>
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <p className="text-[11px] font-black uppercase tracking-[0.12em] text-cyan-100">Capa {MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.label}</p>
-                    <span data-testid="crm-map-data-mode" data-state={mapEvidence.state} className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase tracking-[0.06em] ${mapEvidence.badge}`}>{mapEvidence.label}</span>
+                    <span data-testid="crm-map-data-mode" data-state={mapEvidence.state} className={`rounded-full border px-2 py-1 text-[11px] font-black uppercase tracking-[0.06em] ${mapEvidence.badge}`}>{mapEvidence.label}</span>
                   </div>
                   <p className="mb-2 text-xs font-medium leading-[1.15rem] text-slate-400">{MAP_VIEW_OPTIONS.find((option) => option.value === mapView)?.description}</p>
                   <p className="mb-2 text-[11px] font-semibold leading-4 text-slate-300">{mapEvidence.detail}</p>
                 {mapView === "heat" ? (
                   <div aria-label="Escala relativa de volumen observado">
                     <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-600 to-violet-600" aria-hidden="true" />
-                    <div className="mt-1.5 flex justify-between gap-3 text-[10px] font-semibold text-slate-300"><span>Menor volumen</span><span>Mayor volumen</span></div>
+                    <div className="mt-1.5 flex justify-between gap-3 text-[11px] font-semibold text-slate-300"><span>Menor volumen</span><span>Mayor volumen</span></div>
                   </div>
                 ) : mapView === "points" ? (
                   <div className="space-y-1.5 text-[11px] font-medium text-slate-300">
@@ -1524,10 +1524,10 @@ export function ExecutiveRealtimeCrm({
                       <button type="button" onClick={() => setIncidentSelection(snapshotIncidentEventSelection(event, visibleEvents.slice(0, 4)))} key={incidentEventNavigationKey(event)} aria-haspopup="dialog" aria-expanded={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} data-incident-event-key={incidentEventNavigationKey(event)} data-selected={selectedEvent ? incidentEventNavigationKey(selectedEvent) === incidentEventNavigationKey(event) : false} className={`nexid-crm-event-card ${freshArrivalSet.has(String(event.eventId)) ? "nexid-crm-event-card--new" : ""} border-l-4 ${risk ? "border-l-rose-400" : sealOpened ? "border-l-amber-300" : authenticated ? "border-l-emerald-400" : "border-l-slate-500"} min-h-[5.25rem] w-full rounded-xl border border-white/8 bg-slate-900/70 p-3 text-left transition hover:border-cyan-300/35 hover:bg-slate-900 data-[selected=true]:border-cyan-300 data-[selected=true]:ring-1 data-[selected=true]:ring-cyan-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`} data-testid="open-event-incident-drawer">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <p className="min-w-0 text-[11px] leading-4 text-slate-500">{formatReadingDateTime(event, operationalTimeZone)}</p>
-                          <span className={`rounded-full border border-white/10 px-2 py-1 text-[10px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${incidentStatusLabel(linkedIncident.status)}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
+                          <span className={`rounded-full border border-white/10 px-2 py-1 text-[11px] font-bold ${linkedIncident ? "bg-cyan-400/10 text-cyan-200" : authenticated ? "bg-emerald-400/10 text-emerald-300" : risk ? "bg-rose-400/10 text-rose-300" : "bg-sky-400/10 text-sky-300"}`}>{linkedIncident ? `Incidente · ${incidentStatusLabel(linkedIncident.status)}` : authenticated ? "Autenticación verificada" : recognized ? "Producto reconocido" : risk ? "Riesgo" : "Actividad"}</span>
                         </div>
                         <p className="mt-1.5 text-[15px] font-black tracking-[-0.015em] text-white">{event.productName?.trim() || "Lectura NFC"}</p>
-                        {sealOpened ? <p data-testid="crm-event-seal-opened" className="mt-1 inline-flex rounded-full border border-amber-300/35 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">Precinto abierto reportado</p> : null}
+                        {sealOpened ? <p data-testid="crm-event-seal-opened" className="mt-1 inline-flex rounded-full border border-amber-300/35 bg-amber-400/10 px-2 py-0.5 text-[11px] font-bold text-amber-200">Precinto abierto reportado</p> : null}
                         {event.city && event.locationSource ? <p className="mt-0.5 text-xs text-slate-300">{event.city}{event.country ? `, ${event.country}` : ""} · {mapLocationDescription(event)}</p> : null}
                         <p className="mt-0.5 font-mono text-[11px] text-slate-400">UID: {event.uidMasked || "no disponible"}</p>
                         <p className="text-xs text-slate-400">{deviceSummary(event)}</p>

@@ -480,12 +480,12 @@ export default function RewardsClient({
 
                 <div className="absolute top-3 right-3 flex gap-1.5">
                   {item.requires_age_gate && (
-                    <span className="px-2 py-0.5 bg-red-500/20 border border-red-500/30 text-red-400 text-[10px] font-black rounded-lg uppercase tracking-wider backdrop-blur-md">
+                    <span className="px-2 py-0.5 bg-red-500/20 border border-red-500/30 text-red-400 text-[11px] font-black rounded-lg uppercase tracking-wider backdrop-blur-md">
                       +18
                     </span>
                   )}
                   <span
-                    className={`px-2 py-0.5 border text-[10px] font-bold rounded-lg uppercase tracking-wider backdrop-blur-md ${
+                    className={`px-2 py-0.5 border text-[11px] font-bold rounded-lg uppercase tracking-wider backdrop-blur-md ${
                       isPaused
                         ? "bg-slate-500/20 border-slate-500/30 text-slate-400"
                         : "bg-cyan-500/20 border-cyan-500/30 text-cyan-400"
@@ -497,7 +497,7 @@ export default function RewardsClient({
                 
                 {/* Type Tag */}
                 <div className="absolute bottom-3 left-3">
-                  <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[9px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
+                  <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[11px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
                     {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto", VIP_ACCESS: "Acceso VIP", MEMBERSHIP: "Membresía", EVENT: "Evento", GIFT: "Regalo", SHIPPING: "Envío" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
                   </span>
                 </div>
@@ -506,7 +506,7 @@ export default function RewardsClient({
               {/* Card Body */}
               <div className="p-5 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[10px] font-black text-cyan-400 uppercase tracking-widest">
+                  <p className="text-[11px] font-black text-cyan-400 uppercase tracking-widest">
                     {item.points >= 1000 ? "PREMIO MAYOR" : "BENEFICIO"}
                   </p>
                   <span className="text-xs text-slate-500 font-mono">#{item.code}</span>
@@ -523,7 +523,7 @@ export default function RewardsClient({
                 <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between">
                   <div>
                     <p className="text-lg font-black text-white">{item.points} <span className="text-xs font-normal text-slate-400">pts</span></p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[11px] text-slate-500">
                       Stock: {item.stock_remaining ?? item.stock_total ?? "∞"} / {item.stock_total ?? "∞"}
                     </p>
                   </div>
@@ -538,7 +538,7 @@ export default function RewardsClient({
                       Editar
                     </button>
                   ) : (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Solo lectura</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Solo lectura</span>
                   )}
                 </div>
               </div>
@@ -739,7 +739,7 @@ export default function RewardsClient({
                       }`}
                     >
                       <span>{img.label}</span>
-                      <span className="text-[10px] font-mono opacity-60">{img.value}</span>
+                      <span className="text-[11px] font-mono opacity-60">{img.value}</span>
                     </button>
                   ))}
                 </div>

@@ -199,7 +199,7 @@ export default function DashboardHomeClient({
   const tabText = (title: string, subtitle: string) => (
     <span className="leading-tight">
       <span className="block">{title}</span>
-      <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500">{subtitle}</span>
+      <span className="mt-0.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">{subtitle}</span>
     </span>
   );
 
@@ -442,7 +442,7 @@ export default function DashboardHomeClient({
                   <div key={pack.key} className="rounded-2xl border border-white/5 bg-slate-900/40 p-4 flex flex-col justify-between group hover:border-cyan-500/30 transition-all">
                     <div>
                       <p className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">{pack.label}</p>
-                      <p className="text-[10px] text-slate-500 mt-1 uppercase font-mono">Tenant: {pack.tenant}</p>
+                      <p className="text-[11px] text-slate-500 mt-1 uppercase font-mono">Tenant: {pack.tenant}</p>
                     </div>
                     <div className="mt-4 space-y-2">
                       <a

@@ -373,7 +373,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
                   </div>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[10px] text-slate-500"><span>00h UTC</span><span>12h UTC</span><span>23h UTC</span></div>
+              <div className="mt-2 flex justify-between text-[11px] text-slate-500"><span>00h UTC</span><span>12h UTC</span><span>23h UTC</span></div>
             </>
           ) : tapsResult.availability === "empty" || (tapsResult.availability === "ready" && operationalTaps.length === 0) ? (
             <EnterpriseOpsState compact variant="empty" title="Sin taps operativos clasificados en el scope" description="Demo, importados y legado permanecen visibles en la tabla, pero no se dibujan como observaciones operativas." testId="consumer-taps-empty" />

@@ -196,7 +196,7 @@
   background: var(--proof-surface);
   color: var(--proof-muted);
   padding: 0.38rem 0.68rem;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 800;
   line-height: 1.2;
   text-transform: uppercase;
@@ -285,7 +285,7 @@
   margin-top: auto;
   padding-top: 0.7rem;
   color: var(--proof-soft);
-  font-size: 0.67rem;
+  font-size: .6875rem;
   line-height: 1.4;
 }
 
@@ -332,7 +332,7 @@
 .collectionHeader > span {
   flex: 0 0 auto;
   color: var(--proof-soft);
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 700;
 }
 
@@ -427,7 +427,7 @@
 .publicCase dt,
 .layer dt {
   color: var(--proof-soft);
-  font-size: 0.65rem;
+  font-size: .6875rem;
   font-weight: 700;
   line-height: 1.35;
   text-transform: uppercase;
@@ -475,7 +475,7 @@
   border-radius: 6px;
   color: var(--proof-muted);
   padding: 0.45rem 0.65rem;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 720;
   line-height: 1.2;
   text-decoration: none;
@@ -499,7 +499,7 @@
 .eventHeading time {
   flex: 0 0 auto;
   color: var(--proof-soft);
-  font-size: 0.63rem;
+  font-size: .6875rem;
   line-height: 1.4;
   text-align: right;
 }
@@ -521,7 +521,7 @@
   overflow: hidden;
   color: var(--proof-blue);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.67rem;
+  font-size: .6875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -606,7 +606,7 @@
   border:1px solid var(--proof-accent);
   color: var(--proof-muted);
   padding-left: 0.55rem;
-  font-size: 0.68rem;
+  font-size: .6875rem;
   font-weight: 700;
 }
 

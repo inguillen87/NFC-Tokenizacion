@@ -13,7 +13,7 @@ export function DeviceRiskMatrix({ rows }: { rows: DeviceSignal[] }) {
     <div className="overflow-auto border border-white/5 rounded-2xl bg-slate-950/40 p-1" aria-label="Device risk matrix">
       <table className="w-full text-xs border-collapse">
         <thead>
-          <tr className="border-b border-white/5 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+          <tr className="border-b border-white/5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
             <th className="px-4 py-3">Dispositivo / Agente</th>
             <th className="px-4 py-3 text-right">Escaneos</th>
             <th className="px-4 py-3 text-right">Países</th>
@@ -31,7 +31,7 @@ export function DeviceRiskMatrix({ rows }: { rows: DeviceSignal[] }) {
               <td className="px-4 py-3 text-right text-slate-400">{row.countries}</td>
               <td className="px-4 py-3 text-right font-medium text-slate-100">{row.validRate.toFixed(1)}%</td>
               <td className="px-4 py-3 text-center">
-                <span className={`inline-flex items-center justify-center rounded-lg px-2 py-0.5 text-[10px] font-bold ${tone(row.risk)}`}>
+                <span className={`inline-flex items-center justify-center rounded-lg px-2 py-0.5 text-[11px] font-bold ${tone(row.risk)}`}>
                   {row.risk}/10
                 </span>
               </td>

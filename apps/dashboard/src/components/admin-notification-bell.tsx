@@ -130,7 +130,7 @@ function ScopedNotificationBell({canReadSensitiveEvents}:{canReadSensitiveEvents
     >
       <span className="admin-notification-bell__icon" aria-hidden />
       <span className="hidden xl:inline">Inbox</span>
-      <span className={`hidden rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] md:inline ${liveConnected && summary ? "bg-emerald-500/15 text-emerald-200" : "bg-amber-500/15 text-amber-200"}`}>
+      <span className={`hidden rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase tracking-[0.1em] md:inline ${liveConnected && summary ? "bg-emerald-500/15 text-emerald-200" : "bg-amber-500/15 text-amber-200"}`}>
         {liveConnected && summary ? "Live" : summary ? "Sync" : "Sin confirmar"}
       </span>
       {lastPulseAt ? <span className="sr-only">Last realtime pulse {lastPulseAt}</span> : null}

@@ -213,7 +213,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
                 <li key={`${reviewer.reviewer || "titular"}-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-2xl font-black text-white">#{reviewer.rank || index + 1}</span>
-                    {reviewer.country ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-black text-slate-300">{reviewer.country}</span> : null}
+                    {reviewer.country ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-black text-slate-300">{reviewer.country}</span> : null}
                   </div>
                   <p className="mt-2 truncate text-sm font-bold text-white" title={reviewer.reviewer || "Titular verificado"}>{reviewer.reviewer || "Titular verificado"}</p>
                   <p className="mt-1 text-xs font-semibold text-cyan-200">{reviewer.level?.label || "Titular verificado"}</p>
@@ -244,7 +244,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
         <div className="mt-5 grid gap-3 md:grid-cols-4">
           {clubControls.map((item) => (
             <article key={item.title} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-              <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-100">{item.status}</span>
+              <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-100">{item.status}</span>
               <h3 className="mt-3 text-base font-black text-white">{item.title}</h3>
               <p className="mt-2 text-xs leading-5 text-slate-400">{item.body}</p>
             </article>

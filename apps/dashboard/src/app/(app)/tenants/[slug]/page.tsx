@@ -259,7 +259,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
               {metrics.map((metric) => (
                 <div key={metric.label} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{metric.label}</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{metric.label}</p>
                     <span className="text-cyan-200">{metric.icon}</span>
                   </div>
                   <p className="mt-2 text-base font-black text-white">{metric.value}</p>
@@ -270,7 +270,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
 
             <div className="mt-6 grid gap-3 md:grid-cols-2" data-testid="tenant-detail-admin-actions">
               <div className="rounded-2xl border border-cyan-300/20 bg-cyan-400/10 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200">Administracion de cuenta</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Administracion de cuenta</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Navegación de demostración sobre el fixture, sin implicar una cuenta contratada.
                 </p>
@@ -294,7 +294,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Navegacion</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Navegacion</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Volve a la cartera o abrile al cliente una prueba publica mobile.
                 </p>
@@ -319,7 +319,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
             <p className="mt-3 text-sm leading-6 text-slate-300">{playbook.readiness}</p>
 
             <div className="mt-5 rounded-2xl border border-emerald-300/20 bg-emerald-400/10 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-200">Siguiente paso recomendado</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-emerald-200">Siguiente paso recomendado</p>
               <p className="mt-2 text-sm font-bold text-white">{canOpenBatches ? playbook.nextActions[0] : "Revisar el alcance efectivo antes de continuar con la operación."}</p>
               <Link href={canOpenBatches ? `/batches?tenant=${tenantParam}` : DASHBOARD_DESTINATIONS.settings.href} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-500/10 px-3 py-2 text-sm font-black text-emerald-100 transition hover:border-emerald-200/60">
                 {canOpenBatches ? "Abrir lotes" : "Revisar configuración"}

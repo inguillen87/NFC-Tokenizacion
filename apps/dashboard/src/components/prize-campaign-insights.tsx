@@ -45,7 +45,7 @@ export function PrizeCampaignInsights({ stats, daily, recent = [] }: { stats: { 
               </button>
             ))}
           </div>
-          <div className="mt-1 flex justify-between text-[10px] tabular-nums text-slate-500"><span>{shortDay(daily[0].d)}</span><span className="flex gap-3"><span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-sky-400/70" />taps</span><span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-amber-300" />premios</span></span><span>{shortDay(daily[daily.length - 1].d)}</span></div>
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-slate-500"><span>{shortDay(daily[0].d)}</span><span className="flex gap-3"><span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-sky-400/70" />taps</span><span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-amber-300" />premios</span></span><span>{shortDay(daily[daily.length - 1].d)}</span></div>
         </div>
       ) : null}
 

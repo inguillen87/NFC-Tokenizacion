@@ -144,7 +144,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
               <div key={key} className="rounded-2xl border border-white/10 bg-slate-950/70 p-4" data-source-state={state.availability}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-black uppercase tracking-[0.12em] text-slate-300">{copy.label}</span>
-                  <span className={`rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] ${
+                  <span className={`rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.1em] ${
                     stateCopy.tone === "emerald"
                       ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
                       : stateCopy.tone === "violet"
@@ -202,11 +202,11 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                   </div>
                   <article className="min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">{kind.label}</span>
-                      <span className={signal.source === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-violet-200" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-emerald-200"}>
+                      <span className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300">{kind.label}</span>
+                      <span className={signal.source === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-violet-200" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200"}>
                         {signal.source === "demo" ? "Demo" : "Producción"}
                       </span>
-                      {signal.status ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">{humanSignalCode(signal.status, SIGNAL_STATUS_LABEL)}</span> : null}
+                      {signal.status ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">{humanSignalCode(signal.status, SIGNAL_STATUS_LABEL)}</span> : null}
                     </div>
                     <h3 className="mt-3 text-lg font-black text-white">{humanSignalTitle(signal.title)}</h3>
                     <p className="mt-1 flex items-center gap-2 text-sm font-bold text-slate-300">
@@ -227,16 +227,16 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
                   </article>
 
                   <aside className="rounded-2xl border border-white/10 bg-slate-950/70 p-4" aria-label={`Contexto operativo de ${signal.title}`}>
-                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Contexto para actuar</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Contexto para actuar</p>
                     <dl className="mt-3 space-y-3">
                       {signal.owner ? (
-                        <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">Responsable informado</dt><dd className="mt-1 text-sm font-bold text-white">{signal.owner}</dd></div>
+                        <div><dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">Responsable informado</dt><dd className="mt-1 text-sm font-bold text-white">{signal.owner}</dd></div>
                       ) : null}
                       {signal.objective ? (
-                        <div><dt className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{signal.objectiveLabel}</dt><dd className="mt-1 text-sm font-bold text-white">{humanSignalCode(signal.objective, SIGNAL_INTEREST_LABEL)}</dd></div>
+                        <div><dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">{signal.objectiveLabel}</dt><dd className="mt-1 text-sm font-bold text-white">{humanSignalCode(signal.objective, SIGNAL_INTEREST_LABEL)}</dd></div>
                       ) : null}
                       {signal.nextAction ? (
-                        <div className="rounded-xl border border-cyan-300/20 bg-cyan-400/10 p-3"><dt className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-200"><ArrowRight className="h-3.5 w-3.5" />Próxima acción informada</dt><dd className="mt-1 text-sm font-black text-white">{signal.nextAction}</dd></div>
+                        <div className="rounded-xl border border-cyan-300/20 bg-cyan-400/10 p-3"><dt className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-200"><ArrowRight className="h-3.5 w-3.5" />Próxima acción informada</dt><dd className="mt-1 text-sm font-black text-white">{signal.nextAction}</dd></div>
                       ) : null}
                     </dl>
                     {!signal.owner && !signal.objective && !signal.nextAction ? (

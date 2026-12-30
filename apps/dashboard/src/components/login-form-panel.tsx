@@ -309,7 +309,7 @@ export function LoginFormPanel({
                 ) : (
                   <CircleAlert className="h-4 w-4 shrink-0 text-amber-200" />
                 )}
-                <p className="min-w-0 text-[10px] font-black uppercase tracking-[0.14em] text-slate-300">{item.label}</p>
+                <p className="min-w-0 text-[11px] font-black uppercase tracking-[0.14em] text-slate-300">{item.label}</p>
               </div>
               <p className="mt-2 text-sm font-black text-white">{item.value}</p>
               <p className="mt-1 text-[11px] leading-4 text-slate-400">{item.detail}</p>

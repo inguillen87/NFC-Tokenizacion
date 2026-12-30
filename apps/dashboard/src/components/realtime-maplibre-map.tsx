@@ -794,7 +794,7 @@ export function RealtimeMapLibreMap({
       <h3 id={mapTitleId} className="sr-only">Mapa operativo de lecturas con precisión geográfica declarada</h3>
       <div ref={containerRef} className="h-full w-full" />
       <div id={mapSummaryId} className="nexid-map-status absolute left-3 top-3 z-10 max-w-[calc(100%-1.5rem)] rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs font-semibold text-slate-300 shadow-xl backdrop-blur sm:max-w-[27rem]">
-        <span data-testid="crm-maplibre-data-state" data-state={dataState} className="nexid-map-data-badge text-[10px] font-black uppercase tracking-wide">
+        <span data-testid="crm-maplibre-data-state" data-state={dataState} className="nexid-map-data-badge text-[11px] font-black uppercase tracking-wide">
           {dataState === "real" ? "Registros persistidos · ubicación según fuente" : dataState === "demo" ? "Eventos demo aislados" : "Capa de eventos sin confirmar"}
         </span>
         <span className="nexid-map-status-summary mt-1 block"><b className="nexid-map-status-count text-cyan-200">{geojson.features.length}</b> coordenadas · Teléfono {sourceSummary.consented_gps} · Red/IP {sourceSummary.network_approx}</span>

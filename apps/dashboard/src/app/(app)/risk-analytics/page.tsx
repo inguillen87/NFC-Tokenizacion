@@ -255,7 +255,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                       {confirmedPayload.events.map((event) => (
                         <tr key={`${event.id}-${event.created_at}`} className="align-top text-slate-300">
                           <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" })}</td>
-                          <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[10px] text-slate-500">{event.unit_reference}</span></td>
+                          <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[11px] text-slate-500">{event.unit_reference}</span></td>
                           <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br /><span className="text-slate-400">{event.carrier_profile_code ? (CARRIER_LABEL[event.carrier_profile_code] ?? event.carrier_profile_code) : "etiqueta no informada"}</span></td>
                           <td className="px-4 py-3">{event.risk_classified ? <><b className={RISK_TONE[String(event.risk_level || "").toLowerCase()] || "text-white"}>{RISK_LABEL[String(event.risk_level || "").toLowerCase()] ?? event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar</b>}</td>
                           <td className="max-w-md px-4 py-3">{event.triggered_rules?.length ? event.triggered_rules.map((rule) => RULE_LABEL[rule] ?? rule).join(" · ") : "Sin alertas"}<br /><span className="text-slate-400">{event.recommended_action ? (ACTION_LABEL[event.recommended_action] ?? event.recommended_action) : "Sin acción sugerida"}</span></td>
@@ -272,7 +272,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
               <div className="mt-3 grid gap-2">
                 {confirmedPayload.triggered_rules?.length ? confirmedPayload.triggered_rules.map((item) => (
                   <div key={item.rule} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                    <p className="break-words text-xs font-bold text-amber-100">{RULE_LABEL[item.rule] ?? item.rule}</p>{RULE_LABEL[item.rule] ? <p className="break-words font-mono text-[10px] text-slate-500">{item.rule}</p> : null}
+                    <p className="break-words text-xs font-bold text-amber-100">{RULE_LABEL[item.rule] ?? item.rule}</p>{RULE_LABEL[item.rule] ? <p className="break-words font-mono text-[11px] text-slate-500">{item.rule}</p> : null}
                     <p className="mt-1 text-xs text-slate-400">{item.events.toLocaleString("es-AR")} eventos</p>
                   </div>
                 )) : <p className="text-sm text-slate-400">Ninguna regla de riesgo se activó con estos filtros.</p>}

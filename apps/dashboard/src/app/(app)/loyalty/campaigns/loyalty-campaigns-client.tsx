@@ -1176,7 +1176,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
       <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 shadow-[0_0_30px_rgba(6,182,212,0.06)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">
+            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-cyan-300">
               <MessageCircle className="h-4 w-4" />
               {audienceDataIsDemo
                 ? "Audiencia demo modelada"
@@ -1225,11 +1225,11 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           ].map((item) => (
             <div key={item.label} className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">{item.label}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">{item.label}</span>
                 <item.icon className={`h-4 w-4 ${item.color}`} />
               </div>
               <div className="mt-2 text-2xl font-black text-white">{item.value.toLocaleString("es-AR")}</div>
-              <div className="mt-1 text-[10px] text-slate-500">{item.hint}</div>
+              <div className="mt-1 text-[11px] text-slate-500">{item.hint}</div>
             </div>
           ))}
         </div> : null}
@@ -1237,7 +1237,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
         <div className="loyalty-campaign-circuit-panel mt-4 overflow-hidden rounded-2xl border border-cyan-400/20 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200">
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200">
                 <Sparkles className="h-4 w-4" />
                 Estado del circuito
               </div>
@@ -1257,7 +1257,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200">
                     <step.Icon className="h-4 w-4" />
                 </div>
-                <div className="mt-3 text-[10px] font-black uppercase tracking-[0.15em] text-slate-500">{step.label}</div>
+                <div className="mt-3 text-[11px] font-black uppercase tracking-[0.15em] text-slate-500">{step.label}</div>
                 <div className="mt-1 line-clamp-1 text-sm font-black text-white">{step.value}</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.detail}</p>
               </div>
@@ -1271,7 +1271,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
         <div className="loyalty-campaign-trivia-panel mt-4 overflow-hidden rounded-2xl border border-violet-400/20 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-violet-200">
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-violet-200">
                 <Sparkles className="h-4 w-4" />
                 Trivia & market research
               </div>
@@ -1313,9 +1313,9 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               { label: "Ciudad lider", value: triviaMeasurement.topCityLabel, hint: triviaMeasurement.topCityHint, color: "text-amber-200" },
             ].map((item) => (
               <div key={item.label} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
-                <div className="text-[9px] font-black uppercase tracking-wider text-slate-500">{item.label}</div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">{item.label}</div>
                 <div className={`mt-2 truncate text-2xl font-black ${item.color}`}>{triviaAvailable ? (typeof item.value === "number" ? item.value.toLocaleString("es-AR") : item.value) : "—"}</div>
-                <div className="mt-1 truncate text-[10px] text-slate-500">{item.hint}</div>
+                <div className="mt-1 truncate text-[11px] text-slate-500">{item.hint}</div>
               </div>
             ))}
           </div>
@@ -1327,7 +1327,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   <h4 className="text-sm font-black text-white">Preguntas con oportunidad comercial</h4>
                   <p className="text-[11px] text-slate-400">Las tasas bajas marcan dónde educar mejor al cliente o crear una promo.</p>
                 </div>
-                <span className="rounded-full bg-violet-400/10 px-2 py-1 text-[9px] font-black uppercase text-violet-200">
+                <span className="rounded-full bg-violet-400/10 px-2 py-1 text-[11px] font-black uppercase text-violet-200">
                   {triviaGuideEnabled ? `Guía demo · ${visibleTriviaQuestions.length}` : `${visibleTriviaQuestions.length} señales`}
                 </span>
               </div>
@@ -1337,9 +1337,9 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="line-clamp-2 text-xs font-bold text-white">{question.prompt}</div>
-                        <div className="mt-1 text-[10px] text-slate-500">{question.insightTag || "market-signal"} · {question.attempts} intentos</div>
+                        <div className="mt-1 text-[11px] text-slate-500">{question.insightTag || "market-signal"} · {question.attempts} intentos</div>
                       </div>
-                      <div className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-black ${
+                      <div className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black ${
                         question.correctRatePct >= 70
                           ? "bg-emerald-400/10 text-emerald-300"
                           : question.correctRatePct > 0
@@ -1382,9 +1382,9 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-bold text-white">{city.city}</div>
-                      <div className="text-[10px] font-black text-violet-200">{city.avgScorePct}% score</div>
+                      <div className="text-[11px] font-black text-violet-200">{city.avgScorePct}% score</div>
                     </div>
-                    <div className="mt-1 text-[10px] text-slate-400">
+                    <div className="mt-1 text-[11px] text-slate-400">
                       {city.attempts} intentos · {city.pointsIssued} puntos · {city.topProduct || "producto pendiente"}
                     </div>
                   </button>
@@ -1431,11 +1431,11 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                         <div className="text-sm font-black text-white">{template.name}</div>
                         <div className="mt-1 text-[11px] text-slate-400">{template.segment}</div>
                       </div>
-                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-cyan-200">
+                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200">
                         {template.channel} · {template.category}
                       </span>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-2 text-[10px]">
+                    <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
                       <span className="rounded-full bg-amber-400/10 px-2 py-1 font-bold text-amber-200">{template.offer}</span>
                     </div>
                   </button>
@@ -1454,7 +1454,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {audienceDataIsDemo ? <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {audienceDataIsDemo ? <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Ciudad / ejemplo demo
                 <select
                   title="Filtra sólo los perfiles ficticios de demostración por ciudad"
@@ -1468,7 +1468,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   ))}
                 </select>
               </label> : null}
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Nombre preview
                 <input
                   title="Nombre que se usa en el saludo del mensaje de prueba"
@@ -1477,7 +1477,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
                 />
               </label>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Número receptor
                 <input
                   title="Número WhatsApp de prueba con opt-in confirmado"
@@ -1490,8 +1490,8 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
 
             <div className="mt-3 rounded-xl border border-cyan-400/20 bg-slate-950/70 p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-cyan-200">Preview del mensaje</span>
-                <span className="text-[10px] text-slate-500">{messagePreview.length} caracteres · botones Quiero/No gracias</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-200">Preview del mensaje</span>
+                <span className="text-[11px] text-slate-500">{messagePreview.length} caracteres · botones Quiero/No gracias</span>
               </div>
               <div className="mb-3 flex items-center gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/30 bg-slate-950 text-cyan-200">
@@ -1499,7 +1499,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 </div>
                 <div>
                   <div className="text-xs font-black text-cyan-100">nexID Verified CRM</div>
-                  <div className="text-[10px] text-slate-400">WhatsApp no permite un logo chico inline con botones. La marca y el QR aparecen después, en el pase de canje PNG.</div>
+                  <div className="text-[11px] text-slate-400">WhatsApp no permite un logo chico inline con botones. La marca y el QR aparecen después, en el pase de canje PNG.</div>
                 </div>
               </div>
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-white">{messagePreview}</p>
@@ -1544,10 +1544,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   : "border-rose-400/30 bg-rose-400/10 text-rose-200"
               }`}>
                 {twilioStatus.message}
-                {twilioStatus.mediaSid ? <span className="block pt-1 font-mono text-[10px] opacity-80">Media SID: {twilioStatus.mediaSid}</span> : null}
-                {twilioStatus.sid ? <span className="block pt-1 font-mono text-[10px] opacity-80">SID: {twilioStatus.sid}</span> : null}
-                {twilioStatus.contentSid ? <span className="block pt-1 font-mono text-[10px] opacity-80">Content: {twilioStatus.contentSid}</span> : null}
-                {twilioStatus.mediaUrl ? <span className="block pt-1 font-mono text-[10px] opacity-80">Media: {twilioStatus.mediaUrl}</span> : null}
+                {twilioStatus.mediaSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media SID: {twilioStatus.mediaSid}</span> : null}
+                {twilioStatus.sid ? <span className="block pt-1 font-mono text-[11px] opacity-80">SID: {twilioStatus.sid}</span> : null}
+                {twilioStatus.contentSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Content: {twilioStatus.contentSid}</span> : null}
+                {twilioStatus.mediaUrl ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media: {twilioStatus.mediaUrl}</span> : null}
               </div>
             )}
           </div>
@@ -1556,7 +1556,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
         <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">
                 <BookmarkCheck className="h-4 w-4" />
                 Voucher desk
               </div>
@@ -1565,13 +1565,13 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 Pegá el código que muestra el cliente. El sello y últimos 4 dígitos son control extra cuando el staff necesita más seguridad. Para el día a día en el local, usá el <a href="/prizes/redeem" className="font-bold text-cyan-200 underline">mostrador de canje</a>.
               </p>
             </div>
-            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-200">
+            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-200">
               staff-ready
             </span>
           </div>
 
           <div className="mt-3 grid gap-2 md:grid-cols-[1.2fr_.9fr_.7fr_auto]">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Código
               <input
                 title="Código de canje recibido por WhatsApp o email"
@@ -1581,7 +1581,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
               />
             </label>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Sello
               <input
                 title="Sello nexID opcional para evitar canjes copiados"
@@ -1591,7 +1591,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
               />
             </label>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Tel. últimos 4
               <input
                 title="Últimos cuatro dígitos del teléfono para control del staff"
@@ -1636,7 +1636,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     : `No validado: ${VOUCHER_REASONS[String(voucherResult.reason || "")] || voucherResult.reason || "error"}`}
                 </div>
                 {voucherResult.redemption?.status ? (
-                  <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[10px] font-black uppercase">
+                  <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[11px] font-black uppercase">
                     {VOUCHER_STATUS[String(voucherResult.redemption.status)] || voucherResult.redemption.status}
                   </span>
                 ) : null}
@@ -1644,20 +1644,20 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               {voucherResult.redemption ? (
                 <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider opacity-60">Beneficio</div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Beneficio</div>
                     <div className="font-bold">{voucherResult.redemption.reward?.title || "Voucher nexID"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider opacity-60">Consumidor</div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Consumidor</div>
                     <div className="font-bold">{voucherResult.redemption.consumer?.name || "Usuario nexID"}</div>
-                    <div className="text-[10px] opacity-75">{voucherResult.redemption.consumer?.phone_masked || voucherResult.redemption.consumer?.email_masked || "contacto protegido"}</div>
+                    <div className="text-[11px] opacity-75">{voucherResult.redemption.consumer?.phone_masked || voucherResult.redemption.consumer?.email_masked || "contacto protegido"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider opacity-60">Sello</div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Sello</div>
                     <div className="font-mono font-bold">{voucherResult.redemption.seal || "n/a"}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider opacity-60">Vence</div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Vence</div>
                     <div className="font-bold">{voucherResult.redemption.expires_at ? new Date(voucherResult.redemption.expires_at).toLocaleString("es-AR", { hour12: false }) : "sin vencimiento"}</div>
                   </div>
                 </div>
@@ -1672,7 +1672,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               <h3 className="text-sm font-black text-white">Perfiles ficticios de demostración</h3>
               <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, opt-in y segmento.</p>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-300">
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-slate-300">
               {filteredAudience.length} perfiles
             </span>
           </div>
@@ -1683,7 +1683,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   <div className="min-w-0">
                     <CampaignAudienceIdentity member={member} />
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-black uppercase ${
+                  <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black uppercase ${
                     member.whatsapp_opt_in
                       ? "bg-emerald-400/10 text-emerald-300"
                       : member.marketing_opt_in
@@ -1693,7 +1693,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     {member.whatsapp_opt_in ? "wa" : member.marketing_opt_in ? "mkt" : "pendiente"}
                   </span>
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] text-slate-400">
+                <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-slate-400">
                   <div className="rounded-xl bg-slate-950/55 p-2">
                     <div className="uppercase tracking-wider text-slate-600">Ciudad</div>
                     <div className="truncate font-bold text-slate-200">{member.city || "Sin ciudad"}</div>
@@ -1708,7 +1708,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-[10px] text-cyan-200">{member.phone_masked || "sin teléfono"}</span>
+                  <span className="truncate font-mono text-[11px] text-cyan-200">{member.phone_masked || "sin teléfono"}</span>
                   <button
                     type="button"
                     title="Usar este usuario como ejemplo de personalizacion del mensaje"
@@ -1717,7 +1717,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       setDraftText(renderTemplateBody(selectedTemplate, member));
                       setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
                     }}
-                    className="shrink-0 rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[10px] font-bold text-cyan-200 hover:bg-cyan-400/10"
+                    className="shrink-0 rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
                   >
                     Personalizar
                   </button>
@@ -1727,7 +1727,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           </div>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="bg-slate-900/70 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-2">Usuario</th>
                   <th className="px-4 py-2">Ciudad</th>
@@ -1749,7 +1749,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <td className="px-4 py-3">{asNumber(member.tap_count)}</td>
                     <td className="px-4 py-3">{asNumber(member.points_balance)}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-1 text-[10px] font-black uppercase ${
+                      <span className={`rounded-full px-2 py-1 text-[11px] font-black uppercase ${
                         member.whatsapp_opt_in
                           ? "bg-emerald-400/10 text-emerald-300"
                           : member.marketing_opt_in
@@ -1768,7 +1768,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                           setDraftText(renderTemplateBody(selectedTemplate, member));
                           setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
                         }}
-                        className="rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[10px] font-bold text-cyan-200 hover:bg-cyan-400/10"
+                        className="rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
                       >
                         Personalizar
                       </button>
@@ -1811,7 +1811,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           Editor asistido
           <span
             title={aiProvenance.detail}
-            className={`ml-1 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
+            className={`ml-1 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${optimizerStatusClass}`}
           >
             {aiProvenance.tabBadge}
           </span>
@@ -1875,16 +1875,16 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         {camp.status === "RUNNING" && (
-                          <span className="inline-flex px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-wider">
+                          <span className="inline-flex px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-black uppercase tracking-wider">
                             {camp.measurement === "demo_model" ? "ACTIVA · DEMO" : "ACTIVA"}
                           </span>
                         )}
                         {camp.status === "DRAFT" && (
-                          <span className="inline-flex px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-black uppercase tracking-wider">
+                          <span className="inline-flex px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[11px] font-black uppercase tracking-wider">
                             {camp.measurement === "demo_model" ? "BORRADOR DEMO" : "BORRADOR LOCAL"}
                           </span>
                         )}
-                        <span className={`inline-flex rounded border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                        <span className={`inline-flex rounded border px-2 py-0.5 text-[11px] font-black uppercase tracking-wider ${
                           camp.measurement === "confirmed"
                             ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
                             : "border-violet-500/20 bg-violet-500/10 text-violet-300"
@@ -1899,7 +1899,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-black text-white">{measurement.conversion}</p>
-                      <p className="text-[10px] text-slate-400 uppercase tracking-wider">
+                      <p className="text-[11px] text-slate-400 uppercase tracking-wider">
                         {measurement.conversionLabel}
                       </p>
                     </div>
@@ -1910,7 +1910,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString("es-AR")}</strong></span>
                   </div>
                   {camp.measurement !== "confirmed" ? (
-                    <p className="mt-2 text-[10px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
                   ) : null}
                 </Card>
                 );
@@ -1938,17 +1938,17 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 {/* AI provider settings */}
                 <div className="rounded-xl border border-purple-500/20 bg-purple-950/5 p-4 space-y-2.5">
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-black text-white uppercase tracking-wider flex items-center gap-1.5">
                       Motor IA de campañas
                     </span>
                     <span
                       title={optimizerModeDetail}
-                      className={`text-[8.5px] font-bold px-2 py-0.5 rounded font-mono ${optimizerStatusClass}`}
+                      className={`text-[11px] font-bold px-2 py-0.5 rounded font-mono ${optimizerStatusClass}`}
                     >
                       {optimizerModeLabel.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 leading-normal">
+                  <p className="text-[11px] text-slate-400 leading-normal">
                     La credencial y el modelo se administran en el servidor; este editor no recibe ni guarda claves.
                     Configurado no significa ejecutado. Cada resultado informa si respondió un proveedor o si se usaron reglas de respaldo.
                   </p>
@@ -1959,7 +1959,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
 
                 <div className="space-y-3">
                   <div>
-                    <label htmlFor="campaign-draft-title" className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    <label htmlFor="campaign-draft-title" className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                       Nombre de la Campaña
                     </label>
                     <input
@@ -1983,7 +1983,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   {/* Profile Tone Switcher */}
                   {!showOptimizedResult && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                         Perfil de Redacción AI
                       </label>
                       <div className="grid grid-cols-3 gap-2">
@@ -2007,7 +2007,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                               <t.icon className="w-3.5 h-3.5 text-purple-400" />
                               {t.label}
                             </span>
-                            <span className="text-[8px] text-slate-500 leading-tight">{t.desc}</span>
+                            <span className="text-[11px] text-slate-500 leading-tight">{t.desc}</span>
                           </button>
                         ))}
                       </div>
@@ -2016,10 +2016,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label htmlFor="campaign-draft-message" className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <label htmlFor="campaign-draft-message" className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Cuerpo del Mensaje (Borrador)
                       </label>
-                      <span className="text-[9px] text-slate-500 font-mono">
+                      <span className="text-[11px] text-slate-500 font-mono">
                         {showOptimizedResult ? optimizedText.length : draftText.length} caracteres
                       </span>
                     </div>
@@ -2040,27 +2040,27 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                           {/* Side by side comparison */}
                           <div className="grid gap-3 md:grid-cols-2">
                             <div>
-                              <span className="block text-[9px] uppercase tracking-wider text-slate-500 mb-1 font-bold">Borrador Original</span>
+                              <span className="block text-[11px] uppercase tracking-wider text-slate-500 mb-1 font-bold">Borrador Original</span>
                               <div className="bg-slate-950/50 border border-white/5 rounded-xl p-3 text-xs text-slate-400 leading-relaxed italic min-h-[120px] select-none">
                                 "{draftText}"
                               </div>
                             </div>
                             <div>
-                              <span className="block text-[9px] uppercase tracking-wider text-purple-400 mb-1 font-bold">Optimizado por {optimizerModeLabel} ({selectedTone})</span>
+                              <span className="block text-[11px] uppercase tracking-wider text-purple-400 mb-1 font-bold">Optimizado por {optimizerModeLabel} ({selectedTone})</span>
                               <div className="bg-slate-900/40 border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.08)] rounded-xl p-3 text-xs text-white leading-relaxed min-h-[120px]">
                                 {optimizedText}
                               </div>
-                              <p className="mt-1 text-[9px] text-slate-500">{optimizerModeDetail}</p>
+                              <p className="mt-1 text-[11px] text-slate-500">{optimizerModeDetail}</p>
                             </div>
                           </div>
 
                           {/* Improvements checklist */}
                           {appliedImprovements.length > 0 && (
                             <div className="rounded-xl border border-white/5 bg-slate-950/40 p-3.5 space-y-2">
-                              <span className="block text-[9px] uppercase tracking-wider text-slate-400 font-bold">
+                              <span className="block text-[11px] uppercase tracking-wider text-slate-400 font-bold">
                                 Traducciones y Mejoras Semánticas Aplicadas:
                               </span>
-                              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10px]">
+                              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
                                 {appliedImprovements.map((imp, idx) => (
                                   <div key={idx} className="flex items-center gap-1.5 py-0.5">
                                     <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
@@ -2081,7 +2081,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                                 setDraftText(optimizedText);
                                 setShowOptimizedResult(false);
                               }}
-                              className="text-[10px] px-3.5 py-1.5 rounded-lg border border-purple-500/30 text-purple-300 hover:bg-purple-500/10 transition font-bold flex items-center gap-1"
+                              className="text-[11px] px-3.5 py-1.5 rounded-lg border border-purple-500/30 text-purple-300 hover:bg-purple-500/10 transition font-bold flex items-center gap-1"
                             >
                               <Check className="w-3.5 h-3.5" /> Editar este texto
                             </button>
@@ -2092,7 +2092,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                                 setShowOptimizedResult(false);
                                 setAppliedImprovements([]);
                               }}
-                              className="text-[10px] px-3.5 py-1.5 rounded-lg border border-white/10 text-slate-400 hover:bg-white/5 transition font-bold flex items-center gap-1"
+                              className="text-[11px] px-3.5 py-1.5 rounded-lg border border-white/10 text-slate-400 hover:bg-white/5 transition font-bold flex items-center gap-1"
                             >
                               <RotateCcw className="w-3.5 h-3.5" /> Volver al Original
                             </button>
@@ -2184,12 +2184,12 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
                         <span className="text-sm font-black text-white">{analysis.prestigeScore}/100</span>
-                        <span className="text-[8px] text-slate-400 uppercase font-bold">Heurística</span>
+                        <span className="text-[11px] text-slate-400 uppercase font-bold">Heurística</span>
                       </div>
                     </div>
 
                     <div>
-                      <span className="text-[8px] font-bold text-amber-300 uppercase bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-bold text-amber-300 uppercase bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
                         Rango: {analysis.prestigeTier}
                       </span>
                       <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
@@ -2207,7 +2207,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   {/* Local action-copy heuristic. Never present it as observed CTR. */}
                   <div className="pt-2 border-t border-white/5 space-y-2">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] flex items-center gap-1">
+                      <span className="text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1">
                         <TrendingUp className="w-3.5 h-3.5 text-purple-400" /> Heurística de acción del copy · 0–100
                       </span>
                       <span className="font-mono text-purple-300 font-black">{analysis.viralityScore}/100</span>
@@ -2221,7 +2221,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       />
                     </div>
 
-                    <div className="flex justify-between text-[9px] text-slate-500">
+                    <div className="flex justify-between text-[11px] text-slate-500">
                       <span>Rango heurístico: <strong>{analysis.viralityTier}</strong></span>
                       <span>{analysis.viralityScore > 65 ? "Score de copy alto" : "Score de copy moderado"}</span>
                     </div>
@@ -2229,7 +2229,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
 
                   {/* Emotion Distribution Breakdown */}
                   <div className="pt-2 border-t border-white/5 space-y-3">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[11px] block">
                       Distribución heurística de palabras del copy
                     </span>
 
@@ -2241,7 +2241,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                         { name: "Urgencia / Deseo", value: analysis.emotions.urgency, color: "bg-amber-500" }
                       ].map((item, idx) => (
                         <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-[10px]">
+                          <div className="flex justify-between text-[11px]">
                             <span className="text-slate-300 font-medium">{item.name}</span>
                             <span className="font-mono text-slate-400">{item.value}%</span>
                           </div>
@@ -2271,10 +2271,10 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               </div>
               <div>
                 <h3 className="text-xs font-black text-white uppercase tracking-wider">Asistente de cercanía comercial</h3>
-                <p className="text-[9px] text-amber-300 font-bold uppercase tracking-wider">Reglas locales · simulación conversacional</p>
+                <p className="text-[11px] text-amber-300 font-bold uppercase tracking-wider">Reglas locales · simulación conversacional</p>
               </div>
             </div>
-            <span className="rounded border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[8px] font-black uppercase tracking-wider text-amber-300">
+            <span className="rounded border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-amber-300">
               Sin LLM
             </span>
           </div>
@@ -2315,7 +2315,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                       }
                       setActiveTab("ai-optimizer");
                     }}
-                    className="mt-2 text-[10px] bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-200 px-3 py-1.5 rounded-xl transition font-black uppercase flex items-center gap-1.5"
+                    className="mt-2 text-[11px] bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-200 px-3 py-1.5 rounded-xl transition font-black uppercase flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-purple-300" />
                     {msg.action.label}
@@ -2349,7 +2349,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   onClick={() => {
                     setChatInput(text);
                   }}
-                  className="px-2.5 py-1 bg-slate-900/60 hover:bg-slate-800 border border-white/5 rounded-lg text-[9px] text-cyan-300 font-bold uppercase transition"
+                  className="px-2.5 py-1 bg-slate-900/60 hover:bg-slate-800 border border-white/5 rounded-lg text-[11px] text-cyan-300 font-bold uppercase transition"
                 >
                   {text}
                 </button>

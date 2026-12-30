@@ -48,7 +48,7 @@ export function RegisterAccessPanel({ submitLabel, clerkEnabled }: { submitLabel
           <ClerkRegistrationButton />
           <div className="flex items-center gap-2 px-2 py-1">
             <div className="h-px flex-1 bg-white/10" />
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider">o solicitar acceso manual</span>
+            <span className="text-[11px] text-slate-500 uppercase tracking-wider">o solicitar acceso manual</span>
             <div className="h-px flex-1 bg-white/10" />
           </div>
         </div>

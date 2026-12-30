@@ -631,7 +631,7 @@ Acción recomendada: ${recommendation}
               <h1 className="text-sm md:text-base font-black tracking-widest text-cyan-200">
                 NEXID CRM SEMANTICA OPERATIVA
               </h1>
-              <p className="text-[10px] text-cyan-500/80">
+              <p className="text-[11px] text-cyan-500/80">
                 STREAM DE EVENTOS NFC/QR // MAPA OPERATIVO MULTI-TENANT
               </p>
             </div>
@@ -666,7 +666,7 @@ Acción recomendada: ${recommendation}
         
         {latestImpactEvent ? (
           <div className="pointer-events-none absolute left-1/2 top-24 z-20 w-[min(58rem,calc(100vw-2rem))] -translate-x-1/2 animate-pulse rounded-xl border border-cyan-300/40 bg-cyan-950/70 px-5 py-4 text-center shadow-[0_0_38px_rgba(34,211,238,0.28)] backdrop-blur">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-cyan-300">Evento recibido hace menos de 3 s</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.28em] text-cyan-300">Evento recibido hace menos de 3 s</p>
             <p className="mt-1 text-lg font-black uppercase tracking-[0.08em] text-white">
               EVENTO NFC EN {String(latestImpactEvent.city || "ZONA SIN RESOLVER")} - UID: {latestImpactEvent.uidMasked || "N/A"} - VEREDICTO: {String(latestImpactEvent.verdict || "UNKNOWN").toUpperCase()}
             </p>
@@ -676,39 +676,39 @@ Acción recomendada: ${recommendation}
         {/* HUD grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 mb-4">
           <div className="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-slate-400 uppercase tracking-widest">Lecturas totales</span>
+            <span className="text-[11px] text-slate-400 uppercase tracking-widest">Lecturas totales</span>
             <div className="text-2xl font-black text-cyan-200 mt-1">{visibleEvents.length}</div>
           </div>
           <div className="bg-slate-950/60 border border-emerald-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-emerald-500/80 uppercase tracking-widest">Lecturas válidas</span>
+            <span className="text-[11px] text-emerald-500/80 uppercase tracking-widest">Lecturas válidas</span>
             <div className="text-2xl font-black text-emerald-400 mt-1">{liveMetrics.valid}</div>
           </div>
           <div className="bg-slate-950/60 border border-rose-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-rose-500/80 uppercase tracking-widest">Riesgo</span>
+            <span className="text-[11px] text-rose-500/80 uppercase tracking-widest">Riesgo</span>
             <div className="text-2xl font-black text-rose-400 mt-1">{visibleEvents.length ? `${explicitRiskRate}%` : "Sin base"}</div>
           </div>
           <div className="bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-amber-400/80 uppercase tracking-widest">Sin clasificar</span>
+            <span className="text-[11px] text-amber-400/80 uppercase tracking-widest">Sin clasificar</span>
             <div className="text-2xl font-black text-amber-200 mt-1">{liveMetrics.unknown}</div>
           </div>
           <div className="bg-slate-950/60 border border-emerald-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-emerald-400 uppercase tracking-widest">Calidad NFC</span>
+            <span className="text-[11px] text-emerald-400 uppercase tracking-widest">Calidad NFC</span>
             <div className="text-2xl font-black text-emerald-300 mt-1">{visibleEvents.length ? formatPercent(cleanRate) : "Sin base"}</div>
           </div>
           <div className="bg-slate-950/60 border border-indigo-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-indigo-400 uppercase tracking-widest">Zonas reportadas</span>
+            <span className="text-[11px] text-indigo-400 uppercase tracking-widest">Zonas reportadas</span>
             <div className="text-2xl font-black text-slate-100 mt-1">{liveMetrics.uniqueCities}</div>
           </div>
           <div className="bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-amber-400 uppercase tracking-widest">GPS reportado</span>
+            <span className="text-[11px] text-amber-400 uppercase tracking-widest">GPS reportado</span>
             <div className="text-2xl font-black text-amber-200 mt-1">{visibleEvents.length ? formatPercent(gpsCoverage) : "Sin base"}</div>
           </div>
           <div className="bg-slate-950/60 border border-fuchsia-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-fuchsia-400 uppercase tracking-widest">Lecturas recientes (5m)</span>
+            <span className="text-[11px] text-fuchsia-400 uppercase tracking-widest">Lecturas recientes (5m)</span>
             <div className="text-2xl font-black text-fuchsia-300 mt-1">{realtimePulse.recentCount}</div>
           </div>
           <div className="bg-slate-950/60 border border-sky-500/20 rounded-xl p-3 text-center">
-            <span className="text-[10px] text-sky-400 uppercase tracking-widest">Velocidad TPM</span>
+            <span className="text-[11px] text-sky-400 uppercase tracking-widest">Velocidad TPM</span>
             <div className="text-2xl font-black text-sky-300 mt-1">{realtimePulse.tapsPerMinute}</div>
           </div>
         </div>
@@ -724,15 +724,15 @@ Acción recomendada: ${recommendation}
           <p className="self-center text-sm font-semibold text-white">{commandState.action}</p>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg border border-white/10 bg-slate-950/40 px-2 py-1.5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Mobile</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] opacity-70">Mobile</p>
               <p className="font-black text-white">{formatPercent(mobileShare)}</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-slate-950/40 px-2 py-1.5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Hotspots</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] opacity-70">Hotspots</p>
               <p className="font-black text-white">{cityHotspots.length}</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-slate-950/40 px-2 py-1.5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Heat</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] opacity-70">Heat</p>
               <p className="font-black text-white">{mapPoints.length}</p>
             </div>
           </div>
@@ -743,7 +743,7 @@ Acción recomendada: ${recommendation}
           {/* Map Column */}
           <div className="lg:col-span-8 flex flex-col bg-slate-950/40 border border-cyan-500/20 rounded-xl p-3 min-h-0 overflow-hidden relative">
             <div className="absolute top-4 left-4 z-10 bg-slate-950/80 border border-cyan-500/30 px-3 py-1.5 rounded-lg">
-              <span className="text-[10px] text-cyan-400 flex items-center gap-1.5">
+              <span className="text-[11px] text-cyan-400 flex items-center gap-1.5">
                 <Globe className="h-3.5 w-3.5 text-cyan-400 animate-spin" />
                 MAPA OPERATIVO: EVENTOS + HOTSPOTS
               </span>
@@ -762,7 +762,7 @@ Acción recomendada: ${recommendation}
                   <Terminal className="h-4 w-4 text-cyan-400" />
                   STREAM DE EVENTOS DEL CRM
                 </span>
-                <span className="text-[10px] text-cyan-500">{connected ? "STREAM CONECTADO" : "STREAM SIN CONFIRMAR"}</span>
+                <span className="text-[11px] text-cyan-500">{connected ? "STREAM CONECTADO" : "STREAM SIN CONFIRMAR"}</span>
               </div>
               <div className="flex-1 overflow-y-auto space-y-2.5 text-xs">
                 {visibleEvents.map((event) => {
@@ -780,7 +780,7 @@ Acción recomendada: ${recommendation}
                         <span className={`font-black ${isRisk ? 'text-rose-400' : isUnknown ? 'text-amber-300' : 'text-emerald-400'}`}>
                           [{result}] {isLatest ? "NEW_EVENT" : ""}
                         </span>
-                        <span className="text-[10px] text-slate-500">{time}</span>
+                        <span className="text-[11px] text-slate-500">{time}</span>
                       </div>
                       <div className="text-[11px] text-slate-300 space-y-0.5">
                         <div><span className="text-cyan-500 font-bold">TAG_UID:</span> {event.uidMasked}</div>
@@ -816,7 +816,7 @@ Acción recomendada: ${recommendation}
                   <MapPin className="h-4 w-4 text-cyan-400" />
                   ZONAS PRIORIZADAS PARA ACCION
                 </span>
-                <span className="text-[10px] text-cyan-500">CAPA DENSIDAD</span>
+                <span className="text-[11px] text-cyan-500">CAPA DENSIDAD</span>
               </div>
               <div className="space-y-2">
                 {cityHotspots.slice(0, 4).map((hotspot, index) => {
@@ -828,7 +828,7 @@ Acción recomendada: ${recommendation}
                         <p className="font-black text-white">#{index + 1} {hotspot.city}, {hotspot.country}</p>
                         <p className="text-cyan-200">{hotspot.taps} lecturas</p>
                       </div>
-                      <div className="mt-1 grid grid-cols-4 gap-1 text-[10px] text-slate-300">
+                      <div className="mt-1 grid grid-cols-4 gap-1 text-[11px] text-slate-300">
                         <span>GPS {formatPercent(gpsPct)}</span>
                         <span className={riskPct ? "text-rose-300" : "text-emerald-300"}>Riesgo {formatPercent(riskPct)}</span>
                         <span className="text-amber-200">Sin clasificar {hotspot.unknown}</span>
@@ -995,7 +995,7 @@ Acción recomendada: ${recommendation}
                         style={{ width: `${Math.max(stage.pct, stage.value ? 6 : 0)}%` }}
                       />
                     </div>
-                    <p className="mt-0.5 text-[10px] text-slate-500">{stage.detail}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">{stage.detail}</p>
                   </div>
                 ))}
               </div>
@@ -1050,7 +1050,7 @@ Acción recomendada: ${recommendation}
             <p className="text-[11px] text-slate-500">Top {cityHotspots.length}</p>
           </div>
           <div className="mt-3 overflow-hidden rounded-xl border border-white/10">
-            <div className="grid grid-cols-[1.2fr_.55fr_.6fr_.7fr_.7fr_1fr] bg-slate-900/80 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+            <div className="grid grid-cols-[1.2fr_.55fr_.6fr_.7fr_.7fr_1fr] bg-slate-900/80 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
               <span>Zona</span>
               <span>Lecturas</span>
               <span>GPS</span>
@@ -1089,7 +1089,7 @@ Acción recomendada: ${recommendation}
                 <div key={String(event.eventId || `${event.uidMasked}-${event.occurredAt}`)} className={`rounded-xl border px-3 py-2 text-xs ${risk ? "border-rose-300/30 bg-rose-500/10" : unknown ? "border-amber-300/25 bg-amber-500/10" : "border-white/10 bg-slate-900/55"}`}>
                   <div className="flex items-center justify-between gap-2">
                     <p className={risk ? "font-black text-rose-200" : unknown ? "font-black text-amber-200" : "font-black text-emerald-200"}>{result}</p>
-                    <p className="text-[10px] text-slate-500">{timeAgo(event.occurredAt)}</p>
+                    <p className="text-[11px] text-slate-500">{timeAgo(event.occurredAt)}</p>
                   </div>
                   <p className="mt-1 truncate text-slate-200">{event.uidMasked} - {event.city || "sin ciudad"}, {event.country || "--"}</p>
                   <p className="mt-0.5 truncate text-[11px] text-slate-400">{deviceSummary(event)} - {locationSourceLabel(event)}</p>

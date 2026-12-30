@@ -108,7 +108,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
   return (
     <Card className="p-6 border border-cyan-500/15 bg-slate-950/80 shadow-2xl rounded-3xl">
       <div className="border-b border-white/10 pb-4 mb-6">
-        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
+        <span className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-300">
           Personalización y Onboarding
         </span>
         <h2 className="text-xl font-black text-white mt-1">Configurar Ficha Comercial e IoT</h2>
@@ -123,7 +123,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 border-b border-white/5 pb-1">1. Identidad Comercial</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-cyan-300/15 bg-cyan-500/[0.06] p-4">
-              <label htmlFor="public-lot-label" className="block text-[10px] font-bold uppercase text-cyan-200 mb-1.5">Lote comercial visible</label>
+              <label htmlFor="public-lot-label" className="block text-[11px] font-bold uppercase text-cyan-200 mb-1.5">Lote comercial visible</label>
               <input
                 id="public-lot-label"
                 type="text"
@@ -140,7 +140,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               </p>
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Nombre del Producto</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Nombre del Producto</label>
               <input
                 type="text"
                 name="product_name"
@@ -151,7 +151,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">SKU</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">SKU</label>
               <input
                 type="text"
                 name="sku"
@@ -162,7 +162,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Bodega / Productor</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Bodega / Productor</label>
               <input
                 type="text"
                 name="winery"
@@ -173,7 +173,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Región de Origen</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Región de Origen</label>
               <input
                 type="text"
                 name="region"
@@ -184,7 +184,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Variedad de Uva</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Variedad de Uva</label>
               <input
                 type="text"
                 name="grape_varietal"
@@ -195,7 +195,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Vintage / Añada</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Vintage / Añada</label>
               <input
                 type="text"
                 name="vintage"
@@ -206,7 +206,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Año de Cosecha</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Año de Cosecha</label>
               <input
                 type="number"
                 name="harvest_year"
@@ -217,7 +217,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Meses en Barrica</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Meses en Barrica</label>
               <input
                 type="number"
                 name="barrel_months"
@@ -228,7 +228,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Temperatura de Guarda</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Temperatura de Guarda</label>
               <input
                 type="text"
                 name="temperature_storage"
@@ -239,7 +239,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Mercado Destino</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Mercado Destino</label>
               <input
                 type="text"
                 name="target_market"
@@ -250,7 +250,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">URL de Imagen del Producto</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">URL de Imagen del Producto</label>
               <input
                 type="text"
                 name="image_url"
@@ -268,7 +268,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 border-b border-white/5 pb-1">2. Detalles del Sommelier & Terroir (Vinos)</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Altitud del Terroir</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Altitud del Terroir</label>
               <input
                 type="text"
                 name="altitude"
@@ -279,7 +279,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Tipo de Madera / Barrica</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Tipo de Madera / Barrica</label>
               <input
                 type="text"
                 name="oak_type"
@@ -290,7 +290,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Graduación Alcohólica</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Graduación Alcohólica</label>
               <input
                 type="text"
                 name="alcohol"
@@ -301,7 +301,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Formato de Botella</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Formato de Botella</label>
               <input
                 type="text"
                 name="bottle"
@@ -312,7 +312,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Temperatura de Servicio</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Temperatura de Servicio</label>
               <input
                 type="text"
                 name="serving"
@@ -323,7 +323,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Maridaje Recomendado</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Maridaje Recomendado</label>
               <input
                 type="text"
                 name="maridaje"
@@ -334,7 +334,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Notas de Cata del Sommelier</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Notas de Cata del Sommelier</label>
               <textarea
                 name="notes"
                 value={formData.notes}
@@ -352,7 +352,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 border-b border-white/5 pb-1">3. Simulación de Sensores IoT (Envasado/Tránsito)</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Temperatura Simulada (°C)</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Temperatura Simulada (°C)</label>
               <input
                 type="number"
                 step="0.1"
@@ -364,7 +364,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Humedad Simulada (%)</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Humedad Simulada (%)</label>
               <input
                 type="number"
                 name="simulated_humidity_pct"
@@ -375,7 +375,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Exposición a la Luz</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Exposición a la Luz</label>
               <input
                 type="text"
                 name="simulated_light"
@@ -386,7 +386,7 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Registro de Impactos / G-Force</label>
+              <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Registro de Impactos / G-Force</label>
               <input
                 type="text"
                 name="simulated_shock"

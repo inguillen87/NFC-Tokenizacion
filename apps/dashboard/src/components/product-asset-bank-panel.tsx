@@ -146,7 +146,7 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "", techni
             Cargá la foto del producto, la etiqueta, el tag aplicado y el modelo 3D por lote y UID. Es lo que ve el consumidor al escanear, en el certificado, la billetera y el marketplace.
           </p>
         </div>
-        <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-100">
+        <span className="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-100">
           banco de imágenes
         </span>
       </div>
@@ -192,11 +192,11 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "", techni
             <article key={`${item.tenantSlug || profile.tenantSlug || "tenant"}-${item.bid || profile.bid || "bid"}-${item.uidHex || item.uidMasked || index}`} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-300">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{item.tenantSlug || profile.tenantSlug || "tenant"} / {item.bid || profile.bid || "lote"}</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{item.tenantSlug || profile.tenantSlug || "tenant"} / {item.bid || profile.bid || "lote"}</p>
                   <h3 className="mt-1 text-base font-black text-white">{profile.productName || "Producto sin nombre"}</h3>
                   <p className="mt-1 text-slate-400">{profile.brandName || "Marca"} {item.uidHex || item.uidMasked ? `- UID ${item.uidMasked || item.uidHex}` : ""}</p>
                 </div>
-                <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[10px] font-black text-cyan-100">{assetScore !== null && Number.isFinite(assetScore) ? `${assetScore}/100` : "Sin score"}</span>
+                <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-[11px] font-black text-cyan-100">{assetScore !== null && Number.isFinite(assetScore) ? `${assetScore}/100` : "Sin score"}</span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <AssetFlag label="Producto" ready={Boolean(imageUrl)} />
@@ -239,7 +239,7 @@ function Field({ label, value, onChange, placeholder, disabled = false }: { labe
 function AssetFlag({ label, ready }: { label: string; ready: boolean }) {
   return (
     <div className={`rounded-xl border px-3 py-2 ${ready ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/20 bg-amber-500/10 text-amber-100"}`}>
-      <span className="block text-[10px] uppercase tracking-[0.12em] opacity-75">{label}</span>
+      <span className="block text-[11px] uppercase tracking-[0.12em] opacity-75">{label}</span>
       <b className="mt-1 block">{ready ? "real" : "pendiente"}</b>
     </div>
   );

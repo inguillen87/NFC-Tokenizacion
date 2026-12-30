@@ -296,7 +296,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
                 <h2 className="mt-1 text-2xl font-black text-white">{modeLabel}</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{modeBody}</p>
               </div>
-              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${polygonLive ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : simulationMode ? "border-violet-300/25 bg-violet-500/10 text-violet-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
+              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${polygonLive ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : simulationMode ? "border-violet-300/25 bg-violet-500/10 text-violet-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
                 <span className={`h-2 w-2 rounded-full ${polygonLive ? "bg-emerald-300" : simulationMode ? "bg-violet-300" : "bg-amber-300"}`} />
                 {modeBadgeLabel(mode, polygonLive)}
               </span>
@@ -399,7 +399,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
             <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Chequeo técnico</p>
             <h2 className="mt-1 text-xl font-black text-white">Controles antes de operar</h2>
           </div>
-          <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-300">sin datos secretos</span>
+          <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-slate-300">sin datos secretos</span>
         </div>
         <div className="mt-4 grid gap-2 md:grid-cols-2">
           {(readiness?.checks || []).map((item) => <ReadinessRow key={item.key} item={item} showDetail={technicalView} />)}
@@ -420,7 +420,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
 function RuntimeMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 bg-slate-950/75 p-3">
-      <span className="text-[9px] font-black uppercase tracking-[0.13em] text-slate-500">{label}</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.13em] text-slate-500">{label}</span>
       <strong className="mt-1 block break-words text-xs text-white">{value}</strong>
     </div>
   );
@@ -443,7 +443,7 @@ function QueueCounter({ label, value, tone = "slate" }: { label: string; value: 
   return (
     <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
       <strong className={`block text-xl ${toneClass}`}>{value}</strong>
-      <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{label}</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">{label}</span>
     </div>
   );
 }
@@ -472,11 +472,11 @@ function QueueRow({
     <article className="grid min-w-0 gap-4 p-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.8fr)_auto] lg:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[9px] font-black uppercase tracking-[0.11em] ${statusClass(descriptor.tone)}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-black uppercase tracking-[0.11em] ${statusClass(descriptor.tone)}`}>
             <StatusIcon className={`h-3.5 w-3.5 ${status === "processing" || pending ? "animate-spin" : ""}`} aria-hidden="true" />
             {descriptor.label}
           </span>
-          <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{row.tenant_slug || "tenant"}</span>
+          <span className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">{row.tenant_slug || "tenant"}</span>
         </div>
         <h3 className="mt-2 break-words text-sm font-black text-white">Lote {row.bid || "sin BID"}</h3>
         <p className="mt-1 break-all font-mono text-[11px] text-slate-400">UID {shorten(row.uid_hex, 8, 6)} · Request {shorten(row.id, 8, 6)}</p>
@@ -484,19 +484,19 @@ function QueueRow({
 
       <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
-          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Red</dt>
+          <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">Red</dt>
           <dd className="mt-1 break-words font-semibold text-slate-200">{status === "simulated" ? "Sin blockchain" : networkLabel(row.network)}</dd>
         </div>
         <div>
-          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Intentos</dt>
+          <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">Intentos</dt>
           <dd className="mt-1 font-semibold text-slate-200">{Number(row.attempt_count || 0)}</dd>
         </div>
         <div>
-          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Token ID</dt>
+          <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">Token ID</dt>
           <dd className="mt-1 break-all font-mono text-[11px] text-slate-300">{status === "simulated" ? "No creado" : shorten(row.token_id, 8, 6)}</dd>
         </div>
         <div>
-          <dt className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">Procesado</dt>
+          <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">Procesado</dt>
           <dd className="mt-1 text-slate-300">{formatDate(row.processed_at)}</dd>
         </div>
       </dl>
@@ -526,8 +526,8 @@ function QueueRow({
         ) : null}
       </div>
 
-      {row.last_error ? <p className="min-w-0 break-words text-xs leading-5 text-amber-100 lg:col-span-3">{tokenizationErrorLabel(row.last_error)} <span className="font-mono text-[10px] text-slate-500">({row.last_error})</span></p> : null}
-      {status === "simulated" && row.external_ref ? <p className="min-w-0 break-all font-mono text-[10px] text-violet-200 lg:col-span-3">Referencia interna: {row.external_ref}</p> : null}
+      {row.last_error ? <p className="min-w-0 break-words text-xs leading-5 text-amber-100 lg:col-span-3">{tokenizationErrorLabel(row.last_error)} <span className="font-mono text-[11px] text-slate-500">({row.last_error})</span></p> : null}
+      {status === "simulated" && row.external_ref ? <p className="min-w-0 break-all font-mono text-[11px] text-violet-200 lg:col-span-3">Referencia interna: {row.external_ref}</p> : null}
     </article>
   );
 }
@@ -546,7 +546,7 @@ function ReadinessRow({ item, showDetail = false }: { item: ReadinessCheck; show
         <b className="block text-xs text-white">{CHECK_LABEL_ES[item.key] || item.label}</b>
         {showDetail && item.detail ? <p className="mt-1 break-words text-[11px] leading-5 opacity-75">{item.detail}</p> : null}
       </div>
-      <span className="text-[9px] font-black uppercase tracking-[0.12em]">{CHECK_STATUS_ES[item.status] || "Pendiente"}</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.12em]">{CHECK_STATUS_ES[item.status] || "Pendiente"}</span>
     </div>
   );
 }

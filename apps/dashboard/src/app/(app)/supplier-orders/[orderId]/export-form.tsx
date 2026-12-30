@@ -89,7 +89,7 @@ export function ExportPackForm({
           placeholder="Min 24 characters..."
           className="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white font-mono text-sm" 
         />
-        <p className="text-[10px] text-slate-500 mt-1">Generates AES-256-GCM zip. We do not store this password.</p>
+        <p className="text-[11px] text-slate-500 mt-1">Generates AES-256-GCM zip. We do not store this password.</p>
       </div>
       
       <button 

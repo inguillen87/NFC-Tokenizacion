@@ -228,8 +228,8 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <label htmlFor="customer-member-selector" className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Miembro autorizado</label>
-              <span className="text-[10px] font-bold text-slate-500">{directoryLabel}</span>
+              <label htmlFor="customer-member-selector" className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">Miembro autorizado</label>
+              <span className="text-[11px] font-bold text-slate-500">{directoryLabel}</span>
             </div>
             <div className="relative">
               <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -275,7 +275,7 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
                 <p className="text-sm font-black text-white">{selectedMember ? memberLabel(selectedMember) : "Miembro seleccionado"}</p>
                 <p className="mt-1 text-xs text-slate-500">{visibleTimeline.items.length} {visibleTimeline.items.length === 1 ? "evento" : "eventos"} durables cargados · paginación manual, no tiempo real</p>
               </div>
-              {visibleTimeline.hasMore ? <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-200">Hay actividad anterior</span> : <span className={visibleTimeline.partial ? "rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-100" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-200"}>{visibleTimeline.partial ? "Cobertura parcial" : "Historial cargado"}</span>}
+              {visibleTimeline.hasMore ? <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-200">Hay actividad anterior</span> : <span className={visibleTimeline.partial ? "rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-amber-100" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200"}>{visibleTimeline.partial ? "Cobertura parcial" : "Historial cargado"}</span>}
             </div>
             <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-gradient-to-b before:from-emerald-300/70 before:via-cyan-300/35 before:to-transparent">
               {visibleTimeline.items.map((event) => {
@@ -289,8 +289,8 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
                     <article className="grid gap-4 rounded-2xl border border-white/10 bg-slate-900/70 p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-[0.15em] text-emerald-300">{copy.label}</span>
-                          {event.dataMode ? <span className={event.dataMode.toLowerCase() === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[9px] font-black uppercase text-violet-200" : "rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-black uppercase text-slate-400"}>Modo: {event.dataMode}</span> : <span className="rounded-full border border-amber-300/25 bg-amber-400/10 px-2 py-0.5 text-[9px] font-black uppercase text-amber-200">Modo no informado</span>}
+                          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-emerald-300">{copy.label}</span>
+                          {event.dataMode ? <span className={event.dataMode.toLowerCase() === "demo" ? "rounded-full border border-violet-300/25 bg-violet-400/10 px-2 py-0.5 text-[11px] font-black uppercase text-violet-200" : "rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-black uppercase text-slate-400"}>Modo: {event.dataMode}</span> : <span className="rounded-full border border-amber-300/25 bg-amber-400/10 px-2 py-0.5 text-[11px] font-black uppercase text-amber-200">Modo no informado</span>}
                         </div>
                         <h3 className="mt-2 text-base font-black text-white">{copy.title}</h3>
                         <p className="mt-1 text-sm leading-6 text-slate-400">{copy.description}</p>
@@ -299,8 +299,8 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
                       <div className="lg:text-right">
                         <time dateTime={event.occurredAt} className="text-xs font-bold text-slate-300">{formatMoment(event.occurredAt)}</time>
                         {tapReference ? <p data-testid="customer-member-tap-reference" className="mt-2 text-xs font-bold text-slate-300">{tapReferenceCopy.label} · {tapReferenceCopy.event} #{tapReference}</p> : null}
-                        <p className="mt-1 text-[10px] text-slate-500">Persistencia durable · {event.provenance.relation}</p>
-                        <p className="mt-1 text-[10px] text-slate-500">Vínculo: {event.correlation.basis.join(" + ")}</p>
+                        <p className="mt-1 text-[11px] text-slate-500">Persistencia durable · {event.provenance.relation}</p>
+                        <p className="mt-1 text-[11px] text-slate-500">Vínculo: {event.correlation.basis.join(" + ")}</p>
                       </div>
                     </article>
                   </li>

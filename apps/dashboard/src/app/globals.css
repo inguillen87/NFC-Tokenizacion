@@ -110,7 +110,7 @@ select {
   border: 2px solid #020617;
   background: #ef4444;
   color: white;
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 900;
   line-height: 1;
   box-shadow: 0 8px 18px rgba(239, 68, 68, 0.32);
@@ -1109,7 +1109,7 @@ html.theme-light textarea::placeholder {
 }
 
 .dashboard-auth-theme-label {
-  font-size: 0.66rem;
+  font-size: .6875rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1233,7 +1233,7 @@ html.theme-light textarea::placeholder {
   padding: 0.2rem 0.55rem;
   background: rgba(16, 185, 129, 0.09);
   color: #6ee7b7;
-  font-size: 0.62rem;
+  font-size: .6875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -1876,13 +1876,13 @@ html.theme-light .admin-notification-bell__badge {
   }
 
   .nexid-realtime-map .nexid-map-data-badge {
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0.02em;
   }
 
   .nexid-realtime-map .nexid-map-precision-details > summary {
     min-height: 2.75rem;
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -2978,7 +2978,7 @@ body.nexid-account-menu-open .nexid-account-layer * {
   .nexid-crm-account-menu [data-testid="tenant-account-menu-trigger"] > span:first-child {
     width: 2rem !important;
     height: 2rem !important;
-    font-size: 0.68rem !important;
+    font-size: .6875rem !important;
   }
 
   .nexid-crm-account-menu [data-account-menu-compact="true"] > span:nth-child(2) {
@@ -3009,7 +3009,7 @@ body.nexid-account-menu-open .nexid-account-layer * {
   .dashboard-header .dashboard-shell-account-menu [data-testid="tenant-account-menu-trigger"] > span:first-child {
     width: 2rem !important;
     height: 2rem !important;
-    font-size: 0.68rem !important;
+    font-size: .6875rem !important;
   }
 
   .dashboard-header .dashboard-shell-account-menu [data-testid="tenant-account-menu-trigger"] > span:nth-child(2) {
@@ -3022,7 +3022,7 @@ body.nexid-account-menu-open .nexid-account-layer * {
   }
 
   .dashboard-header .dashboard-shell-account-menu [data-testid="tenant-account-menu-trigger"] span span {
-    font-size: 0.68rem !important;
+    font-size: .6875rem !important;
     line-height: 0.85rem !important;
   }
 

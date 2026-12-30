@@ -196,22 +196,22 @@ export default async function SubscriptionsPage({
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Fuente</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Fuente</p>
           <p className="mt-3 text-3xl font-black text-white">Ejemplo</p>
           <p className="mt-2 text-sm text-slate-400">{TENANT_DIRECTORY_SOURCE}; sin billing conectado</p>
         </Card>
         <Card className="p-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-200">Precio del escenario</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Precio del escenario</p>
           <p className="mt-3 text-3xl font-black text-white">{primaryAccount ? currency(primaryAccount.listPrice) : "—"}</p>
           <p className="mt-2 text-sm text-slate-400">Precio mensual modelado; no es MRR contratado.</p>
         </Card>
         <Card className="p-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-200">MRR real</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-amber-200">MRR real</p>
           <p className="mt-3 text-3xl font-black text-white">No disponible</p>
           <p className="mt-2 text-sm text-slate-400">No se infiere revenue desde fixtures.</p>
         </Card>
         <Card className="p-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-violet-200">Renovaciones reales</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-200">Renovaciones reales</p>
           <p className="mt-3 text-2xl font-black text-white">No conectadas</p>
           <p className="mt-2 text-sm text-slate-400">Las fechas de la tabla son escenarios de UX.</p>
         </Card>
@@ -222,7 +222,7 @@ export default async function SubscriptionsPage({
           <Card className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Escenario seleccionado</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Escenario seleccionado</p>
                 <h2 className="mt-2 text-2xl font-black text-white">{primaryAccount.tenant}</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{primaryAccount.riskNote}</p>
               </div>
@@ -235,26 +235,26 @@ export default async function SubscriptionsPage({
 
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Incluye</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Incluye</p>
                 <p className="mt-2 text-sm font-bold text-white">{PLAN_CATALOG[primaryAccount.plan].included}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Uso modelado</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Uso modelado</p>
                 <p className="mt-2 text-sm font-bold text-white">{primaryAccount.usage}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">SLA propuesto</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">SLA propuesto</p>
                 <p className="mt-2 text-sm font-bold text-white">{PLAN_CATALOG[primaryAccount.plan].sla}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Expansion modelada</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Expansion modelada</p>
                 <p className="mt-2 text-sm font-bold text-white">{primaryAccount.expansion}</p>
               </div>
             </div>
           </Card>
 
           <Card className="p-5">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Acciones de cuenta</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Acciones de cuenta</p>
             <div className="mt-4 grid gap-2 text-sm">
               <Link href={`/tenants/${primaryAccount.slug}`} className="rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-4 py-3 font-bold text-cyan-100 transition hover:border-cyan-200/60 hover:bg-cyan-400/16">
                 Abrir perfil de la empresa
@@ -281,7 +281,7 @@ export default async function SubscriptionsPage({
                 <Badge tone={planTone(plan as PlanKey)}>{item.label}</Badge>
                 <h3 className="mt-4 text-xl font-black text-white">{currency(item.monthlyListPrice)} / mes</h3>
               </div>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">{item.usage}</span>
+              <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300">{item.usage}</span>
             </div>
             <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-100">Precio modelado; no es MRR contratado</p>
             <p className="mt-4 text-sm leading-6 text-slate-300">{item.included}</p>

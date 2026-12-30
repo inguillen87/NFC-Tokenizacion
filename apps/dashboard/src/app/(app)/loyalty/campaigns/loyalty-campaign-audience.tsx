@@ -227,6 +227,6 @@ export function CampaignAudienceIdentity({ member }: { member: AudienceMember })
     || "Identificador de contacto no disponible";
   return <>
     <div className="truncate text-sm font-bold text-white">{label}</div>
-    <div className="truncate text-[10px] text-slate-500">{contact}</div>
+    <div className="truncate text-[11px] text-slate-500">{contact}</div>
   </>;
 }

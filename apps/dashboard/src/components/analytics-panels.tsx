@@ -160,7 +160,7 @@ function SignalBucket({ title, coverage, items }: { title: string; coverage: num
     <div className="rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-cyan-500/10 via-slate-900/70 to-violet-500/10 p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-black text-white">{title}</p>
-        <span className="rounded-full border border-white/10 bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-cyan-100">
+        <span className="rounded-full border border-white/10 bg-slate-950/70 px-2 py-1 text-[11px] font-bold text-cyan-100">
           Cobertura {formatAnalyticsPercentage(coverage * 100)}
         </span>
       </div>
@@ -429,7 +429,7 @@ function GeoBars({ title, rows }: { title: string; rows: Array<{ key: string; la
             <li key={row.key}>
               <div className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-slate-200">{row.label}</span><b className="tabular-nums text-white">{row.value.toLocaleString("es-AR")}</b></div>
               <div className="mt-1 h-1.5 rounded-full bg-slate-700/60"><div className="h-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width] duration-700" style={{ width: `${Math.max(4, Math.round((row.value / max) * 100))}%` }} /></div>
-              {row.note ? <p className="mt-0.5 text-[10px] text-slate-500">{row.note}</p> : null}
+              {row.note ? <p className="mt-0.5 text-[11px] text-slate-500">{row.note}</p> : null}
             </li>
           ))}
         </ul>
@@ -671,7 +671,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           </div>
         </OpsPanel></details>
         <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Síntesis calculada del período · sin consultas a IA</summary><OpsPanel title="Síntesis del período" subtitle={summaryTruth.subtitle}>
-          <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
+          <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
             {summaryTruth.badge}
           </p>
           {loadingSummary ? (
@@ -754,7 +754,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         </div>
       </OpsPanel></details>
       <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Síntesis calculada del período · sin consultas a IA</summary><OpsPanel title="Síntesis del período" subtitle={summaryTruth.subtitle}>
-        <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
+        <p className={`mb-3 inline-flex rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${summaryDelivery.mode === "live_provider" ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
           {summaryTruth.badge}
         </p>
         {loadingSummary ? (

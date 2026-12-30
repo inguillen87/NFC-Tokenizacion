@@ -227,7 +227,7 @@ export function ProductPhotoUploader({ tenantSlug, canWrite }: { tenantSlug: str
                           {busy ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : <UploadCloud aria-hidden="true" className="h-5 w-5" />}
                           {busy ? "Subiendo…" : shown ? "Reemplazar" : slot.hint}
                         </span>
-                        {next ? <span className="absolute left-2 top-2 rounded-full bg-emerald-400/90 px-2 py-0.5 text-[10px] font-black text-slate-950">Nueva</span> : null}
+                        {next ? <span className="absolute left-2 top-2 rounded-full bg-emerald-400/90 px-2 py-0.5 text-[11px] font-black text-slate-950">Nueva</span> : null}
                       </button>
                       <input
                         ref={(element) => { inputs.current[slot.key] = element; }}

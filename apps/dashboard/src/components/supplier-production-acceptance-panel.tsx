@@ -710,7 +710,7 @@ export function SupplierProductionAcceptancePanel({
                   {ceremony ? (
                     <div className="mt-2 grid gap-2 sm:grid-cols-[0.5fr_1fr]">
                       <label className="block" htmlFor={`production-outcome-${sample.ordinal}`}>
-                        <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-400">Observación</span>
+                        <span className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Observación</span>
                         <select id={`production-outcome-${sample.ordinal}`} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-2 py-2 text-xs text-white" value={draft.outcome} onChange={(event) => updateObservation(sample.tag_id, { outcome: event.target.value as ObservationDraft["outcome"] })}>
                           <option value="">Registrar</option>
                           <option value="conforming">Conforming</option>
@@ -718,7 +718,7 @@ export function SupplierProductionAcceptancePanel({
                         </select>
                       </label>
                       <label className="block" htmlFor={`production-defects-${sample.ordinal}`}>
-                        <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-400">Códigos de defecto</span>
+                        <span className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Códigos de defecto</span>
                         <input id={`production-defects-${sample.ordinal}`} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-2 py-2 font-mono text-xs text-white disabled:opacity-50" value={draft.defectCodes} disabled={draft.outcome !== "nonconforming"} placeholder="ej. LABEL_SHIFT, RF_READ_FAIL" onChange={(event) => updateObservation(sample.tag_id, { defectCodes: event.target.value })} />
                       </label>
                     </div>
@@ -823,7 +823,7 @@ function QaInput({
 function QaMetric({ label, value, tone = "slate" }: { label: string; value: string; tone?: "slate" | "rose" }) {
   return (
     <div className={`rounded-xl border p-2 ${tone === "rose" ? "border-rose-300/25 bg-rose-500/10" : "border-white/10 bg-slate-950/65"}`}>
-      <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</span>
+      <span className="block text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</span>
       <b className={`mt-1 block truncate ${tone === "rose" ? "text-rose-100" : "text-white"}`}>{value}</b>
     </div>
   );

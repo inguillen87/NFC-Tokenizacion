@@ -73,7 +73,7 @@ export default function InvestorPitchDeck() {
             Una plataforma multi-tenant que conecta productos físicos con experiencias digitales mediante NFC y QR, validación SUN server-side y evidencia blockchain opcional según la política de cada cliente.
           </p>
           <div className="flex items-center gap-3 pt-4 no-print">
-            <span className="text-[10px] bg-slate-900 border border-white/10 px-3 py-1 rounded-full text-slate-300 flex items-center gap-1.5">
+            <span className="text-[11px] bg-slate-900 border border-white/10 px-3 py-1 rounded-full text-slate-300 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Material de inversión · arquitectura actual
             </span>
           </div>
@@ -135,7 +135,7 @@ export default function InvestorPitchDeck() {
               <div key={idx} className="rounded-xl border border-white/5 bg-slate-900/30 p-4 text-center relative">
                 <item.icon className="w-6 h-6 text-purple-400 mx-auto mb-2" />
                 <h4 className="text-xs font-black text-white">{item.step}</h4>
-                <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">{item.desc}</p>
+                <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{item.desc}</p>
                 {idx < 3 && (
                   <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2 text-purple-500 font-bold z-15">
                     →
@@ -177,7 +177,7 @@ export default function InvestorPitchDeck() {
               }
             ].map((item, idx) => (
               <div key={idx} className="flex gap-3">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black">✓</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-black">✓</span>
                 <div>
                   <strong className="text-xs text-white block">{item.title}</strong>
                   <span className="text-[11px] text-slate-400">{item.desc}</span>
@@ -186,8 +186,8 @@ export default function InvestorPitchDeck() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 font-mono text-[10px] text-slate-400 space-y-3">
-            <div className="flex justify-between items-center text-[9px] bg-slate-900 px-2.5 py-1 rounded text-cyan-300">
+          <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 font-mono text-[11px] text-slate-400 space-y-3">
+            <div className="flex justify-between items-center text-[11px] bg-slate-900 px-2.5 py-1 rounded text-cyan-300">
               <span>CONTRATO DE EVIDENCIA · EJEMPLO</span>
               <span>ESPERANDO TAP</span>
             </div>
@@ -215,25 +215,25 @@ export default function InvestorPitchDeck() {
             ].map((item, idx) => (
               <div key={idx} className="p-2.5 rounded-xl border border-white/5 bg-slate-900/30">
                 <strong className="text-xs text-purple-300 font-bold block">{item.title}</strong>
-                <span className="text-[10px] text-slate-400 mt-0.5 block">{item.desc}</span>
+                <span className="text-[11px] text-slate-400 mt-0.5 block">{item.desc}</span>
               </div>
             ))}
           </div>
 
           <div className="space-y-3">
             <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-3.5 space-y-2">
-              <span className="text-[9px] font-bold text-purple-300 uppercase tracking-wider">Escenario ilustrativo · no es telemetría live</span>
-              <div className="grid grid-cols-2 gap-2 text-[10px] pt-1">
+              <span className="text-[11px] font-bold text-purple-300 uppercase tracking-wider">Escenario ilustrativo · no es telemetría live</span>
+              <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
                 <div className="bg-slate-950/50 p-2 rounded">
-                  <span className="text-slate-500 block text-[8px]">PRESTIGIO</span>
+                  <span className="text-slate-500 block text-[11px]">PRESTIGIO</span>
                   <strong className="text-amber-400 text-xs font-mono">92% · hipótesis editable</strong>
                 </div>
                 <div className="bg-slate-950/50 p-2 rounded">
-                  <span className="text-slate-500 block text-[8px]">CTR OBJETIVO</span>
+                  <span className="text-slate-500 block text-[11px]">CTR OBJETIVO</span>
                   <strong className="text-purple-400 text-xs font-mono">28% · ejemplo, no observado</strong>
                 </div>
               </div>
-              <div className="text-[9px] text-slate-400 leading-relaxed pt-1">
+              <div className="text-[11px] text-slate-400 leading-relaxed pt-1">
                 Estos valores muestran cómo presentar una hipótesis de campaña. Un resultado real requiere entrega, impresiones, clics y atribución. La UI sólo declara un modelo live cuando el backend confirma el proveedor; ante cuota o error, identifica el fallback determinístico.
               </div>
             </div>
@@ -264,7 +264,7 @@ export default function InvestorPitchDeck() {
               }
             ].map((item, idx) => (
               <div key={idx} className="flex gap-3">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black">✓</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-black">✓</span>
                 <div>
                   <strong className="text-xs text-white block">{item.title}</strong>
                   <span className="text-[11px] text-slate-400">{item.desc}</span>
@@ -274,11 +274,11 @@ export default function InvestorPitchDeck() {
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-center space-y-3">
-            <span className="text-[8px] bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded font-black text-amber-300 uppercase">
+            <span className="text-[11px] bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded font-black text-amber-300 uppercase">
               Ejemplo de encuesta · datos simulados
             </span>
             <h4 className="text-xs font-bold text-white">Hipótesis: diseño de etiqueta para una campaña piloto</h4>
-            <div className="space-y-1.5 text-[10px] text-left pt-1">
+            <div className="space-y-1.5 text-[11px] text-left pt-1">
               <div>
                 <div className="flex justify-between mb-0.5">
                   <span className="text-slate-300">Opción A (clásico grabado)</span>
@@ -332,11 +332,11 @@ export default function InvestorPitchDeck() {
             <div key={idx} className="rounded-2xl border border-white/5 bg-slate-900/40 p-5 space-y-3 h-full flex flex-col justify-between">
               <div>
                 <h3 className="text-xs font-black text-slate-400 uppercase tracking-wider">{item.title}</h3>
-                <p className="text-[10px] text-slate-400 leading-relaxed mt-2">{item.desc}</p>
+                <p className="text-[11px] text-slate-400 leading-relaxed mt-2">{item.desc}</p>
               </div>
               <div className="pt-2 border-t border-white/5">
                 <p className="text-3xl font-black text-white">{item.metric}</p>
-                <p className="text-[9px] text-purple-400 uppercase font-bold tracking-wider">{item.label}</p>
+                <p className="text-[11px] text-purple-400 uppercase font-bold tracking-wider">{item.label}</p>
               </div>
             </div>
           ))}
@@ -365,14 +365,14 @@ export default function InvestorPitchDeck() {
               { title: "Polygon / IOTA", step: "Testnet opcional por tenant" }
             ].map((item, idx) => (
               <div key={idx} className="rounded-xl border border-white/5 bg-slate-950 p-3 text-center">
-                <span className="text-[8px] uppercase text-slate-500 font-bold block">Fase {idx + 1}</span>
+                <span className="text-[11px] uppercase text-slate-500 font-bold block">Fase {idx + 1}</span>
                 <strong className="text-xs text-white mt-1 block">{item.title}</strong>
-                <span className="text-[9px] text-purple-300 mt-0.5 block">{item.step}</span>
+                <span className="text-[11px] text-purple-300 mt-0.5 block">{item.step}</span>
               </div>
             ))}
           </div>
 
-          <p className="text-[10px] text-slate-500 font-mono pt-4">
+          <p className="text-[11px] text-slate-500 font-mono pt-4">
             nexID · info@nexid.lat · Arquitectura y estados verificables · 2026
           </p>
         </div>
@@ -458,13 +458,13 @@ export default function InvestorPitchDeck() {
       <div className="interactive-layout no-print">
         <div className="relative rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.08),transparent_50%),linear-gradient(135deg,rgba(15,23,42,0.95),rgba(2,6,23,0.98))] p-8 md:p-12 min-h-[500px] flex flex-col justify-between shadow-2xl">
           {/* Active slide header details */}
-          <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-slate-500 border-b border-white/5 pb-3">
+          <div className="flex justify-between items-center text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-white/5 pb-3">
             <span>{slides[currentSlide].title}</span>
             <span>Slide {currentSlide + 1} de {slides.length}</span>
           </div>
 
           {/* Slide Tagline */}
-          <span className="text-[9px] font-black uppercase tracking-wider text-purple-400 mt-4 block">
+          <span className="text-[11px] font-black uppercase tracking-wider text-purple-400 mt-4 block">
             {slides[currentSlide].tagline}
           </span>
 
@@ -525,13 +525,13 @@ export default function InvestorPitchDeck() {
             key={slide.id} 
             className="print-slide min-h-screen flex flex-col justify-between p-12 bg-slate-950 border border-white/5 rounded-3xl"
           >
-            <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-slate-500 border-b border-white/5 pb-3 w-full">
+            <div className="flex justify-between items-center text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-white/5 pb-3 w-full">
               <span>{slide.title}</span>
               <span>Slide {idx + 1} de {slides.length}</span>
             </div>
             
             <div className="w-full text-left mt-6">
-              <span className="text-[9px] font-black uppercase tracking-wider text-purple-400 block">
+              <span className="text-[11px] font-black uppercase tracking-wider text-purple-400 block">
                 {slide.tagline}
               </span>
             </div>
@@ -540,7 +540,7 @@ export default function InvestorPitchDeck() {
               {slide.content}
             </div>
 
-            <div className="border-t border-white/5 pt-3 w-full text-center text-[9px] text-slate-600 font-mono">
+            <div className="border-t border-white/5 pt-3 w-full text-center text-[11px] text-slate-600 font-mono">
               nexID Presentation System · nexid.lat · Imprimido directamente desde CRM
             </div>
           </div>

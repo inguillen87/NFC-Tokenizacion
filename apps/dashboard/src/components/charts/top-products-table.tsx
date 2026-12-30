@@ -9,7 +9,7 @@ export function TopProductsTable({ items }: { items: ProductRow[] }) {
     <div className="overflow-auto border border-white/5 rounded-2xl bg-slate-950/40 p-1" aria-label="Top products table">
       <table className="w-full text-xs border-collapse">
         <thead>
-          <tr className="border-b border-white/5 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+          <tr className="border-b border-white/5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
             <th className="px-4 py-3">Producto / Bodega</th>
             <th className="px-4 py-3">UID (Hex)</th>
             <th className="px-4 py-3 text-right">Escaneos</th>
@@ -24,19 +24,19 @@ export function TopProductsTable({ items }: { items: ProductRow[] }) {
               <tr key={`${item.bid}-${item.uidHex}`} className="text-slate-300 hover:bg-white/[0.015] transition-colors duration-150">
                 <td className="px-4 py-3">
                   <div className="font-semibold text-slate-200">{item.productName}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{item.winery} · {item.region} · {item.vintage}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{item.winery} · {item.region} · {item.vintage}</div>
                 </td>
                 <td className="px-4 py-3 font-mono text-[11px] text-cyan-400/90">{item.uidHex}</td>
                 <td className="px-4 py-3 text-right font-medium text-slate-100">{item.scanCount}</td>
                 <td className="px-4 py-3 text-center">
-                  <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[10px] font-semibold ${
+                  <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[11px] font-semibold ${
                     isMinted 
                       ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.12)]" 
                       : "bg-slate-800/40 text-slate-400 border border-white/5"
                   }`}>
                     {isMinted ? "Registrado" : (TOKEN_STATUS_LABEL[String(item.tokenization?.status || "").toLowerCase()] ?? (item.tokenization?.status || "Sin registro"))}
                     {item.tokenization?.network && item.tokenization.network !== "-" && (
-                      <span className="text-[9px] opacity-60 ml-0.5">({item.tokenization.network})</span>
+                      <span className="text-[11px] opacity-60 ml-0.5">({item.tokenization.network})</span>
                     )}
                   </span>
                 </td>

@@ -599,7 +599,7 @@ export function SdkAdminConsole({
               <p className="mt-1 text-sm text-slate-400">Tres pasos obligatorios; webhooks sólo si tu sistema necesita eventos asíncronos.</p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
-              {isDemoData ? <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-100">No acredita producción</span> : null}
+              {isDemoData ? <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-100">No acredita producción</span> : null}
               <span className="rounded-full border border-white/10 bg-slate-950 px-3 py-1 font-mono text-sm text-cyan-100">{readiness.requiredComplete}/{readiness.requiredTotal}</span>
             </div>
           </div>
@@ -711,7 +711,7 @@ export function SdkAdminConsole({
               <label key={scope.value} className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-slate-950/70 p-3 transition hover:border-cyan-300/40">
                 <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" checked={selectedScopes.includes(scope.value)} onChange={(event) => toggleScope(scope.value, event.target.checked)} disabled={!canManageApiKeys || !mfaVerified} />
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-sm font-medium text-white">{scope.label}<span className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${scope.access === "read" ? "bg-sky-400/10 text-sky-200" : "bg-amber-400/10 text-amber-100"}`}>{scope.access === "read" ? "lectura" : "escritura"}</span></span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-white">{scope.label}<span className={`rounded px-1.5 py-0.5 text-[11px] uppercase ${scope.access === "read" ? "bg-sky-400/10 text-sky-200" : "bg-amber-400/10 text-amber-100"}`}>{scope.access === "read" ? "lectura" : "escritura"}</span></span>
                   <span className="mt-1 block text-xs leading-5 text-slate-400">{scope.description}</span>
                   <span className="mt-1 block break-all font-mono text-[11px] text-cyan-200">{scope.value}</span>
                 </span>
@@ -756,7 +756,7 @@ export function SdkAdminConsole({
                 <tr key={row.id}>
                   <td className="py-4 font-medium text-white">{row.name}</td>
                   <td className="font-mono text-xs">{row.key_prefix}</td>
-                  <td className="max-w-[300px]"><div className="flex flex-wrap gap-1.5">{stringList(row.scopes).map((scope) => <span key={scope} className="rounded bg-slate-800 px-2 py-1 font-mono text-[10px] text-slate-300">{scope}</span>)}</div></td>
+                  <td className="max-w-[300px]"><div className="flex flex-wrap gap-1.5">{stringList(row.scopes).map((scope) => <span key={scope} className="rounded bg-slate-800 px-2 py-1 font-mono text-[11px] text-slate-300">{scope}</span>)}</div></td>
                   <td><StatusBadge tone={row.status === "active" ? "success" : "neutral"} label={row.status === "active" ? "Activa" : "Revocada"} /></td>
                   <td>{displayDate(row.last_used_at)}</td>
                   <td>{row.expires_at ? displayDate(row.expires_at) : "Sin vencimiento"}</td>
@@ -801,7 +801,7 @@ export function SdkAdminConsole({
               {WEBHOOK_EVENT_OPTIONS.map((eventOption) => (
                 <label key={eventOption.value} className="flex cursor-pointer gap-3 rounded-lg border border-white/10 bg-slate-950/65 p-3">
                   <input type="checkbox" className="mt-1 h-4 w-4 accent-cyan-400" checked={selectedWebhookEvents.includes(eventOption.value)} onChange={(event) => toggleWebhookEvent(eventOption.value, event.target.checked)} />
-                  <span><span className="block text-sm font-medium text-white">{eventOption.label}</span><span className="mt-1 block text-xs leading-5 text-slate-400">{eventOption.description}</span><span className="mt-1 block font-mono text-[10px] text-cyan-200">{eventOption.value}</span></span>
+                  <span><span className="block text-sm font-medium text-white">{eventOption.label}</span><span className="mt-1 block text-xs leading-5 text-slate-400">{eventOption.description}</span><span className="mt-1 block font-mono text-[11px] text-cyan-200">{eventOption.value}</span></span>
                 </label>
               ))}
             </div>
@@ -818,10 +818,10 @@ export function SdkAdminConsole({
               </p>
               <div className="flex flex-wrap gap-1.5" aria-label="Headers obligatorios de firma webhook">
                 {Object.values(NEXID_WEBHOOK_SIGNATURE_CONTRACT.headers).map((header) => (
-                  <code key={header} className="rounded bg-slate-800 px-2 py-1 text-[10px] text-cyan-100">{header}</code>
+                  <code key={header} className="rounded bg-slate-800 px-2 py-1 text-[11px] text-cyan-100">{header}</code>
                 ))}
               </div>
-              <p className="break-words font-mono text-[10px] leading-5 text-slate-500">
+              <p className="break-words font-mono text-[11px] leading-5 text-slate-500">
                 envelope v2: version.timestamp.keyBytes.keyId.deliveryBytes.deliveryId.eventBytes.eventId.bodyBytes.rawBody · {NEXID_WEBHOOK_SIGNATURE_CONTRACT.algorithm}
               </p>
               <div className="flex items-center justify-between gap-3">
@@ -860,7 +860,7 @@ export function SdkAdminConsole({
                   <StatusBadge tone={row.lifecycle_status === "deleted" ? "error" : row.enabled ? "success" : "neutral"} label={row.lifecycle_status === "deleted" ? "Eliminado" : row.enabled ? "Activo" : "Pausado"} />
                 </div>
                 <p className="mt-2 break-all font-mono text-xs text-slate-400">{row.url}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">{stringList(row.events).map((eventName) => <span key={eventName} className="rounded bg-slate-800 px-2 py-1 font-mono text-[10px] text-slate-300">{eventName}</span>)}</div>
+                <div className="mt-3 flex flex-wrap gap-1.5">{stringList(row.events).map((eventName) => <span key={eventName} className="rounded bg-slate-800 px-2 py-1 font-mono text-[11px] text-slate-300">{eventName}</span>)}</div>
                 <p className={`mt-3 text-xs ${row.has_signing_secret ? "text-emerald-200" : "text-rose-200"}`}>{row.has_signing_secret ? `Firma ${row.signature_version || "legacy"} · versión ${row.signing_secret_version || 0} · huella ${row.signing_secret_fingerprint?.slice(0, 18) || "no disponible"}` : "Sin signing secret activo"}</p>
                 {row.previous_secret_overlap_active ? <p className="mt-1 text-xs text-amber-200">Secreto anterior aceptado hasta {displayDate(row.signing_secret_previous_valid_until)}</p> : null}
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -896,7 +896,7 @@ export function SdkAdminConsole({
                     <div><dt className="text-slate-600">Intentos</dt><dd className="mt-1 font-mono text-slate-200">{row.attempt_count ?? 0}</dd></div>
                     <div><dt className="text-slate-600">Último intento</dt><dd className="mt-1 text-slate-200">{displayDate(row.last_attempt_at || row.delivered_at)}</dd></div>
                   </dl>
-                  {row.event_id ? <p className="mt-3 break-all font-mono text-[10px] text-slate-500">event {row.event_id}</p> : null}
+                  {row.event_id ? <p className="mt-3 break-all font-mono text-[11px] text-slate-500">event {row.event_id}</p> : null}
                   {row.last_error ? <p className="mt-3 rounded-lg bg-rose-500/10 p-2 text-xs text-rose-200">{row.last_error}</p> : null}
                   {!row.ok && row.next_attempt_at ? <p className="mt-2 text-xs text-amber-100">Próximo intento: {displayDate(row.next_attempt_at)}</p> : null}
                 </article>

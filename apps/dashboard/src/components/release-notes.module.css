@@ -17,7 +17,7 @@
 .number { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:var(--accent); border:1px solid var(--line); font-size:13px; font-weight:800; margin-bottom:24px; }
 .card h3 { color:var(--ink); font-size:19px; line-height:1.3; font-weight:750; margin:10px 0; }
 .card p { color:var(--muted); font-size:14px; line-height:1.8; margin:0; }
-.tag { color:var(--accent); text-transform:uppercase; letter-spacing:.09em; font-size:10px; font-weight:800; }
+.tag { color:var(--accent); text-transform:uppercase; letter-spacing:.09em; font-size:11px; font-weight:800; }
 .guide { margin-top:28px; border:1px solid var(--line); border-radius:20px; padding:28px; }
 .steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 40px; padding-left:20px; color:var(--muted); line-height:1.7; font-size:14px; list-style:decimal; }
 .steps li { padding-left:4px; }
@@ -26,7 +26,7 @@
 .boundary { border:1px solid var(--line); padding-left:18px; margin-top:32px; font-size:12px; line-height:1.8; color:var(--muted); }
 .releaseLink { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:54px; border:1px solid rgba(148,163,184,.25); border-radius:14px; margin-top:16px; padding:12px 14px; text-decoration:none; color:#b8eaf0; background:rgba(8,145,178,.06); }
 .releaseLink strong { display:block; font-size:12px; font-weight:750; }
-.releaseLink small { display:block; font-size:10px; margin-top:4px; color:#a4b5c9; overflow-wrap:anywhere; }
+.releaseLink small { display:block; font-size:11px; margin-top:4px; color:#a4b5c9; overflow-wrap:anywhere; }
 :global(.theme-light) .releaseLink,:global([data-theme="light"]) .releaseLink { color:#0c6571; border-color:#c8dce4; background:#f0f9fb; }
 :global(.theme-light) .releaseLink small,:global([data-theme="light"]) .releaseLink small { color:#50697b; }
 .releaseLink:hover { border-color:#149aa8; }

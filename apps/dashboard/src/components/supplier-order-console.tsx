@@ -1667,7 +1667,7 @@ export function SupplierOrderConsole({
                   <div key={artifact.id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3 text-xs text-slate-300">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <b className="text-white">{artifact.artifact_type || "artifact"}</b>
-                      <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] text-cyan-100">{artifact.bid || artifact.resource_type || "order"}</span>
+                      <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[11px] text-cyan-100">{artifact.bid || artifact.resource_type || "order"}</span>
                     </div>
                     <p className="mt-1 font-mono text-[11px] text-cyan-100">{artifact.content_hash || "hash pendiente"}</p>
                     <p className="mt-1 text-slate-400">{artifact.mime_type || "mime n/a"} / {artifact.status || "active"} / {artifact.created_at ? new Date(artifact.created_at).toLocaleString("es-AR", { hour12: false }) : "sin fecha"}</p>
@@ -1790,7 +1790,7 @@ export function SupplierOrderConsole({
               <div className="mt-3 rounded-xl border border-white/10 bg-slate-950/65 p-3 text-xs text-slate-300">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <b className="text-white">Bundle emitido</b>
-                  <span className="rounded-full border border-teal-300/25 px-2 py-0.5 font-mono text-[10px] text-teal-100">{offlineBundle.bundle_ref || offlineBundle.id}</span>
+                  <span className="rounded-full border border-teal-300/25 px-2 py-0.5 font-mono text-[11px] text-teal-100">{offlineBundle.bundle_ref || offlineBundle.id}</span>
                 </div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   <Metric label="BIDs" value={String(offlineBundle.allowed_bids?.length || 0)} />
@@ -1952,7 +1952,7 @@ export function SupplierOrderConsole({
               <div className="mt-3 rounded-xl border border-white/10 bg-slate-950/60 p-3 text-xs text-slate-300">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <b className="text-white">{manifestResult.dryRun ? "Validación de manifiesto" : "Manifiesto importado"}</b>
-                  <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] text-sky-100">{manifestResult.bid || qaBid}</span>
+                  <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[11px] text-sky-100">{manifestResult.bid || qaBid}</span>
                 </div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   <Metric label="Filas" value={String(manifestResult.inserted || manifestResult.importedRows || manifestRows || 0)} />
@@ -2045,7 +2045,7 @@ function Field({ label, value, onChange, placeholder, disabled=false }: { label:
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-950/65 p-3">
-      <span className="block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{label}</span>
+      <span className="block text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">{label}</span>
       <b className="mt-1 block truncate text-lg text-white">{value}</b>
     </div>
   );

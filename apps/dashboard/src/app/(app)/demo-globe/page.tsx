@@ -85,7 +85,7 @@ export default function DemoGlobePage() {
             {/* Panel de Simulación Rápida */}
             <div className="mt-6 w-full flex flex-col sm:flex-row justify-between items-center border-t border-white/5 pt-4 gap-4">
               <div className="text-left">
-                <span className="text-[10px] font-bold uppercase text-slate-500 block">Acción rápida</span>
+                <span className="text-[11px] font-bold uppercase text-slate-500 block">Acción rápida</span>
                 <span className="text-xs text-slate-300">Simular escaneo de importación (Mendoza ➔ Miami)</span>
               </div>
               <button
@@ -121,7 +121,7 @@ export default function DemoGlobePage() {
                   <p className="text-[11px] text-slate-300 mt-1 leading-normal">
                     Eventos declarados de origen y germinación en semillas, más mediciones IoT reportadas. La demo no certifica origen ni condiciones físicas.
                   </p>
-                  <span className="text-[9px] font-mono text-emerald-400 mt-2 block">Imagen: sacos de semillas en tierra fértil</span>
+                  <span className="text-[11px] font-mono text-emerald-400 mt-2 block">Imagen: sacos de semillas en tierra fértil</span>
                 </div>
               </div>
 
@@ -135,7 +135,7 @@ export default function DemoGlobePage() {
                   <p className="text-[11px] text-slate-300 mt-1 leading-normal">
                     Pulseras NFC y pases VIP con validación server-side de mensajes frescos y controles de replay según carrier y policy. Latencia y reventa requieren integración y prueba del recinto.
                   </p>
-                  <span className="text-[9px] font-mono text-amber-400 mt-2 block">Imagen: pulsera NFC VIP al lado de smartphone</span>
+                  <span className="text-[11px] font-mono text-amber-400 mt-2 block">Imagen: pulsera NFC VIP al lado de smartphone</span>
                 </div>
               </div>
 
@@ -149,7 +149,7 @@ export default function DemoGlobePage() {
                   <p className="text-[11px] text-slate-300 mt-1 leading-normal">
                     Evidencia digital asociada a medicamentos, prospectos dinámicos y mediciones de temperatura reportadas. No prueba contenido ni autenticidad física.
                   </p>
-                  <span className="text-[9px] font-mono text-indigo-400 mt-2 block">Imagen: caja blanca con sello NFC y vial de vidrio</span>
+                  <span className="text-[11px] font-mono text-indigo-400 mt-2 block">Imagen: caja blanca con sello NFC y vial de vidrio</span>
                 </div>
               </div>
 
@@ -163,7 +163,7 @@ export default function DemoGlobePage() {
                   <p className="text-[11px] text-slate-300 mt-1 leading-normal">
                     Integración TagTamper que reporta estado TT para revisión; no certifica sello, contenido ni apertura física. El NFT registra titularidad digital declarada según la política, no propiedad física.
                   </p>
-                  <span className="text-[9px] font-mono text-cyan-400 mt-2 block">Imagen conceptual: botella con integración NTAG 424 DNA TT</span>
+                  <span className="text-[11px] font-mono text-cyan-400 mt-2 block">Imagen conceptual: botella con integración NTAG 424 DNA TT</span>
                 </div>
               </div>
             </div>

@@ -165,14 +165,14 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           <div className="overflow-hidden rounded-3xl bg-[#f6f3ee] text-[#1d1a17] shadow-xl ring-1 ring-black/10" aria-label="Vista previa">
             <div className="bg-gradient-to-br from-[#5b1a2b] to-[#3a0f1b] px-5 py-5 text-white">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">Vista previa</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">Vista previa</p>
               <p className="mt-1 text-xl font-black">{productName.trim() || initial.product.name || "Nombre del vino"}</p>
               <p className="mt-1 text-xs text-white/70">{[alcohol && `${alcohol}% vol`, volume].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="space-y-4 bg-white px-5 py-5 text-sm">
-              <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#5b1a2b]">Ingredientes</p>
+              <div><p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#5b1a2b]">Ingredientes</p>
                 <p className="mt-1 leading-relaxed">{ingredientList.length ? ingredientList.map((item, i) => <span key={i}>{allergenList.some((a) => item.toLowerCase().includes(a)) ? <strong className="uppercase">{item}</strong> : item}{i < ingredientList.length - 1 ? ", " : "."}</span>) : <span className="text-[#8a8077]">Sin ingredientes cargados.</span>}</p></div>
-              <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#5b1a2b]">Por 100 ml</p>
+              <div><p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#5b1a2b]">Por 100 ml</p>
                 <p className="mt-1 font-bold tabular-nums">{nutrition.energyKj || kjHint || "—"} kJ / {nutrition.energyKcal || "—"} kcal</p></div>
             </div>
           </div>

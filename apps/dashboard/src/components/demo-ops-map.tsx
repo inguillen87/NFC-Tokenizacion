@@ -168,7 +168,7 @@ export function DemoOpsMap({
       {!isCompact ? (
       <div className="mt-4 p-3 rounded-xl bg-slate-950 border border-white/5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Filtro Alertas:</span>
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Filtro Alertas:</span>
           <div className="flex rounded-lg bg-slate-900 p-0.5 border border-white/5">
             <button
               onClick={() => setEventFilter("all")}
@@ -193,7 +193,7 @@ export function DemoOpsMap({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">País:</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">País:</span>
             <select
               suppressHydrationWarning
               className="rounded-lg border border-white/10 bg-slate-900 p-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
@@ -206,7 +206,7 @@ export function DemoOpsMap({
 
           {mode === "demo" && (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Scope:</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Scope:</span>
               <div className="flex rounded-lg bg-slate-900 p-0.5 border border-white/5">
                 <button
                   onClick={() => setScope("selected")}
@@ -227,7 +227,7 @@ export function DemoOpsMap({
 
         {hasLocationProvenance ? (
           <div className="basis-full border-t border-white/5 pt-3">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Procedencia geográfica:</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Procedencia geográfica:</span>
             <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por procedencia geográfica">
               {LOCATION_FILTERS.map((item) => {
                 const count = item.value === "all"
@@ -253,7 +253,7 @@ export function DemoOpsMap({
       ) : null}
 
       {hasLocationProvenance ? (
-        <div data-location-provenance-legend="gps-network" className={`${isCompact ? "mx-2 mt-2" : "mt-3"} flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-white/8 bg-slate-950/65 px-3 py-2 text-[10px] text-slate-300`}>
+        <div data-location-provenance-legend="gps-network" className={`${isCompact ? "mx-2 mt-2" : "mt-3"} flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-white/8 bg-slate-950/65 px-3 py-2 text-[11px] text-slate-300`}>
           <span className="font-black uppercase tracking-[0.12em] text-slate-400">Precisión</span>
           <span className="text-emerald-200"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />GPS consentido: zona aproximada más acotada</span>
           <span className="text-amber-200"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />Red/IP: zona amplia, no posición del teléfono</span>
@@ -283,7 +283,7 @@ export function DemoOpsMap({
       </div>
 
       {!isCompact ? (
-      <p className="mt-2 text-[10px] text-slate-500">
+      <p className="mt-2 text-[11px] text-slate-500">
         Cobertura geografica agregada: {mode === "demo" ? (scope === "selected" ? `pack:${selectedPack || "activo"}` : "todas las verticales demo") : mode === "tenant" ? `tenant:${selectedPack || "activo"}` : "global"}. Los puntos no reconstruyen trayectos.
       </p>
       ) : null}

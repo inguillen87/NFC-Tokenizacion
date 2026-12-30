@@ -241,8 +241,8 @@ export default function DemoMobileItemPage() {
         <div className="relative mb-3 h-44 overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_30%_25%,rgba(56,189,248,.22),transparent_45%),radial-gradient(circle_at_70%_70%,rgba(16,185,129,.2),transparent_35%),#0f172a]">
           <div className="absolute inset-y-6 left-1/2 w-24 -translate-x-1/2 rounded-3xl border border-amber-200/20 bg-gradient-to-b from-amber-100/20 via-amber-300/10 to-amber-700/20 shadow-[0_18px_40px_rgba(146,64,14,.35)]" />
           <div className="absolute bottom-4 left-1/2 h-2 w-14 -translate-x-1/2 rounded-full bg-black/40 blur-sm" />
-          <div className="absolute right-3 top-3 rounded-full border border-cyan-300/40 bg-cyan-500/10 px-2 py-0.5 text-[10px] text-cyan-100">PREVIEW</div>
-          <div className="absolute left-3 top-3 rounded-full border border-emerald-300/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-100">
+          <div className="absolute right-3 top-3 rounded-full border border-cyan-300/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] text-cyan-100">PREVIEW</div>
+          <div className="absolute left-3 top-3 rounded-full border border-emerald-300/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-100">
             {evidenceSource === "backend_reported" ? "REPORTED DATA" : "SYNTHETIC SEED"}
           </div>
         </div>

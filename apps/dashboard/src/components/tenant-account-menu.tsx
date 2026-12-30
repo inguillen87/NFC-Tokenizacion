@@ -1034,7 +1034,7 @@ export function TenantAccountMenu({
             <div className="mt-6 grid gap-3 md:grid-cols-2">
               {workspaceInsights.map((item) => (
                 <div key={item.label} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{item.label}</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">{item.label}</p>
                   <p className="mt-2 truncate text-lg font-black text-white">{item.value}</p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">{item.detail}</p>
                 </div>
@@ -1086,7 +1086,7 @@ export function TenantAccountMenu({
                 {dashboardRoleInitials(role)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Cuenta operativa</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Cuenta operativa</p>
                 <h2 id="tenant-account-menu-title" className="mt-1 text-base font-black leading-5 text-white">{accountLabel}</h2>
                 <p className="truncate text-xs text-slate-400">{email || "Cuenta enterprise"}</p>
                 <p className="tenant-account-role-description mt-2 text-xs leading-5 text-slate-300">{accountRoleDescription}</p>
@@ -1109,7 +1109,7 @@ export function TenantAccountMenu({
             className="tenant-account-panel__scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <div className="tenant-account-panel__summary border-b border-white/10 p-3">
-            <div className="grid grid-cols-3 gap-2 text-[10px] font-bold uppercase tracking-[0.08em]">
+            <div className="grid grid-cols-3 gap-2 text-[11px] font-bold uppercase tracking-[0.08em]">
               <span className="rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-2 py-2 text-emerald-100">
                 {setupCompleted === false ? "setup pendiente" : "setup ok"}
               </span>
@@ -1125,11 +1125,11 @@ export function TenantAccountMenu({
               className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-slate-950/50 p-3 text-xs text-slate-300"
             >
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Permisos</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Permisos</p>
                 <p className="mt-1 truncate font-semibold text-white">{normalizedPermissions.join(" / ")}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Sesion</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">Sesion</p>
                 <p className="mt-1 font-semibold text-white">{clerkEnabled ? "Clerk + nexID" : "nexID local"}</p>
               </div>
             </div>
@@ -1139,10 +1139,10 @@ export function TenantAccountMenu({
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Command center</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Command center</p>
                   <p className="mt-1 text-sm font-black text-white">Resumen del workspace</p>
                 </div>
-                <span className={`rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.08em] ${
+                <span className={`rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.08em] ${
                   setupCompleted !== false
                     ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100"
                     : "border-amber-300/30 bg-amber-400/10 text-amber-100"
@@ -1153,7 +1153,7 @@ export function TenantAccountMenu({
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {workspaceInsights.map((item) => (
                   <div key={item.label} className="rounded-xl border border-white/10 bg-slate-950/45 p-3">
-                    <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{item.label}</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{item.label}</p>
                     <p className="mt-1 truncate text-sm font-black text-white">{item.value}</p>
                     <p className="mt-1 text-[11px] leading-4 text-slate-400">{item.detail}</p>
                   </div>

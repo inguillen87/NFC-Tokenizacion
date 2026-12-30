@@ -195,7 +195,7 @@ export function EnterpriseRolePresetSummary({ role }: { role?: EnterpriseRoleCat
     <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/5 p-3 text-xs" data-testid="enterprise-role-preset">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-sm text-cyan-100">{roleLabelEs(role.code, role.displayName)}</b>
-        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-300">{role.code === "supplier_operator" ? "Interno · sólo asignadas" : role.tenantBound ? "Dentro de la empresa" : "Global"}</span>
+        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-300">{role.code === "supplier_operator" ? "Interno · sólo asignadas" : role.tenantBound ? "Dentro de la empresa" : "Global"}</span>
       </div>
       <p className="mt-1.5 leading-5 text-slate-300">{role.description}</p>
       <p className="mt-3 text-[11px] font-bold text-slate-400">Qué puede hacer</p>
@@ -203,7 +203,7 @@ export function EnterpriseRolePresetSummary({ role }: { role?: EnterpriseRoleCat
         <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2" data-testid="enterprise-role-areas">
           {areas.map((area) => (
             <li key={area.key} className="rounded-lg border border-white/10 bg-slate-950/60 px-2.5 py-2">
-              <p className="flex items-center justify-between gap-2 font-bold text-white">{area.label}<span className="rounded-full bg-cyan-400/15 px-1.5 text-[10px] font-black tabular-nums text-cyan-200">{area.items.length}</span></p>
+              <p className="flex items-center justify-between gap-2 font-bold text-white">{area.label}<span className="rounded-full bg-cyan-400/15 px-1.5 text-[11px] font-black tabular-nums text-cyan-200">{area.items.length}</span></p>
               <p className="mt-0.5 leading-5 text-slate-400">{area.items.map(permissionLabelEs).join(" · ")}</p>
             </li>
           ))}
@@ -213,7 +213,7 @@ export function EnterpriseRolePresetSummary({ role }: { role?: EnterpriseRoleCat
         <details className="mt-2">
           <summary className="cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-slate-300">Ver códigos técnicos ({role.defaultPermissions.length})</summary>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {role.defaultPermissions.map((permission) => <code key={permission} className="rounded-md border border-white/10 bg-slate-950 px-2 py-1 text-[10px] text-cyan-100">{permission}</code>)}
+            {role.defaultPermissions.map((permission) => <code key={permission} className="rounded-md border border-white/10 bg-slate-950 px-2 py-1 text-[11px] text-cyan-100">{permission}</code>)}
           </div>
         </details>
       ) : null}

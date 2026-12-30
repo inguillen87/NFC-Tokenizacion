@@ -107,7 +107,7 @@ export function ExperienceModerationActions({ id, status, brandResponse = "" }: 
             <textarea value={reply} onChange={(event) => setReply(event.target.value.slice(0, 1200))} rows={3} maxLength={1200} placeholder="Ej.: ¡Gracias por elegirnos! Te esperamos en la bodega." className="rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-2 text-xs font-normal text-white placeholder:text-slate-500 focus:border-cyan-300 focus:outline-none" />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500">{reply.length}/1200 · {current === "approved" ? "se muestra en el pasaporte" : "al guardar, la reseña queda aprobada y pública"}</span>
+            <span className="text-[11px] text-slate-500">{reply.length}/1200 · {current === "approved" ? "se muestra en el pasaporte" : "al guardar, la reseña queda aprobada y pública"}</span>
             <button type="button" disabled={busy !== null} onClick={() => void saveReply()} className="rounded-lg border border-emerald-300/40 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-bold text-emerald-100 hover:bg-emerald-400/20 disabled:opacity-50">{busy === "reply" ? "Guardando…" : "Guardar respuesta"}</button>
           </div>
         </div>

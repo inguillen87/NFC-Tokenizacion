@@ -116,7 +116,7 @@
   .tenantForm { gap: 14px; }
   .accessIcon { width: 40px; height: 40px; border-radius: 12px; }
   .formHeading h2 { font-size: 1.23rem; }
-  .eyebrow { font-size: .62rem; }
+  .eyebrow { font-size: .6875rem; }
   .formDescription { font-size: .84rem; }
   .operationOverview { margin-top: 0; }
   .page :global(.dashboard-auth-theme-label) { display: none; }

@@ -130,7 +130,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
                        </div>
                        <div className="text-right">
                           <span className="text-sm font-bold text-emerald-400">{item.points} pts</span>
-                          <p className="text-[10px] text-slate-500 uppercase tracking-widest">{item.status}</p>
+                          <p className="text-[11px] text-slate-500 uppercase tracking-widest">{item.status}</p>
                        </div>
                     </li>
                  ))}

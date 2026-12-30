@@ -37,7 +37,7 @@ export function BlockchainHsmHealth() {
     <Card className="overflow-hidden border border-cyan-500/20 bg-gradient-to-br from-slate-950 via-slate-900/95 to-slate-950 p-6 shadow-2xl">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div className="max-w-3xl">
-          <span className="rounded-full border border-amber-300/25 bg-amber-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-200">
+          <span className="rounded-full border border-amber-300/25 bg-amber-400/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-200">
             Estado de custodia · piloto / testnet
           </span>
           <h2 className="mt-2 text-base font-black text-white">Custodia y ejecución blockchain</h2>
@@ -45,7 +45,7 @@ export function BlockchainHsmHealth() {
             Arquitectura piloto prevista, no una consola HSM ni prueba de configuración. La custodia, red y métricas operativas requieren una fuente runtime verificable.
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-amber-200">
+        <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-200">
           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
           Sin HSM declarado
         </span>
@@ -57,7 +57,7 @@ export function BlockchainHsmHealth() {
           return (
             <article key={fact.label} className="rounded-2xl border border-white/5 bg-slate-950/45 p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{fact.label}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">{fact.label}</span>
                 <Icon className={`h-5 w-5 ${fact.tone}`} aria-hidden="true" />
               </div>
               <strong className={`mt-3 block text-sm font-black ${fact.tone}`}>{fact.value}</strong>

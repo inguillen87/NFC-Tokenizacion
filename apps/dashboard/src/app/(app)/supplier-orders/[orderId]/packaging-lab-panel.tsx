@@ -369,10 +369,10 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
                 <article key={test.id} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{test.sequence}. {test.category} / {test.code}</p>
+                      <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{test.sequence}. {test.category} / {test.code}</p>
                       <h4 className="mt-1 text-sm font-bold text-white">{test.name}</h4>
                     </div>
-                    <span className={`rounded-full border px-2 py-1 text-[10px] font-black ${statusTone(test.status)}`}>{test.status}</span>
+                    <span className={`rounded-full border px-2 py-1 text-[11px] font-black ${statusTone(test.status)}`}>{test.status}</span>
                   </div>
                   <p className="mt-2 text-xs leading-5 text-slate-400"><b className="text-slate-200">Metodo:</b> {test.method}</p>
                   <p className="mt-1 text-xs leading-5 text-slate-400"><b className="text-slate-200">Target:</b> {test.target}</p>
@@ -423,7 +423,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
                 <a href={`/api/admin/supplier-orders/${encodeURIComponent(orderId)}/packaging-lab/report?projectId=${encodeURIComponent(activeProject.id)}&format=pdf`} className="rounded-lg border border-fuchsia-300/25 bg-fuchsia-500/10 px-3 py-2 text-center text-xs font-black text-fuchsia-100">Descargar PDF</a>
                 <a href={`/api/admin/supplier-orders/${encodeURIComponent(orderId)}/packaging-lab/report?projectId=${encodeURIComponent(activeProject.id)}&format=csv`} className="rounded-lg border border-cyan-300/25 bg-cyan-500/10 px-3 py-2 text-center text-xs font-black text-cyan-100">Descargar CSV</a>
               </div>
-              {activeProject.receipt_digest ? <p className="mt-3 break-all font-mono text-[10px] text-emerald-200">{activeProject.receipt_digest}</p> : null}
+              {activeProject.receipt_digest ? <p className="mt-3 break-all font-mono text-[11px] text-emerald-200">{activeProject.receipt_digest}</p> : null}
             </div>
 
             <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">
@@ -446,11 +446,11 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 function TestButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
-  return <button type="button" disabled={disabled} onClick={onClick} className="rounded-lg border border-white/10 px-2 py-1 text-[10px] font-black text-slate-200 disabled:opacity-35">{label}</button>;
+  return <button type="button" disabled={disabled} onClick={onClick} className="rounded-lg border border-white/10 px-2 py-1 text-[11px] font-black text-slate-200 disabled:opacity-35">{label}</button>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3"><span className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><b className="mt-1 block truncate text-sm text-white">{value}</b></div>;
+  return <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3"><span className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><b className="mt-1 block truncate text-sm text-white">{value}</b></div>;
 }
 
 function TruthRule({ ok, title, body }: { ok: boolean; title: string; body: string }) {
@@ -460,7 +460,7 @@ function TruthRule({ ok, title, body }: { ok: boolean; title: string; body: stri
 function GateChecklist({ id, title, checks }: { id: string; title: string; checks: Array<{ id: string; label: string; ok: boolean }> }) {
   return (
     <div id={id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{title}</p>
+      <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">{title}</p>
       <ul className="mt-2 space-y-1.5">
         {checks.map((check) => (
           <li key={check.id} className={`flex items-start gap-2 text-xs ${check.ok ? "text-emerald-200" : "text-amber-100"}`}>

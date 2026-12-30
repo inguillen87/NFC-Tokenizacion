@@ -136,7 +136,7 @@ export function Badge({ children, tone = "default" }: { children: React.ReactNod
     cyan: "border-cyan-300/30 bg-cyan-500/10 text-cyan-200",
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${tones[tone]}`}>
       {tone !== "default" ? <span className={`h-1.5 w-1.5 rounded-full ${tone === "green" ? "bg-emerald-400" : tone === "amber" ? "bg-amber-400" : "bg-cyan-400"} animate-pulse`} /> : null}
       {children}
     </span>
@@ -470,7 +470,7 @@ export function DashboardShellInner({
           <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
             <span className={isActive ? "text-white" : "text-slate-300"}>{item.label}</span>
             {item.badge && (
-              <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] ${
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${
                 isActive
                   ? "border border-cyan-300/20 bg-cyan-500/10 text-cyan-200"
                   : "border border-white/5 bg-white/5 text-slate-400"
@@ -540,7 +540,7 @@ export function DashboardShellInner({
                 {currentTenantSlug ? <Building2 className="h-5 w-5" aria-hidden="true" /> : <Network className="h-5 w-5" aria-hidden="true" />}
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
                   {currentIsDemo ? `Demo · ${workspaceRoleLabel}` : workspaceRoleLabel}
                 </span>
                 <h3 className="mt-1 truncate text-sm font-black tracking-[-0.015em] text-white" title={sidebarSessionLabel}>
@@ -548,7 +548,7 @@ export function DashboardShellInner({
                 </h3>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-300/90">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-300/90">
                     {sessionScopeLabel}
                   </span>
                 </div>
@@ -571,7 +571,7 @@ export function DashboardShellInner({
               placeholder={shell.search}
               className="min-h-12 w-full rounded-xl border border-white/10 bg-slate-900/50 px-4 py-2 text-sm font-medium text-white outline-none transition-all focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20"
             />
-            <div className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-mono border border-white/10 rounded px-1">/</div>
+            <div className="absolute right-3 top-2.5 text-[11px] text-slate-500 font-mono border border-white/10 rounded px-1">/</div>
           </div>
           {normalizedQuery ? (
             <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/25 p-2 text-xs">
@@ -595,7 +595,7 @@ export function DashboardShellInner({
             <section data-task-group="frequent" aria-labelledby="dashboard-frequent-heading" className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.06] shadow-[0_0_30px_rgba(47,225,195,0.08)]">
               <div className="flex min-h-11 items-center justify-between gap-3 px-3 pt-3">
                 <h2 id="dashboard-frequent-heading" className="text-[11px] font-black uppercase tracking-[0.1em] text-cyan-200">{taskCopy.frequent}</h2>
-                <span className="text-[10px] font-semibold text-slate-400">{taskCopy.frequentHint}</span>
+                <span className="text-[11px] font-semibold text-slate-400">{taskCopy.frequentHint}</span>
               </div>
               <div className="space-y-0.5 px-1 pb-2">{frequentItems.map((item) => renderNavLink({ ...item, href: item.href }))}</div>
             </section>
@@ -603,7 +603,7 @@ export function DashboardShellInner({
           {taskGroups.map((group) => (
             <details key={group.id} open={group.id === "operations" || group.items.some((item) => isActiveRoute(item.href))} data-task-group={group.id} className="rounded-xl border border-white/5">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-[0.1em] text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
-                <span>{group.label}</span><span className="rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[10px] tabular-nums" aria-hidden="true">{group.items.length}</span>
+                <span>{group.label}</span><span className="rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[11px] tabular-nums" aria-hidden="true">{group.items.length}</span>
               </summary>
               <div className="space-y-0.5 px-1 pb-2">{group.items.map(renderNavLink)}</div>
             </details>
@@ -618,8 +618,8 @@ export function DashboardShellInner({
             href={DASHBOARD_DESTINATIONS.billing.href}
             className="mt-8 block rounded-2xl border border-white/5 bg-slate-950/60 p-4 text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200 shrink-0"
           >
-            <span className="block text-[10px] font-black uppercase tracking-[0.15em]">Uso</span>
-            <span className="mt-2 block text-[10px] font-medium leading-4">Uso: consultar facturación</span>
+            <span className="block text-[11px] font-black uppercase tracking-[0.15em]">Uso</span>
+            <span className="mt-2 block text-[11px] font-medium leading-4">Uso: consultar facturación</span>
           </Link>
         ) : null}
 
@@ -627,7 +627,7 @@ export function DashboardShellInner({
           <Link
         prefetch={false}
             href={DASHBOARD_DESTINATIONS.analytics.href}
-            className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200 shrink-0"
+            className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200 shrink-0"
           >
             <span className="flex items-center gap-2">
               <BarChart3 className="h-3.5 w-3.5" />
@@ -640,7 +640,7 @@ export function DashboardShellInner({
         {canShowSandboxTools ? (
           <div className="dashboard-ops-tools-card mt-4 rounded-xl border border-cyan-500/20 p-4 shadow-lg relative overflow-hidden shrink-0">
             <div className="absolute top-0 right-0 w-16 h-16 bg-cyan-500/20 blur-xl rounded-full pointer-events-none" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400 mb-3 flex items-center gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-400 mb-3 flex items-center gap-2">
                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
                Ops Tools
             </p>
@@ -728,7 +728,7 @@ export function DashboardShellInner({
                   <div className="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center text-cyan-400 border border-cyan-500/30">🧪</div>
                   <div>
                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-cyan-300">Sandbox tools enabled</p>
-                     <p className="text-[10px] text-cyan-200/70">Production-safe scope for simulated interactions.</p>
+                     <p className="text-[11px] text-cyan-200/70">Production-safe scope for simulated interactions.</p>
                   </div>
                </div>
                <div className="flex gap-2">

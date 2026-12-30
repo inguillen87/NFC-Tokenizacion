@@ -227,11 +227,11 @@ export function IncidentEventDrawer({
           : "Resumen basado en los datos registrados de esta lectura, sin inferencias generativas."}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-slate-950/65 p-3">
-            <p className="text-[10px] uppercase tracking-wider text-slate-500">Empresa · identificador</p>
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Empresa · identificador</p>
             <p className="mt-1 text-sm font-bold text-white">{tenantSlug || "No informado"}</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-slate-950/65 p-3">
-            <p className="text-[10px] uppercase tracking-wider text-slate-500">Lote</p>
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">Lote</p>
             <p className="mt-1 text-sm font-bold text-white">{event.batchId || "No informado"}</p>
           </div>
         </div>
@@ -252,7 +252,7 @@ export function IncidentEventDrawer({
           <section className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-500/7 p-4" data-testid="incident-existing-state">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-emerald-300">{isDemo ? "Expediente ilustrativo · sólo lectura" : "Incidente durable vinculado"}</p>
+                <p className="text-[11px] uppercase tracking-wider text-emerald-300">{isDemo ? "Expediente ilustrativo · sólo lectura" : "Incidente durable vinculado"}</p>
               </div>
               <span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 text-xs font-black text-emerald-200">{incidentStatusLabel(incident.status)}</span>
             </div>
@@ -333,7 +333,7 @@ export function IncidentEventDrawer({
                 <div key={entry.id} className="border-l-2 border-cyan-300/30 pl-3 text-xs text-slate-300">
                   <p><b className="text-white">{entry.actorLabel}</b> · {HISTORY_ACTION_LABEL[entry.action] || entry.action} · {incidentStatusLabel(entry.toStatus)}</p>
                   <p className="mt-0.5 text-slate-400">{entry.reason}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">{formatOperationalDateTime(entry.createdAt, operationalTimeZone)}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{formatOperationalDateTime(entry.createdAt, operationalTimeZone)}</p>
                 </div>
               ))}
             </div>
