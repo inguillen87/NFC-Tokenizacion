@@ -41,8 +41,8 @@ export function CrmVelocityChart({ data }: { data: Array<Record<string, number |
           </linearGradient>
         </defs>
         <CartesianGrid stroke="rgba(148,163,184,.1)" vertical={false} />
-        <XAxis dataKey="label" stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
-        <YAxis stroke="var(--crm-muted)" fontSize={10} tickLine={false} axisLine={false} />
+        <XAxis dataKey="label" stroke="var(--crm-muted)" fontSize={11} tickLine={false} axisLine={false} />
+        <YAxis stroke="var(--crm-muted)" fontSize={11} tickLine={false} axisLine={false} />
         <Tooltip contentStyle={tooltipStyle} />
         <Area type="monotone" dataKey="taps" stroke="var(--crm-chart-cyan)" strokeWidth={2} fill="url(#execTaps)" dot={{ r: 2, fill: "var(--crm-chart-cyan)" }} />
       </AreaChart>

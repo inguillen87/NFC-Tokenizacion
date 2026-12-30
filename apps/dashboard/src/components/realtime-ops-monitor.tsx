@@ -963,8 +963,8 @@ Acción recomendada: ${recommendation}
                       </linearGradient>
                     </defs>
                     <CartesianGrid stroke="rgba(148,163,184,.08)" vertical={false} />
-                    <XAxis dataKey="label" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={crmTooltipStyle} cursor={{ stroke: "rgba(34,211,238,.22)" }} />
                     <Area type="monotone" dataKey="taps" stroke="#22d3ee" strokeWidth={2} fill="url(#crmTapsGradient)" dot={false} />
                     <Area type="monotone" dataKey="risk" stroke="#fb7185" strokeWidth={2} fill="url(#crmRiskGradient)" dot={false} />

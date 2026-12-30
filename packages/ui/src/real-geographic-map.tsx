@@ -763,13 +763,13 @@ export function RealGeographicMap({
       {!compactChrome ? (
         <div className={`pointer-events-none absolute left-3 top-3 z-10 max-w-[min(31rem,calc(100%-6.5rem))] rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md ${isLightTheme ? "border-slate-200 bg-white/90 text-slate-900" : "border-white/10 bg-slate-950/82 text-white"}`}>
           <h3 id={titleId} className="text-xs font-black uppercase tracking-[0.12em] sm:text-sm">{resolvedTitle}</h3>
-          {consumerChrome ? <p className={`mt-1 text-[10px] leading-4 sm:text-xs ${isLightTheme ? "text-slate-600" : "text-slate-300"}`}>{consumerLocationSummary}</p> : <p className={`mt-1 text-[10px] leading-4 sm:text-xs ${isLightTheme ? "text-slate-600" : "text-slate-300"}`}>{resolvedSubtitle}</p>}
-          {!consumerChrome ? <span className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] ${isLightTheme ? "border-cyan-700/20 bg-cyan-50 text-cyan-800" : "border-cyan-300/20 bg-cyan-400/10 text-cyan-100"}`}>{externalTiles ? `MapLibre GL · ${trustMapSource.attribution}` : mapLabels.localGridSource}</span> : null}
+          {consumerChrome ? <p className={`mt-1 text-[11px] leading-4 sm:text-xs ${isLightTheme ? "text-slate-600" : "text-slate-300"}`}>{consumerLocationSummary}</p> : <p className={`mt-1 text-[11px] leading-4 sm:text-xs ${isLightTheme ? "text-slate-600" : "text-slate-300"}`}>{resolvedSubtitle}</p>}
+          {!consumerChrome ? <span className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] ${isLightTheme ? "border-cyan-700/20 bg-cyan-50 text-cyan-800" : "border-cyan-300/20 bg-cyan-400/10 text-cyan-100"}`}>{externalTiles ? `MapLibre GL · ${trustMapSource.attribution}` : mapLabels.localGridSource}</span> : null}
         </div>
       ) : <h3 id={titleId} className="sr-only">{resolvedTitle}</h3>}
 
       {loaded && !mapError && !consumerChrome ? (
-        <div className={`pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap gap-1.5 rounded-lg border p-2 text-[9px] font-bold shadow-lg backdrop-blur ${isLightTheme ? "border-slate-200 bg-white/88 text-slate-700" : "border-white/10 bg-slate-950/82 text-slate-200"}`} aria-label={mapLabels.legendAriaLabel}>
+        <div className={`pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap gap-1.5 rounded-lg border p-2 text-[11px] font-bold shadow-lg backdrop-blur ${isLightTheme ? "border-slate-200 bg-white/88 text-slate-700" : "border-white/10 bg-slate-950/82 text-slate-200"}`} aria-label={mapLabels.legendAriaLabel}>
           <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-cyan-400" />{mapLabels.legendEvent}</span>
           {!compactChrome ? <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />{mapLabels.legendDeclaredOrigin}</span> : null}
           {!compactChrome ? <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-400" />{mapLabels.legendSeparateRisk}</span> : null}

@@ -350,7 +350,7 @@ export function GlobalOpsMap({
           <div className="min-w-0 flex-1">
             <p className="text-sm font-black text-white">{title}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{subtitle}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
               {sourceLabel ? <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-2 py-1 text-cyan-100">{sourceLabel}</span> : null}
               {locationNote ? <span className="rounded-full border border-emerald-300/25 bg-emerald-500/10 px-2 py-1 text-emerald-100">{locationNote}</span> : null}
               <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-slate-200">{observedLocationCount} ubicaciones observadas</span>
@@ -405,19 +405,19 @@ export function GlobalOpsMap({
       {isDemoMode && !usesCompactFrame ? (
         <div className="global-ops-map-story mt-4 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch">
           <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-200">01 origen</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">01 origen</p>
             <p className="mt-1 text-sm font-semibold text-white">{originLabel}</p>
             <p className="mt-1 text-[11px] text-emerald-100/80">Origen declarado o ilustrativo según la fuente visible del mapa.</p>
           </div>
           <div className="hidden w-10 items-center justify-center text-cyan-200 md:flex">--</div>
           <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 p-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">02 tap simulado</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">02 tap simulado</p>
             <p className="mt-1 text-sm font-semibold text-white">{tapLabel}</p>
             <p className="mt-1 text-[11px] text-cyan-100/80">Paso ilustrativo: lectura, SUN, TT y ubicación cuentan solo cuando la fuente los aporta.</p>
           </div>
           <div className="hidden w-10 items-center justify-center text-violet-200 md:flex">--</div>
           <div className="rounded-xl border border-violet-300/20 bg-violet-500/10 p-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-violet-200">03 ownership</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-200">03 ownership</p>
             <p className="mt-1 text-sm font-semibold text-white">{demoProductName}</p>
             <p className="mt-1 text-[11px] text-violet-100/80">Solicitud sujeta a identidad, compra y política; el tap no transfiere propiedad automáticamente.</p>
           </div>
@@ -484,7 +484,7 @@ export function GlobalOpsMap({
         {isDemoMode ? (
           <aside className="global-ops-map-demo-drawer grid gap-3 rounded-xl border border-cyan-300/15 bg-slate-950/62 p-3 text-xs text-slate-200 md:grid-cols-3">
             <div className="rounded-lg border border-cyan-300/20 bg-cyan-500/10 p-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-cyan-200">Tap seleccionado</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-cyan-200">Tap seleccionado</p>
               <p className="mt-1 text-sm font-semibold text-white">{tapLabel}</p>
               <p className="mt-2 text-slate-300">UID: <b>{selectedPoint?.uid || selectedJourney?.uid || "n/a"}</b></p>
               <p className="text-slate-300">Estado: <b>{selectedPoint?.verdict || "VALID"}</b></p>
@@ -495,7 +495,7 @@ export function GlobalOpsMap({
               ) : null}
             </div>
             <div className="rounded-lg border border-emerald-300/20 bg-emerald-500/10 p-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-emerald-200">Ruta del escenario</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-emerald-200">Ruta del escenario</p>
               <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <span className="rounded-lg bg-emerald-400/10 px-2 py-1 text-emerald-100">{shortOriginLabel}</span>
                 <span className="text-slate-500">--</span>
@@ -505,7 +505,7 @@ export function GlobalOpsMap({
               <p className="text-[11px] text-slate-300">Origen, distancia y acción quedan unidos al evento ilustrativo del producto.</p>
             </div>
             <div className="rounded-lg border border-violet-300/20 bg-violet-500/10 p-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-violet-200">Después del tap</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-violet-200">Después del tap</p>
               <p className="mt-1 text-sm font-semibold text-white">Propiedad opcional + certificado + marketplace</p>
               <p className="mt-2 text-slate-300">El usuario puede iniciar una solicitud de propiedad, vincular una wallet o activar garantía, club y reventa sólo cuando la política y la compra lo permitan.</p>
               <p className="mt-3 rounded-lg border border-white/10 bg-slate-950/50 px-2 py-1 text-[11px] text-slate-200">Riesgo: <b>{demoRiskLabel}</b></p>
@@ -545,11 +545,11 @@ export function GlobalOpsMap({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-white/10 bg-slate-950/50 p-2">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">Distancia</p>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Distancia</p>
                   <p className="text-lg font-semibold text-emerald-100">{formatDistance(selectedJourney.distanceKm)}</p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-slate-950/50 p-2">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">Taps</p>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Taps</p>
                   <p className="text-lg font-semibold text-cyan-100">{selectedJourney.taps}</p>
                 </div>
               </div>

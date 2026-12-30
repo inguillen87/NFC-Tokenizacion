@@ -39,7 +39,7 @@ export function Sidebar({ items, title }: { title: string; items: Array<{ href: 
           </div>
           <div>
             <div className="text-sm font-black uppercase tracking-wider">{title}</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-cyan-400/80 font-bold">Control plane v0.1.0</div>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-cyan-400/80 font-bold">Control plane v0.1.0</div>
           </div>
         </div>
       </div>
@@ -52,7 +52,7 @@ export function Sidebar({ items, title }: { title: string; items: Array<{ href: 
           </div>
           <div>
             <div className="text-xs font-black text-white">DemoBodega Premium</div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold uppercase tracking-wider">
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-400 font-bold uppercase tracking-wider">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
               Polygon Amoy
             </div>
@@ -94,7 +94,7 @@ export function Sidebar({ items, title }: { title: string; items: Array<{ href: 
                       {item.label}
                     </span>
                     {item.badge && (
-                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] ${
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${
                         isActive
                           ? "border border-cyan-300/20 bg-cyan-500/10 text-cyan-200"
                           : "border border-white/5 bg-white/5 text-slate-400"
@@ -118,13 +118,13 @@ export function Sidebar({ items, title }: { title: string; items: Array<{ href: 
         href="/billing"
         className="mt-8 block rounded-2xl border border-white/5 bg-slate-950/60 p-4 text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200"
       >
-        <span className="block text-[10px] font-black uppercase tracking-[0.15em]">Uso</span>
-        <span className="mt-2 block text-[10px] font-medium leading-4">Uso: consultar facturación</span>
+        <span className="block text-[11px] font-black uppercase tracking-[0.15em]">Uso</span>
+        <span className="mt-2 block text-[11px] font-medium leading-4">Uso: consultar facturación</span>
       </Link>
 
       <Link
         href="/analytics"
-        className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200"
+        className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-950/60 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400 transition hover:border-cyan-500/20 hover:text-cyan-200"
       >
         <span className="flex items-center gap-2">
           <BarChart3 className="h-3.5 w-3.5" />

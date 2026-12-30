@@ -265,7 +265,7 @@ export function HelpBot({ locale = "es-AR", mode = "sales", className }: Props) 
           <p className="helpbot-text text-sm font-semibold text-white">{t.title}</p>
           <div className="mt-2 flex flex-wrap gap-1">
             {t.quick.map((q) => (
-              <button suppressHydrationWarning type="button" key={q} title={`Preguntar al asistente: ${q}`} aria-label={`Preguntar al asistente: ${q}`} onClick={() => send(q)} className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2 py-1 text-[10px] text-cyan-100">
+              <button suppressHydrationWarning type="button" key={q} title={`Preguntar al asistente: ${q}`} aria-label={`Preguntar al asistente: ${q}`} onClick={() => send(q)} className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2 py-1 text-[11px] text-cyan-100">
                 {q}
               </button>
             ))}

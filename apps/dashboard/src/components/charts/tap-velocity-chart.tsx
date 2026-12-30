@@ -90,7 +90,7 @@ export function TapVelocityChart({
             dataKey="day" 
             tickFormatter={formatDayTick}
             stroke="#64748b" 
-            fontSize={10} 
+            fontSize={11} 
             tickLine={false} 
             axisLine={false} 
             dy={8}
@@ -98,7 +98,7 @@ export function TapVelocityChart({
           <YAxis 
             allowDecimals={false}
             stroke="#64748b" 
-            fontSize={10} 
+            fontSize={11} 
             tickLine={false} 
             axisLine={false} 
             dx={-8}
