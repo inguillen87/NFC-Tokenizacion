@@ -15,6 +15,8 @@ export const SUN_LOCALE_COOKIE = "locale";
  * the evidence returned by the server.
  */
 export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
+  { es: "Copia guardada · no es una verificación nueva", pt: "Cópia salva · não é uma nova verificação", en: "Saved copy · not a new verification" },
+  { es: "Recargar o compartir este enlace no vuelve a leer la etiqueta. Para verificar ahora, tocá la etiqueta con el teléfono.", pt: "Recarregar ou compartilhar este link não lê a etiqueta de novo. Para verificar agora, encoste o telefone na etiqueta.", en: "Reloading or sharing this link does not read the tag again. To verify now, tap the tag with your phone." },
   { es: "Ensamblaje de cinco cepas", pt: "Corte de cinco castas", en: "Five-variety blend" },
   { es: "Tecnología no informada", pt: "Tecnologia não informada", en: "Technology not reported" },
   { es: "Fuente de esta lectura", pt: "Fonte desta leitura", en: "Source of this reading" },
@@ -126,7 +128,7 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Si no reconocés la apertura o ves daños, no uses el producto.", pt: "Se você não reconhece a abertura ou vê danos, não use o produto.", en: "If you did not expect the seal to be open or see damage, do not use the product." },
   { es: "Avisar a la marca", pt: "Avisar a marca", en: "Notify the brand" },
   { es: "Ver garantía y beneficios", pt: "Ver garantia e benefícios", en: "View warranty and benefits" },
-  { es: "Hacer nuevo tap fisico", pt: "Fazer um novo toque físico", en: "Make a new physical tap" },
+  { es: "Hacer nuevo tap físico", pt: "Fazer um novo toque físico", en: "Make a new physical tap" },
   { es: "Cómo hacer un nuevo toque", pt: "Como fazer um novo toque", en: "How to make a new tap" },
   { es: "Avisar a soporte", pt: "Avisar o suporte", en: "Notify support" },
   { es: "Conocer el producto", pt: "Conhecer o produto", en: "Explore the product" },
@@ -303,7 +305,7 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "¿Dónde escaneaste?", pt: "Onde você escaneou?", en: "Where did you scan?" },
   { es: "El mensaje del chip y la política de la marca respaldan el resultado; no certifican el contenido físico.", pt: "A mensagem do chip e a política da marca sustentam o resultado; não certificam o conteúdo físico.", en: "The chip message and the brand policy support the result; they do not certify the physical contents." },
   { es: "Condiciones de conservación", pt: "Condições de conservação", en: "Storage conditions" },
-  { es: "Ultima lectura reportada", pt: "Última leitura informada", en: "Latest reported reading" },
+  { es: "Última lectura reportada", pt: "Última leitura informada", en: "Latest reported reading" },
   { es: "Ficha del lote · no es lectura en vivo", pt: "Ficha do lote · não é leitura ao vivo", en: "Batch record · not a live reading" },
   { es: "Muestra demo · no es lectura en vivo", pt: "Demonstração · não é leitura ao vivo", en: "Demo sample · not a live reading" },
   { es: "Simulación local · sin hardware", pt: "Simulação local · sem hardware", en: "Local simulation · no hardware" },
@@ -364,11 +366,11 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Iniciá la revisión de la marca. Enviar la solicitud no confirma su aceptación.", pt: "Inicie a revisão da marca. Enviar a solicitação não confirma sua aceitação.", en: "Start the brand review. Submitting the request does not confirm acceptance." },
   { es: "La marca no habilitó servicios adicionales para este producto.", pt: "A marca não habilitou serviços adicionais para este produto.", en: "The brand has not enabled additional services for this product." },
   { es: "Reportar esta lectura a la marca", pt: "Informar esta leitura à marca", en: "Report this read to the brand" },
-  { es: "Como se protege cada accion", pt: "Como cada ação é protegida", en: "How each action is protected" },
-  { es: "Toca el chip NFC para acciones protegidas", pt: "Toque no chip NFC para ações protegidas", en: "Tap the NFC chip for protected actions" },
-  { es: "Hace un nuevo tap desde la etiqueta fisica", pt: "Faça um novo toque na etiqueta física", en: "Make a new tap from the physical tag" },
-  { es: "El QR abre contenido y CRM, pero no prueba posesion ni autenticidad criptografica. Acerca el telefono al chip NFC para reclamar, registrar garantia o solicitar tokenizacion.", pt: "O QR abre conteúdo e CRM, mas não comprova posse nem autenticidade criptográfica. Aproxime o telefone do chip NFC para solicitar vínculo, registrar garantia ou pedir tokenização.", en: "The QR opens content and CRM but does not prove possession or cryptographic authenticity. Bring the phone near the NFC chip to claim, register a warranty, or request tokenization." },
-  { es: "Desbloquea el telefono, acerca la zona NFC a la etiqueta y abri el enlace que aparezca. Esta vista historica conserva la evidencia, pero no puede fabricar la frescura criptografica de otro tap.", pt: "Desbloqueie o telefone, aproxime a área NFC da etiqueta e abra o link exibido. Esta visualização histórica preserva a evidência, mas não pode recriar a atualidade criptográfica de outro toque.", en: "Unlock the phone, bring its NFC area near the tag, and open the link that appears. This historical view preserves evidence but cannot recreate the cryptographic freshness of another tap." },
+  { es: "Cómo se protege cada acción", pt: "Como cada ação é protegida", en: "How each action is protected" },
+  { es: "Tocá el chip NFC para acciones protegidas", pt: "Toque no chip NFC para ações protegidas", en: "Tap the NFC chip for protected actions" },
+  { es: "Hacé un nuevo tap desde la etiqueta física", pt: "Faça um novo toque na etiqueta física", en: "Make a new tap from the physical tag" },
+  { es: "El QR abre contenido y CRM, pero no prueba posesión ni autenticidad criptográfica. Acercá el teléfono al chip NFC para reclamar, registrar garantía o solicitar tokenización.", pt: "O QR abre conteúdo e CRM, mas não comprova posse nem autenticidade criptográfica. Aproxime o telefone do chip NFC para solicitar vínculo, registrar garantia ou pedir tokenização.", en: "The QR opens content and CRM but does not prove possession or cryptographic authenticity. Bring the phone near the NFC chip to claim, register a warranty, or request tokenization." },
+  { es: "Desbloquea el teléfono, acerca la zona NFC a la etiqueta y abri el enlace que aparezca. Esta vista historica conserva la evidencia, pero no puede fabricar la frescura criptográfica de otro tap.", pt: "Desbloqueie o telefone, aproxime a área NFC da etiqueta e abra o link exibido. Esta visualização histórica preserva a evidência, mas não pode recriar a atualidade criptográfica de outro toque.", en: "Unlock the phone, bring its NFC area near the tag, and open the link that appears. This historical view preserves evidence but cannot recreate the cryptographic freshness of another tap." },
 
   { es: "Novedades de la marca", pt: "Novidades da marca", en: "Brand updates" },
   { es: "Opt-in separado del tap. No activa premios, propiedad ni garantía y no solicita ubicación o datos del dispositivo.", pt: "Consentimento separado do toque. Não ativa prêmios, propriedade ou garantia e não solicita localização nem dados do dispositivo.", en: "Opt-in is separate from the tap. It does not activate rewards, ownership, or warranty and does not request location or device data." },
@@ -557,9 +559,16 @@ function normalizeText(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
+/** Sin tildes ni mayúsculas: permite reconocer un texto que llegó sin acentos y devolverlo bien escrito. */
+function foldText(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 const translationIndex = new Map<string, SunTranslation>();
+const foldedTranslationIndex = new Map<string, SunTranslation>();
 for (const entry of SUN_UI_TRANSLATIONS) {
   translationIndex.set(normalizeText(entry.es), entry);
+  if (!foldedTranslationIndex.has(foldText(normalizeText(entry.es)))) foldedTranslationIndex.set(foldText(normalizeText(entry.es)), entry);
   translationIndex.set(normalizeText(entry.pt), entry);
   translationIndex.set(normalizeText(entry.en), entry);
 }
@@ -666,7 +675,7 @@ export function translateSunUiText(value: string, locale: SunLocale): string {
   const normalized = normalizeText(value);
   if (!normalized) return value;
   const pick = (entry: SunTranslation) => (locale === "pt-BR" ? entry.pt : locale === "en" ? entry.en : entry.es);
-  const entry = translationIndex.get(normalized);
+  const entry = translationIndex.get(normalized) || foldedTranslationIndex.get(foldText(normalized));
   let translated = entry ? pick(entry) : translatePattern(normalized, locale);
   if (!translated || translated === normalized) {
     // Rótulos como "Origen:" y textos compuestos "A · B": se traduce cada parte conocida y se conserva el resto tal cual.

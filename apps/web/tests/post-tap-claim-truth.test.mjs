@@ -9,7 +9,7 @@ test("post-tap copy separates contact-channel confirmation from approved purchas
   assert.match(source, /El codigo solo confirma el canal de contacto/);
   assert.match(source, /Registro de comprador aprobado y asociado a la marca/);
   assert.match(source, /ownershipStatus === "claimed"/);
-  assert.match(source, /La propiedad y la garantia esperan la aprobación de la marca/);
+  assert.match(source, /La propiedad y la garant[ií]a esperan la aprobación de la marca/);
   assert.doesNotMatch(source, /Identidad verificada/);
   assert.doesNotMatch(source, /continuar como comprador verificado/);
   assert.doesNotMatch(source, /Alta de comprador verificado/);
@@ -31,7 +31,7 @@ test("post-tap copy qualifies TT, GPS and on-chain evidence", () => {
   assert.match(source, /no guarda GPS exacto/);
   assert.match(source, /enableHighAccuracy: false/);
   assert.match(source, /Una transaccion confirmada puede registrar/);
-  assert.match(source, /no prueba por si sola custodia ni contenido fisico/);
+  assert.match(source, /no prueba por si sola custodia ni contenido f[ií]sico/);
   assert.doesNotMatch(source, /Sello abierto verificado/);
   assert.doesNotMatch(source, /MANUAL_OPENED[^\n]{0,120}(?:Apertura detectada|Sello abierto verificado)/i);
   assert.doesNotMatch(source, /Tap fresco verificado/);

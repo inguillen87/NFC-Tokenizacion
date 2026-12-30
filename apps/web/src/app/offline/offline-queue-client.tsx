@@ -115,7 +115,7 @@ function statusIcon(status: OfflineSunStatus) {
 function formatCapturedAt(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Hora no disponible";
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false }).format(date);
 }
 
 async function enrichWithCachedProduct(records: OfflineSunRecord[]) {

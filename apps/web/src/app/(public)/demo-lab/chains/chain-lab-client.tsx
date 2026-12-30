@@ -177,7 +177,7 @@ function utcTimestamp(value: string) {
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("es-AR", {
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "short", hour12: false,
     timeZone: "UTC",
   }).format(date) + " UTC";
 }

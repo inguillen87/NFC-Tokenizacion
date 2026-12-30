@@ -50,7 +50,7 @@ function formatDate(value?: string) {
   return new Intl.DateTimeFormat("es-AR", {
     timeZone: "America/Argentina/Buenos_Aires",
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "short", hour12: false,
   }).format(date);
 }
 

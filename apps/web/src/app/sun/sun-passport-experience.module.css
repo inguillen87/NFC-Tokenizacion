@@ -692,3 +692,30 @@
   background: color-mix(in srgb, var(--passport-accent, #0f766e) 10%, transparent) !important;
 }
 
+
+/* Vista histórica (enlace recargado o compartido): no debe parecer una verificación recién hecha. */
+.historicalNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  margin-bottom: .6rem;
+  padding: .75rem .85rem;
+  border: 1.5px solid #f59e0b;
+  border-radius: 1rem;
+  background: #3b2504;
+  color: #fef3c7;
+}
+.historicalNotice strong { display: block; font-size: .875rem; font-weight: 900; line-height: 1.25; }
+.historicalNotice p { margin-top: .2rem; font-size: .75rem; line-height: 1.45; }
+:global(html:is(.theme-light, [data-theme="light"])) .historicalNotice {
+  border-color: #b45309;
+  background: #fef3c7;
+  color: #451a03;
+}
+.passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-historical="true"] {
+  filter: grayscale(.9);
+  border-style: dashed;
+}
+.passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-historical="true"] svg[data-kind] {
+  animation: none;
+}

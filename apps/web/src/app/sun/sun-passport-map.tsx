@@ -331,7 +331,7 @@ function tapSourcePresentation(point: SunPassportMapLocation | null, locale: Sun
       eyebrow: L("Ubicación informada por integración", "Location reported by integration", "Localização informada por integração"),
       badge: L("Fuente heredada · no confirmada", "Legacy source · unconfirmed", "Fonte herdada · não confirmada"),
       legend: L("Fuente reportada", "Reported source", "Fonte informada"),
-      explanation: L("La integración informó esta coordenada, pero el registro no acredita consentimiento del navegador ni una posición exacta.", "The integration reported this coordinate, but the record does not prove browser consent or an exact position.", "A integração informou esta coordenada, mas o registro não comprova consentimento do navegador nem uma posição exata."),
+      explanation: L("La integración informó esta coordenada, pero el registro no acredita consentimiento del navegador ni una posición exacta.", "The integration reported this coordinate, but the record does not prove browser consent or an exact position.", "A integração informou esta coordenada, más o registro não comprova consentimento do navegador nem uma posição exata."),
     };
   }
 

@@ -111,7 +111,7 @@ function saveStored(key: string, stored: StoredCertificate): boolean {
 function displayDate(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(date)
+    ? new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short", hour12: false }).format(date)
     : "No disponible";
 }
 

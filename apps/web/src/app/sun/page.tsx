@@ -19,7 +19,7 @@ import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { preferTapLanguage } from "../../lib/tap-language";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowDown, ArrowLeft, ChevronDown, ChevronRight, Info, MapPin, MessageCircle, Package, PackageCheck, PackageOpen, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowLeft, ChevronDown, ChevronRight, Info, MapPin, MessageCircle, Package, PackageCheck, PackageOpen, RotateCcw, ShieldAlert, ShieldCheck, History } from "lucide-react";
 import { DeferredCtaActions, DeferredQREngagementSuite } from "./sun-deferred-consumer-tools";
 import { getReportNavigation } from "./report-problem-model";
 import { ReportProblemForm } from "./report-problem-form";
@@ -867,7 +867,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     ? `punto público redondeado (incertidumbre mínima ~${Math.ceil(effectivePublicUncertaintyM / 50) * 50} m)`
     : "precisión pública no informada";
   const tapLocationPrecisionLabel = isDemoPreview
-    ? "Ubicacion simulada del Demo Lab"
+    ? "Ubicación simulada del Demo Lab"
     : isConsentedBrowserLocationSource(rawLocationSource)
       ? `Ubicación aproximada confirmada después del tap · ${publicLocationUncertaintyLabel}${hasAccuracy ? ` · precisión original del dispositivo ±${Math.round(accuracyM)} m o más` : ""}`
     : isLegacyBrowserLocation
@@ -1193,16 +1193,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         : "unknown" as const;
   const protectedServiceHref = isFreshCommercialTap ? "#protected-actions" : "#fresh-tap-required";
   const blockedTapReason = isQrScan
-    ? "QR informativo: podes leer, consultar al sommelier o dejar contacto. Garantia, wallet, NFT y propiedad requieren compra validada o NFC seguro."
+    ? "QR informativo: podés leer, consultar al sommelier o dejar contacto. Garantía, wallet, NFT y propiedad requieren compra validada o NFC seguro."
     : isFreshCommercialTap
     ? ""
     : isSnapshotView
-      ? "Consulta guardada: ficha y trazabilidad visibles. Beneficios sensibles requieren un nuevo tap fisico."
+      ? "Consulta guardada: ficha y trazabilidad visibles. Beneficios sensibles requieren un nuevo tap físico."
     : isSunProfileMismatch
-      ? "Producto, lote y bodega detectados. Las acciones premium quedan protegidas hasta que la marca cargue el perfil SUN correcto del batch o registre el payload fisico del proveedor."
+      ? "Producto, lote y bodega detectados. Las acciones premium quedan protegidas hasta que la marca cargue el perfil SUN correcto del batch o registre el payload físico del proveedor."
     : isReplay
-      ? "Replay detectado: por seguridad necesitas un nuevo tap fisico para garantia, club o tokenizacion."
-    : "Este tap no habilita acciones sensibles. Necesitas un tap valido y fresco para continuar.";
+      ? "Replay detectado: por seguridad necesitás un nuevo tap físico para garantía, club o tokenización."
+    : "Este tap no habilita acciones sensibles. Necesitás un tap válido y fresco para continuar.";
   const protectedBannerTitle = isSnapshotView
     ? "Consulta segura"
     : isSunProfileMismatch
@@ -1211,11 +1211,11 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       ? "Replay bloqueado"
       : "Accion protegida";
   const protectedBannerCopy = isSnapshotView
-    ? "Evidencia NFC y trazabilidad declarada visibles. Puntos, club, garantia y tokenizacion quedan protegidos hasta un nuevo tap fisico."
+    ? "Evidencia NFC y trazabilidad declarada visibles. Puntos, club, garantía y tokenización quedan protegidos hasta un nuevo tap físico."
     : isSunProfileMismatch
     ? "El lote fue detectado, pero la lectura SUN no corresponde a una etiqueta autorizada. La marca debe revisar el perfil SUN o el registro del proveedor antes de habilitar acciones protegidas."
     : isReplay
-      ? "La URL/SUN ya fue usada. Conservamos la evidencia y pedimos un nuevo tap fisico para acciones comerciales."
+      ? "La URL/SUN ya fue usada. Conservamos la evidencia y pedimos un nuevo tap físico para acciones comerciales."
       : "Por seguridad, este producto no puede guardarse en la coleccion ni sumar puntos con esta lectura.";
   const journeySteps = [
     { id: "scan", label: "Tap NFC", done: true },
@@ -1328,7 +1328,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : tokenPending
       ? "NFT solicitado, mint en cola"
       : tokenBlocked
-        ? "NFT protegido por politica"
+        ? "NFT protegido por política"
         : "NFT listo para activar";
   const nftDisplayCopy = hasOnChainProof
     ? "La identidad digital o el lote ya tiene una prueba on-chain asociada. Beneficios, wallet o propiedad se activan solo con flujo opt-in."
@@ -1362,7 +1362,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : tokenFailed
         ? "Mint requiere revision"
         : tokenBlocked
-      ? "Bloqueada por politica del tap"
+      ? "Bloqueada por política del tap"
           : normalizedTokenStatus.includes("sandbox") || normalizedTokenStatus.includes("simulated")
             ? "Sandbox, sin promesa on-chain"
             : "Sin anclaje on-chain";
@@ -1429,17 +1429,17 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       ? "opened"
       : "idle";
   const realTrustCopy = isSunProfileMismatch
-    ? "La evidencia se conserva y cualquier lector ve los registros declarados de producto, bodega, lote y trazabilidad. Garantia, club, marketplace y NFT esperan el perfil SUN correcto o el payload fisico registrado."
+    ? "La evidencia se conserva y cualquier lector ve los registros declarados de producto, bodega, lote y trazabilidad. Garantía, club, marketplace y NFT esperan el perfil SUN correcto o el payload físico registrado."
     : isReplay
     ? "Anti-replay activo: el tap queda como evidencia, no como permiso comercial."
     : isSnapshotView
-      ? "Consulta segura: evidencia NFC visible y trazabilidad declarada preservada. Las acciones comerciales requieren otro tap fisico."
+      ? "Consulta segura: evidencia NFC visible y trazabilidad declarada preservada. Las acciones comerciales requieren otro tap físico."
     : isFreshHandoff
-      ? "Mensaje NFC recien validado: ficha publica, eventos declarados y opciones opt-in disponibles mientras el handoff sigue fresco."
+      ? "Mensaje NFC recién validado: ficha pública, eventos declarados y opciones opt-in disponibles mientras el handoff sigue fresco."
     : isManualOpenedState
       ? "Apertura registrada por un operador: la tratamos como una declaración y no como una detección automática del sello."
     : isVerifiedOpenedState && isTechnicallyAuthentic
-      ? "Estado TT abierto reportado: el mensaje SUN sigue siendo valido; el significado fisico depende de la integracion del tag al packaging."
+      ? "Estado TT abierto reportado: el mensaje SUN sigue siendo válido; el significado físico depende de la integración del tag al packaging."
     : isFreshCommercialTap
       ? "Lectura fresca, identidad consistente y lote activo."
     : trustScore != null && trustScore >= 65
@@ -1457,26 +1457,26 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   ];
   const rightsRequirementsPreview = rightsRequirements.slice(0, 4);
   const handoffCopy = isDemoPreview
-    ? "Vista demo del passport SUN para probar el flujo sin etiqueta fisica."
+    ? "Vista demo del passport SUN para probar el flujo sin etiqueta física."
     : isQrScan
-      ? "Ficha QR: contenido y CRM, sin propiedad automatica."
+      ? "Ficha QR: contenido y CRM, sin propiedad automática."
       : isFreshHandoff
     ? "Tap físico fresco: mensaje SUN validado y token temporal para evaluar acciones según política."
     : isSnapshotView
     ? "Consulta segura: prueba visible, acciones comerciales bloqueadas."
-      : "Validacion directa desde parametros SUN.";
+      : "Validación directa desde parametros SUN.";
   const carrierEducation = [
     { code: "qr_basic", name: "QR comun", mode: "Contenido", body: "Abre una URL para contenido, leads, marketplace y analytics. Bajo costo, pero puede copiarse con una foto." },
     { code: "gs1_digital_link", name: "QR GS1 Digital Link", mode: "Retail", body: "GTIN, lote, serie y vencimiento para retail/exportacion. Profesionaliza trazabilidad, no es anti-clon por si solo." },
-    { code: "ntag213", name: "NTAG213", mode: "Tap web", body: "NFC economico para tap-to-web, garantias basicas y medicion. Sin SUN dinamico." },
+    { code: "ntag213", name: "NTAG213", mode: "Tap web", body: "NFC economico para tap-to-web, garantías basicas y medición. Sin SUN dinámico." },
     { code: "ntag215", name: "NTAG215", mode: "UID", body: "UID + reglas server-side para eventos, credenciales y productos de valor medio. No es cripto premium." },
-    { code: "ntag216", name: "NTAG216", mode: "Memoria", body: "Mas memoria para journeys, payload local y activaciones con control operativo." },
+    { code: "ntag216", name: "NTAG216", mode: "Memoria", body: "Más memoria para journeys, payload local y activaciones con control operativo." },
     { code: "ntag424_dna", name: "NTAG 424 DNA", mode: "SUN/SDM", body: "Permite validar CMAC y contador dinámico para detectar replay o URLs reutilizadas. No certifica por sí solo el contenido ni el envase." },
     { code: "ntag424_dna_tt", name: "424 DNA TT", mode: "Tamper", body: "Suma el estado TT reportado por el tag: cerrado, abierto o no inicializado. Su significado físico depende de cómo se integra al packaging." },
     { name: "QR comun", mode: "Contenido", body: "Abre una URL y sirve para campañas simples. Es barato, pero se puede copiar o reenviar." },
     { name: "NTAG215", mode: "Tap UX", body: "Mejora velocidad y serializacion para eventos, credenciales y activaciones con reglas server-side." },
     { name: "NTAG 424 DNA", mode: "SUN/SDM", body: "Permite validar CMAC y contador dinámico para detectar replay o URLs reutilizadas. No certifica por sí solo el contenido ni el envase." },
-    { name: "424 DNA TT", mode: "Tamper", body: "Suma el estado TT reportado por el tag: cerrado, abierto o no inicializado. Su significado fisico depende de como se integra al packaging." },
+    { name: "424 DNA TT", mode: "Tamper", body: "Suma el estado TT reportado por el tag: cerrado, abierto o no inicializado. Su significado físico depende de cómo se integra al packaging." },
   ];
   const activeCarrierIndex = rawCarrierProfileCode === "ntag424_dna_tt"
     ? 6
@@ -1528,14 +1528,14 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const productFirstStatusBody = isDemoPreview
     ? demoTruthCopy.productStatusBody
     : isQrScan
-      ? "Canal de bajo costo para informar, captar leads, medir interes y activar fidelizacion. No prueba autenticidad criptografica NFC ni activa propiedad automaticamente."
+      ? "Canal de bajo costo para informar, captar leads, medir interes y activar fidelizacion. No prueba autenticidad criptográfica NFC ni activa propiedad automaticamente."
       : isFreshCommercialTap
-    ? "La lectura esta fresca: podes ver producto, bodega, lote, eventos declarados y certificado digital sin registrarte. Contacto, club o garantia son opt-in."
+    ? "La lectura está fresca: podés ver producto, bodega, lote, eventos declarados y certificado digital sin registrarte. Contacto, club o garantía son opt-in."
     : isSunProfileMismatch
-      ? "La plataforma reconoce los registros declarados de bodega, producto y batch. La evidencia queda visible, pero club, garantia, marketplace y NFT siguen protegidos hasta cargar el perfil SUN correcto o registrar el payload fisico del proveedor."
+      ? "La plataforma reconoce los registros declarados de bodega, producto y batch. La evidencia queda visible, pero club, garantía, marketplace y NFT siguen protegidos hasta cargar el perfil SUN correcto o registrar el payload físico del proveedor."
       : isRiskBlocked
-        ? "Mostramos el producto y la trazabilidad disponible, pero pedimos otro tap fisico antes de habilitar acciones comerciales."
-        : "La prueba se puede compartir y revisar. Para activar beneficios sensibles, usa un tap fresco desde la etiqueta fisica.";
+        ? "Mostramos el producto y la trazabilidad disponible, pero pedimos otro tap físico antes de habilitar acciones comerciales."
+        : "La prueba se puede compartir y revisar. Para activar beneficios sensibles, usá un tap fresco desde la etiqueta física.";
   const productFirstSpecs = [
     { label: "Tenant", value: tenantDisplayName },
     { label: "Producto", value: productDisplayName },
@@ -1550,7 +1550,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     isDemoPreview ? demoTruthCopy.productBadge : isQrScan ? "Ficha QR" : "Lectura NFC registrada",
     batchDisplay,
     carrierLabel,
-    isQrScan ? "Sin propiedad automatica" : isFreshCommercialTap ? "Ficha abierta" : "Acciones protegidas",
+    isQrScan ? "Sin propiedad automática" : isFreshCommercialTap ? "Ficha abierta" : "Acciones protegidas",
   ].filter(Boolean);
 
   const friendlyStageTitle = !hasSourceResult
@@ -1558,7 +1558,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : isDemoPreview
     ? demoTruthCopy.stageTitle
     : isQrScan
-      ? "Ficha publica del producto"
+      ? "Ficha pública del producto"
       : isSunProfileMismatch
     ? "Esta lectura necesita revisión"
     : isManualOpenedState
@@ -1606,7 +1606,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : isFreshCommercialTap
         ? { label: "Ver garantía y beneficios", href: consumerActionHref, tone: "trace" }
     : isSnapshotView
-        ? { label: "Hacer nuevo tap fisico", href: "#fresh-tap-required", tone: "fresh" }
+        ? { label: "Hacer nuevo tap físico", href: "#fresh-tap-required", tone: "fresh" }
         : isRiskBlocked
           ? { label: "Cómo hacer un nuevo toque", href: "#fresh-tap-required", tone: "risk" }
           : { label: "Ver mapa y fuentes", href: "#geo-trace", tone: "trace" };
@@ -1856,10 +1856,20 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               </div>
             </div>
 
+            {isSnapshotView && !isDemoPreview ? (
+              <aside data-testid="sun-summary-historical-notice" role="note" className={passportStyles.historicalNotice}>
+                <History aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+                <div>
+                  <strong>Copia guardada · no es una verificación nueva</strong>
+                  <p>Recargar o compartir este enlace no vuelve a leer la etiqueta. Para verificar ahora, tocá la etiqueta con el teléfono.</p>
+                </div>
+              </aside>
+            ) : null}
             <div
               data-testid="sun-summary-status"
               data-availability={availability}
               data-status-tone={consumerStatus.tone}
+              data-historical={isSnapshotView && !isDemoPreview ? "true" : undefined}
               data-demo-scenario={isDemoPreview ? demoScenario : undefined}
               data-demo-product-state={isDemoPreview ? result.status?.productState : undefined}
               data-demo-tamper-state={isDemoPreview ? result.status?.tamperStatus : undefined}
@@ -2318,7 +2328,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                 <div>
                   <span className="block text-xs uppercase tracking-wider text-amber-300 font-bold">Condiciones de conservación</span>
                   <span className="text-xs font-bold text-slate-200 mt-0.5 block">
-                    {hasReportedSensorEvidence ? "Ultima lectura reportada" : hasDeclaredSensorEvidence ? "Ficha del lote · no es lectura en vivo" : "Muestra demo · no es lectura en vivo"}
+                    {hasReportedSensorEvidence ? "Última lectura reportada" : hasDeclaredSensorEvidence ? "Ficha del lote · no es lectura en vivo" : "Muestra demo · no es lectura en vivo"}
                   </span>
                   <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{sensorEvidenceLabel}</span>
                 </div>
@@ -2525,10 +2535,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
 
             {showTapInstructions ? (
               <section id="fresh-tap-required" className={`${needsFreshTap ? "" : "hidden target:block"} scroll-mt-24 rounded-2xl border border-amber-300/25 bg-amber-500/10 p-4`} aria-labelledby="fresh-tap-required-title">
-                <h2 id="fresh-tap-required-title" className="text-sm font-black text-amber-100">{isQrScan ? "Toca el chip NFC para acciones protegidas" : "Hace un nuevo tap desde la etiqueta fisica"}</h2>
+                <h2 id="fresh-tap-required-title" className="text-sm font-black text-amber-100">{isQrScan ? "Tocá el chip NFC para acciones protegidas" : "Hacé un nuevo tap desde la etiqueta física"}</h2>
                 <p className="mt-1 text-xs leading-5 text-amber-50/80">
                   {isQrScan
-                    ? "El QR abre contenido y CRM, pero no prueba posesion ni autenticidad criptografica. Acerca el telefono al chip NFC para reclamar, registrar garantia o solicitar tokenizacion."
+                    ? "El QR abre contenido y CRM, pero no prueba posesión ni autenticidad criptográfica. Acercá el teléfono al chip NFC para reclamar, registrar garantía o solicitar tokenización."
                     : isSnapshotView
                       ? "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace que aparezca. Esta vista histórica conserva la evidencia, pero las acciones protegidas necesitan una lectura nueva."
                       : "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace nuevo. No recargues este enlace: una lectura nueva debe venir de la etiqueta. Si el aviso continúa, contactá a la marca."}

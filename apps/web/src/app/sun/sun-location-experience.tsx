@@ -89,7 +89,7 @@ export function SunLocationExperience({
   const confirmedDate = confirmedAt ? new Date(confirmedAt) : null;
   const sourceTapDate = tapTimeIso ? new Date(tapTimeIso) : null;
   const effectiveTapTime = confirmedDate && Number.isFinite(confirmedDate.getTime())
-    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(confirmedDate)
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", hour12: false }).format(confirmedDate)
     : sourceTapDate && Number.isFinite(sourceTapDate.getTime())
       ? formatSunDateTime(sourceTapDate, locale, tapTimeZone)
     : tapTimeLabel;

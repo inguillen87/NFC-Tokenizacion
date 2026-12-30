@@ -82,11 +82,11 @@ function normalizeUnknownError(error: unknown) {
 
 function normalizeClaimAuthError(error: unknown) {
   const message = normalizeUnknownError(error);
-  if (message.includes("email_contact_required")) return "Usa un email valido para recibir el codigo por este canal.";
-  if (message.includes("phone_contact_required")) return "Usa un celular con codigo de pais para recibir el codigo por este canal.";
-  if (["invalid", "mismatch", "invalid_code", "contact_and_code_required"].includes(message)) return "El codigo no coincide. Revisa el mensaje mas reciente e intenta de nuevo.";
-  if (message === "expired") return "El codigo vencio. Usa la opcion de pedir un nuevo codigo.";
-  if (message === "locked") return "Este codigo alcanzo el limite de intentos. Espera antes de solicitar otro.";
+  if (message.includes("email_contact_required")) return "Usá un email válido para recibir el código por este canal.";
+  if (message.includes("phone_contact_required")) return "Usá un celular con código de país para recibir el código por este canal.";
+  if (["invalid", "mismatch", "invalid_code", "contact_and_code_required"].includes(message)) return "El código no coincide. Revisá el mensaje más reciente e intentá de nuevo.";
+  if (message === "expired") return "El código venció. Usá la opción de pedir un nuevo código.";
+  if (message === "locked") return "Este código alcanzó el límite de intentos. Esperá antes de solicitar otro.";
   const knownMessage = authStartErrorMessage(message);
   return knownMessage === authStartErrorMessage(undefined) ? "No pudimos confirmar este paso. Conservamos tus datos; intenta de nuevo." : knownMessage;
 }
@@ -307,17 +307,17 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
   const realTokenModalCopy = tokenPolicy === "issuer_transfer"
     ? "La transferencia del registro digital requiere prueba de compra o autorización del emisor; no concede propiedad por sí sola."
     : tokenPolicy === "lot_anchor"
-      ? "Una transaccion confirmada puede registrar información declarada del lote; no prueba por si sola origen fisico, recorrido ni propiedad individual."
+      ? "Una transaccion confirmada puede registrar información declarada del lote; no prueba por si sola origen físico, recorrido ni propiedad individual."
       : tokenPolicy === "manual_review"
         ? "La marca debe revisar y aprobar la solicitud antes de emitir el registro digital."
         : isOpenedConsumerFlow
-    ? "Una transaccion confirmada puede registrar la apertura informada y declaraciones aprobadas de propiedad u origen; no prueba por si sola una apertura fisica ni el contenido."
-    : "Una transaccion confirmada puede registrar declaraciones aprobadas de propiedad, origen o garantia; no prueba por si sola custodia ni contenido fisico.";
+    ? "Una transaccion confirmada puede registrar la apertura informada y declaraciones aprobadas de propiedad u origen; no prueba por si sola una apertura física ni el contenido."
+    : "Una transaccion confirmada puede registrar declaraciones aprobadas de propiedad, origen o garantía; no prueba por si sola custodia ni contenido físico.";
   const tokenModalCopy = selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.tokenModal, realTokenModalCopy);
   const actionMeta: Record<string, { title: string; subtitle: string; icon: string; path: string; method: "POST" | "GET"; tone: string }> = {
     claimOwnership: {
       title: "Validar comprador",
-      subtitle: "Confirma el canal de contacto y revisa la prueba de compra antes de aprobar propiedad o garantia.",
+      subtitle: "Confirma el canal de contacto y revisa la prueba de compra antes de aprobar propiedad o garantía.",
       icon: "BUY",
       path: "/api/public-cta/claim-ownership",
       method: "POST",
@@ -383,7 +383,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     if (status === "pending_retry" || (status === "failed" && hasSavedRequest)) {
       return {
         ok: true,
-        message: data.explainer || `Solicitud protegida guardada. Polygon Amoy queda pendiente de procesamiento o reconciliacion${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; todavia no hay NFT confirmado.`,
+        message: data.explainer || `Solicitud protegida guardada. Polygon Amoy queda pendiente de procesamiento o reconciliacion${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; todavía no hay NFT confirmado.`,
       };
     }
 
@@ -417,7 +417,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     if (status === "pending" || status === "processing") {
       return {
         ok: true,
-        message: `Solicitud en cola para Polygon Amoy${nextAttempt ? `; elegible para revision a partir de ${nextAttempt}` : ""}. Estar en cola no confirma mint ni garantiza ejecucion automatica.`,
+        message: `Solicitud en cola para Polygon Amoy${nextAttempt ? `; elegible para revision a partir de ${nextAttempt}` : ""}. Estar en cola no confirma mint ni garantiza ejecucion automática.`,
       };
     }
 
@@ -437,7 +437,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
       const ownershipStatus = String(data.ownership_status || data.ownership?.status || "").toLowerCase();
       return ownershipStatus === "claimed"
         ? successCopy.claimOwnership
-        : "Solicitud de comprador registrada. La propiedad y la garantia esperan la aprobación de la marca.";
+        : "Solicitud de comprador registrada. La propiedad y la garantía esperan la aprobación de la marca.";
     }
     const provenance = typeof data.provenance === "string"
       ? data.provenance
@@ -565,10 +565,10 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
   function normalizeReason(data: { reason?: string; error?: string; _httpStatus?: number }) {
     const reason = String(data.error || data.reason || "").toLowerCase();
     if (reason.includes("consumer_auth_required")) {
-      return "Para iniciar la validacion de compra o solicitar un NFT necesitamos confirmar un email o celular. El producto queda visible, pero no se asocia a nadie solo por confirmar ese canal.";
+      return "Para iniciar la validación de compra o solicitar un NFT necesitamos confirmar un email o celular. El producto queda visible, pero no se asocia a nadie solo por confirmar ese canal.";
     }
     if (reason.includes("ownership_claim_required")) {
-      return "Primero completa la validacion de compra segun la politica de la marca. Despues se habilita la solicitud NFT y la conexion de wallet.";
+      return "Primero completa la validación de compra según la política de la marca. Después se habilita la solicitud NFT y la conexión de wallet.";
     }
     if (reason.includes("fresh") || reason.includes("physical") || reason.includes("expired")) {
       return "Para solicitar propiedad, garantía o un registro digital necesitás una nueva lectura NFC validada. Volvé a leer la etiqueta.";
@@ -589,13 +589,13 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     }
     if (actionStates[actionKey] === "loading") return;
     if (!policyAllowsAction(actionKey)) {
-      setActionError("La politica de este producto no habilita esta accion. Revisa las opciones disponibles para este lote.");
+      setActionError("La política de este producto no habilita esta acción. Revisa las opciones disponibles para este lote.");
       return;
     }
     if (!commercialActionsAllowed && SECURITY_GATED_ACTIONS.has(actionKey)) {
       setActionError(isManualOpenedConsumerFlow
         ? "Una apertura declarada necesita revisión antes de habilitar propiedad, garantía o tokenización."
-        : "Este tap no habilita propiedad, garantia ni tokenizacion. Escanea nuevamente la etiqueta fisica.");
+        : "Este tap no habilita propiedad, garantía ni tokenización. Escanea nuevamente la etiqueta física.");
       setActionStates((current) => ({ ...current, [actionKey]: "error" }));
       return;
     }
@@ -755,7 +755,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
       }
       
       setShowReceiptForm(true);
-      setLastActionMessage("Canal de contacto confirmado. Subi tu comprobante para continuar con la validacion de compra.");
+      setLastActionMessage("Canal de contacto confirmado. Subi tu comprobante para continuar con la validación de compra.");
     } catch (error) {
       setClaimAuthError(normalizeClaimAuthError(error));
     } finally {
@@ -877,7 +877,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
           <div className="v3-space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validación de compra</p>
                 <h3 ref={receiptHeadingRef} tabIndex={-1} className="text-sm font-black text-white">Comprobante de Compra (Ticket/Factura)</h3>
               </div>
               <button
@@ -1234,7 +1234,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
         <form className="rounded-2xl border border-cyan-300/25 bg-slate-950/80 p-3 text-xs text-slate-200" aria-busy={claimAuthLoading} onSubmit={(event) => { event.preventDefault(); void (claimAuthStarted ? verifyClaimAuthAndRetry() : startClaimAuth()); }}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validacion de compra</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Validación de compra</p>
               <h3 className="mt-1 text-sm font-black text-white">Confirma tu email o celular</h3>
               <p id="sun-claim-contact-help" className="mt-1 text-[11px] leading-5 text-slate-300">
                 El codigo solo confirma el canal de contacto. La botella no se asocia a una cuenta ni propiedad sin comprobante aprobado y politica de marca.
@@ -1283,9 +1283,9 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
               {claimAuthLoading ? "Validando..." : claimAuthStarted ? "Confirmar" : "Enviar codigo"}
             </button>
           </div>
-          <p id="sun-claim-contact-validation" className="mt-2 text-[11px] text-amber-200">{!isClaimContactValid && normalizedClaimContact ? "Usa un email valido o un celular con codigo de pais." : ""}</p>
-          {claimAuthStarted ? <button type="button" disabled={claimAuthLoading} onClick={() => { setClaimAuthStarted(false); setClaimCode(""); setClaimAuthError(""); setClaimAuthMessage(""); }} className="min-h-11 rounded-lg border border-white/15 px-3 py-2 text-xs disabled:opacity-50">Usar otro contacto o pedir un nuevo codigo</button> : null}
-          {claimAuthLoading ? <p role="status" className="mt-2 text-xs text-cyan-100">{claimAuthStarted ? "Confirmando el codigo…" : "Solicitando el envio del codigo…"}</p> : null}
+          <p id="sun-claim-contact-validation" className="mt-2 text-[11px] text-amber-200">{!isClaimContactValid && normalizedClaimContact ? "Usá un email válido o un celular con código de país." : ""}</p>
+          {claimAuthStarted ? <button type="button" disabled={claimAuthLoading} onClick={() => { setClaimAuthStarted(false); setClaimCode(""); setClaimAuthError(""); setClaimAuthMessage(""); }} className="min-h-11 rounded-lg border border-white/15 px-3 py-2 text-xs disabled:opacity-50">Usar otro contacto o pedir un nuevo código</button> : null}
+          {claimAuthLoading ? <p role="status" className="mt-2 text-xs text-cyan-100">{claimAuthStarted ? "Confirmando el código…" : "Solicitando el envío del código…"}</p> : null}
           {claimAuthMessage ? <p role="status" className="mt-2 text-[11px] text-cyan-100">{claimAuthMessage}</p> : null}
           {claimAuthError ? <p id="sun-claim-auth-error" role="alert" className="mt-2 rounded-lg border border-rose-300/30 bg-rose-500/10 p-2 text-[11px] text-rose-100">{claimAuthError}</p> : null}
           
