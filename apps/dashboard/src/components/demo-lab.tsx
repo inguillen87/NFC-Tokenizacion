@@ -368,7 +368,7 @@ export function DemoLabControlCenter({
                 <div key={event.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-white/8 py-2.5 last:border-0">
                   <span className={`h-2.5 w-2.5 rounded-full ${event.result.toUpperCase().includes("VALID") ? "bg-emerald-300" : event.result.toUpperCase().includes("REPLAY") ? "bg-amber-300" : "bg-rose-300"}`} />
                   <span className="min-w-0"><span className="block truncate text-sm font-bold text-white">{event.result}</span><span className="block truncate text-xs text-slate-500">{shortUid(event.uid_hex)} / {event.city || "sin ciudad"}</span></span>
-                  <span className="text-[11px] font-semibold text-slate-500">{new Date(event.created_at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</span>
+                  <span className="text-[11px] font-semibold text-slate-500">{new Date(event.created_at).toLocaleTimeString("es-AR", { hour: "2-digit", hour12: false, minute: "2-digit" })}</span>
                 </div>
               ))}
               {!events.length ? <p className="py-4 text-sm text-slate-500">Sin eventos source=demo en el corpus visible.</p> : null}

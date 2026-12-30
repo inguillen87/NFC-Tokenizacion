@@ -35,7 +35,7 @@ function compactDateTime(value?: string) {
   if (!value) return "sin fecha";
   const parsed = Date.parse(value);
   if (Number.isNaN(parsed)) return value;
-  return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(parsed);
+  return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", hour12: false, minute: "2-digit" }).format(parsed);
 }
 
 function coordinateKey(lat: number, lng: number) {

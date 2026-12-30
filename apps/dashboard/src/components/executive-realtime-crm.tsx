@@ -192,11 +192,11 @@ function formatInTimeZone(value: unknown, timeZone: string, options: Intl.DateTi
 }
 
 function formatTimeInZone(value: unknown, timeZone: string) {
-  return formatInTimeZone(value, timeZone, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return formatInTimeZone(value, timeZone, { hour: "2-digit", hour12: false, minute: "2-digit", second: "2-digit" });
 }
 
 function formatShortTimeInZone(value: unknown, timeZone: string) {
-  return formatInTimeZone(value, timeZone, { hour: "2-digit", minute: "2-digit" });
+  return formatInTimeZone(value, timeZone, { hour: "2-digit", hour12: false, minute: "2-digit" });
 }
 
 function formatDateInZone(value: unknown, timeZone: string) {

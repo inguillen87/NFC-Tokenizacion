@@ -94,7 +94,7 @@ function formatTimestamp(value: string) {
   return new Intl.DateTimeFormat("es-AR", {
     day: "2-digit",
     month: "short",
-    hour: "2-digit",
+    hour: "2-digit", hour12: false,
     minute: "2-digit",
   }).format(parsed);
 }

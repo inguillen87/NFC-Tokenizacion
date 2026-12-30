@@ -519,7 +519,7 @@ Acción recomendada: ${recommendation}
       const start = now - (11 - index) * 5 * 60_000;
       return {
         key: String(index),
-        label: new Date(start).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
+        label: new Date(start).toLocaleTimeString("es-AR", { hour: "2-digit", hour12: false, minute: "2-digit" }),
         taps: 0,
         risk: 0,
       };

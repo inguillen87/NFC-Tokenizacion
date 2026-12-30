@@ -20,10 +20,10 @@
 
 /* 3. Con mouse, las tarjetas se elevan apenas al pasar por encima: igual en la web y en el panel. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where(main) :where(article) {
+  :where(main, .dashboard-main) :where(article) {
     transition: transform .22s cubic-bezier(.25, 1, .5, 1), box-shadow .22s cubic-bezier(.25, 1, .5, 1);
   }
-  :where(main) :where(article):hover {
+  :where(main, .dashboard-main) :where(article):hover {
     transform: translateY(-2px);
     box-shadow: 0 14px 34px -18px rgb(0 0 0 / .55);
   }

@@ -118,7 +118,7 @@ export function SessionRecoveryClient({ clerkEnabled = false, nextPath = "/" }: 
       <div aria-live="polite" className="mt-6 rounded-2xl border border-cyan-300/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
         {checking
           ? "Comprobando el estado de tu sesión…"
-          : `La conexión todavía no responde. Reintentaremos en unos segundos${lastCheckedAt ? ` · Último intento ${lastCheckedAt.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}.`}
+          : `La conexión todavía no responde. Reintentaremos en unos segundos${lastCheckedAt ? ` · Último intento ${lastCheckedAt.toLocaleTimeString("es-AR", { hour: "2-digit", hour12: false, minute: "2-digit", second: "2-digit" })}` : ""}.`}
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">

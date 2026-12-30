@@ -4998,7 +4998,7 @@ function DemoCrmDashboard({
     try {
       const date = new Date(isoString);
       return date.toLocaleDateString(locale === "en" ? "en-US" : "es-AR", {
-        hour: "2-digit",
+        hour: "2-digit", hour12: false,
         minute: "2-digit",
         second: "2-digit"
       });
