@@ -214,7 +214,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/(app)/batches/[bid]/prizes/page.tsx":'543d9c13fc5433362d0e89c5d085fcdf08cc8269becdd31b2bcc4b9845c73ca0',
  "apps/dashboard/src/app/(app)/prizes/redeem/page.tsx":'1709512cf735b099c6a617fba2a1cb927eca233df00b79d0fd69b12174491b2a',
  "apps/dashboard/src/app/not-found.tsx":'c71d7c1372d97f49264a3ea2758e504037a0ca31c581c69d79c1355b805f34e7',
- "apps/dashboard/src/app/polish.css":'5d47c82dd25206b836f75a45f5bb4f1a8b3cee34c48561a5f2d4c1719a5c4a89',
+ "apps/dashboard/src/app/polish.css":'ba3d39287458119f65e90fe8994f25ae4a7c031ab289e3f5f6a9171a86dbfe6a',
  "apps/dashboard/src/components/account-setup-checklist.tsx":'ee17ee1d30a6b59424c2314a771fbae5103669ad2b7772c25924775da53944c9',
  "apps/dashboard/src/components/crm-charts.tsx":'d4f57b4d446184ddee39efc9aace3b2aa4feb15c8d0fd22a08c0e687e1b46b6e',
  "apps/dashboard/src/components/experience-moderation-actions.tsx":'fd25552d81005998230f3f6d4ff072bd0bcbef6f9f4dfbafa92115476da9aad8',

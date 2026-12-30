@@ -29,11 +29,12 @@
   }
 }
 
-/* 4. Las tarjetas de la cuenta aparecen suavemente al entrar en pantalla.
+/* 4. Las tarjetas de la cuenta, las páginas públicas y las demos aparecen suavemente al entrar en pantalla.
+      Las que ya traen su propia aparición (clase reveal) no se tocan.
       Lo que ya está a la vista al cargar se muestra completo; sin soporte del navegador, no pasa nada. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :where(#consumer-portal-content) :where(article) {
+    :where(#consumer-portal-content, #main-content, .demo-lab-hub-root) :where(article:not([class*="reveal"])) {
       animation: nexid-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 26%;
