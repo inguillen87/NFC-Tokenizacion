@@ -70,7 +70,7 @@ test("map exposes source, uncertainty, useful fallback and safe popups", () => {
   assert.doesNotMatch(map, /map\.on\("style\.load", \(\) => \{[\s\S]{0,180}markReady\(\)/);
   assert.match(map, /if \(!isConsentedBrowserLocation\) return 0/);
   assert.match(map, /point\.source === "ip_geo"/);
-  assert.match(map, /"Popup.Close": "Cerrar"/);
+  assert.match(map, /"Popup.Close": locale === "en" \? "Close" : locale === "pt-BR" \? "Fechar" : "Cerrar"/);
   assert.match(map, /Red \/ IP · aproximada/);
   assert.match(map, /No es GPS del teléfono ni una ubicación exacta/);
   assert.match(map, /Cómo se obtuvo esta ubicación/);
@@ -151,7 +151,7 @@ test("map markers are semantic and a single origin cannot look like an event cou
   assert.doesNotMatch(map, /String\(index \+ 1\)/);
   assert.doesNotMatch(map, /renderLocation\("origin", origin, 1\)/);
   assert.match(css, /\.missingTapBadge/);
-  assert.match(map, /points\.length > 1[\s\S]*?Centrar puntos<\/button> : null/);
+  assert.match(map, /points\.length > 1[\s\S]*?tr\("Centrar puntos", "Center points", "Centralizar pontos"\)\}<\/button> : null/);
   assert.doesNotMatch(map, />Reencuadrar</);
   assert.match(map, /origin && tap[\s\S]*?origen declarado y la zona informada[\s\S]*?origen declarado; esta lectura no informó coordenadas/);
   assert.match(map, /aria-label=\{mapAriaLabel\}/);

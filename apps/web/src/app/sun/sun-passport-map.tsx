@@ -157,7 +157,7 @@ function popupContent(kind: "origin" | "tap", point: SunPassportMapLocation, ref
 
   const eyebrow = document.createElement("span");
   eyebrow.className = styles.popupEyebrow;
-  eyebrow.textContent = kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point).eyebrow;
+  eyebrow.textContent = kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point, locale).eyebrow;
 
   const title = document.createElement("strong");
   title.className = styles.popupTitle;
@@ -273,33 +273,34 @@ function originPresentation(point: SunPassportMapLocation | null, referenceConte
     : { eyebrow: "Origen declarado", meta: "Informado por la empresa" };
 }
 
-function tapSourcePresentation(point: SunPassportMapLocation | null) {
+function tapSourcePresentation(point: SunPassportMapLocation | null, locale: SunLocale = "es-AR") {
+  const L = (es: string, en: string, pt: string) => (locale === "en" ? en : locale === "pt-BR" ? pt : es);
   if (point?.source === "demo_browser_approximate_consent") {
     return {
       kind: "demo_browser" as const,
-      eyebrow: "Tu zona · sólo en esta demo",
-      badge: "Con permiso · demo",
-      legend: "Tu zona aproximada",
-      explanation: "Esta zona aproximada sólo se muestra en la demo. No se guarda ni crea una lectura NFC o un registro del CRM.",
+      eyebrow: L("Tu zona · sólo en esta demo", "Your area · only in this demo", "Sua área · só nesta demo"),
+      badge: L("Con permiso · demo", "With permission · demo", "Com permissão · demo"),
+      legend: L("Tu zona aproximada", "Your approximate area", "Sua área aproximada"),
+      explanation: L("Esta zona aproximada sólo se muestra en la demo. No se guarda ni crea una lectura NFC o un registro del CRM.", "This approximate area is only shown in the demo. It is not stored and does not create an NFC reading or a CRM record.", "Esta área aproximada só aparece na demo. Não é salva e não cria uma leitura NFC nem um registro no CRM."),
     };
   }
   if (!point) {
     return {
       kind: "none" as const,
-      eyebrow: "Zona de esta lectura",
-      badge: "Sin ubicación",
-      legend: "Sin ubicación",
-      explanation: "El tap no informó coordenadas. El pasaporte sigue disponible y no se inventa una posición.",
+      eyebrow: L("Zona de esta lectura", "Area of this reading", "Área desta leitura"),
+      badge: L("Sin ubicación", "No location", "Sem localização"),
+      legend: L("Sin ubicación", "No location", "Sem localização"),
+      explanation: L("El tap no informó coordenadas. El pasaporte sigue disponible y no se inventa una posición.", "The tap reported no coordinates. The passport remains available and no position is invented.", "O tap não informou coordenadas. O passaporte continua disponível e nenhuma posição é inventada."),
     };
   }
 
   if (point.source === "edge_ip_approx" || point.source === "ip_geo") {
     return {
       kind: "network" as const,
-      eyebrow: "Zona estimada por red",
-      badge: "Red / IP · aproximada",
-      legend: "Zona por red / IP",
-      explanation: "Es una referencia amplia calculada por la conexión. No es GPS del teléfono ni una ubicación exacta.",
+      eyebrow: L("Zona estimada por red", "Network-estimated area", "Área estimada pela rede"),
+      badge: L("Red / IP · aproximada", "Network / IP · approximate", "Rede / IP · aproximada"),
+      legend: L("Zona por red / IP", "Area by network / IP", "Área por rede / IP"),
+      explanation: L("Es una referencia amplia calculada por la conexión. No es GPS del teléfono ni una ubicación exacta.", "It is a broad reference calculated from the connection. It is not the phone's GPS or an exact location.", "É uma referência ampla calculada pela conexão. Não é o GPS do telefone nem uma localização exata."),
     };
   }
 
@@ -309,39 +310,39 @@ function tapSourcePresentation(point: SunPassportMapLocation | null) {
   ) {
     return {
       kind: "consented_browser" as const,
-      eyebrow: "Zona compartida por el teléfono",
-      badge: "Navegador · aproximada",
-      legend: "Tu zona (compartida)",
-      explanation: "El navegador compartió esta zona aproximada después del tap y con consentimiento. La coordenada pública está redondeada.",
+      eyebrow: L("Zona compartida por el teléfono", "Area shared by the phone", "Área compartilhada pelo telefone"),
+      badge: L("Navegador · aproximada", "Browser · approximate", "Navegador · aproximada"),
+      legend: L("Tu zona (compartida)", "Your area (shared)", "Sua área (compartilhada)"),
+      explanation: L("El navegador compartió esta zona aproximada después del tap y con consentimiento. La coordenada pública está redondeada.", "The browser shared this approximate area after the tap and with consent. The public coordinate is rounded.", "O navegador compartilhou esta área aproximada depois do tap e com consentimento. A coordenada pública está arredondada."),
     };
   }
 
   if (point.source === "browser_gps" || point.source === "browser_gps_reported") {
     return {
       kind: "reported" as const,
-      eyebrow: "Ubicación informada por integración",
-      badge: "Fuente heredada · no confirmada",
-      legend: "Fuente reportada",
-      explanation: "La integración informó esta coordenada, pero el registro no acredita consentimiento del navegador ni una posición exacta.",
+      eyebrow: L("Ubicación informada por integración", "Location reported by integration", "Localização informada por integração"),
+      badge: L("Fuente heredada · no confirmada", "Legacy source · unconfirmed", "Fonte herdada · não confirmada"),
+      legend: L("Fuente reportada", "Reported source", "Fonte informada"),
+      explanation: L("La integración informó esta coordenada, pero el registro no acredita consentimiento del navegador ni una posición exacta.", "The integration reported this coordinate, but the record does not prove browser consent or an exact position.", "A integração informou esta coordenada, mas o registro não comprova consentimento do navegador nem uma posição exata."),
     };
   }
 
   if (point.source === "demo") {
     return {
       kind: "demo" as const,
-      eyebrow: "Zona de muestra",
-      badge: "Demo simulado",
-      legend: "Punto demo",
-      explanation: "Este punto es ilustrativo y no representa un teléfono ni una lectura física.",
+      eyebrow: L("Zona de muestra", "Sample area", "Área de amostra"),
+      badge: L("Demo simulado", "Simulated demo", "Demo simulada"),
+      legend: L("Punto demo", "Demo point", "Ponto demo"),
+      explanation: L("Este punto es ilustrativo y no representa un teléfono ni una lectura física.", "This point is illustrative and does not represent a phone or a physical reading.", "Este ponto é ilustrativo e não representa um telefone nem uma leitura física."),
     };
   }
 
   return {
     kind: "reported" as const,
-    eyebrow: "Zona de esta lectura",
-    badge: "Fuente reportada",
-    legend: "Fuente reportada",
-    explanation: "Se muestra la coordenada informada por la fuente sin atribuirle una precisión adicional.",
+    eyebrow: L("Zona de esta lectura", "Area of this reading", "Área desta leitura"),
+    badge: L("Fuente reportada", "Reported source", "Fonte informada"),
+    legend: L("Fuente reportada", "Reported source", "Fonte informada"),
+    explanation: L("Se muestra la coordenada informada por la fuente sin atribuirle una precisión adicional.", "The coordinate reported by the source is shown without attributing any additional precision.", "Mostra-se a coordenada informada pela fonte sem atribuir a ela uma precisão adicional."),
   };
 }
 
@@ -450,15 +451,15 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           scrollZoom: false,
           cooperativeGestures: true,
           locale: {
-            "NavigationControl.ZoomIn": "Acercar",
-            "NavigationControl.ZoomOut": "Alejar",
-            "NavigationControl.ResetBearing": "Restablecer orientación",
-            "AttributionControl.ToggleAttribution": "Mostrar atribución",
-            "AttributionControl.MapFeedback": "Informar un problema del mapa",
-            "Popup.Close": "Cerrar",
-            "CooperativeGesturesHandler.WindowsHelpText": "Usá Ctrl + desplazamiento para acercar el mapa",
-            "CooperativeGesturesHandler.MacHelpText": "Usá ⌘ + desplazamiento para acercar el mapa",
-            "CooperativeGesturesHandler.MobileHelpText": "Usá dos dedos para mover el mapa",
+            "NavigationControl.ZoomIn": locale === "en" ? "Zoom in" : locale === "pt-BR" ? "Aproximar" : "Acercar",
+            "NavigationControl.ZoomOut": locale === "en" ? "Zoom out" : locale === "pt-BR" ? "Afastar" : "Alejar",
+            "NavigationControl.ResetBearing": locale === "en" ? "Reset bearing" : locale === "pt-BR" ? "Restaurar orientação" : "Restablecer orientación",
+            "AttributionControl.ToggleAttribution": locale === "en" ? "Show attribution" : locale === "pt-BR" ? "Mostrar atribuição" : "Mostrar atribución",
+            "AttributionControl.MapFeedback": locale === "en" ? "Report a map issue" : locale === "pt-BR" ? "Informar um problema do mapa" : "Informar un problema del mapa",
+            "Popup.Close": locale === "en" ? "Close" : locale === "pt-BR" ? "Fechar" : "Cerrar",
+            "CooperativeGesturesHandler.WindowsHelpText": locale === "en" ? "Use Ctrl + scroll to zoom the map" : locale === "pt-BR" ? "Use Ctrl + rolagem para aproximar o mapa" : "Usá Ctrl + desplazamiento para acercar el mapa",
+            "CooperativeGesturesHandler.MacHelpText": locale === "en" ? "Use ⌘ + scroll to zoom the map" : locale === "pt-BR" ? "Use ⌘ + rolagem para aproximar o mapa" : "Usá ⌘ + desplazamiento para acercar el mapa",
+            "CooperativeGesturesHandler.MobileHelpText": locale === "en" ? "Use two fingers to move the map" : locale === "pt-BR" ? "Use dois dedos para mover o mapa" : "Usá dos dedos para mover el mapa",
           },
           attributionControl: false,
         });
@@ -582,7 +583,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
           const element = document.createElement("button");
           element.type = "button";
           element.className = `${styles.marker} ${kind === "tap" ? styles.markerTap : ""}`;
-          element.setAttribute("aria-label", `${kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point).eyebrow}: ${point.label}`);
+          element.setAttribute("aria-label", `${kind === "origin" ? originPresentation(point, referenceContext, locale).eyebrow : tapSourcePresentation(point, locale).eyebrow}: ${point.label}`);
           const markerCode = document.createElement("span");
           markerCode.innerHTML = MARKER_ICON_SVG[kind === "origin" ? "origin" : "tap"];
           markerCode.setAttribute("aria-hidden", "true");
@@ -794,7 +795,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
   }
 
   const renderLocation = (kind: "origin" | "tap", point: SunPassportMapLocation | null) => {
-    const tapPresentation = tapSourcePresentation(point);
+    const tapPresentation = tapSourcePresentation(point, locale);
     const locationCode = kind === "origin" ? <Home size={15} strokeWidth={2.2} /> : <Smartphone size={15} strokeWidth={2.2} />;
     if (!point) {
       return (
@@ -830,7 +831,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
     );
   };
 
-  const tapPresentation = tapSourcePresentation(tap);
+  const tapPresentation = tapSourcePresentation(tap, locale);
   const isNetworkEstimate = tap?.source === "edge_ip_approx" || tap?.source === "ip_geo";
   const isAgroReference = cartography === "reference" && referenceContext === "agro";
   const agroMapCopy = locale === "en"
@@ -941,12 +942,12 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
         {loadState === "ready" ? (
           <>
             {cartography !== "reference" ? mapLegend : null}
-            {points.length > 1 && cartography !== "reference" ? <button type="button" className={styles.fitButton} title="Reencuadrar origen y zona dentro de este mapa" onClick={centerPoints}>Centrar puntos</button> : null}
+            {points.length > 1 && cartography !== "reference" ? <button type="button" className={styles.fitButton} title={tr("Reencuadrar origen y zona dentro de este mapa", "Reframe origin and area within this map", "Reenquadrar origem e área neste mapa")} onClick={centerPoints}>{tr("Centrar puntos", "Center points", "Centralizar pontos")}</button> : null}
           </>
         ) : null}
       </div>
       {loadState === "ready" && cartography === "reference" ? mapLegend : null}
-      {loadState === "ready" && points.length > 1 && cartography === "reference" ? <button type="button" className={`${styles.fitButton} ${styles.referenceFitButton}`} data-sun-dock-avoid title={isAgroReference ? agroMapCopy.focus : "Reencuadrar viña y zona de la demo"} onClick={centerPoints}>Centrar puntos</button> : null}
+      {loadState === "ready" && points.length > 1 && cartography === "reference" ? <button type="button" className={`${styles.fitButton} ${styles.referenceFitButton}`} data-sun-dock-avoid title={isAgroReference ? agroMapCopy.focus : tr("Reencuadrar viña y zona de la demo", "Reframe vineyard and demo area", "Reenquadrar vinhedo e área da demo")} onClick={centerPoints}>{tr("Centrar puntos", "Center points", "Centralizar pontos")}</button> : null}
       <div className={styles.details} data-sun-dock-avoid>
         {!isAgroReference || origin ? renderLocation("origin", origin) : null}
         {renderLocation("tap", tap)}
