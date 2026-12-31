@@ -75,7 +75,7 @@ function blockchainExplainer(token?: NonNullable<CertificatePayload["certificate
     return "Referencia Polygon reportada: abrí el explorer para comprobar red, contrato, transacción y estado.";
   }
   if (status === "pending" || status === "processing" || status === "pending_retry") {
-    return "En cola: la solicitud esta guardada y se muestra la transacción cuando Polygon confirme.";
+    return "En cola: la solicitud está guardada y se muestra la transacción cuando Polygon confirme.";
   }
   if (status === "blocked") {
     return "Protegido: falta un tap físico fresco o una política de la marca antes de mintear.";
@@ -143,7 +143,7 @@ export default async function PublicCertificatePage({
           </div>
 
           <aside className="rounded-[2rem] border border-white/10 bg-slate-950/70 p-5 backdrop-blur-xl">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Como recuperarlo</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">Cómo recuperarlo</p>
             <ol className="mt-4 v3-space-y-3 text-sm">
               {[
                 ["1", "Reintentar", "Vuelve a consultar el mismo enlace; no genera otra lectura NFC."],
@@ -211,7 +211,7 @@ export default async function PublicCertificatePage({
             <span className="grid h-10 w-10 place-items-center rounded-2xl border border-cyan-300/25 bg-cyan-500/10 text-sm font-black text-cyan-100">NX</span>
             <span className="min-w-0">
               <b className="block text-sm font-black text-white">nexID</b>
-              <small className="block text-[10px] uppercase tracking-[0.18em] text-cyan-200">certificado publico</small>
+              <small className="block text-[10px] uppercase tracking-[0.18em] text-cyan-200">certificado público</small>
             </span>
           </Link>
           <span className={`max-w-full rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${statusTone}`}>
@@ -367,7 +367,7 @@ export default async function PublicCertificatePage({
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-200">Historia verificable</p>
               <ol className="mt-4 v3-space-y-3">
                 {[
-                  ["Origen", cert.origin?.label || "Origen registrado", "La marca cargo lote, producto y reglas antes del canal."],
+                  ["Origen", cert.origin?.label || "Origen registrado", "La marca cargó lote, producto y reglas antes del canal."],
                   ["Tap", `${tap.city || "Ciudad"}${tap.country ? `, ${tap.country}` : ""}`, fmtDate(tap.at)],
                   ["Claim", ownership.ownerLabel || "Estado de ownership disponible", ownership.claimedAt ? `${fmtDate(ownership.claimedAt)} - registro off-chain; no prueba ownerOf.` : "Validación por email/celular + tap fresco."],
                   ["Blockchain", token.tokenId ? `Token ${token.tokenId}` : chainLabel(token.status), token.processedAt ? fmtDate(token.processedAt) : "Se muestra tx/hash cuando la marca ancla en Polygon."],

@@ -184,7 +184,7 @@ export default async function PublicRewardPage({ params }: { params: Promise<{ t
           </div>
 
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[0.95] tracking-tight text-white md:text-6xl">
-            {rewardOperational ? "Tu experiencia esta lista para validar." : "Revisá el estado del pase antes de usarlo."}
+            {rewardOperational ? "Tu experiencia está lista para validar." : "Revisá el estado del pase antes de usarlo."}
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 md:text-base">
             Mostrá este pase al llegar. El comercio confirma código, sello y, si el backend lo reporta explícitamente, un canal enmascarado verificado antes de entregar el beneficio.
