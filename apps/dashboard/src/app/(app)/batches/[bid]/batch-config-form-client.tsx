@@ -1,5 +1,6 @@
 "use client";
 
+import { productConfigSaveFailureMessage } from "../../../../lib/product-config-errors";
 import { useState } from "react";
 import { Button, Card } from "@product/ui";
 
@@ -92,9 +93,9 @@ export function BatchConfigFormClient({ bid, initialData }: BatchConfigFormClien
         body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
-      if (!response.ok || result.ok === false) {
-        throw new Error(result.reason || "Error al actualizar la configuración.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true) {
+        throw new Error(productConfigSaveFailureMessage(response.status, result?.reason));
       }
 
       setSuccess(true);

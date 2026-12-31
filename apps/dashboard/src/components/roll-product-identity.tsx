@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./operations-workspace.module.css";
+import { productConfigSaveFailureMessage } from "../lib/product-config-errors";
 const fields = { product_name:"Nombre del producto", public_lot_label:"Lote comercial visible", sku:"SKU / referencia", winery:"Marca o fabricante", region:"Región de origen declarada", image_url:"Imagen del producto (HTTPS)" } as const;
 type Field = keyof typeof fields;
 export function RollProductIdentity({ bid, initial }: { bid:string; initial:Partial<Record<Field,string>> }) {
@@ -18,7 +19,7 @@ export function RollProductIdentity({ bid, initial }: { bid:string; initial:Part
     try {
       const response=await fetch(`/api/admin/batches/${encodeURIComponent(bid)}/product-config`,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify(Object.fromEntries(changed.map(key=>[key,form[key].trim()]))),signal:AbortSignal.timeout(30000)});
       const result=await response.json().catch(()=>null);
-      if(!response.ok||result?.ok!==true||result.bid!==bid)throw new Error("No se confirmó el guardado para este lote. Revisá tus permisos y volvé a consultar su estado.");
+      if(!response.ok||result?.ok!==true||result.bid!==bid)throw new Error(productConfigSaveFailureMessage(response.status,result?.reason));
       setBaseline({...form});setConfirmed(false);setMessage("Ficha guardada para este lote. No se modificaron las claves, el estado de las etiquetas ni los campos específicos de otro rubro.");router.refresh();
     }catch(error){setMessage(error instanceof Error&&error.name!=="TimeoutError" ? error.message : "La conexión se interrumpió. Consultá el estado antes de repetir; no se reintenta automáticamente.");}
     finally{busy.current=false;setPending(false);}
