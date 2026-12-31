@@ -234,7 +234,7 @@ export const platformVerticals: PlatformVertical[] = [
     titleEn: "Electronics & Warranty",
     titlePt: "Eletronica & Garantia",
     shortTitle: "Electrónica",
-    body: "Serializacion, propiedad, garantia, soporte postventa y reclamos antifraude por unidad.",
+    body: "Serializacion, propiedad, garantía, soporte postventa y reclamos antifraude por unidad.",
     bodyEn: "Serialization, ownership, warranty, post-sale support and anti-fraud claims per unit.",
     bodyPt: "Serializacao, ownership, garantia, suporte pos-venda e reclamos antifraude por unidade.",
     image: "/sdk/verticals/electronics-warranty-nfc-qr.webp",

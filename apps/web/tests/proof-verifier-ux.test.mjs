@@ -54,8 +54,8 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /proof-hero-grid/);
   assert.match(page, /proof-fast-path/);
   assert.match(page, /proof-verification-console/);
-  assert.match(page, /Consola de verificacion publica/);
-  assert.match(page, /Un veredicto legible antes del detalle tecnico/);
+  assert.match(page, /Consola de verificación publica/);
+  assert.match(page, /Un veredicto legible antes del detalle técnico/);
   assert.match(page, /proof-console-card--success/);
   assert.match(page, /proof-console-card--warning/);
   assert.match(page, /proof-console-card--info/);
@@ -128,7 +128,7 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /Observaciones del decoder/);
   assert.match(page, /verification_steps/);
   assert.match(page, /private_data_not_published/);
-  assert.match(page, /Checklist de verificacion/);
+  assert.match(page, /Checklist de verificación/);
   assert.match(page, /Datos privados que no se publicaron/);
   assert.match(page, /proof-manager-panel/);
   assert.match(page, /proof-decoder-translation-grid/);

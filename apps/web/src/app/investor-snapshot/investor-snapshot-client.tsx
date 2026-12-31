@@ -298,7 +298,7 @@ function InvestorMobileOutput() {
       </div>
       <div className="investor-proof-mobile-footer">
         <CheckCircle2 className="h-4 w-4" />
-        <span>Polygon/IOTA se activan por politica, no por cada tap.</span>
+        <span>Polygon/IOTA se activan por política, no por cada tap.</span>
       </div>
     </div>
   );
@@ -2158,7 +2158,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r1",
       query: "Donde puedo devolver este envase y recuperar el deposito?",
-      answer: "El portal muestra puntos de retorno solo si la marca los cargo como operadores autorizados. nexID valida identidad del envase, estado del ciclo y politica de incentivo antes de liberar el beneficio.",
+      answer: "El portal muestra puntos de retorno solo si la marca los cargo como operadores autorizados. nexID valida identidad del envase, estado del ciclo y política de incentivo antes de liberar el beneficio.",
       timestamp: "19:41:18",
       tag: "Retorno",
       status: "respondido"
@@ -2166,7 +2166,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r2",
       query: "Este envase sirve para refill o ya cumplio su ciclo?",
-      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitizacion o retirado del circuito. La decision final depende de la politica operativa cargada por la marca.",
+      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitizacion o retirado del circuito. La decision final depende de la política operativa cargada por la marca.",
       timestamp: "18:58:03",
       tag: "Refill",
       status: "respondido"
@@ -2174,7 +2174,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r3",
       query: "Que evidencia queda para reportes ESG o auditoria circular?",
-      answer: "nexID puede registrar retornos, puntos de recarga, lote, operador y evidencia de ciclo. Los hitos relevantes pueden enviarse a una capa de prueba opcional y la operacion diaria queda en nexID.",
+      answer: "nexID puede registrar retornos, puntos de recarga, lote, operador y evidencia de ciclo. Los hitos relevantes pueden enviarse a una capa de prueba opcional y la operación diaria queda en nexID.",
       timestamp: "18:12:44",
       tag: "ESG",
       status: "respondido"
@@ -2913,13 +2913,13 @@ export function InvestorSnapshotClient() {
         } else if (selectedIndustry === "agro") {
           reply = "Respuesta demo · no hay lote, composición, origen ni canal verificados. Cargá etiqueta, ficha técnica y documentos aprobados antes de responder.";
           if (q.includes("dosis") || q.includes("aplicar") || q.includes("uso") || q.includes("hectarea")) {
-            reply = "La dosis debe leerse desde la ficha tecnica aprobada de la marca y ajustarse por cultivo, zona y operador autorizado.";
+            reply = "La dosis debe leerse desde la ficha técnica aprobada de la marca y ajustarse por cultivo, zona y operador autorizado.";
           } else if (q.includes("origen") || q.includes("lote") || q.includes("rosario")) {
             reply = "La ficha puede mostrar laboratorio, despacho, SENASA u otros documentos solo si fueron cargados y aprobados por la marca.";
           } else if (q.includes("plaga") || q.includes("hongo") || q.includes("enfermedad")) {
-            reply = "Las plagas objetivo, degradacion y restricciones se muestran segun documentacion tecnica aprobada; nexID no inventa claims agronomicos.";
+            reply = "Las plagas objetivo, degradacion y restricciones se muestran según documentacion técnica aprobada; nexID no inventa claims agronomicos.";
           } else if (q.includes("lluvia") || q.includes("viento") || q.includes("clima") || q.includes("lavado")) {
-            reply = "Las condiciones de lluvia, viento y lavado deben salir de la etiqueta/ficha tecnica cargada por el fabricante o distribuidor autorizado.";
+            reply = "Las condiciones de lluvia, viento y lavado deben salir de la etiqueta/ficha técnica cargada por el fabricante o distribuidor autorizado.";
           } else if (q.includes("convenio") || q.includes("cooperativa") || q.includes("pergamino") || q.includes("compras") || q.includes("granel")) {
             reply = "Este demo no confirma entregas ni convenios. Cargá contrato, canal, lote, zona, stock y condiciones aprobadas antes de mostrar una oferta al productor.";
           }
@@ -4066,7 +4066,7 @@ export function InvestorSnapshotClient() {
                 <strong>¿Para qué sirve esta tarjeta Gold digital?</strong> Si hoy vendés únicamente a través de Instagram, dependés de responder mensajes directos y de interacciones manuales. Al incorporar el chip NFC de nexID, cada botella se convierte en un punto de contacto automatizado.
               </p>
               <p>
-                Al escanear el chip con su celular, el consumidor consulta evidencia del producto y activa su <strong>Pasaporte de Fidelidad</strong>. Suma puntos segun politica de la marca y sube de rango en la cava digital. Esto desbloquea beneficios exclusivos, catas privadas o prioridad en preventas de cosechas limitadas, creando un <strong>canal de recompra directa B2C medible</strong> sin depender de comisiones de distribuidores.
+                Al escanear el chip con su celular, el consumidor consulta evidencia del producto y activa su <strong>Pasaporte de Fidelidad</strong>. Suma puntos según política de la marca y sube de rango en la cava digital. Esto desbloquea beneficios exclusivos, catas privadas o prioridad en preventas de cosechas limitadas, creando un <strong>canal de recompra directa B2C medible</strong> sin depender de comisiones de distribuidores.
               </p>
               <p className="border-l-2 border-cyan-500/40 pl-3 italic text-slate-400 text-xs lg:text-sm">
                 No vendés solo un producto físico; vendés una membresía y estatus dentro de tu comunidad.

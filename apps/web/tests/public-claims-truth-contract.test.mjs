@@ -145,7 +145,7 @@ test("landing, pricing and demo surfaces label evidence and simulations precisel
   assert.match(landing, /Gateway serverless projetado para resili.ncia/);
   assert.match(landing, /SLA subject to readiness review/);
   assert.match(landing, /SLA sujeito a readiness review/);
-  assert.match(landingSections, /Polygon opcional - sujeto a politica y confirmacion RPC/);
+  assert.match(landingSections, /Polygon opcional - sujeto a política y confirmación RPC/);
   assert.match(demoLab, /IOTA \/ Polygon: comprobar estado/);
   assert.doesNotMatch(landing, /High-availability validation gateway|Gateway de valida..o de alta disponibilidade|with SLA\.|com SLA\./i);
   assert.doesNotMatch(`${landingSections}\n${demoLab}`, /Polygon claim ready|Claim Polygon pronto|Claim Polygon listo|IOTA \/ Polygon ready/i);

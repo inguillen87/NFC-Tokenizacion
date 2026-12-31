@@ -52,8 +52,8 @@ test("Docs and SDK publish the same executable verify contract", () => {
   assert.match(sdkPage, /NEXID_SDK_EPCIS_CAPTURE_URL/);
   assert.match(sdkPage, /application\/vnd\.gs1\.epcis\+json/);
   assert.match(sdkPage, /EPCIS capture la exige/);
-  assert.match(sdkPage, /no reemplaza ni simula la verificacion criptografica SUN/);
-  assert.match(sdkPage, /no se presenta como certificacion GS1/);
+  assert.match(sdkPage, /no reemplaza ni simula la verificación criptográfica SUN/);
+  assert.match(sdkPage, /no se presenta como certificación GS1/);
   assert.match(sdkPage, /buttonClassName/);
   assert.doesNotMatch(sdkPage, /<(?:Link|a)[^>]*>\s*<Button/);
   assert.equal((sdkPage.match(/<pre role="region" tabIndex=\{0\}/g) || []).length, 2);

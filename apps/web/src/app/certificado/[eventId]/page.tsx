@@ -75,12 +75,12 @@ function blockchainExplainer(token?: NonNullable<CertificatePayload["certificate
     return "Referencia Polygon reportada: abrí el explorer para comprobar red, contrato, transacción y estado.";
   }
   if (status === "pending" || status === "processing" || status === "pending_retry") {
-    return "En cola: la solicitud esta guardada y se muestra la transaccion cuando Polygon confirme.";
+    return "En cola: la solicitud esta guardada y se muestra la transacción cuando Polygon confirme.";
   }
   if (status === "blocked") {
-    return "Protegido: falta un tap fisico fresco o una politica de la marca antes de mintear.";
+    return "Protegido: falta un tap físico fresco o una política de la marca antes de mintear.";
   }
-  return "Disponible: la marca puede habilitar mint despues del claim de ownership.";
+  return "Disponible: la marca puede habilitar mint después del claim de ownership.";
 }
 
 function firstParam(value: string | string[] | undefined) {
@@ -232,7 +232,7 @@ export default async function PublicCertificatePage({
                     ? `${product.brand || tenant.name || "La marca"} tiene un mensaje NFC validado y un evento digital registrado en nexID.`
                     : "Este evento no aporta evidencia NFC suficiente; no confirma autenticidad física ni habilita ownership."}
                 </span>
-                <span className="block">{cert.verification?.explainer || "Polygon registra ownership solo despues de la validacion nexID."}</span>
+                <span className="block">{cert.verification?.explainer || "Polygon registra ownership solo después de la validación nexID."}</span>
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-4">
@@ -369,7 +369,7 @@ export default async function PublicCertificatePage({
                 {[
                   ["Origen", cert.origin?.label || "Origen registrado", "La marca cargo lote, producto y reglas antes del canal."],
                   ["Tap", `${tap.city || "Ciudad"}${tap.country ? `, ${tap.country}` : ""}`, fmtDate(tap.at)],
-                  ["Claim", ownership.ownerLabel || "Estado de ownership disponible", ownership.claimedAt ? `${fmtDate(ownership.claimedAt)} - registro off-chain; no prueba ownerOf.` : "Validacion por email/celular + tap fresco."],
+                  ["Claim", ownership.ownerLabel || "Estado de ownership disponible", ownership.claimedAt ? `${fmtDate(ownership.claimedAt)} - registro off-chain; no prueba ownerOf.` : "Validación por email/celular + tap fresco."],
                   ["Blockchain", token.tokenId ? `Token ${token.tokenId}` : chainLabel(token.status), token.processedAt ? fmtDate(token.processedAt) : "Se muestra tx/hash cuando la marca ancla en Polygon."],
                 ].map(([label, title, body]) => (
                   <li key={label} className="grid grid-cols-[auto_1fr] gap-3">

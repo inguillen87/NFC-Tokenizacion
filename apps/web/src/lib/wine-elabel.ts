@@ -69,7 +69,7 @@ export const ELABEL_COPY: Record<ElabelLocale, Copy> = {
     language: "Italiano", eyebrow: "Etichetta elettronica", ingredients: "Ingredienti", allergens: "Allergeni", nutrition: "Dichiarazione nutrizionale", per100: "per 100 ml",
     rows: { energy: "Energia", fat: "Grassi", saturates: "di cui acidi grassi saturi", carbohydrate: "Carboidrati", sugars: "di cui zuccheri", protein: "Proteine", salt: "Sale" },
     negligible: "Contiene quantità trascurabili di grassi, acidi grassi saturi, proteine e sale.", alcohol: "Alcol", volume: "Volume", vintage: "Annata",
-    declared: "Informazioni dichiarate dal produttore.", privacy: "Questa pagina non registra le visite né identifica chi la consulta.",
+    declared: "Informazioni dichiarate dal produttore.", privacy: "Questa página non registra le visite né identifica chi la consulta.",
     translationMissing: "Gli ingredienti sono disponibili in un'altra lingua.", sample: "Esempio illustrativo: i valori non appartengono a un vino reale.",
     notFoundTitle: "Etichetta non disponibile", notFoundBody: "Il produttore non ha ancora pubblicato le informazioni di questo vino.",
   },

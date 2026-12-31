@@ -201,7 +201,7 @@ function slotSet(kind: AssetVisualKind, input: ProductAssetInput): ProductAssetS
     {
       id: "batch-sheet",
       label: "Ficha lote",
-      detail: "SKU, batch, origen, reglas de claim, fotos y politica NFT por tenant.",
+      detail: "SKU, batch, origen, reglas de claim, fotos y política NFT por tenant.",
       status: "demo",
       tone: "document",
     },

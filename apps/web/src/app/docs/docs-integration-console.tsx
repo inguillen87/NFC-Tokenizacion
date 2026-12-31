@@ -114,19 +114,19 @@ const copyByLocale: Record<
 > = {
   "es-AR": {
     navTitle: "Mapa vivo de la doc",
-    navBody: "La barra marca la seccion visible y acelera una lectura tecnica o comercial.",
+    navBody: "La barra marca la sección visible y acelera una lectura técnica o comercial.",
     consoleEyebrow: "Integracion guiada",
-    consoleTitle: "Tabs reales para llevar la validacion a un piloto",
+    consoleTitle: "Tabs reales para llevar la validación a un piloto",
     consoleBody:
       "Los snippets usan el endpoint canonico y credenciales server-side por tenant. La API key nunca va al navegador y el mismo contrato funciona en backend, POS o ERP.",
-    contractTitle: "Contrato minimo que debe llegar al backend",
+    contractTitle: "Contrato mínimo que debe llegar al backend",
     contractItems: sdkContractItems,
     copied: "Copiado",
     copy: "Copiar",
     copyFailed: "No se pudo copiar",
     navAriaLabel: "Secciones de documentacion",
-    tabsAriaLabel: "Ejemplos de integracion",
-    note: "La validacion productiva finaliza server-side: replay, politica de tenant, ownership y garantia no viven en el cliente.",
+    tabsAriaLabel: "Ejemplos de integración",
+    note: "La validación productiva finaliza server-side: replay, política de tenant, ownership y garantía no viven en el cliente.",
   },
   "pt-BR": {
     navTitle: "Mapa vivo da doc",

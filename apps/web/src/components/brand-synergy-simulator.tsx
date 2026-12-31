@@ -59,7 +59,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
       ? "A tap is not just a certificate. nexID can validate NFC/SUN message evidence, apply consent and policy, and route an eligible commercial action without exposing private customer data."
       : isBr
         ? "Um tap nao e apenas um certificado. nexID valida a evidencia da mensagem NFC/SUN, aplica consentimento e politica, e aciona uma resposta comercial elegivel sem expor dados privados."
-        : "Un tap no es solo un certificado. nexID valida la evidencia del mensaje NFC/SUN, aplica consentimiento y politica, y dispara una accion comercial elegible sin exponer datos privados.",
+        : "Un tap no es solo un certificado. nexID valida la evidencia del mensaje NFC/SUN, aplica consentimiento y política, y dispara una acción comercial elegible sin exponer datos privados.",
     flow: isEn
       ? ["Product", "Tap", "Policy", "Reward"]
       : isBr
@@ -70,9 +70,9 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
     lab: isEn ? "Open Demo Lab" : isBr ? "Abrir Demo Lab" : "Abrir Demo Lab",
     terminalTitle: isEn ? "Guided offer model" : isBr ? "Modelo guiado de oferta" : "Modelo guiado de oferta",
     channel: isEn ? "Hypothetical scenario" : isBr ? "Cenario hipotetico" : "Escenario hipotetico",
-    physicalTap: isEn ? "1 - Physical tap detected" : isBr ? "1 - Tap fisico detectado" : "1 - Tap fisico detectado",
+    physicalTap: isEn ? "1 - Physical tap detected" : isBr ? "1 - Tap físico detectado" : "1 - Tap físico detectado",
     authenticity: isEn ? "2 - NFC/SUN message evidence check" : isBr ? "2 - Checagem da evidencia da mensagem NFC/SUN" : "2 - Chequeo de evidencia del mensaje NFC/SUN",
-    query: isEn ? "3 - Business policy query" : isBr ? "3 - Consulta de politica comercial" : "3 - Consulta de politica comercial",
+    query: isEn ? "3 - Business policy query" : isBr ? "3 - Consulta de política comercial" : "3 - Consulta de política comercial",
     voucher: isEn ? "4 - Action unlocked" : isBr ? "4 - Acao habilitada" : "4 - Accion habilitada",
     verified: isEn
       ? "Demo check: SUN response + configured policy"
@@ -85,12 +85,12 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         ? "Avaliando uma oferta configuravel com regras demo..."
         : "Evaluando una oferta configurable con reglas demo...",
     category: isEn ? "Category" : isBr ? "Categoria" : "Categoria",
-    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotetico de ativacao" : "Modelo hipotetico de activacion",
+    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotetico de ativacao" : "Modelo hipotetico de activación",
     boardSubtitle: isEn
       ? "What a team could operate after an eligible NFC event."
       : isBr
         ? "O que uma equipe poderia operar depois de um evento NFC elegivel."
-        : "Lo que un equipo podria operar despues de un evento NFC elegible.",
+        : "Lo que un equipo podria operar después de un evento NFC elegible.",
     hypothesisBadge: isEn ? "HYPOTHETICAL SCENARIO" : isBr ? "CENARIO HIPOTETICO" : "ESCENARIO HIPOTETICO",
     hypothesisNote: isEn
       ? "Generic brands, benefits and outcomes illustrate a configurable workflow. They are not customers, partners or measured performance."
@@ -98,7 +98,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         ? "Marcas, beneficios e resultados genericos ilustram um fluxo configuravel. Nao sao clientes, parceiros nem performance medida."
         : "Marcas, beneficios y resultados genericos ilustran un flujo configurable. No son clientes, partners ni performance medida.",
     signalLabel: isEn ? "CRM signal" : isBr ? "Sinal CRM" : "Senal CRM",
-    policyLabel: isEn ? "Policy gate" : isBr ? "Regra de politica" : "Regla de politica",
+    policyLabel: isEn ? "Policy gate" : isBr ? "Regra de política" : "Regla de política",
     resultLabel: isEn ? "Business result" : isBr ? "Resultado de negocio" : "Resultado comercial",
     proofLabel: isEn ? "Public proof" : isBr ? "Prova publica" : "Prueba publica",
     proofVerifiedTitle: isEn ? "NFC evidence" : isBr ? "Evidencia NFC" : "Evidencia NFC",
@@ -149,7 +149,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
           ? "Safe return to the hotel after a validated tasting."
           : isBr
             ? "Permite voltar ao hotel com seguranca depois da degustacao."
-            : "Permite regresar al hotel con seguridad despues de la degustacion.",
+            : "Permite regresar al hotel con seguridad después de la degustacion.",
         feeText: isEn ? "Eligibility + consent" : isBr ? "Elegibilidade + consentimento" : "Elegibilidad + consentimiento",
         crmSignal: isEn ? "High-value tourist, verified tasting" : isBr ? "Turista VIP, degustacao verificada" : "Turista VIP, cata verificada",
         policyGate: isEn ? "Same-day tap + consent + route safety" : isBr ? "Tap no dia + consentimento + rota segura" : "Tap del dia + consentimiento + ruta segura",
@@ -174,7 +174,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
             : "Habilitada solo para asistentes verificados dentro del predio.",
         feeText: isEn ? "Access proof + audience match" : isBr ? "Prova de acesso + audiencia" : "Prueba de acceso + audiencia",
         crmSignal: isEn ? "Verified attendee inside venue" : isBr ? "Assistente verificado no evento" : "Asistente verificado en el predio",
-        policyGate: isEn ? "Wristband valid + location window" : isBr ? "Pulseira valida + janela de localizacao" : "Pulsera valida + ventana de ubicacion",
+        policyGate: isEn ? "Wristband valid + location window" : isBr ? "Pulseira valida + janela de localizacao" : "Pulsera valida + ventana de ubicación",
         businessResult: isEn ? "On-site redemption and sponsor attribution" : isBr ? "Canje no local e atribuicao ao patrocinador" : "Canje en predio y atribucion al sponsor",
         proofMode: isEn ? "Access proof + hash-only" : isBr ? "Prova de acesso + hash-only" : "Prueba de acceso + hash-only",
       },

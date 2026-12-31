@@ -119,9 +119,9 @@ const GOALS: Array<{
   },
   {
     id: "ownership",
-    eyebrow: "Propiedad y garantia",
+    eyebrow: "Propiedad y garantía",
     title: "Quiero demostrar quien controla un token",
-    body: "Para ownership, certificado NFT, garantia con registro digital o una futura reventa gobernada.",
+    body: "Para ownership, certificado NFT, garantía con registro digital o una futura reventa gobernada.",
     outcome: "Usa Polygon para inspeccionar mint, holder y metadata en testnet. Este laboratorio no ejecuta transferencias, pagos ni settlement.",
     chains: ["polygon"],
   },
@@ -129,7 +129,7 @@ const GOALS: Array<{
     id: "dual",
     eyebrow: "Caso enterprise combinado",
     title: "Quiero explicar el circuito completo",
-    body: "Primero integridad de eventos; despues ownership solo cuando el negocio lo necesita.",
+    body: "Primero integridad de eventos; después ownership solo cuando el negocio lo necesita.",
     outcome: "IOTA y Polygon cumplen funciones distintas. nexID orquesta ambas sin escribir cada tap en blockchain.",
     chains: ["iota", "polygon"],
   },
@@ -517,7 +517,7 @@ export function ChainLabClient({ model, initialGoal }: ChainLabClientProps) {
                   <span className={styles.eyebrow}>Puerta de produccion</span>
                   <h3>Que falta antes de vender esto como mainnet enterprise</h3>
                   <ul>
-                    <li>Politica por tenant para decidir que hitos se anclan y cual es el presupuesto.</li>
+                    <li>Política por tenant para decidir que hitos se anclan y cual es el presupuesto.</li>
                     <li>Separacion testnet/mainnet, monitoreo, alertas, runbook y SLA operativo.</li>
                     <li>Custodia y autorizacion productiva auditadas; este laboratorio no las expone.</li>
                     <li>Contrato comercial y legal que defina que representa cada prueba.</li>

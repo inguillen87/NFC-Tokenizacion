@@ -365,7 +365,7 @@ function demoProductFromParams(params: Record<string, string | string[] | undefi
     return { name: requestedProduct || "Perfume premium", vertical: "perfume", category: "Fragancia" };
   }
   if (/(skincare|serum|dermo|crema|cream|cosmetic|cosmetica|cosmetico|jar|frasco)/i.test(text)) {
-    return { name: requestedProduct || "Set skincare premium", vertical: "skincare", category: "Dermocosmetica" };
+    return { name: requestedProduct || "Set skincare premium", vertical: "skincare", category: "Dermocosmética" };
   }
 
   return { name: requestedProduct || "Gran Reserva Malbec", vertical: requestedVertical || "vino", category: requestedVertical || "Vino" };
@@ -1173,8 +1173,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       }
     : isDemoPreview
       ? {
-          title: "10% de descuento en la proxima compra",
-          description: "Ejemplo de promocion configurada para mostrar el formato. La marca debe publicar condiciones, vigencia y disponibilidad reales antes de activarla.",
+          title: "10% de descuento en la próxima compra",
+          description: "Ejemplo de promoción configurada para mostrar el formato. La marca debe publicar condiciones, vigencia y disponibilidad reales antes de activarla.",
           points: 40,
           state: "NO CANJEABLE",
           sourceLabel: "DEMO · JSON ESTATICO",
@@ -2407,7 +2407,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                             typeof reading.humidityPct === "number" ? `${reading.humidityPct.toFixed(0)}% HR` : null,
                             reading.lightExposure || null,
                             reading.transitShock || null,
-                          ].filter(Boolean).join(" · ") || (hasDeclaredSensorEvidence ? "Ficha sin metricas publicas" : "Evento sin metricas publicas")}
+                          ].filter(Boolean).join(" · ") || (hasDeclaredSensorEvidence ? "Ficha sin métricas publicas" : "Evento sin métricas publicas")}
                         </p>
                         {reading.deviceId ? <span className="mt-1 block font-mono text-xs text-slate-600 dark:text-slate-300">device: {reading.deviceId}</span> : null}
                       </li>

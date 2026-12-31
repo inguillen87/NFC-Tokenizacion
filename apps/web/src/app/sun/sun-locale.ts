@@ -373,7 +373,7 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Tocá el chip NFC para acciones protegidas", pt: "Toque no chip NFC para ações protegidas", en: "Tap the NFC chip for protected actions" },
   { es: "Hacé un nuevo tap desde la etiqueta física", pt: "Faça um novo toque na etiqueta física", en: "Make a new tap from the physical tag" },
   { es: "El QR abre contenido y CRM, pero no prueba posesión ni autenticidad criptográfica. Acercá el teléfono al chip NFC para reclamar, registrar garantía o solicitar tokenización.", pt: "O QR abre conteúdo e CRM, mas não comprova posse nem autenticidade criptográfica. Aproxime o telefone do chip NFC para solicitar vínculo, registrar garantia ou pedir tokenização.", en: "The QR opens content and CRM but does not prove possession or cryptographic authenticity. Bring the phone near the NFC chip to claim, register a warranty, or request tokenization." },
-  { es: "Desbloquea el teléfono, acerca la zona NFC a la etiqueta y abri el enlace que aparezca. Esta vista historica conserva la evidencia, pero no puede fabricar la frescura criptográfica de otro tap.", pt: "Desbloqueie o telefone, aproxime a área NFC da etiqueta e abra o link exibido. Esta visualização histórica preserva a evidência, mas não pode recriar a atualidade criptográfica de outro toque.", en: "Unlock the phone, bring its NFC area near the tag, and open the link that appears. This historical view preserves evidence but cannot recreate the cryptographic freshness of another tap." },
+  { es: "Desbloquea el teléfono, acerca la zona NFC a la etiqueta y abri el enlace que aparezca. Esta vista histórica conserva la evidencia, pero no puede fabricar la frescura criptográfica de otro tap.", pt: "Desbloqueie o telefone, aproxime a área NFC da etiqueta e abra o link exibido. Esta visualização histórica preserva a evidência, mas não pode recriar a atualidade criptográfica de outro toque.", en: "Unlock the phone, bring its NFC area near the tag, and open the link that appears. This historical view preserves evidence but cannot recreate the cryptographic freshness of another tap." },
 
   { es: "Novedades de la marca", pt: "Novidades da marca", en: "Brand updates" },
   { es: "Opt-in separado del tap. No activa premios, propiedad ni garantía y no solicita ubicación o datos del dispositivo.", pt: "Consentimento separado do toque. Não ativa prêmios, propriedade ou garantia e não solicita localização nem dados do dispositivo.", en: "Opt-in is separate from the tap. It does not activate rewards, ownership, or warranty and does not request location or device data." },
@@ -527,8 +527,8 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Origen declarado -> lectura", pt: "Origem declarada -> leitura", en: "Declared origin -> read" },
   { es: "Segmento calculado entre registros; no prueba el recorrido físico", pt: "Segmento calculado entre registros; não comprova o trajeto físico", en: "Segment calculated between records; it does not prove the physical route" },
   { es: "La marca cargó el origen declarado, el lote, el producto y sus reglas antes de salir al canal.", pt: "A marca cadastrou a origem declarada, o lote, o produto e suas regras antes de enviá-lo ao canal.", en: "The brand configured the declared origin, batch, product, and its rules before sending it to market." },
-  { es: "10% de descuento en la proxima compra", pt: "10% de desconto na próxima compra", en: "10% off the next purchase" },
-  { es: "Ejemplo de promocion configurada para mostrar el formato. La marca debe publicar condiciones, vigencia y disponibilidad reales antes de activarla.", pt: "Exemplo de promoção configurada para mostrar o formato. A marca deve publicar condições, validade e disponibilidade reais antes de ativá-la.", en: "Example promotion configured to show the format. The brand must publish real terms, validity, and availability before activating it." },
+  { es: "10% de descuento en la próxima compra", pt: "10% de desconto na próxima compra", en: "10% off the next purchase" },
+  { es: "Ejemplo de promoción configurada para mostrar el formato. La marca debe publicar condiciones, vigencia y disponibilidad reales antes de activarla.", pt: "Exemplo de promoção configurada para mostrar o formato. A marca deve publicar condições, validade e disponibilidade reais antes de ativá-la.", en: "Example promotion configured to show the format. The brand must publish real terms, validity, and availability before activating it." },
   { es: "NO CANJEABLE", pt: "NÃO RESGATÁVEL", en: "NOT REDEEMABLE" },
   { es: "DEMO · JSON ESTATICO", pt: "DEMO · JSON ESTÁTICO", en: "DEMO · STATIC JSON" },
 
@@ -678,8 +678,14 @@ export function translateSunUiText(value: string, locale: SunLocale): string {
   const normalized = normalizeText(value);
   if (!normalized) return value;
   const pick = (entry: SunTranslation) => (locale === "pt-BR" ? entry.pt : locale === "en" ? entry.en : entry.es);
-  const entry = translationIndex.get(normalized) || foldedTranslationIndex.get(foldText(normalized));
+  const exactEntry = translationIndex.get(normalized);
+  const entry = exactEntry || foldedTranslationIndex.get(foldText(normalized));
   let translated = entry ? pick(entry) : translatePattern(normalized, locale);
+  // En castellano, si el texto sólo coincide ignorando tildes, se conserva la versión mejor acentuada.
+  if (entry && !exactEntry && locale === "es-AR" && translated) {
+    const marks = (text: string) => (text.match(/[áéíóúñÁÉÍÓÚÑ¿¡]/g) || []).length;
+    if (marks(normalized) >= marks(translated)) translated = normalized;
+  }
   if (!translated || translated === normalized) {
     // Rótulos como "Origen:" y textos compuestos "A · B": se traduce cada parte conocida y se conserva el resto tal cual.
     const colon = normalized.endsWith(":") ? ":" : "";

@@ -105,7 +105,7 @@ test("guided post-tap copy never upgrades digital evidence into physical authent
   const client = await readFile(new URL("../src/app/(public)/demo-lab/demo-lab-client.tsx", import.meta.url), "utf8");
 
   assert.match(client, /nexID clasifica la evidencia digital disponible/);
-  assert.match(client, /no certifican el contenido fisico/);
+  assert.match(client, /no certifican el contenido físico/);
   assert.match(client, /Mensaje NFC validado; el producto físico requiere evidencia adicional/);
   assert.doesNotMatch(client, /nexID resuelve si el producto es confiable/);
   assert.doesNotMatch(client, /Producto, UID y canal validados/);

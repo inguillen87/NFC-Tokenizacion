@@ -20,14 +20,14 @@ const MAX_IMAGE_DIMENSION = 1920;
 const acceptedPhotoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const errorCopy: Record<string, string> = {
-  unauthorized: "Necesitas iniciar sesion o validar tu email/celular antes de opinar.",
+  unauthorized: "Necesitás iniciar sesión o validar tu email/celular antes de opinar.",
   rating_required: "Elegi una cantidad de estrellas.",
-  body_too_short: "Contanos un poco mas. Una experiencia util necesita al menos una frase clara.",
+  body_too_short: "Contanos un poco más. Una experiencia util necesita al menos una frase clara.",
   verified_evidence_required: "Abrilo desde un producto guardado o desde un tap validado para asociar evidencia real.",
   verified_evidence_not_found: "No encontramos ese tap dentro de tu cuenta. Volve al producto y toca Dejar experiencia.",
   ownership_required: "Solo pueden opinar quienes registraron esta unidad a su nombre. Volvé al pasaporte del producto y tocá \"Solicitar vínculo o gestionar\" para registrarla; después vas a poder opinar.",
   review_blocked_by_risk_policy: "Este producto tiene una alerta de riesgo. La marca debe revisarlo antes de aceptar experiencias.",
-  invalid_json: "No se pudo leer la experiencia. Revisa los campos e intenta de nuevo.",
+  invalid_json: "No se pudo leer la experiencia. Revisa los campos e intentá de nuevo.",
 };
 
 function normalizeEventId(value: unknown) {
@@ -263,7 +263,7 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
             {[
               ["Referencia de lectura", eventId ? `#${eventId}; se comprueba al enviar` : "Pendiente"],
               ["Cuenta", "Requiere acceso al Pasaporte"],
-              ["Publicacion", "Privada hasta moderacion"],
+              ["Publicación", "Privada hasta moderacion"],
             ].map(([label, value]) => (
               <div key={label} className={styles.metadataRow}>
                 <p className={styles.fieldLabel}>{label}</p>
@@ -336,7 +336,7 @@ export function VerifiedExperienceForm({ initialEventId, initialProductName, bra
                 ) : null}
               </div>
               <p className={styles.muted}>
-                {preparingPhoto ? photoFileName : photoFileName ? `Foto lista: ${photoFileName}` : "Tambien podes pegar un link de imagen si ya la tenes subida."}
+                {preparingPhoto ? photoFileName : photoFileName ? `Foto lista: ${photoFileName}` : "También podés pegar un link de imagen si ya la tenes subida."}
               </p>
               <div className={styles.linkLabel}>
                 <Link2 className={styles.icon} aria-hidden="true" />

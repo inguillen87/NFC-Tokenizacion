@@ -170,7 +170,7 @@ export function ConsumerContactInput({
           autoComplete="email"
           inputMode="email"
           disabled={disabled}
-          title="Email donde recibis el codigo de acceso."
+          title="Email donde recibis el código de acceso."
           className={inputClass}
         />
         </div>
@@ -185,7 +185,7 @@ export function ConsumerContactInput({
             value={draft.countryCode}
             onChange={(event) => onChange({ ...draft, countryCode: event.target.value })}
             disabled={disabled}
-            title="Codigo pais. Para Argentina movil usa +549 y escribi solo el numero local al lado."
+            title="Código país. Para Argentina móvil usa +549 y escribi solo el numero local al lado."
             className={selectClass}
           >
             {COUNTRY_OPTIONS.map((option) => (
@@ -217,7 +217,7 @@ export function ConsumerContactInput({
             autoComplete="tel-national"
             inputMode="tel"
             disabled={disabled}
-            title="Numero local sin codigo pais, espacios ni guiones."
+            title="Numero local sin código país, espacios ni guiones."
             className={inputClass}
           />
           </div>

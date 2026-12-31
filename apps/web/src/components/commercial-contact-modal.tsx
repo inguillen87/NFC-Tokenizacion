@@ -130,7 +130,7 @@ const intentMetaByLocale: Record<AppLocale, Record<string, IntentMeta>> = {
     },
     pricing_starter: {
       title: "Piloto QR / NFC",
-      subtitle: "Validemos alcance, unidades, carrier y criterio de exito del primer piloto.",
+      subtitle: "Validemos alcance, unidades, carrier y criterio de éxito del primer piloto.",
       source: "pricing_starter",
       role: "Buyer / piloto",
       vertical: "wine",
@@ -140,7 +140,7 @@ const intentMetaByLocale: Record<AppLocale, Record<string, IntentMeta>> = {
     },
     pricing_pro: {
       title: "Rollout seguro",
-      subtitle: "Revisemos NFC criptografico, tamper, integraciones y operacion del rollout.",
+      subtitle: "Revisemos NFC criptográfico, tamper, integraciones y operación del rollout.",
       source: "pricing_pro",
       role: "Buyer / rollout",
       vertical: "pharma",
@@ -160,7 +160,7 @@ const intentMetaByLocale: Record<AppLocale, Record<string, IntentMeta>> = {
     },
     pricing_roi: {
       title: "Escenario de valor modelado",
-      subtitle: "Revisamos los supuestos, los convertimos en KPIs de piloto y separamos exposicion de retorno validado.",
+      subtitle: "Revisamos los supuestos, los convertimos en KPIs de piloto y separamos exposición de retorno validado.",
       source: "pricing_roi_model",
       role: "Buyer / business case",
       vertical: "pharma",

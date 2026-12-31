@@ -65,10 +65,10 @@ export function Web3CompleteClient({ nextPath }: { nextPath: string }) {
           </h1>
           <p className="mt-3 text-sm leading-6 text-slate-300">
             {status === "ready"
-              ? "La sesion consumer quedo activa. Ya podes usar ownership, NFT y marketplace sin repetir el alta por WhatsApp/email."
+              ? "La sesión consumer quedo activa. Ya podés usar ownership, NFT y marketplace sin repetir el alta por WhatsApp/email."
               : status === "error"
                 ? `Detalle: ${payload?.error || "clerk_or_api_sync_failed"}`
-                : "Estamos uniendo la identidad Clerk/MetaMask con la sesion consumer nexID."}
+                : "Estamos uniendo la identidad Clerk/MetaMask con la sesión consumer nexID."}
           </p>
         </div>
       </div>

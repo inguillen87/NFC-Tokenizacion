@@ -96,7 +96,7 @@ const ILLUSTRATIVE_ORIGINS: Record<VerticalTemplate["key"], { name: string; lat:
 
 const STATE_COPY: Record<ConsumerState, { label: string; tone: "green" | "amber" | "cyan" | "red"; message: string }> = {
   AUTH_PENDING: { label: "DEMO LOADING", tone: "cyan", message: "Preparando el escenario visual. La validación criptográfica SUN/SDM sólo ocurre en el flujo físico `/sun`." },
-  VALID: { label: "VALID", tone: "green", message: "Lectura aceptada por la demo; en produccion depende de validacion backend, SUN/SDM y estado del lote." },
+  VALID: { label: "VALID", tone: "green", message: "Lectura aceptada por la demo; en produccion depende de validación backend, SUN/SDM y estado del lote." },
   OPENED: { label: "TT OPEN REPORTED", tone: "cyan", message: "TT reporta abierto; no certifica apertura, sello ni contenido físico." },
   TAMPER_RISK: { label: "TT RISK REPORTED", tone: "amber", message: "La demo recibió una señal TT o de contexto para revisión; no prueba manipulación física." },
   CLAIMED: { label: "CLAIMED", tone: "green", message: "Ownership activado para lifecycle, soporte y postventa." },
@@ -462,7 +462,7 @@ export function MobileDemoClient({
       setGeoError("Geolocation unavailable on this device.");
       return;
     }
-    setGeoError("Solicitando permiso de ubicacion...");
+    setGeoError("Solicitando permiso de ubicación...");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setGeoError("");
@@ -687,7 +687,7 @@ export function MobileDemoClient({
               <div
                 className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
                 role="progressbar"
-                aria-label="Progreso de validacion NFC"
+                aria-label="Progreso de validación NFC"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={scanProgress}
@@ -713,11 +713,11 @@ export function MobileDemoClient({
                 </p>
               ) : (
                 <p className="mt-1 text-[11px] text-slate-300">
-                  {geoError || (geoRequested ? "Esperando permiso de ubicacion del dispositivo..." : "Ubicacion no compartida; la demo puede continuar sin GPS.")}
+                  {geoError || (geoRequested ? "Esperando permiso de ubicación del dispositivo..." : "Ubicación no compartida; la demo puede continuar sin GPS.")}
                 </p>
               )}
               <button suppressHydrationWarning type="button" className="mt-2 rounded-lg border border-cyan-300/30 bg-cyan-500/10 px-2 py-1 text-[11px] font-semibold text-cyan-100" onClick={requestGeoTrace}>
-                {geoState ? "Actualizar ubicacion demo" : "Compartir ubicacion para esta demo"}
+                {geoState ? "Actualizar ubicación demo" : "Compartir ubicación para esta demo"}
               </button>
             </div>
           </Card>

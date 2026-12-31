@@ -30,7 +30,7 @@ test("post-tap copy qualifies TT, GPS and on-chain evidence", () => {
   assert.match(source, /geoPrecision: shareApproximateLocation \? "approximate" : "not_requested"/);
   assert.match(source, /no guarda GPS exacto/);
   assert.match(source, /enableHighAccuracy: false/);
-  assert.match(source, /Una transaccion confirmada puede registrar/);
+  assert.match(source, /Una transacción confirmada puede registrar/);
   assert.match(source, /no prueba por si sola custodia ni contenido f[ií]sico/);
   assert.doesNotMatch(source, /Sello abierto verificado/);
   assert.doesNotMatch(source, /MANUAL_OPENED[^\n]{0,120}(?:Apertura detectada|Sello abierto verificado)/i);

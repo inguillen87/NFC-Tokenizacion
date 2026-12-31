@@ -119,7 +119,7 @@ test("public rewards require explicit status and contact-verification evidence",
     assert.match(source, /Vencimiento no disponible/);
     assert.doesNotMatch(source, /48h desde emisi.n|\|\| "NEXID"|\|\| "nexID Partner"|\|\| "Cliente nexID"/);
   }
-  assert.match(staffReward, /BLOQUEADO: codigo o sello no reportado/);
+  assert.match(staffReward, /BLOQUEADO: código o sello no reportado/);
   assert.match(staffReward, /ready: hasCodeAndSeal/);
 });
 

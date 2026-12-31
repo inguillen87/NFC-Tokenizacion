@@ -184,7 +184,7 @@ export default async function PublicRewardPage({ params }: { params: Promise<{ t
           </div>
 
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[0.95] tracking-tight text-white md:text-6xl">
-            {rewardOperational ? "Tu experiencia esta lista para validar." : "Revisa el estado del pase antes de usarlo."}
+            {rewardOperational ? "Tu experiencia esta lista para validar." : "Revisá el estado del pase antes de usarlo."}
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 md:text-base">
             Mostrá este pase al llegar. El comercio confirma código, sello y, si el backend lo reporta explícitamente, un canal enmascarado verificado antes de entregar el beneficio.
@@ -272,7 +272,7 @@ export default async function PublicRewardPage({ params }: { params: Promise<{ t
               </div>
               <div>
                 <p className="text-sm font-black text-white">Reward Pass: {status.label}</p>
-                <p className="text-[11px] text-slate-400">Estado y visual segun datos reportados por la marca.</p>
+                <p className="text-[11px] text-slate-400">Estado y visual según datos reportados por la marca.</p>
               </div>
             </div>
             <Sparkles className="h-5 w-5 text-cyan-200" aria-hidden="true" />

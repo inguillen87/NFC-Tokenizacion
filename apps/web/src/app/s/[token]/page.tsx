@@ -125,7 +125,7 @@ export default async function StaffRewardValidationPage({ params }: { params: Pr
   const hasCodeAndSeal = Boolean(reward.code && reward.seal);
 
   const checklist = [
-    { label: hasCodeAndSeal ? "Comparar codigo y sello reportados con el pase presentado." : "BLOQUEADO: codigo o sello no reportado.", ready: hasCodeAndSeal },
+    { label: hasCodeAndSeal ? "Comparar código y sello reportados con el pase presentado." : "BLOQUEADO: código o sello no reportado.", ready: hasCodeAndSeal },
     { label: hasVerifiedContact ? "Canal enmascarado con status y fecha de verificación reportados." : "BLOQUEADO: no hay teléfono o email con verificación explícita reportada.", ready: hasVerifiedContact },
     { label: "Registrar el canje desde el CRM para evitar reutilización.", ready: false },
   ];

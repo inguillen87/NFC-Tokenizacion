@@ -48,12 +48,12 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", StackCopy> = {
     compareTitle: "Comparativa rapida",
     compareRows: [
       { topic: "Problema que resuelve", antiFraud: "Replay, mensajes inválidos y señales TT", passport: "La unidad registrada pierde contexto al salir de fábrica", tokenization: "No hay solicitud de ownership ni capacidad verificable para preparar derechos digitales" },
-      { topic: "Resultado para operacion", antiFraud: "Validar mensaje o exigir revisión", passport: "Registrar, auditar y mostrar datos declarados", tokenization: "Solicitar o preparar derechos; transferencias y ventas quedan pendientes hasta receipt y settlement reales" },
+      { topic: "Resultado para operación", antiFraud: "Validar mensaje o exigir revisión", passport: "Registrar, auditar y mostrar datos declarados", tokenization: "Solicitar o preparar derechos; transferencias y ventas quedan pendientes hasta receipt y settlement reales" },
       { topic: "Mensaje comercial", antiFraud: "Protege marca y canal", passport: "Conecta producto y cliente", tokenization: "Prepara valor digital sujeto a implementación" },
     ],
     closer: "nexID une toda la secuencia: leer el tag, validar el mensaje, revisar evidencia, solicitar ownership digital y activar beneficios.",
     headers: { topic: "Tema", antiFraud: "Antifraude", passport: "Passport", tokenization: "Tokenización" },
-    explainTitle: "Como explicarlo facil en una reunion o deck",
+    explainTitle: "Como explicarlo fácil en una reunion o deck",
     explainBullets: [
       "Primero: el mensaje del tag y la política generan evidencia digital; no prueban por sí solos autenticidad física.",
       "Segundo: el usuario ve datos declarados o reportados y puede solicitar ownership digital.",

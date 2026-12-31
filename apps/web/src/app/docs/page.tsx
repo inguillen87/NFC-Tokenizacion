@@ -742,7 +742,7 @@ export default async function DocsPage() {
               ],
               [
                 "Cliente precisa de wallet?",
-                "Nao. A UX segue mobile-first. Wallet ou custodia sao opcionais e governadas por politica.",
+                "Nao. A UX segue mobile-first. Wallet ou custodia sao opcionais e governadas por política.",
               ],
               [
                 "NTAG 424 DNA funciona offline?",
@@ -783,19 +783,19 @@ export default async function DocsPage() {
               ],
               [
                 "IOTA es zero-fee aca?",
-                "No. IOTA se posiciona como capa opcional de prueba/auditoria para hashes, Merkle roots, DPP y logistica, sin claims de zero-fee.",
+                "No. IOTA se posiciona como capa opcional de prueba/auditoria para hashes, Merkle roots, DPP y logística, sin claims de zero-fee.",
               ],
               [
                 "El cliente necesita wallet?",
-                "No. La UX sigue mobile-first. Wallet o custodia son opcionales y dependen de la politica de la marca.",
+                "No. La UX sigue mobile-first. Wallet o custodia son opcionales y dependen de la política de la marca.",
               ],
               [
                 "NTAG 424 DNA funciona offline?",
-                "El chip puede generar una respuesta SUN/SDM fresca sin internet. Un navegador comun necesita conexion para el veredicto backend del mensaje, replay y politica; la validacion industrial offline exige una app o lector controlado con claves acotadas.",
+                "El chip puede generar una respuesta SUN/SDM fresca sin internet. Un navegador comun necesita conexión para el veredicto backend del mensaje, replay y política; la validación industrial offline exige una app o lector controlado con claves acotadas.",
               ],
               [
                 "Podemos crear app o lector offline?",
-                "Si, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys de la marca en una app consumer. El resultado local del mensaje es provisional hasta replay y politica en backend; ownership y garantia requieren evidencia separada.",
+                "Si, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys de la marca en una app consumer. El resultado local del mensaje es provisional hasta replay y política en backend; ownership y garantía requieren evidencia separada.",
               ],
               [
                 "Datos privados quedan on-chain?",

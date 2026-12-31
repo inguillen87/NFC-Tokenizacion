@@ -30,7 +30,7 @@ export default async function Web3SignInPage({ searchParams }: { searchParams?: 
             tokenizar o asociar una wallet real a tu Passport.
           </p>
           <div className="mt-6 grid gap-3 text-sm text-slate-300 sm:grid-cols-3">
-            {["Wallet verificada", "Sesion consumer nexID", "Marketplace listo"].map((item) => (
+            {["Wallet verificada", "Sesión consumer nexID", "Marketplace listo"].map((item) => (
               <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 font-bold text-cyan-50">
                 {item}
               </div>
@@ -41,7 +41,7 @@ export default async function Web3SignInPage({ searchParams }: { searchParams?: 
           {isClerkConfiguredForRuntime() ? (
             <div className="v3-space-y-4">
               <div className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.07] p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200">Accion recomendada</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200">Acción recomendada</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Firma con MetaMask para vincular wallet al Passport. No cambia tu alta por WhatsApp/email.
                 </p>
@@ -51,7 +51,7 @@ export default async function Web3SignInPage({ searchParams }: { searchParams?: 
                 <Link
                   href={`/me/wallet?connect=metamask&next=${encodeURIComponent(nextPath)}`}
                   className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-slate-950/65 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-cyan-300/35 hover:text-cyan-100"
-                  title="Usar la conexion directa de wallet del Passport si Clerk o la extension bloquean el popup."
+                  title="Usar la conexión directa de wallet del Passport si Clerk o la extension bloquean el popup."
                 >
                   Usar conexion directa de wallet
                 </Link>

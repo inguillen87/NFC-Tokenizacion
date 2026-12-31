@@ -192,7 +192,7 @@ function buildNotifications(input: {
       id: notificationId("tap", tap.tap_event_id || tap.created_at, index),
       type: "tap",
       title: `Tap ${String(tap.verdict || "sin dato").toUpperCase()} registrado`,
-      detail: `${firstUseful(tap.city, "Ubicacion no informada")}${tap.country ? `, ${tap.country}` : ""} - ${formatPortalDate(tap.created_at)}`,
+      detail: `${firstUseful(tap.city, "Ubicación no informada")}${tap.country ? `, ${tap.country}` : ""} - ${formatPortalDate(tap.created_at)}`,
       href: "/me/taps",
       tone: String(tap.verdict || "").toLowerCase().includes("valid") ? "emerald" : "amber",
     });

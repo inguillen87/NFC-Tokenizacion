@@ -108,7 +108,7 @@ const pillars = [
   {
     icon: Radio,
     title: "QR, NFC, GS1 y UHF en una arquitectura",
-    body: "QR baja la barrera de entrada; NFC criptografico protege premium; GS1 Digital Link y RAIN/UHF preparan logistica y passport global.",
+    body: "QR baja la barrera de entrada; NFC criptográfico protege premium; GS1 Digital Link y RAIN/UHF preparan logística y passport global.",
   },
 ];
 
@@ -123,11 +123,11 @@ const flow = [
 const strategy = [
   { label: "LATAM", text: "Entrada barata con QR/SDK y chips NTAG DNA de menor costo cuando el caso lo justifica." },
   { label: "Europa", text: "Vinos, lujo y productos premium con NTAG 424 DNA, tamper, passport y trazabilidad fuerte." },
-  { label: "Global", text: "Interoperabilidad con GS1 Digital Link, integraciones API y tags hibridos NFC/UHF para escala logistica." },
+  { label: "Global", text: "Interoperabilidad con GS1 Digital Link, integraciones API y tags hibridos NFC/UHF para escala logística." },
 ];
 
 const trustSignals = [
-  { label: "Evidencia y riesgo", detail: "Validacion del mensaje, anti-replay y senales del servidor.", Icon: ShieldCheck },
+  { label: "Evidencia y riesgo", detail: "Validación del mensaje, anti-replay y senales del servidor.", Icon: ShieldCheck },
   { label: "Implementacion controlada", detail: "API server-side para backend, POS y ERP.", Icon: Zap },
   { label: "Estandares globales", detail: "QR, NFC, UHF y GS1 Digital Link.", Icon: Globe2 },
   { label: "Privacidad por diseno", detail: "Datos minimos y control del usuario.", Icon: KeyRound },
@@ -342,7 +342,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Lima", sublabel: "Farmacia", lat: -12.0464, lng: -77.0428 },
     verdict: "BATCH_VERIFIED",
     proof: "QR + NFC + recall",
-    mobileBody: "Prospecto, lote y recall por unidad se muestran sin prometer sello fisico.",
+    mobileBody: "Prospecto, lote y recall por unidad se muestran sin prometer sello físico.",
   },
   perfume: {
     origin: { city: "Grasse", sublabel: "Origen", lat: 43.6584, lng: 6.9253 },
@@ -351,7 +351,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Miami", sublabel: "Cliente", lat: 25.7617, lng: -80.1918 },
     verdict: "VALID",
     proof: "NFC + tamper",
-    mobileBody: "Producto, tapa, lote y politica de refill quedan visibles para postventa.",
+    mobileBody: "Producto, tapa, lote y política de refill quedan visibles para postventa.",
   },
   wine: {
     origin: { city: "Mendoza", sublabel: "Origen demo", lat: -32.8895, lng: -68.8458 },
@@ -360,7 +360,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Zurich", sublabel: "Tap consumidor", lat: 47.3769, lng: 8.5417 },
     verdict: "VALID",
     proof: "NTAG 424 DNA TT",
-    mobileBody: "Origen, lote, UID hasheado, garantia y claim seguro.",
+    mobileBody: "Origen, lote, UID hasheado, garantía y claim seguro.",
   },
   bottle: {
     origin: { city: "Cordoba", sublabel: "Planta", lat: -31.4201, lng: -64.1888 },
@@ -378,7 +378,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Singapore", sublabel: "Cliente", lat: 1.3521, lng: 103.8198 },
     verdict: "CERT_READY",
     proof: "NFC + QR + certificado",
-    mobileBody: "Garantia, certificado y reventa se activan solo con evidencia de compra, identidad y politica aprobadas.",
+    mobileBody: "Garantía, certificado y reventa se activan solo con evidencia de compra, identidad y política aprobadas.",
   },
   sneaker: {
     origin: { city: "Portland", sublabel: "Drop", lat: 45.5152, lng: -122.6784 },
@@ -405,7 +405,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Bogota", sublabel: "Garantia", lat: 4.711, lng: -74.0721 },
     verdict: "WARRANTY_READY",
     proof: "QR + NFC + DPP",
-    mobileBody: "Serie, garantia y soporte por unidad quedan listos para postventa.",
+    mobileBody: "Serie, garantía y soporte por unidad quedan listos para postventa.",
   },
   textile: {
     origin: { city: "Porto", sublabel: "Origen textil", lat: 41.1579, lng: -8.6291 },
@@ -650,9 +650,9 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             <div className="mt-5 grid gap-3">
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Hasta 512 KiB, 100 eventos y 100 proyecciones canonicas por captura.</div>
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Un retry conserva el mismo Idempotency-Key y nunca duplica el documento aceptado.</div>
-              <div className="rounded-lg border border-amber-300/20 bg-amber-500/10 p-3 text-sm text-amber-50">Un evento EPCIS declara un hecho de negocio: no reemplaza ni simula la verificacion criptografica SUN del tag NFC.</div>
+              <div className="rounded-lg border border-amber-300/20 bg-amber-500/10 p-3 text-sm text-amber-50">Un evento EPCIS declara un hecho de negocio: no reemplaza ni simula la verificación criptográfica SUN del tag NFC.</div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-400">Fundacion interoperable; no se presenta como certificacion GS1 ni como implementacion completa de todas las extensiones EPCIS/CBV.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-400">Fundacion interoperable; no se presenta como certificación GS1 ni como implementacion completa de todas las extensiones EPCIS/CBV.</p>
           </Card>
           <Card className="overflow-hidden p-0">
             <div className="border-b border-white/10 px-5 py-4">
@@ -682,7 +682,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Contrato server-side</p>
               <h2 className="mt-2 text-xl font-semibold text-white">Una llamada auditable, sin secretos en el navegador</h2>
             </div>
-            <pre role="region" tabIndex={0} aria-label="Ejemplo de integracion server-side" className="overflow-x-auto bg-slate-950 p-5 text-xs leading-6 text-cyan-50"><code>{code}</code></pre>
+            <pre role="region" tabIndex={0} aria-label="Ejemplo de integración server-side" className="overflow-x-auto bg-slate-950 p-5 text-xs leading-6 text-cyan-50"><code>{code}</code></pre>
           </Card>
         </section>
 
@@ -715,7 +715,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200"><KeyRound className="h-4 w-4" />Implementacion comercial</p>
               <h2 className="mt-3 text-2xl font-black tracking-tight text-white">La empresa no compra solo tags: compra una capa operativa</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-300">Con SDK y APIs, nexID puede vender membresia, uso, integraciones, soporte, analytics y marketplace incluso cuando el cliente ya tiene QR, etiquetas o codigos de barra.</p>
+              <p className="mt-4 text-sm leading-7 text-slate-300">Con SDK y APIs, nexID puede vender membresia, uso, integraciones, soporte, analytics y marketplace incluso cuando el cliente ya tiene QR, etiquetas o códigos de barra.</p>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
               <div className="sdk-commercial-benefit sdk-commercial-benefit--emerald rounded-lg border border-emerald-300/20 bg-emerald-500/10 p-4 text-sm text-emerald-50"><Store className="mb-3 h-5 w-5" />POS/caja valida compra antes de ownership.</div>

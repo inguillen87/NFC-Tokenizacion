@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Polygon Ownership Certificate | nexID",
-  description: "Certificado publico de ownership testnet con verificacion on-chain, metadata HTTPS y limites de prueba explicados por nexID.",
+  description: "Certificado publico de ownership testnet con verificación on-chain, metadata HTTPS y limites de prueba explicados por nexID.",
 };
 
 type CertificateCheck = { id: string; label: string; ok: boolean; detail: string };
@@ -127,7 +127,7 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
     return {
       label: "Ownership testnet verificado",
       title: "La wallet demo controla este token.",
-      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma direccion. Es una demostracion buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni titulo legal.",
+      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma dirección. Es una demostracion buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni titulo legal.",
       className: "border-emerald-300/40 bg-emerald-500/12 text-emerald-950 dark:text-emerald-100",
     };
   }
@@ -275,9 +275,9 @@ export default async function PolygonOwnershipPage() {
           <h2 className="mt-2 text-3xl font-black">Que esta probando cada sistema</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {[
-              { Icon: ShieldCheck, label: "nexID", title: "Aporta el contexto del producto", body: "En produccion, un tap fresco, el chip y la politica tenant deben aprobarse antes de habilitar buyer ownership.", tone: "text-cyan-700 dark:text-cyan-300" },
+              { Icon: ShieldCheck, label: "nexID", title: "Aporta el contexto del producto", body: "En produccion, un tap fresco, el chip y la política tenant deben aprobarse antes de habilitar buyer ownership.", tone: "text-cyan-700 dark:text-cyan-300" },
               { Icon: Network, label: "Polygon", title: buyerControlled ? "Registra transferencia y holder" : "Registra emision y holder", body: buyerControlled ? "El contrato NXDT muestra mint, transferencia y owner actual. El recibo mueve el token desde nexID a una wallet demo compradora." : "El contrato NXDT muestra mint, token ID, metadata y holder actual. En este piloto el holder es la wallet de custodia nexID.", tone: "text-violet-700 dark:text-violet-300" },
-              { Icon: LockKeyhole, label: "Privacidad", title: "No publica al comprador", body: "Una wallet es visible; nombre, email, factura, garantia y secretos NFC permanecen dentro de nexID.", tone: "text-emerald-700 dark:text-emerald-300" },
+              { Icon: LockKeyhole, label: "Privacidad", title: "No publica al comprador", body: "Una wallet es visible; nombre, email, factura, garantía y secretos NFC permanecen dentro de nexID.", tone: "text-emerald-700 dark:text-emerald-300" },
             ].map(({ Icon, label, title, body, tone }) => (
               <article key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.035]">
                 <Icon className={`h-6 w-6 ${tone}`} />
@@ -311,7 +311,7 @@ export default async function PolygonOwnershipPage() {
                 </div>
               </div>
             )) : (
-              <div className="p-5 text-sm text-slate-600 dark:text-slate-300">La API no respondio. No se muestra ningun check como aprobado por defecto.</div>
+              <div className="p-5 text-sm text-slate-600 dark:text-slate-300">La API no respondio. No se muestra ningún check como aprobado por defecto.</div>
             )}
           </div>
           {sourceCheck && !sourceCheck.ok ? (
@@ -372,7 +372,7 @@ export default async function PolygonOwnershipPage() {
               { Icon: Fingerprint, step: "1", title: "Verificar producto", body: "nexID valida NFC/QR, lote y estado." },
               { Icon: Box, step: "2", title: "Emitir token", body: buyerControlled ? "NXDT nace en la wallet piloto de nexID." : "Estado actual: NXDT en custodia de plataforma." },
               { Icon: Link2, step: "3", title: "Transferir ownership", body: buyerControlled ? "Un recibo on-chain mueve el token a la wallet demo compradora." : "Solo la transferencia confirmada habilita buyer ownership." },
-              { Icon: KeyRound, step: "4", title: "Comprobar firma", body: buyerControlled ? "Una firma archivada recupera la misma wallet que ownerOf; una operacion real exige challenge fresco." : "La wallet receptora firma una prueba acotada y no autorizante." },
+              { Icon: KeyRound, step: "4", title: "Comprobar firma", body: buyerControlled ? "Una firma archivada recupera la misma wallet que ownerOf; una operación real exige challenge fresco." : "La wallet receptora firma una prueba acotada y no autorizante." },
             ].map(({ Icon, step, title, body }) => (
               <article key={step} className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.04]">
                 <div className="flex items-center justify-between">

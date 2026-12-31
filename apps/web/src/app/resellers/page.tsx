@@ -26,8 +26,8 @@ const labels = {
     ],
     whyTitle: "Por qué el canal reseller tiene sentido",
     whyBullets: [
-      "Permite entrar mas rapido a verticales donde el partner ya tiene clientes, distribucion o know-how.",
-      "Combina setup, hardware y servicios con revenue recurrente en software y operacion.",
+      "Permite entrar más rápido a verticales donde el partner ya tiene clientes, distribucion o know-how.",
+      "Combina setup, hardware y servicios con revenue recurrente en software y operación.",
       "Hace escalable el go-to-market sin depender solo de venta directa.",
     ],
     modelTitle: "Cómo gana un reseller",

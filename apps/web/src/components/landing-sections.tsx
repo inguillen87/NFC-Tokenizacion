@@ -356,7 +356,7 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
     }
     : isBr
     ? {
-      eyebrow: "Camadas de confianca para produtos fisicos",
+      eyebrow: "Camadas de confianca para produtos físicos",
       title: "Uma plataforma. A camada certa para cada risco, custo e etapa de rollout.",
       body: "nexID prioriza a operacao de negocio: identidade do produto, validacao SUN, CRM, loyalty, DPP e analytics. Blockchain e opcional e governado por politica, nao obrigatorio em todo toque.",
       note: "Polygon e IOTA sao tecnologias integraveis, nao parcerias oficiais salvo acordo publico assinado. Nao enviamos todo toque on-chain nem gravamos dados privados de clientes on-chain.",
@@ -376,9 +376,9 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
       ],
     }
     : {
-      eyebrow: "Capas de confianza para productos fisicos",
+      eyebrow: "Capas de confianza para productos físicos",
       title: "Una plataforma. La capa correcta para cada riesgo, presupuesto y etapa.",
-      body: "nexID mantiene primero el flujo de negocio: identidad de producto, validacion SUN, CRM, loyalty, DPP y analitica. Blockchain es opcional y se activa por politica, no por cada tap.",
+      body: "nexID mantiene primero el flujo de negocio: identidad de producto, validación SUN, CRM, loyalty, DPP y analitica. Blockchain es opcional y se activa por política, no por cada tap.",
       note: "Polygon e IOTA son tecnologias integrables, no partnerships oficiales salvo acuerdo publico firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
       cta: "Leer docs de confianza",
       paths: [
@@ -699,7 +699,7 @@ export function PremiumVerticalShowcaseSection({ locale }: { locale: string }) {
     }
     : {
       kicker: "Una plataforma, muchos rubros",
-      title: "nexID va mas alla de una vitrina de vinos. Es infraestructura para cualquier activo fisico que necesite confianza.",
+      title: "nexID va más alla de una vitrina de vinos. Es infraestructura para cualquier activo físico que necesite confianza.",
       body: "Empezá con QR cuando el costo importa, sumá NFC o NTAG 424 DNA TT para evidencia criptográfica del mensaje y TT reportado, y conectá POS, logística, loyalty y CRM sin presentarlo como prueba del objeto físico.",
       cta: "Abrir SDK & APIs",
       secondary: "Abrir laboratorio",
@@ -787,7 +787,7 @@ export function PlainLanguageValueSection({ locale }: { locale: string }) {
         "Depois da compra, evidência revisada separadamente e aprovação explícita podem liberar titularidade, garantia e benefícios.",
         "Se o caso pedir, o certificado pode ser registrado na Polygon e conectado a wallet ou marketplace sob politica do tenant.",
       ],
-      note: "O usuario nao precisa entender blockchain. A tela deve explicar o que aconteceu, por que importa e qual e o proximo passo.",
+      note: "O usuario nao precisa entender blockchain. A tela deve explicar o que aconteceu, por que importa e qual e o próximo passo.",
     }
     : {
       eyebrow: "En palabras simples",
@@ -806,7 +806,7 @@ export function PlainLanguageValueSection({ locale }: { locale: string }) {
         "Después de la compra, evidencia revisada por separado y aprobación explícita pueden habilitar propiedad digital, garantía y beneficios.",
         "Si el caso lo necesita, el certificado puede registrarse en Polygon y conectarse a wallet o marketplace bajo política de la marca.",
       ],
-      note: "El usuario no necesita entender blockchain. La pantalla tiene que explicar que paso, por que importa y cual es el proximo paso.",
+      note: "El usuario no necesita entender blockchain. La pantalla tiene que explicar que paso, por que importa y cual es el próximo paso.",
     };
 
   return (
@@ -1126,11 +1126,11 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
       eyebrow: "Posicionamiento Eventos / NTAG215",
       title: "Por que NTAG215 supera al QR en muchos flujos de eventos",
       intro: "NTAG215 está pensado para experiencia por toque, serialización y control operativo en pulseras, entradas y credenciales. No aporta mensajes SUN dinámicos ni prueba del objeto físico.",
-      basicTitle: "NTAG215 Basico (eventos y activaciones)",
+      basicTitle: "NTAG215 Básico (eventos y activaciones)",
       basicBullets: [
-        "Ingreso mas rapido que QR, email o foto en accesos con filas.",
-        "Cada pieza fisica puede serializarse con UID y reglas del servidor.",
-        "Mas dificil de compartir casualmente que un QR por captura.",
+        "Ingreso más rápido que QR, email o foto en accesos con filas.",
+        "Cada pieza física puede serializarse con UID y reglas del servidor.",
+        "Más difícil de compartir casualmente que un QR por captura.",
         "Ideal para pulseras, credenciales, tickets y activaciones de marca.",
       ],
       secureTitle: "NTAG 424 DNA TagTamper (evidencia premium del tag)",
@@ -1173,7 +1173,7 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
         <div className="risk-stack-panel mt-8 rounded-2xl border border-white/10 bg-slate-950/65 p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">Configuracion por riesgo</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">Configuración por riesgo</p>
               <h3 className="mt-2 text-lg font-semibold text-white">De QR comun a NTAG 424 DNA TagTamper</h3>
             </div>
             <Link href="/stack" className="risk-stack-link rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
@@ -1182,7 +1182,7 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-4">
             {[
-              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada mas economica: resolver, envase masivo, campanas, manuales y analitica basica. Ideal cuando no se necesita evidencia criptografica dinamica del mensaje." },
+              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada más economica: resolver, envase masivo, campanas, manuales y analitica basica. Ideal cuando no se necesita evidencia criptográfica dinamica del mensaje." },
               { name: "NTAG213 / NTAG215", tag: "Toque simple", body: "Bajo costo NFC para entradas, credenciales, beneficios y productos de rotacion: UID serializado, reglas del servidor y experiencia sin camara." },
               { name: "NTAG 424 DNA", tag: "SUN/SDM", body: "Cada toque genera un mensaje dinámico verificable para detectar copia del mensaje, replay y URLs reutilizadas. No certifica el objeto físico." },
               { name: "424 DNA TT + token", tag: "TT + política", body: "Para vino, lujo, salud y activos premium: reporta estado TT, actualiza el pasaporte y prepara propiedad digital sólo según evidencia y política aprobadas." },
@@ -1211,14 +1211,14 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
     {
       visual: "qr",
       title: "Basico real",
-      example: "QR comun o NFC UID para contenido, campanas, manuales, registro de garantia y primeras metricas.",
-      fit: "Cuando el riesgo de copia no es critico y lo importante es lanzar rapido.",
+      example: "QR comun o NFC UID para contenido, campanas, manuales, registro de garantía y primeras métricas.",
+      fit: "Cuando el riesgo de copia no es critico y lo importante es lanzar rápido.",
     },
     {
       visual: "ntag",
       title: "Toque seguro",
       example: "NTAG215 o NTAG 424 DNA con UID/SUN dinámico para serialización, detección de copia/replay del mensaje y control del servidor.",
-      fit: "Para eventos, credenciales, productos de valor medio y operaciones con validacion frecuente.",
+      fit: "Para eventos, credenciales, productos de valor medio y operaciones con validación frecuente.",
     },
     {
       visual: "tt",
@@ -1240,8 +1240,8 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + passaporte + registro Polygon opcional para titularidade aprovada por política, ciclo de vida e marketplace.", fit: "Para casos em que TT reportado, origem declarada e revenda importam.", flow: ["Tag reporta mudança TT", "Passaporte registra o reporte", "Política revisa titularidade ou voucher"] },
     ]
     : [
-      { visual: "qr", title: "Basico real", example: "QR comun o NFC UID para manuales, paginas, registro de garantia y primeras metricas de escaneo.", fit: "Usalo cuando importa lanzar rapido y el riesgo de copia todavia no es critico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantia"] },
-      { visual: "ntag", title: "Toque seguro", example: "NTAG215 para eventos o NTAG 424 DNA con SUN dinamico, UID serializado y reglas del servidor.", fit: "Para entradas, credenciales, productos de valor medio y operaciones con validacion frecuente.", flow: ["El telefono toca", "Servidor valida UID/SUN", "Panel registra ubicacion"] },
+      { visual: "qr", title: "Básico real", example: "QR comun o NFC UID para manuales, paginas, registro de garantía y primeras métricas de escaneo.", fit: "Usalo cuando importa lanzar rápido y el riesgo de copia todavía no es critico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantía"] },
+      { visual: "ntag", title: "Toque seguro", example: "NTAG215 para eventos o NTAG 424 DNA con SUN dinámico, UID serializado y reglas del servidor.", fit: "Para entradas, credenciales, productos de valor medio y operaciones con validación frecuente.", flow: ["El teléfono toca", "Servidor valida UID/SUN", "Panel registra ubicación"] },
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + pasaporte + registro Polygon opcional para propiedad aprobada por política, historial y tienda.", fit: "Para casos donde TT reportado, origen declarado y reventa importan.", flow: ["El tag reporta cambio TT", "El pasaporte registra el reporte", "La política revisa propiedad o voucher"] },
     ];
 
@@ -1371,7 +1371,7 @@ export function PremiumIdentitySection({ content, locale }: { content: Content; 
       proofRows: [
         ["Origem declarada", "Valle de Uco, Mendoza"],
         ["TT reportado", "NTAG 424 DNA TT aberto"],
-        ["Token", "Polygon opcional - sujeito a politica e confirmacao RPC"],
+        ["Token", "Polygon opcional - sujeito a política e confirmacao RPC"],
         ["Destinatário digital", "Carteira do comprador ou custódia digital do tenant"],
       ],
       cards: [
@@ -1394,7 +1394,7 @@ export function PremiumIdentitySection({ content, locale }: { content: Content; 
       proofRows: [
         ["Origen declarado", "Valle de Uco, Mendoza"],
         ["TT reportado", "NTAG 424 DNA TT abierto"],
-        ["Token", "Polygon opcional - sujeto a politica y confirmacion RPC"],
+        ["Token", "Polygon opcional - sujeto a política y confirmación RPC"],
         ["Destinatario digital", "Billetera del comprador o custodia digital de la marca"],
       ],
       cards: [
@@ -1583,7 +1583,7 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       name: "NTAG215 / 216",
       price: "USD 0.12 - 0.45",
       level: "Operacion",
-      promise: isEn ? "Serialized UID, events, credentials and high-frequency validation." : isBr ? "UID serializado, eventos, credenciais e validacao frequente." : "UID serializado, eventos, credenciales y validacion frecuente.",
+      promise: isEn ? "Serialized UID, events, credentials and high-frequency validation." : isBr ? "UID serializado, eventos, credenciais e validacao frequente." : "UID serializado, eventos, credenciales y validación frecuente.",
       best: isEn ? "Wristbands, tickets, access and mid-value products." : isBr ? "Pulseiras, tickets, acesso e produtos medios." : "Pulseras, tickets, accesos y productos medios.",
       risk: isEn ? "Server-side duplicate controls, without SUN message evidence or physical-product proof." : isBr ? "Controle de duplicados server-side, sem evidencia SUN da mensagem nem prova do produto fisico." : "Control de duplicados server-side, sin evidencia SUN del mensaje ni prueba del producto fisico.",
     },
@@ -1605,7 +1605,7 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
     },
     {
       name: "Polygon ownership",
-      price: isEn ? "Policy add-on" : isBr ? "Add-on por politica" : "Add-on por politica",
+      price: isEn ? "Policy add-on" : isBr ? "Add-on por política" : "Add-on por política",
       level: "Ownership",
       promise: isEn ? "Certificates, claims, warranty transfer and premium ownership." : isBr ? "Certificados, claims, transferencia de garantia e ownership premium." : "Certificados, claims, transferencia de garantia y ownership premium.",
       best: isEn ? "Luxury, collectibles, warranty and resale." : isBr ? "Luxo, colecionaveis, garantia e revenda." : "Lujo, coleccionables, garantia y reventa.",
@@ -1624,7 +1624,7 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       price: isEn ? "Custom" : isBr ? "Custom" : "Custom",
       level: "Industrial",
       promise: isEn ? "Pallets, cartons, sensor events and operational traceability." : isBr ? "Pallets, caixas, eventos de sensores e rastreabilidade operacional." : "Pallets, cajas, eventos de sensores y trazabilidad operacional.",
-      best: isEn ? "Logistics, cold chain, warehouses and field operations." : isBr ? "Logistica, cadeia fria, armazens e campo." : "Logistica, cadena fria, depositos y campo.",
+      best: isEn ? "Logistics, cold chain, warehouses and field operations." : isBr ? "Logística, cadeia fria, armazens e campo." : "Logística, cadena fria, depositos y campo.",
       risk: isEn ? "Industrial evidence, not the consumer tap experience." : isBr ? "Evidencia industrial, nao a experiencia de toque do consumidor." : "Evidencia industrial, no la experiencia de tap del consumidor.",
     },
   ];
@@ -1806,7 +1806,7 @@ export function UnitEconomicsSection({ locale }: { locale: string }) {
             <h2 className="mt-3 text-3xl font-black tracking-tight text-white md:text-5xl">{title}</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300 md:text-base">{body}</p>
             <p className="mt-4 rounded-2xl border border-cyan-300/20 bg-cyan-500/10 p-4 text-sm leading-6 text-cyan-100">
-              {isEn ? "Argentina planning assumption: premium TT landed around USD 1 per encoded unit, then add SaaS, setup, support and reseller margin." : isBr ? "Premissa Argentina: TT premium desembarcado perto de USD 1 por unidade codificada, somando SaaS, setup, suporte e margem reseller." : "Supuesto Argentina: TT premium puesto alrededor de USD 1 por unidad codificada, sumando SaaS, configuracion, soporte y margen de distribuidor."}
+              {isEn ? "Argentina planning assumption: premium TT landed around USD 1 per encoded unit, then add SaaS, setup, support and reseller margin." : isBr ? "Premissa Argentina: TT premium desembarcado perto de USD 1 por unidade codificada, somando SaaS, setup, suporte e margem reseller." : "Supuesto Argentina: TT premium puesto alrededor de USD 1 por unidad codificada, sumando SaaS, configuración, soporte y margen de distribuidor."}
             </p>
           </div>
           <div className="grid gap-3">

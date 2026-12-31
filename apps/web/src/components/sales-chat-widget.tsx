@@ -78,7 +78,7 @@ const copy: Record<AppLocale, WidgetCopy> = {
     demoIntent: "Quiero una demo",
     integrateIntent: "Quiero integrar",
     resellerIntent: "Quiero ser reseller",
-    welcomeMessage: "Hola. Puedo ayudarte con pricing, muestras de tags, demo, integracion o canal reseller.",
+    welcomeMessage: "Hola. Puedo ayudarte con pricing, muestras de tags, demo, integración o canal reseller.",
     quickActionsLabel: "Atajos comerciales",
     intentLabel: "Intenciones rapidas",
     resetChat: "Reiniciar",

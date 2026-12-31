@@ -564,9 +564,9 @@ const labels: Record<AppLocale, {
         uid: "QRF-903-17",
         origin: { city: "Rosario", country: "Argentina", label: "planta", lat: -32.9442, lng: -60.6505 },
         security: "QR/NFC UID simulado + histórico declarado",
-        nextAction: "Ficha tecnica, suporte e reclamo",
-        marketplace: "Reposicao, tecnico e cupom rural",
-        loyalty: "Suporte tecnico, reposicao e beneficios por lote",
+        nextAction: "Ficha técnica, suporte e reclamo",
+        marketplace: "Reposicao, técnico e cupom rural",
+        loyalty: "Suporte técnico, reposicao e beneficios por lote",
         businessValue: "Rastreabilidade + assistencia + canal rural",
         objectClass: "agro-demo tampered scanning",
         phoneTag: "AGRO - ID_DEMO",
@@ -674,7 +674,7 @@ const labels: Record<AppLocale, {
         security: "Leituras IoT simuladas + UID demo",
         nextAction: "Ficha de temperatura e auditoria",
         marketplace: "Servicos logisticos premium + seguros de carga",
-        loyalty: "Historico de rota, temperatura media e relatorio de conformidade",
+        loyalty: "Histórico de rota, temperatura media e relatorio de conformidade",
         businessValue: "Visão operacional demo + gestão de reclamações + controle de qualidade",
         objectClass: "logistics-demo scanning",
         phoneTag: "LOGISTICS - SENSOR_DEMO",
@@ -1586,7 +1586,7 @@ function HeroEnterpriseTraceMap({
     { eyebrow: "01", title: txt.originMap, detail: `${origin.city} - ${origin.country}`, tone: "origin" },
     { eyebrow: "02", title: "SUN / UID", detail: "Evidencia firmada por lectura", tone: "route" },
     { eyebrow: "03", title: stageCopy.tapFinal, detail: `${tap.city} - ${tap.label}`, tone: "tap" },
-    { eyebrow: "04", title: "CRM", detail: "Beneficio, garantia y recompra", tone: "crm" },
+    { eyebrow: "04", title: "CRM", detail: "Beneficio, garantía y recompra", tone: "crm" },
   ];
   const selectedProof = routeHover || proofSteps[0];
   const timelineStops = custodyStops.map((stop, index) => ({

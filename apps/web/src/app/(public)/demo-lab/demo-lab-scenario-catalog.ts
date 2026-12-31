@@ -31,7 +31,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "demo",
     enterprise: false,
     statusDetail: {
-      "es-AR": "Recorrido interactivo de identidad declarada; no verifica el producto fisico.",
+      "es-AR": "Recorrido interactivo de identidad declarada; no verifica el producto físico.",
       "pt-BR": "Jornada interativa de identidade declarada; nao verifica o produto fisico.",
       en: "Interactive declared-identity journey; it does not verify the physical product.",
     },
@@ -41,7 +41,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "demo",
     enterprise: false,
     statusDetail: {
-      "es-AR": "Recorrido de mensaje NFC; un veredicto fisico requiere el tag y la verificacion runtime.",
+      "es-AR": "Recorrido de mensaje NFC; un veredicto físico requiere el tag y la verificación runtime.",
       "pt-BR": "Jornada de mensagem NFC; um veredito fisico exige a tag e a verificacao em runtime.",
       en: "NFC-message journey; a physical verdict requires the tag and runtime verification.",
     },
@@ -61,7 +61,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "configured",
     enterprise: true,
     statusDetail: {
-      "es-AR": "Integracion testnet configurada; el certificado runtime determina si la evidencia esta verificada.",
+      "es-AR": "Integración testnet configurada; el certificado runtime determina si la evidencia esta verificada.",
       "pt-BR": "Integracao testnet configurada; o certificado em runtime determina se a evidencia foi verificada.",
       en: "Testnet integration configured; the runtime certificate determines whether evidence is verified.",
     },
@@ -71,7 +71,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "configured",
     enterprise: true,
     statusDetail: {
-      "es-AR": "Integracion testnet configurada; cada recibo debe confirmar su estado runtime.",
+      "es-AR": "Integración testnet configurada; cada recibo debe confirmar su estado runtime.",
       "pt-BR": "Integracao testnet configurada; cada recibo deve confirmar seu estado em runtime.",
       en: "Testnet integration configured; every receipt must confirm its runtime state.",
     },
@@ -128,7 +128,7 @@ const MODE_EXPLANATIONS: Record<AppLocale, Record<DemoLabScenarioMode, string>> 
   "es-AR": {
     demo: "Recorrido interactivo identificado como demo.",
     simulated: "Datos y decisiones ilustrativos; no ejecutados en produccion.",
-    configured: "Integracion disponible; no equivale a evidencia live.",
+    configured: "Integración disponible; no equivale a evidencia live.",
     live: "Reservado para evidencia verificable devuelta por una fuente runtime.",
   },
   "pt-BR": {

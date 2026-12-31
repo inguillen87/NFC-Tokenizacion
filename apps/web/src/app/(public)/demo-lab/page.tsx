@@ -295,7 +295,7 @@ const PANEL_CONTENT: Record<
     context:
       "Cuando el comprador toca el producto, puede solicitar ownership en Polygon después de validar el mensaje NFC, la evidencia disponible y la política tenant. El demo conecta con un certificado público que muestra el estado actual de sus consultas de owner, mint y metadata HTTPS.",
     value:
-      "Cada ownership aprobado puede habilitar garantia, reventa y club sin exponer identidad ni factura on-chain. La transaccion prueba el mint; nexID conserva contexto, permisos y datos privados.",
+      "Cada ownership aprobado puede habilitar garantía, reventa y club sin exponer identidad ni factura on-chain. La transacción prueba el mint; nexID conserva contexto, permisos y datos privados.",
     doc: { label: "Abrir certificado Polygon", href: "/proof/ownership" },
   },
   "iota-proof": {
@@ -329,7 +329,7 @@ const PANEL_CONTENT: Record<
     title: "Dual Proof DPP",
     subtitle: "Pasaporte, ownership opcional y evidencia hash-only sin mezclar responsabilidades",
     context:
-      "Este recorrido ilustra como QR/GS1 resuelve identidad declarada, NFC aporta evidencia del mensaje del tag, Polygon puede representar ownership aprobado e IOTA puede anclar hashes seleccionados. No escribe cada tap on-chain y ninguna capa prueba por si sola el objeto fisico.",
+      "Este recorrido ilustra como QR/GS1 resuelve identidad declarada, NFC aporta evidencia del mensaje del tag, Polygon puede representar ownership aprobado e IOTA puede anclar hashes seleccionados. No escribe cada tap on-chain y ninguna capa prueba por si sola el objeto físico.",
     value:
       "Permite explicar una arquitectura DPP enterprise manteniendo PII, documentos y reglas de la marca fuera de la cadena. Las pruebas de red se confirman solo en sus verificadores runtime.",
     doc: { label: "Ver modelo DPP", href: "/docs#trust-layers" },
@@ -341,9 +341,9 @@ const PANEL_CONTENT: Record<
     title: "Sensor Evidence Demo",
     subtitle: "Hitos reportados por UHF, IoT o sensores con cobertura y fuente visibles",
     context:
-      "El escenario usa mediciones ilustrativas y declaradas para mostrar como un hito de pallet, temperatura o custodia puede convertirse en evidencia auditable. Los intervalos sin datos permanecen desconocidos y no se inventa una ruta fisica.",
+      "El escenario usa mediciones ilustrativas y declaradas para mostrar como un hito de pallet, temperatura o custodia puede convertirse en evidencia auditable. Los intervalos sin datos permanecen desconocidos y no se inventa una ruta física.",
     value:
-      "Operaciones puede conservar el stream privado y publicar solo el hash de hitos seleccionados cuando la politica lo exige, sin exponer datos industriales sensibles.",
+      "Operaciones puede conservar el stream privado y publicar solo el hash de hitos seleccionados cuando la política lo exige, sin exponer datos industriales sensibles.",
     doc: { label: "Ver flujo de evidencia", href: "/docs#trust-layers" },
   },
   "authorized-network": {
@@ -353,7 +353,7 @@ const PANEL_CONTENT: Record<
     title: "Authorized Network Demo",
     subtitle: "Roles acotados para supplier, reseller, integrador y tenant",
     context:
-      "Este recorrido RBAC es ilustrativo: cada actor ve solo el pedido, batch o tarea que su rol permite. No afirma una relacion de partner y no entrega claves NFC crudas, secretos de infraestructura ni acceso a la base de datos.",
+      "Este recorrido RBAC es ilustrativo: cada actor ve solo el pedido, batch o tarea que su rol permite. No afirma una relación de partner y no entrega claves NFC crudas, secretos de infraestructura ni acceso a la base de datos.",
     value:
       "Escala la red operativa con permisos por tenant, trazabilidad de acciones y separacion de custodia, manteniendo la exportacion segura bajo control autorizado.",
     doc: { label: "Ver modelo de acceso", href: "/docs#trust-layers" },
@@ -363,7 +363,7 @@ const PANEL_CONTENT: Record<
     color: "text-orange-300",
     gradientFrom: "from-orange-500/20",
     title: "Supplier Batch Factory Demo",
-    subtitle: "Orden, sub-batches, perfiles, QA y activacion en un plan controlado",
+    subtitle: "Orden, sub-batches, perfiles, QA y activación en un plan controlado",
     context:
       "La fabrica muestra un plan simulado: tenant, pedido, cantidad, batches, sub-batches, perfil NFC, version de clave y gates de QA. No crea un pedido real, no programa tags y no exporta material de custodia.",
     value:

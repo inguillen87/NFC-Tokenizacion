@@ -55,7 +55,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
     }
     const normalizedRecipient = recipientAddress.trim();
     if (!/^0x[a-fA-F0-9]{40}$/.test(normalizedRecipient)) {
-      setTransferNotice({ type: "error", text: "Ingresa una direccion 0x valida para preparar la transferencia." });
+      setTransferNotice({ type: "error", text: "Ingresa una dirección 0x valida para preparar la transferencia." });
       return;
     }
 

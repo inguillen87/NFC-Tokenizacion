@@ -38,12 +38,12 @@ const copy: Record<AppLocale, {
   "es-AR": {
     eyebrow: "Demo enterprise",
     title: "Contanos el caso y activamos el seguimiento comercial",
-    description: "Formulario corto: guardamos el lead en super-admin y disparamos la notificacion comercial para responder rapido.",
+    description: "Formulario corto: guardamos el lead en super-admin y disparamos la notificación comercial para responder rápido.",
     submit: "Enviar demo",
     loading: "Enviando...",
     sent: "Lead creado en super-admin.",
-    error: "Falta un contacto valido o no pudimos enviar la solicitud.",
-    delivery: "Notificacion comercial enviada.",
+    error: "Falta un contacto válido o no pudimos enviar la solicitud.",
+    delivery: "Notificación comercial enviada.",
     meeting: "Agendar reunion",
     meetingHint: "Agenda directa para empresarios, resellers o clientes finales.",
     fields: {
@@ -57,7 +57,7 @@ const copy: Record<AppLocale, {
   "pt-BR": {
     eyebrow: "Demo enterprise",
     title: "Conte o caso e ativamos o follow-up comercial",
-    description: "Formulario curto: salvamos o lead no super-admin e disparamos a notificacao comercial para responder rapido.",
+    description: "Formulario curto: salvamos o lead no super-admin e disparamos a notificacao comercial para responder rápido.",
     submit: "Enviar demo",
     loading: "Enviando...",
     sent: "Lead criado no super-admin.",
@@ -149,7 +149,7 @@ export function DemoRequestSection({ locale }: { locale: AppLocale }) {
             <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
             <div className="mt-5 grid gap-2 text-sm text-slate-300">
               <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 p-3">1. Lead nuevo en super-admin.</div>
-              <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3">2. Notificacion comercial por webhook/WhatsApp si esta configurado.</div>
+              <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3">2. Notificación comercial por webhook/WhatsApp si esta configurado.</div>
               <div className="rounded-xl border border-violet-300/20 bg-violet-500/10 p-3">3. Seguimiento desde tickets, cotizador y Demo Lab.</div>
               <div className="rounded-xl border border-amber-300/20 bg-amber-500/10 p-3">4. Agenda directa si el lead quiere hablar ahora.</div>
             </div>

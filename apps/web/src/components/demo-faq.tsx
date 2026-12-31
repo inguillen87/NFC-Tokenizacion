@@ -16,11 +16,11 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
       },
       {
         q: "Esto obliga al cliente a entender blockchain o NFT?",
-        a: "No. La experiencia principal habla de confianza, garantia y certificado digital. Blockchain o NFT aparecen solo si la marca decide usarlo para ownership, coleccionables o reventa.",
+        a: "No. La experiencia principal habla de confianza, garantía y certificado digital. Blockchain o NFT aparecen solo si la marca decide usarlo para ownership, coleccionables o reventa.",
       },
       {
         q: "Como empieza un piloto real?",
-        a: "Elegimos una linea o lote, cargamos fotos reales, etiqueta, reglas de validacion y beneficios; luego probamos taps fisicos, portal de usuario, certificado y dashboard comercial.",
+        a: "Elegimos una linea o lote, cargamos fotos reales, etiqueta, reglas de validación y beneficios; luego probamos taps físicos, portal de usuario, certificado y dashboard comercial.",
       },
       {
         q: "¿Se puede entender todo sin usar celular?",
@@ -35,8 +35,8 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
         a: "El sistema clasifica resultados como VALID, NOT_ACTIVE, NOT_REGISTERED, REPLAY_SUSPECT o INVALID para auditar cada evento.",
       },
       {
-        q: "Offline significa verificacion final sin backend?",
-        a: "No. El modo offline entrega una decision local limitada para operacion de campo; el veredicto final se confirma al sincronizar con nexID y el bundle no incluye claves maestras.",
+        q: "Offline significa verificación final sin backend?",
+        a: "No. El modo offline entrega una decision local limitada para operación de campo; el veredicto final se confirma al sincronizar con nexID y el bundle no incluye claves maestras.",
       },
       {
         q: "Polygon e IOTA son obligatorios o partners oficiales?",
@@ -44,7 +44,7 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
       },
       {
         q: "La app usa GPS automaticamente?",
-        a: "No. La ubicacion se solicita solo por accion del usuario en la demo movil y se puede continuar sin compartir GPS.",
+        a: "No. La ubicación se solicita solo por acción del usuario en la demo móvil y se puede continuar sin compartir GPS.",
       },
       {
         q: "¿Esto escala a volúmenes enterprise?",

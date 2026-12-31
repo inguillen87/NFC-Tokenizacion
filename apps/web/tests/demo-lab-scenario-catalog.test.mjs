@@ -67,7 +67,7 @@ test("Supplier Batch Factory stays simulated, read-only and outside NFC secret c
 
   assert.match(client, /function SupplierBatchFactoryPreview/);
   assert.match(client, /data-demo-mode="simulated"/);
-  assert.match(client, /no se creo ningun pedido, fila, pack de encoding ni tag/i);
+  assert.match(client, /no se creo ningún pedido, fila, pack de encoding ni tag/i);
   assert.match(client, /La referencia de clave es solo metadata/i);
   assert.match(client, /claves NFC crudas/i);
   assert.match(page, /no crea un pedido real, no programa tags y no exporta material de custodia/i);
