@@ -33,6 +33,8 @@
 .table { width:100%; border-collapse:collapse; font-size:12px; }
 .table th,.table td { text-align:left; border-bottom:1px solid var(--ws-line); padding:12px; white-space:nowrap; }
 .table th { color:var(--ws-muted); }
+/* El detalle secundario de cada fila (<small>) quedaba en 9,6 px: mínimo legible 11 px. */
+.table small { font-size:11px; line-height:1.45; }
 .tableWrap { overflow:auto; border:1px solid var(--ws-line); border-radius:16px; margin-top:18px; background:var(--ws-panel); }
 .steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
 .step { border:1px solid var(--ws-line); border-radius:16px; padding:18px; background:var(--ws-panel); }

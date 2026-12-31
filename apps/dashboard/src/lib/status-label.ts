@@ -24,3 +24,41 @@ export function statusLabelEs(value: unknown, fallback = "Estado no informado"):
   if (!raw) return fallback;
   return STATUS_ES[raw.toLowerCase()] ?? raw;
 }
+
+/** Códigos que la API entrega en snake_case: si no hay traducción, se muestran legibles ("algo_nuevo" → "Algo nuevo"). */
+function humanizeCode(raw: string): string {
+  const words = raw.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return words ? words[0].toUpperCase() + words.slice(1) : raw;
+}
+
+const OFFER_VISIBILITY_ES: Record<string, string> = {
+  tenant_members_only: "Solo miembros del club",
+  verified_tappers: "Personas con tap verificado",
+  nexid_network: "Red nexID",
+  invited_segment: "Segmento invitado",
+  global_network: "Toda la red",
+};
+
+const OFFER_TYPE_ES: Record<string, string> = {
+  points_boost: "Puntos extra",
+  request_to_buy: "Pedido de compra",
+  cross_sell: "Venta cruzada",
+  experience_booking: "Reserva de experiencia",
+  vip_access: "Acceso VIP",
+  assisted_checkout: "Compra asistida",
+  discount: "Descuento",
+};
+
+/** A quién se le muestra una oferta del marketplace. */
+export function offerVisibilityLabelEs(value: unknown): string {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return OFFER_VISIBILITY_ES.global_network;
+  return OFFER_VISIBILITY_ES[raw.toLowerCase()] ?? humanizeCode(raw);
+}
+
+/** Qué tipo de oferta es. */
+export function offerTypeLabelEs(value: unknown): string {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return OFFER_TYPE_ES.discount;
+  return OFFER_TYPE_ES[raw.toLowerCase()] ?? humanizeCode(raw);
+}

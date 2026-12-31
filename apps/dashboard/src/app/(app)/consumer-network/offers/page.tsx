@@ -1,4 +1,5 @@
 import { requireDashboardSession } from "../../../../lib/session";
+import { offerTypeLabelEs, offerVisibilityLabelEs, statusLabelEs } from "../../../../lib/status-label";
 import {
   createAdminPageContext,
   fetchAdminPage,
@@ -102,18 +103,18 @@ export default async function TenantOffersPage({ searchParams }: { searchParams?
                     {item.product_title || "Genérico (sin producto)"}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-400">
-                      {item.visibility || "global_network"}
+                    <span title={item.visibility || "global_network"} className="inline-flex rounded border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-400">
+                      {offerVisibilityLabelEs(item.visibility)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs uppercase tracking-wide text-slate-400">
-                    {item.type || "discount"}
+                  <td title={item.type || "discount"} className="px-4 py-3 text-xs font-semibold text-slate-300">
+                    {offerTypeLabelEs(item.type)}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span className={`inline-flex rounded px-2 py-0.5 text-[11px] font-bold uppercase ${
                       isPaused ? "bg-slate-500/20 text-slate-400" : "bg-emerald-500/20 text-emerald-400"
                     }`}>
-                      {item.status || "active"}
+                      {statusLabelEs(item.status || "active")}
                     </span>
                   </td>
                 </tr>

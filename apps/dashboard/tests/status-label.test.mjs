@@ -33,3 +33,39 @@ test("un guardado rechazado explica el motivo real en vez de un código o de cul
     assert.match(source, /productConfigSaveFailureMessage\(response\.status,\s*result\?\.reason\)/);
   }
 });
+
+test("tema oscuro: el texto secundario chico y el botón cian llegan a contraste AA", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const muted = css.match(/html\[data-theme="dark"\] \.text-slate-500 \{ color: (#[0-9a-f]{6}); \}/)[1];
+  // Fondos reales del panel oscuro: base y tarjeta.
+  for (const background of ["#050c18", "#0f172a", "#111c33"]) assert.ok(ratio(muted, background) >= 4.5, `${muted} sobre ${background}`);
+  assert.ok(lum(muted) < lum("#94a3b8"), "sigue siendo más tenue que text-slate-400");
+  const button = css.match(/html\[data-theme="dark"\] \.bg-cyan-600:is\(\.text-white, \[class\*="!text-white"\]\) \{ background-color: (#[0-9a-f]{6}); \}/)[1];
+  const hover = css.match(/\):hover \{ background-color: (#[0-9a-f]{6}); \}/)[1];
+  assert.ok(ratio("#ffffff", button) >= 4.5);
+  assert.ok(ratio("#ffffff", hover) >= 4.5);
+  assert.notEqual(button, hover);
+});
+
+test("ofertas del marketplace: segmento, tipo y estado en castellano, con el código original a mano", async () => {
+  const { offerVisibilityLabelEs, offerTypeLabelEs } = await import("../src/lib/status-label.ts");
+  assert.equal(offerVisibilityLabelEs("verified_tappers"), "Personas con tap verificado");
+  assert.equal(offerVisibilityLabelEs("TENANT_MEMBERS_ONLY"), "Solo miembros del club");
+  assert.equal(offerVisibilityLabelEs(""), "Toda la red");
+  assert.equal(offerVisibilityLabelEs(undefined), "Toda la red");
+  assert.equal(offerTypeLabelEs("POINTS_BOOST"), "Puntos extra");
+  assert.equal(offerTypeLabelEs("request_to_buy"), "Pedido de compra");
+  assert.equal(offerTypeLabelEs(null), "Descuento");
+  // Un código que todavía no conocemos se muestra legible, nunca en crudo.
+  assert.equal(offerTypeLabelEs("flash_sale_2027"), "Flash sale 2027");
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(new URL("../src/app/(app)/consumer-network/offers/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /\{offerVisibilityLabelEs\(item\.visibility\)\}/);
+  assert.match(page, /\{offerTypeLabelEs\(item\.type\)\}/);
+  assert.match(page, /\{statusLabelEs\(item\.status \|\| "active"\)\}/);
+  assert.match(page, /title=\{item\.visibility \|\| "global_network"\}/);
+  assert.doesNotMatch(page, /\{item\.(visibility|type|status) \|\| "[a-z_]+"\}\s*<\//);
+});

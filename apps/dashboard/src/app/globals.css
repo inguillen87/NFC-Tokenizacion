@@ -3192,3 +3192,10 @@ html.theme-light .nexid-crm-arrival-toast { background: rgba(255, 255, 255, 0.97
 html.theme-light .nexid-crm-arrival-toast .text-white { color: #0f172a !important; }
 html.theme-light .nexid-crm-arrival-toast .text-slate-400 { color: #475569 !important; }
 html.theme-light .nexid-crm-arrival-toast .text-emerald-200 { color: #047857 !important; }
+
+/* Tema oscuro: el texto secundario chico (text-slate-500, 11–12 px) quedaba con contraste 3,8–4,2 sobre los paneles.
+   Se aclara apenas para llegar a AA (≥ 4,5) sin perder la jerarquía frente a text-slate-400. */
+html[data-theme="dark"] .text-slate-500 { color: #8693a8; }
+/* Botón primario cian con texto blanco: pasa de 3,7 a 5,4 de contraste; el hover sigue aclarando. */
+html[data-theme="dark"] .bg-cyan-600:is(.text-white, [class*="!text-white"]) { background-color: #0e7490; }
+html[data-theme="dark"] .bg-cyan-600:is(.text-white, [class*="!text-white"]):hover { background-color: #0c7f9b; }
