@@ -121,3 +121,14 @@ test("la historia pública usa el nombre que la empresa edita en el panel, no un
   assert.match(pub, /'varietal', COALESCE\(NULLIF\(b\.sdm_config->>'grape_varietal', ''\), NULLIF\(b\.sdm_config->>'varietal', ''\), NULLIF\(b\.sdm_config #>> '\{sun,product,varietal\}', ''\)\)/);
   assert.doesNotMatch(pub, /b\.sdm_config->'sun'->'product' AS product/);
 });
+
+test("el pase de Google Wallet y el informe mensual usan el mismo nombre que el pasaporte", () => {
+  const wallet = readFileSync(new URL("../src/app/mobile/passport/[eventId]/wallet/google/route.ts", import.meta.url), "utf8");
+  // La ficha del panel pisa la copia vieja de sun.product, sin perder el resto de sus datos.
+  assert.match(wallet, /CASE WHEN jsonb_typeof\(b\.sdm_config->'sun'->'product'\) = 'object' THEN b\.sdm_config->'sun'->'product' ELSE '\{\}'::jsonb END\)\s*\|\| jsonb_strip_nulls\(jsonb_build_object\(/);
+  assert.match(wallet, /'name', NULLIF\(b\.sdm_config->>'product_name', ''\)/);
+  assert.match(wallet, /'image', NULLIF\(b\.sdm_config->>'image_url', ''\)/);
+  assert.doesNotMatch(wallet, /SELECT t\.name AS tenant_name, b\.sdm_config->'sun'->'product' AS product/);
+  const report = readFileSync(new URL("../src/lib/monthly-report-data.ts", import.meta.url), "utf8");
+  assert.match(report, /COALESCE\(NULLIF\(b\.sdm_config->>'product_name', ''\), NULLIF\(b\.sdm_config->'sun'->'product'->>'name', ''\)\) AS name/);
+});

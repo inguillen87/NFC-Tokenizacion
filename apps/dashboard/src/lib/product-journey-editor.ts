@@ -46,6 +46,11 @@ export const JOURNEY_SOURCES: Array<[JourneySource, string, string]> = [
 ];
 export const JOURNEY_LIMITS = { stages: 12, metrics: 4, facts: 6, points: 240 } as const;
 
+/** Datos destacados listos para guardar: sin espacios sobrantes y solo los que tienen nombre y valor. */
+export function completeFacts(facts: Array<{ label: string; value: string }>) {
+  return facts.map((f) => ({ label: f.label.trim(), value: f.value.trim() })).filter((f) => f.label && f.value).slice(0, JOURNEY_LIMITS.facts);
+}
+
 export function emptyStage(index: number): JourneyStageDraft {
   return { key: `etapa${index + 1}`, icon: "field", title: "", place: null, lat: null, lng: null, startedAt: null, endedAt: null, summary: null, source: "declared", device: null, facts: [], metrics: [] };
 }
@@ -55,7 +60,7 @@ export function draftFromStored(stored: unknown): JourneyDraft {
   const s = stored && typeof stored === "object" ? stored as Record<string, any> : {};
   const stages: JourneyStageDraft[] = Array.isArray(s.stages) ? s.stages.filter((x: unknown) => x && typeof x === "object").map((x: any, i: number) => ({
     ...emptyStage(i), ...x,
-    facts: Array.isArray(x.facts) ? x.facts : [],
+    facts: Array.isArray(x.facts) ? x.facts.filter((f: unknown) => f && typeof f === "object").map((f: any) => ({ label: String(f.label ?? ""), value: String(f.value ?? "") })) : [],
     metrics: Array.isArray(x.metrics) ? x.metrics.map((m: any) => ({ key: String(m.key || ""), label: String(m.label || ""), unit: String(m.unit || ""), target: m.target && typeof m.target === "object" ? m.target : null, targetKind: m.targetKind === "goal" ? "goal" : "band", series: Array.isArray(m.series) ? m.series : [] })) : [],
   })) : [];
   return { published: s.published === true, title: typeof s.title === "string" ? s.title : null, lang: s.lang === "en" || s.lang === "pt" ? s.lang : "es", stages, tasting: tastingFromStored(s.tasting), updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : null };
@@ -171,6 +176,8 @@ export function draftIssues(draft: JourneyDraft): DraftIssue[] {
   draft.stages.forEach((s, i) => {
     if (!s.title.trim()) issues.push({ stage: i, message: `La etapa ${i + 1} no tiene título y no se va a guardar.` });
     if (s.startedAt && s.endedAt && Date.parse(s.endedAt) < Date.parse(s.startedAt)) issues.push({ stage: i, message: `En «${s.title || `etapa ${i + 1}`}» la fecha de fin es anterior a la de inicio.` });
+    const halfFacts = s.facts.filter((f) => Boolean(f.label.trim()) !== Boolean(f.value.trim())).length;
+    if (halfFacts) issues.push({ stage: i, message: `En «${s.title || `etapa ${i + 1}`}» ${halfFacts === 1 ? "hay un dato destacado incompleto" : `hay ${halfFacts} datos destacados incompletos`}: completá nombre y valor, o no se ${halfFacts === 1 ? "guarda" : "guardan"}.` });
     if (s.metrics.length > JOURNEY_LIMITS.metrics) issues.push({ stage: i, message: `«${s.title || `etapa ${i + 1}`}» tiene más de ${JOURNEY_LIMITS.metrics} métricas.` });
     s.metrics.forEach((m) => {
       if (m.series.length < 2) issues.push({ stage: i, message: `La métrica «${m.label || "sin nombre"}» necesita al menos 2 lecturas para dibujar el gráfico.` });

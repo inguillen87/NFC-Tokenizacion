@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ExternalLink, Eye, EyeOff, Plus, Trash2, Upload } from "lucide-react";
 import { JourneyAlertSettings } from "./journey-alert-settings";
 import {
-  JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, emptyTasting, formatDuration, journeyAlerts, metricExcursions, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
+  JOURNEY_ICONS, JOURNEY_LIMITS, WINE_PROFILE_AXES, completeFacts, emptyTasting, formatDuration, journeyAlerts, metricExcursions, splitList, JOURNEY_SAVE_ERRORS, JOURNEY_SOURCES, draftFromStored, draftIssues, emptyStage, moveItem, parseReadingsCsv, stageEmoji,
   type JourneyDraft, type JourneyMetricDraft, type JourneyStageDraft, type JourneyTastingDraft,
 } from "../lib/product-journey-editor";
 
@@ -87,6 +87,22 @@ function StageEditor({ stage, index, count, onChange, onMove, onRemove }: {
         </div>
       </div>
       <label className={`${label} mt-3`}>Qué pasó en esta etapa<textarea className={`${input} min-h-20`} value={stage.summary ?? ""} maxLength={280} onChange={(e) => set({ summary: nullable(e.target.value) })} /></label>
+      <div className="mt-4" data-testid="journey-stage-facts">
+        <p className={label}>Datos destacados ({stage.facts.length}/{JOURNEY_LIMITS.facts})</p>
+        <p className="mt-1 text-sm text-slate-400">Datos cortos que el público ve junto a la etapa: varietal, altitud, tipo de barrica, rendimiento.</p>
+        {stage.facts.length ? (
+          <ul className="mt-2 space-y-2">
+            {stage.facts.map((f, fi) => (
+              <li key={fi} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] items-end gap-2">
+                <label className={label}>Dato<input className={input} value={f.label} maxLength={30} onChange={(e) => set({ facts: stage.facts.map((x, j) => (j === fi ? { ...x, label: e.target.value } : x)) })} placeholder="Varietal" /></label>
+                <label className={label}>Valor<input className={input} value={f.value} maxLength={60} onChange={(e) => set({ facts: stage.facts.map((x, j) => (j === fi ? { ...x, value: e.target.value } : x)) })} placeholder="Malbec" /></label>
+                <button type="button" className={btn} aria-label={`Quitar dato ${f.label.trim() || fi + 1}`} onClick={() => set({ facts: stage.facts.filter((_, j) => j !== fi) })}><Trash2 className="h-4 w-4" aria-hidden /></button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {stage.facts.length < JOURNEY_LIMITS.facts ? <button type="button" className={`${btn} mt-2`} onClick={() => set({ facts: [...stage.facts, { label: "", value: "" }] })}><Plus className="h-4 w-4" aria-hidden />Agregar dato</button> : null}
+      </div>
       <div className="mt-4">
         <p className={label}>Métricas ({stage.metrics.length}/{JOURNEY_LIMITS.metrics})</p>
         <ul className="mt-2 space-y-2">
@@ -169,7 +185,7 @@ export function ProductJourneyWorkspace({ bid, initial, publicOrigin }: { bid: s
   async function save(next: JourneyDraft) {
     setStatus({ kind: "saving" });
     try {
-      const body = { ...next, stages: next.stages.filter((s) => s.title.trim()) };
+      const body = { ...next, stages: next.stages.filter((s) => s.title.trim()).map((s) => ({ ...s, facts: completeFacts(s.facts) })) };
       const r = await fetch(`/api/admin/batches/${encodeURIComponent(bid)}/journey`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
       const res = await r.json().catch(() => null);
       if (!r.ok || res?.ok !== true) { setStatus({ kind: "error", message: JOURNEY_SAVE_ERRORS[res?.reason] ?? "No se pudo guardar. Revisá tu conexión y probá de nuevo." }); return; }

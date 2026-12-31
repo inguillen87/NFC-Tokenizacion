@@ -57,7 +57,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ eventId
   const bid = String(tapEvent.bid || "");
   const uidHex = String(tapEvent.uid_hex || "").toUpperCase();
   const [info] = await sql`
-    SELECT t.name AS tenant_name, b.sdm_config->'sun'->'product' AS product,
+    SELECT t.name AS tenant_name,
+           -- La ficha que la empresa edita en el panel manda sobre la copia vieja de sun.product: el pase muestra
+           -- el mismo nombre e imagen que el pasaporte y la historia pública.
+           (CASE WHEN jsonb_typeof(b.sdm_config->'sun'->'product') = 'object' THEN b.sdm_config->'sun'->'product' ELSE '{}'::jsonb END)
+             || jsonb_strip_nulls(jsonb_build_object(
+               'name', NULLIF(b.sdm_config->>'product_name', ''),
+               'vintage', NULLIF(b.sdm_config->>'vintage', ''),
+               'varietal', COALESCE(NULLIF(b.sdm_config->>'grape_varietal', ''), NULLIF(b.sdm_config->>'varietal', '')),
+               'image', NULLIF(b.sdm_config->>'image_url', '')
+             )) AS product,
            (b.sdm_config->'sun'->'elabel'->>'published') = 'true' AS elabel_published,
            (b.sdm_config->'sun'->'journey'->>'published') = 'true' AS journey_published
     FROM batches b JOIN tenants t ON t.id = b.tenant_id

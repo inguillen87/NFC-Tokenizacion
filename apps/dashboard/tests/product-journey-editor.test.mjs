@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseReadingsCsv, parseReadingTime, draftFromStored, draftIssues, moveItem, downsample } from "../src/lib/product-journey-editor.ts";
+import { parseReadingsCsv, parseReadingTime, draftFromStored, draftIssues, moveItem, downsample, completeFacts, JOURNEY_LIMITS } from "../src/lib/product-journey-editor.ts";
 import { BATCH_WORKSPACE_VIEWS, batchWorkspaceHref } from "../src/lib/batch-workspace-navigation.ts";
 import { batchWorkspaceCopy } from "../src/lib/batch-workspace-copy.ts";
 
@@ -74,4 +74,19 @@ test("alertas del panel: ordena por fecha, separa demostración y el resumen con
   assert.deepEqual([0, 45, 120, 4320].map(formatDuration), ["una lectura", "45 min", "2 h", "3 días"]);
   const pts = Array.from({ length: 1000 }, (_, i) => ({ t: new Date(Date.UTC(2024, 0, 1, 0, i)).toISOString(), v: i === 503 ? 40 : 14 }));
   assert.equal(Math.max(...downsample(pts).map((p) => p.v)), 40);
+});
+
+test("datos destacados de cada etapa: se editan en el panel, se guardan solo los completos y se avisa de los incompletos", async () => {
+  assert.deepEqual(completeFacts([{ label: " Varietal ", value: " Malbec " }, { label: "Altitud", value: "" }, { label: "", value: "x" }]), [{ label: "Varietal", value: "Malbec" }]);
+  assert.equal(completeFacts(Array.from({ length: 9 }, (_, i) => ({ label: `d${i}`, value: "v" }))).length, JOURNEY_LIMITS.facts);
+  const draft = draftFromStored({ stages: [{ title: "Viñedo", facts: [{ label: "Varietal", value: "Malbec" }, null, { label: "Altitud" }, "x"] }] });
+  assert.deepEqual(draft.stages[0].facts, [{ label: "Varietal", value: "Malbec" }, { label: "Altitud", value: "" }]); // forma editable, sin entradas rotas
+  const issues = draftIssues(draft).map((i) => i.message);
+  assert.ok(issues.some((m) => /«Viñedo» hay un dato destacado incompleto/.test(m)));
+  assert.equal(draftIssues(draftFromStored({ stages: [{ title: "Viñedo", facts: [{ label: "Varietal", value: "Malbec" }] }] })).length, 0);
+  const ui = await readFile(new URL("../src/components/product-journey-workspace.tsx", import.meta.url), "utf8");
+  assert.match(ui, /data-testid="journey-stage-facts"/);
+  assert.match(ui, /Datos destacados \(\{stage\.facts\.length\}\/\{JOURNEY_LIMITS\.facts\}\)/);
+  assert.match(ui, /facts: completeFacts\(s\.facts\)/); // al guardar no viajan datos a medio completar
+  assert.match(ui, /aria-label=\{`Quitar dato \$\{f\.label\.trim\(\) \|\| fi \+ 1\}`\}/);
 });

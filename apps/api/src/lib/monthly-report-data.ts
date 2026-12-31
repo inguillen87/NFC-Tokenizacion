@@ -25,7 +25,7 @@ export async function loadMonthlyReport(slug: string, w: MonthWindow) {
       FROM events e WHERE e.tenant_id = ${tenant.id}::uuid AND e.source::text = 'real'
         AND e.created_at >= ${w.from}::timestamptz AND e.created_at < ${w.to}::timestamptz AND COALESCE(e.user_agent, '') !~* ${bots}
       GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 40`,
-    sql`SELECT b.bid, COALESCE(NULLIF(b.sdm_config->'sun'->'product'->>'name', ''), NULLIF(b.sdm_config->>'product_name', '')) AS name, COUNT(*)::int AS taps
+    sql`SELECT b.bid, COALESCE(NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config->'sun'->'product'->>'name', '')) AS name, COUNT(*)::int AS taps
       FROM events e JOIN batches b ON b.id = e.batch_id WHERE e.tenant_id = ${tenant.id}::uuid AND b.tenant_id = ${tenant.id}::uuid AND e.source::text = 'real'
         AND e.created_at >= ${w.from}::timestamptz AND e.created_at < ${w.to}::timestamptz AND COALESCE(e.user_agent, '') !~* ${bots}
       GROUP BY 1, 2 ORDER BY 3 DESC, 1 LIMIT 6`,
