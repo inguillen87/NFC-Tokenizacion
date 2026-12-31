@@ -1,0 +1,157 @@
+/* 404 de la web pública: autocontenida (no depende de las hojas por ruta) y acompaña claro y oscuro. */
+.page {
+  --nf-ink: #10233f;
+  --nf-muted: #4b5d73;
+  --nf-line: rgba(15, 35, 63, 0.14);
+  --nf-surface: rgba(255, 255, 255, 0.94);
+  --nf-accent: #06726c;
+  --nf-accent-ink: #ffffff;
+  --nf-ring: rgba(6, 114, 108, 0.32);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 4rem 1.25rem;
+  overflow: hidden;
+  color: var(--nf-ink);
+  font-family: var(--nexid-font-body, Arial, sans-serif);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 28rem),
+    radial-gradient(circle at 88% 82%, rgba(139, 92, 246, 0.1), transparent 30rem),
+    linear-gradient(180deg, #f8fbfd 0%, #ffffff 60%, #f4fafb 100%);
+}
+:global(html[data-theme="dark"]) .page {
+  --nf-ink: #edf6ff;
+  --nf-muted: #b3c2d3;
+  --nf-line: rgba(255, 255, 255, 0.14);
+  --nf-surface: rgba(8, 18, 32, 0.9);
+  --nf-accent: #2fe1c3;
+  --nf-accent-ink: #04221d;
+  --nf-ring: rgba(47, 225, 195, 0.34);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(8, 145, 178, 0.22), transparent 28rem),
+    radial-gradient(circle at 88% 82%, rgba(109, 40, 217, 0.16), transparent 30rem),
+    linear-gradient(180deg, #030b17 0%, #06101e 60%, #030914 100%);
+}
+
+.card {
+  position: relative;
+  width: min(36rem, 100%);
+  padding: 2.25rem 1.75rem 1.75rem;
+  border: 1px solid var(--nf-line);
+  border-radius: 1.75rem;
+  background: var(--nf-surface);
+  box-shadow: 0 30px 80px -40px rgba(8, 47, 73, 0.55);
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+/* Marca con ondas: la misma idea de "acercar el teléfono" que usa el pasaporte. */
+.signal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto 1.5rem;
+}
+.mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(135deg, #2fe1c3, #60a5fa);
+  color: #04221d;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  box-shadow: 0 14px 30px -12px rgba(47, 225, 195, 0.7);
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--nf-ring);
+  border-radius: 999px;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: nf-ring 2.8s cubic-bezier(.25, 1, .5, 1) infinite; }
+  .ring:nth-child(2) { animation-delay: .9s; }
+  .ring:nth-child(3) { animation-delay: 1.8s; }
+  .card { animation: nf-in .5s cubic-bezier(.25, 1, .5, 1) both; }
+}
+@keyframes nf-ring {
+  0% { transform: scale(.62); opacity: .9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes nf-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.code {
+  margin: 0;
+  color: var(--nf-accent);
+  font-family: var(--nexid-font-data, monospace);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.title {
+  margin: .5rem 0 0;
+  font-size: clamp(1.65rem, 5vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.body {
+  margin: .85rem auto 0;
+  max-width: 30rem;
+  color: var(--nf-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: grid;
+  gap: .65rem;
+  margin-top: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--nf-line);
+  border-radius: .95rem;
+  color: var(--nf-ink);
+  font-size: .95rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .16s cubic-bezier(.25, 1, .5, 1), border-color .16s ease-out, background-color .16s ease-out;
+}
+.action:hover { transform: translateY(-2px); border-color: var(--nf-accent); }
+.action:active { transform: translateY(1px) scale(.985); }
+.action:focus-visible { outline: 3px solid var(--nf-accent); outline-offset: 3px; }
+.primary {
+  border-color: transparent;
+  background: var(--nf-accent);
+  color: var(--nf-accent-ink);
+}
+
+.tag {
+  margin: 1.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--nf-line);
+  color: var(--nf-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.tag strong { color: var(--nf-ink); }
