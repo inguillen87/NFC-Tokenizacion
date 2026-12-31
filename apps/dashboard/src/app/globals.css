@@ -710,6 +710,24 @@ html.theme-light .text-indigo-400:not([class*="bg-[#030712]"], [class*="bg-[#030
   color: #4338ca !important;
 }
 
+/* Modo claro: los fondos teñidos en tonos 900/950 (avisos, alertas) quedaban como un gris sucio sobre blanco.
+   Pasan al tinte claro de su misma familia; el texto ya usa los tonos oscuros de arriba. */
+html.theme-light :is([class*="bg-rose-950"], [class*="bg-red-900"]):not([class*="bg-[#030712]"] *) {
+  background-color: #fff1f2 !important;
+}
+
+html.theme-light :is([class*="bg-amber-950"], [class*="bg-amber-900"]):not([class*="bg-[#030712]"] *) {
+  background-color: #fffbeb !important;
+}
+
+html.theme-light [class*="bg-cyan-950"]:not([class*="bg-[#030712]"] *) {
+  background-color: #ecfeff !important;
+}
+
+html.theme-light :is([class*="bg-violet-950"], [class*="bg-purple-950"]):not([class*="bg-[#030712]"] *) {
+  background-color: #f5f3ff !important;
+}
+
 /* Sobre fondos saturados el texto blanco se lee mejor que el oscuro que impone el modo claro (iniciales del avatar). */
 html.theme-light :is(.bg-blue-600, .bg-indigo-600, .bg-violet-600, .bg-purple-600, .bg-rose-600, .bg-red-600).text-white {
   color: #ffffff !important;
