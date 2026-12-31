@@ -228,7 +228,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
       setMessage(`Decision ${decision} registrada con recibo auditable.`);
       await reload();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "No se pudo registrar la decision.");
+      setMessage(error instanceof Error ? error.message : "No se pudo registrar la decisión.");
     } finally {
       setPending(false);
     }

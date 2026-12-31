@@ -132,7 +132,7 @@ test("SUN next steps and motion assets never upgrade a simulation into physical 
 
   assert.match(motionPack, /Escena de producto \/ toque simulado \/ negocio/);
   assert.match(motionPack, /Product scene \/ simulated tap \/ business/);
-  assert.match(motionPack, /Cena de produto \/ toque simulado \/ negocio/);
+  assert.match(motionPack, /Cena de produto \/ toque simulado \/ negócio/);
   assert.doesNotMatch(motionPack, /Producto real \/ toque vivo|Real product \/ live tap|Produto real \/ toque vivo|Tap valido|Valid tap|Toque valido/);
 
   assert.match(demoClient, /product scene, bounded digital evidence, risk and business/i);

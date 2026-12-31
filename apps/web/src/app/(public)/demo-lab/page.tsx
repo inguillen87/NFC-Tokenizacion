@@ -329,7 +329,7 @@ const PANEL_CONTENT: Record<
     title: "Dual Proof DPP",
     subtitle: "Pasaporte, ownership opcional y evidencia hash-only sin mezclar responsabilidades",
     context:
-      "Este recorrido ilustra como QR/GS1 resuelve identidad declarada, NFC aporta evidencia del mensaje del tag, Polygon puede representar ownership aprobado e IOTA puede anclar hashes seleccionados. No escribe cada tap on-chain y ninguna capa prueba por si sola el objeto físico.",
+      "Este recorrido ilustra cómo QR/GS1 resuelve identidad declarada, NFC aporta evidencia del mensaje del tag, Polygon puede representar ownership aprobado e IOTA puede anclar hashes seleccionados. No escribe cada tap on-chain y ninguna capa prueba por sí sola el objeto físico.",
     value:
       "Permite explicar una arquitectura DPP enterprise manteniendo PII, documentos y reglas de la marca fuera de la cadena. Las pruebas de red se confirman solo en sus verificadores runtime.",
     doc: { label: "Ver modelo DPP", href: "/docs#trust-layers" },

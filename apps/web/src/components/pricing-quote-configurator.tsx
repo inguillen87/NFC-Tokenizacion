@@ -108,7 +108,7 @@ const COPY = {
   "pt-BR": {
     eyebrow: "Configurador de escopo enterprise",
     title: "Transforme a necessidade operacional em um brief revisável.",
-    body: "Configure mídia, segurança, packaging e integrações em conjunto. O resultado e uma faixa orçamentária para discovery, não uma tarifa pública, fatura ou compromisso de fornecedor.",
+    body: "Configure mídia, segurança, packaging e integrações em conjunto. O resultado é uma faixa orçamentária para discovery, não uma tarifa pública, fatura ou compromisso de fornecedor.",
     formLabel: "Requisitos do rollout",
     fields: { vertical: "Vertical", quantity: "Unidades no escopo", carrier: "Carrier preferido", security: "Nível de segurança", packaging: "Impressão / packaging", integration: "Integração", offline: "Operação offline", proof: "Proof layer opcional", modules: "Módulos da plataforma" },
     verticals: { wine: "Vinhos e bebidas", agro: "Agro / sementes", chemicals: "Defensivos / quimicos", pharma: "Pharma", logistics: "Logística", hospitality: "Hospitality e eventos", circular: "Packaging circular" },

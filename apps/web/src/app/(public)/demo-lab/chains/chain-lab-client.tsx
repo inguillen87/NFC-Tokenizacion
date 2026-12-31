@@ -210,7 +210,7 @@ function ChainRoleCard({ chain }: { chain: LabChain }) {
           </ul>
         </div>
         <div>
-          <span className={`${styles.boundaryTitle} ${styles.boundaryTitleNegative}`}><X aria-hidden="true" /> No prueba por si solo</span>
+          <span className={`${styles.boundaryTitle} ${styles.boundaryTitleNegative}`}><X aria-hidden="true" /> No prueba por sí solo</span>
           <ul>
             {chain.proofBoundary.doesNotProve.map((item) => <li key={item}>{item}</li>)}
           </ul>

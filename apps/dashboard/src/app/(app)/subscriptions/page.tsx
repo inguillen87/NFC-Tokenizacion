@@ -170,13 +170,13 @@ export default async function SubscriptionsPage({
       <SectionHeading
         eyebrow={copy.nav.subscriptions}
         title={scopedTenant ? `Escenario de plan: ${primaryAccount?.tenant || scopedTenant}` : "Simulador de planes y cuentas"}
-        description="Vista ilustrativa para modelar precios, renovaciones, uso y expansion. Billing y contratos reales todavía no estan conectados a esta pantalla."
+        description="Vista ilustrativa para modelar precios, renovaciones, uso y expansión. Billing y contratos reales todavía no están conectados a esta pantalla."
       />
 
       <ModuleAudienceHero
         ceo={{
           eyebrow: "CEO / Investor read",
-          summary: "Subscriptions modela como se verian precios, renovaciones y expansion cuando billing este conectado; hoy usa fixtures visibles.",
+          summary: "Subscriptions modela cómo se verían precios, renovaciones y expansión cuando billing esté conectado; hoy usa fixtures visibles.",
           decision: "Proba escenarios comerciales sin confundirlos con MRR, clientes ni contratos confirmados.",
           cta: "Usalo como prototipo operativo y conecta billing antes de usarlo como reporte financiero.",
         }}

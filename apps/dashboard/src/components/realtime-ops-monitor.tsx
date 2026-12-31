@@ -273,7 +273,7 @@ export function RealtimeOpsMonitor({
         diagnosis = "Riesgo alto: demasiados resultados replay, tamper o INVALID en la ventana actual.";
         recommendation = "Abrir eventos filtrados por riesgo, revisar UID/lote y bloquear acciones comerciales si el ratio supera 15%.";
       } else if (unknown > 0) {
-        diagnosis = `${unknown} eventos estan sin clasificar, NOT_REGISTERED o NOT_ACTIVE; requieren revision operativa pero no se cuentan como fraude.`;
+        diagnosis = `${unknown} eventos están sin clasificar, NOT_REGISTERED o NOT_ACTIVE; requieren revisión operativa pero no se cuentan como fraude.`;
         recommendation = "Revisar registro y activación de lote/tag sin elevar esos estados a alerta de riesgo.";
       } else if (repeatedInterest > 3) {
         diagnosis = "Interés repetido: los mismos productos se están escaneando varias veces.";

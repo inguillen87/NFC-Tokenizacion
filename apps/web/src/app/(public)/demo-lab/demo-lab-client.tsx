@@ -273,8 +273,8 @@ function getTrustScenarioContext(
       tone: key,
       eyebrow: isEn ? "Identity layer" : isBr ? "Camada de identidade" : "Capa de identidad",
       title: isEn ? "QR / GS1 starts the product passport without forcing an app." : "QR / GS1 abre el pasaporte de producto sin obligar a instalar una app.",
-      body: isEn ? "Useful for fast rollout: product data, batch, links, recall and consumer entry point. It is not crypto-auth by itself, so nexID can add NFC or proof layers when risk grows." : "Sirve para rollout rapido: datos de producto, lote, links, recall y entrada del consumidor. No es cripto-autenticacion por si solo; nexID suma NFC o proof cuando el riesgo sube.",
-      publicProof: isEn ? "Visible: GS1 link, product data, lot and resolver policy." : "Publico: link GS1, datos de producto, lote y política de resolución.",
+      body: isEn ? "Useful for fast rollout: product data, batch, links, recall and consumer entry point. It is not crypto-auth by itself, so nexID can add NFC or proof layers when risk grows." : "Sirve para rollout rápido: datos de producto, lote, links, recall y entrada del consumidor. No es cripto-autenticación por sí solo; nexID suma NFC o proof cuando el riesgo sube.",
+      publicProof: isEn ? "Visible: GS1 link, product data, lot and resolver policy." : "Público: link GS1, datos de producto, lote y política de resolución.",
       privateData: isEn ? "Private: CRM identity, commercial terms and tenant rules." : "Privado: identidad CRM, terminos comerciales y reglas de la marca.",
       decisionPath: isEn
         ? [
@@ -298,7 +298,7 @@ function getTrustScenarioContext(
       eyebrow: isEn ? "Cryptographic touch" : "Toque criptografico",
       title: isEn ? "NFC 424 validates a cryptographic chip message before any claim." : "NFC 424 valida un mensaje criptográfico del chip antes de cualquier reclamo.",
       body: isEn ? "The demo explains why SUN, UID and tenant policy come before ownership, rewards or warranty. The buyer sees a verdict, not raw cryptography." : "La demo explica por que SUN, UID y política de la marca vienen antes de ownership, rewards o garantía. El comprador ve un veredicto, no criptografia cruda.",
-      publicProof: isEn ? "Visible: tag-message verdict, reported TT state and masked UID; no physical-product verdict." : "Publico: veredicto del mensaje, TT reportado y UID enmascarado; sin veredicto del objeto físico.",
+      publicProof: isEn ? "Visible: tag-message verdict, reported TT state and masked UID; no physical-product verdict." : "Público: veredicto del mensaje, TT reportado y UID enmascarado; sin veredicto del objeto físico.",
       privateData: isEn
         ? "Private: NFC secret material and replay controls managed by nexID under the batch and tenant policy."
         : isBr
@@ -315,7 +315,7 @@ function getTrustScenarioContext(
           { label: "Política tenant", body: "Evalua replay, canal y reglas de lote." },
           { label: "Veredicto", body: "Recién ahi habilita claim, reward o soporte." },
         ],
-      businessOutcome: isEn ? "Blocks copy/replay before warranty, claim or reward activation." : "Bloquea copia o replay antes de activar garantia, reclamo o reward.",
+      businessOutcome: isEn ? "Blocks copy/replay before warranty, claim or reward activation." : "Bloquea copia o replay antes de activar garantía, reclamo o reward.",
       primaryHref: "/demo-lab?scenario=nfc-424",
       primaryLabel: isEn ? "Replay NFC demo" : "Reproducir demo NFC",
       secondaryHref: "/docs#trust-layers",
@@ -324,7 +324,7 @@ function getTrustScenarioContext(
     "offline-verifier": {
       tone: key,
       eyebrow: isEn ? "Field mode" : "Modo campo",
-      title: isEn ? "Offline message checks keep the workflow running without signal." : "Los checks offline del mensaje mantienen el flujo sin senal.",
+      title: isEn ? "Offline message checks keep the workflow running without signal." : "Los checks offline del mensaje mantienen el flujo sin señal.",
       body: isEn ? "A controlled device can check scoped tag-message evidence locally, queue it and sync later for backend replay and policy checks. The local result remains provisional." : "Un dispositivo controlado puede revisar evidencia acotada del mensaje, encolarla y sincronizar para checks backend de replay y política. El resultado local es provisional.",
       publicProof: isEn ? "Visible: provisional pass, queue count and sync status." : "Publico: pase provisional, cola y estado de sync.",
       privateData: isEn ? "Private: permission bundle, operator identity and internal QA." : "Privado: bundle de permisos, operador y QA interno.",
@@ -337,9 +337,9 @@ function getTrustScenarioContext(
         : [
           { label: "Bundle", body: "Carga productos autorizados y reglas." },
           { label: "Check local", body: "Valida en campo sin internet." },
-          { label: "Sync", body: "Pide el veredicto backend del mensaje, replay y política al recuperar senal." },
+          { label: "Sync", body: "Pide el veredicto backend del mensaje, replay y política al recuperar señal." },
         ],
-      businessOutcome: isEn ? "Operations keep moving when warehouses, farms or mines lose signal." : "La operación sigue viva cuando deposito, campo o mina pierden senal.",
+      businessOutcome: isEn ? "Operations keep moving when warehouses, farms or mines lose signal." : "La operación sigue viva cuando deposito, campo o mina pierden señal.",
       primaryHref: "/demo-lab?scenario=offline-verifier",
       primaryLabel: isEn ? "Replay offline demo" : "Reproducir demo offline",
       secondaryHref: "/docs#trust-layers",
@@ -374,7 +374,7 @@ function getTrustScenarioContext(
       eyebrow: isEn ? "Audit proof layer" : "Capa de auditoria",
       title: isEn ? "IOTA can anchor selected logistics hashes without publishing private operations." : "IOTA puede anclar hashes logísticos seleccionados sin publicar operaciones privadas.",
       body: isEn ? "This layer verifies hash inclusion for declared or reported custody records. It does not prove the underlying physical event, route or contents." : "Esta capa verifica inclusión de hashes de registros de custodia declarados o reportados. No prueba el evento físico, la ruta ni el contenido subyacente.",
-      publicProof: isEn ? "Visible: event hash, Merkle root, tx/explorer and inclusion status." : "Publico: hash de evento, Merkle root, tx/explorer y estado de inclusión.",
+      publicProof: isEn ? "Visible: event hash, Merkle root, tx/explorer and inclusion status." : "Público: hash de evento, Merkle root, tx/explorer y estado de inclusión.",
       privateData: isEn ? "Private: customer, route manifest, QA docs and commercial contract." : "Privado: cliente, manifiesto de ruta, QA interno y contrato comercial.",
       decisionPath: isEn
         ? [
@@ -397,7 +397,7 @@ function getTrustScenarioContext(
       tone: key,
       eyebrow: isEn ? "DPP-ready stack" : "Stack DPP-ready",
       title: isEn ? "DPP combines identity, ownership and industrial audit proof." : "DPP combina identidad, ownership y auditoría industrial.",
-      body: isEn ? "Use QR/GS1 for declared identifiers, NFC for tag-message evidence, Polygon for digital ownership and IOTA for hash anchoring. None proves the physical object by itself." : "Usa QR/GS1 para identificadores declarados, NFC para evidencia del mensaje, Polygon para ownership digital e IOTA para anclaje de hashes. Ninguno prueba por si solo el objeto físico.",
+      body: isEn ? "Use QR/GS1 for declared identifiers, NFC for tag-message evidence, Polygon for digital ownership and IOTA for hash anchoring. None proves the physical object by itself." : "Usa QR/GS1 para identificadores declarados, NFC para evidencia del mensaje, Polygon para ownership digital e IOTA para anclaje de hashes. Ninguno prueba por sí solo el objeto físico.",
       publicProof: isEn ? "Visible: passport, proof hash, owner status and compliance trail." : "Publico: pasaporte, proof hash, owner status y camino compliance.",
       privateData: isEn ? "Private: PII, tenant policy, supplier docs and pricing terms." : "Privado: PII, política tenant, docs de proveedor y precios.",
       decisionPath: isEn
@@ -422,7 +422,7 @@ function getTrustScenarioContext(
       eyebrow: isEn ? "Industrial evidence" : "Evidencia industrial",
       title: isEn ? "Sensor integrations turn reported pallet, box and condition events into audit records." : "Las integraciones de sensores convierten eventos reportados de pallets, cajas y condiciones en registros auditables.",
       body: isEn ? "The buyer sees source-bounded evidence while operations keeps UHF, IoT, temperature and custody records in a controlled trail. Missing intervals remain unknown." : "El comprador ve evidencia acotada a su fuente mientras operaciones conserva registros UHF, IoT, temperatura y custodia. Los intervalos sin datos quedan desconocidos.",
-      publicProof: isEn ? "Visible: milestone hash, risk state and proof receipt." : "Publico: hash del hito, estado de riesgo y recibo proof.",
+      publicProof: isEn ? "Visible: milestone hash, risk state and proof receipt." : "Público: hash del hito, estado de riesgo y recibo proof.",
       privateData: isEn ? "Private: sensor stream, lane economics and warehouse data." : "Privado: stream sensor, costos de ruta y datos de deposito.",
       decisionPath: isEn
         ? [
@@ -450,7 +450,7 @@ function getTrustScenarioContext(
         : isBr
           ? "Este cenário e para resellers, graficas, integradores e fornecedores: operam dentro dos limites do papel enquanto a nexID gerencia o material de custódia NFC e a política do tenant."
           : "Este escenario es para resellers, imprentas, integradores y proveedores: operan dentro de los límites del rol mientras nexID gestiona el material de custodia NFC y la política de la marca.",
-      publicProof: isEn ? "Visible: partner role, batch status and audit receipt." : "Publico: rol del partner, estado del batch y recibo auditado.",
+      publicProof: isEn ? "Visible: partner role, batch status and audit receipt." : "Público: rol del partner, estado del batch y recibo auditado.",
       privateData: isEn
         ? "Private: API keys, custody material managed by nexID, billing and tenant contracts."
         : isBr
@@ -495,7 +495,7 @@ function getTrustScenarioContext(
         ? "Private in production: supplier contract, operator identity, custody envelopes and secure packs."
         : isBr
           ? "Privado em producao: contrato do fornecedor, identidade do operador, envelopes de custódia e packs seguros."
-          : "Privado en produccion: contrato del proveedor, identidad del operador, envelopes de custodia y packs seguros.",
+          : "Privado en producción: contrato del proveedor, identidad del operador, envelopes de custodia y packs seguros.",
       decisionPath: isEn
         ? [
           { label: "Scope", body: "Bind tenant, order, quantity and NFC profile." },
@@ -771,12 +771,12 @@ const copy: Record<AppLocale, {
     },
     controls: {
       narrative: "Narrativa por audiencia", cinematicStart: "Iniciar recorrido", cinematicStop: "Pausar recorrido", product: "Escena de producto", mobile: "Resultado en celular", feed: "Registro de eventos", valid: "Simular mensaje válido en Zúrich", tamper: "Simular TT abierto", replay: "Simular replay duplicado", refresh: "Actualizar", marketplace: "Portal + tienda", mapTitle: "Mapa de escenario: origen declarado vs ubicación reportada", mapSubtitle: "Línea y distancia estimadas para la demo; no prueban recorrido ni custodia física.", adminKey: "Modo lectura/prueba: la escritura privada de lecturas corre en entorno seguro.", noGeo: "Todavía no hay eventos públicos con ubicación disponibles desde la API.", origin: "Origen declarado", currentTap: "Ubicación reportada", distance: "Distancia estimada", openOrigin: "Abrir origen declarado", openTap: "Abrir ubicación", joinClub: "Unirme al club", warranty: "Solicitar garantía", tokenize: "Solicitar NFT", syncing: "Conectando con Bodega Balmec...", synced: "Bodega Balmec sincronizada con servidor.", unavailable: "Bodega Balmec no disponible.", sendingScan: "Enviando lectura", registeredScan: "Lectura registrada en Bodega Balmec.", failedScan: "No se pudo simular el toque.", configs: [
-        { title: "QR / GS1 Digital Link", body: "Entrada económica para contenido, lote, retiro de producto y trazabilidad GS1. Ideal como respaldo visible; cualquiera puede copiarlo, por eso no habilita reclamo de dueño por si solo." },
+        { title: "QR / GS1 Digital Link", body: "Entrada económica para contenido, lote, retiro de producto y trazabilidad GS1. Ideal como respaldo visible; cualquiera puede copiarlo, por eso no habilita reclamo de dueño por sí solo." },
         { title: "NTAG213 / NTAG215", body: "UID serializado para entradas, pulseras, garantías simples y activaciones masivas. Permite controles de duplicado por lote desde el servidor, sin prueba del objeto físico." },
         { title: "NTAG 424 DNA", body: "Cada lectura puede generar un mensaje SUN dinámico con CMAC para detectar replay, enlaces reutilizados y anomalías. Es evidencia del mensaje, no autenticación física del producto." },
-        { title: "Offline Verifier", body: "Android primero, iOS donde Core NFC/ISO 7816 lo permita, o lector dedicado para campo sin senal: ejecuta checks locales con bundle autorizado, sin master keys, y mantiene veredicto provisional hasta sync backend." },
+        { title: "Offline Verifier", body: "Android primero, iOS donde Core NFC/ISO 7816 lo permita, o lector dedicado para campo sin señal: ejecuta checks locales con bundle autorizado, sin master keys, y mantiene veredicto provisional hasta sync backend." },
         { title: "Polygon Ownership Demo", body: "Activa ownership, certificado o token premium solo después de tap fresco, comprador validado y política aprobada. Polygon no reemplaza la validación SUN ni recibe taps individuales." },
-        { title: "IOTA Proof Layer Demo", body: "Muestra auditoría opcional para DPP, lotes y logistica: se anclan hashes o Merkle roots, no datos privados ni lecturas individuales." },
+        { title: "IOTA Proof Layer Demo", body: "Muestra auditoría opcional para DPP, lotes y logística: se anclan hashes o Merkle roots, no datos privados ni lecturas individuales." },
         { title: "Dual Proof DPP", body: "Combina QR/GS1, NFC 424, Polygon para ownership e IOTA para evidencia industrial cuando el cliente necesita compliance avanzado." },
         { title: "NTAG 424 DNA TT + tokenización", body: "Suma estado TT reportado del circuito: cerrado, abierto o cambio detectado. No certifica el sello físico; pasaporte, garantía, tienda y token Polygon dependen de política y evidencia separada." },
       ] },
@@ -826,7 +826,7 @@ const copy: Record<AppLocale, {
       { title: "NTAG 424 DNA", body: "Cada leitura pode gerar mensagem SUN dinâmica com CMAC para detectar replay, links reutilizados e anomalias. E evidência da mensagem, não autenticação física do produto." },
       { title: "Offline Verifier", body: "Android primeiro, iOS onde Core NFC/ISO 7816 permitir, ou leitor dedicado para campo sem sinal: executa checks locais com bundle autorizado, sem master keys, e mantém veredito provisional até sync backend." },
       { title: "Polygon Ownership Demo", body: "Ativa ownership, certificado ou token premium somente depois de toque fresco, comprador validado e política aprovada. Polygon não substitui SUN nem recebe eventos individuais." },
-      { title: "IOTA Proof Layer Demo", body: "Mostra auditoria opcional para DPP, lotes e logistica: ancoramos hashes ou Merkle roots, não dados privados nem leituras individuais." },
+      { title: "IOTA Proof Layer Demo", body: "Mostra auditoria opcional para DPP, lotes e logística: ancoramos hashes ou Merkle roots, não dados privados nem leituras individuais." },
       { title: "Dual Proof DPP", body: "Combina QR/GS1, NFC 424, Polygon para ownership e IOTA para evidência industrial quando o cliente precisa de compliance avancado." },
       { title: "NTAG 424 DNA TT + tokenização", body: "Soma estado TT reportado do circuito: fechado, aberto ou mudança detectada. Não certifica o lacre físico; passport, garantia, marketplace e token dependem de política e evidência separada." },
     ] },
@@ -1018,7 +1018,7 @@ function demoFeedCopy(state: DemoFeedTruthState, locale: AppLocale) {
     "es-AR": {
       unavailable: ["Ruta del escenario", "Sin feed de evidencia", "Esperando evidencia registrada; la ruta mostrada es simulada."],
       synthetic_preview: ["Ruta simulada", "Preview sin evidencia", "Es una ruta sintetica: ningún scan o prueba pública respalda estos puntos."],
-      recorded_events: ["Mapa de eventos registrados", "Feed registrado", "Los eventos sanitizados estan registrados en nexID, pero esta vista no los presenta como prueba criptográfica publica."],
+      recorded_events: ["Mapa de eventos registrados", "Feed registrado", "Los eventos sanitizados están registrados en nexID, pero esta vista no los presenta como prueba criptográfica pública."],
       public_evidence: ["Mapa de evidencia pública", "Evidencia publica actualizada", "Los puntos llegan del feed público de pruebas y conservan su veredicto reportado."],
     },
   } as const;
@@ -1829,7 +1829,7 @@ function DemoLabStudioHero({
     ? [
       { label: "nexID", title: "Veredito de negocio", body: "UID, lote, política do tenant e risco viram uma decisão antes dos benefícios.", proof: "Regras privadas ficam no nexID" },
       { label: "IOTA", title: "Recibo publico hash-only", body: "Merkle root ou memo prova inclusão sem expor clientes, rotas ou chaves.", proof: "Explorer prova tempo e payload" },
-      { label: "Polygon", title: "Ownership aprovado", body: "Certificado ou ownership aparece so depois de claim do comprador e aprovação.", proof: "Sem mint em replay ou claim anonimo" },
+      { label: "Polygon", title: "Ownership aprovado", body: "Certificado ou ownership aparece só depois de claim do comprador e aprovação.", proof: "Sem mint em replay ou claim anonimo" },
       { label: "API", title: "Acao operacional", body: "CRM, recall, garantia, loyalty ou webhook recebem um resultado acionável.", proof: "Sistemas enterprise podem agir" },
     ]
     : [
@@ -1849,12 +1849,12 @@ function DemoLabStudioHero({
     ? [
       { metric: "Fraude", title: "Bloqueia URLs copiadas", body: "Replay, tamper e canal inválido param antes de claims, loja ou certificados.", proof: "Política de risco aplicada" },
       { metric: "Canal", title: "Mostra demanda real", body: "Taps validos criam sinais de cidade, campanha e estoque sem assumir identidade pessoal.", proof: "Sinal CRM pronto" },
-      { metric: "Compliance", title: "Audita sem vazar dados", body: "Evidencia hash-only pode ser checada por auditores mantendo operação privada.", proof: "Prova DPP-ready" },
+      { metric: "Compliance", title: "Audita sem vazar dados", body: "Evidência hash-only pode ser checada por auditores mantendo operação privada.", proof: "Prova DPP-ready" },
       { metric: "Receita", title: "Abre pos-venda", body: "Com um evento verificado, garantia, ownership, loyalty e ofertas podem iniciar sob política.", proof: "Proxima acao pronta" },
     ]
     : [
       { metric: "Fraude", title: "Bloquea URLs copiadas", body: "Replay, tamper y canal inválido frenan antes de claims, tienda o certificados.", proof: "Política de riesgo aplicada" },
-      { metric: "Canal", title: "Muestra demanda real", body: "Taps validos crean senales de ciudad, campaña y stock sin asumir identidad personal.", proof: "Senal CRM lista" },
+      { metric: "Canal", title: "Muestra demanda real", body: "Taps válidos crean señales de ciudad, campaña y stock sin asumir identidad personal.", proof: "Senal CRM lista" },
       { metric: "Compliance", title: "Audita sin filtrar datos", body: "Evidencia hash-only puede ser revisada por auditores sin exponer la operación privada.", proof: "Prueba DPP-ready" },
       { metric: "Revenue", title: "Abre postventa", body: "Con un evento verificado, garantía, ownership, loyalty y ofertas pueden iniciar bajo política.", proof: "Próxima acción lista" },
     ];
@@ -1866,7 +1866,7 @@ function DemoLabStudioHero({
       ? "Polygon proves the current token holder and control of that wallet. nexID keeps buyer identity, invoice and NFC secrets private; the NFT does not authenticate the physical object by itself."
       : locale === "pt-BR"
         ? "Polygon prova o titular atual do token e o controle dessa wallet. nexID mantém identidade, nota e segredos NFC privados; o NFT não autentica sozinho o objeto físico."
-        : "Polygon prueba el titular actual del token y el control de esa wallet. nexID mantiene identidad, factura y secretos NFC privados; el NFT no autentica por si solo el objeto físico."
+        : "Polygon prueba el titular actual del token y el control de esa wallet. nexID mantiene identidad, factura y secretos NFC privados; el NFT no autentica por sí solo el objeto físico."
     : locale === "en"
       ? "The visible trace is a business explanation. The cryptographic evidence is hash-only: nexID keeps private data, IOTA can anchor audit receipts, and Polygon is reserved for ownership or certificates."
       : locale === "pt-BR"
@@ -5292,7 +5292,7 @@ function DemoCrmDashboard({
             <>
             <div className="demo-lab-crm-mobile-cards" aria-label="Leads listos para mobile">
               {recentLeads.length === 0 ? (
-                <DemoCrmMobileEmpty message="No hay leads activos todavía. Simula un tap válido o abre el portal para generar una senal comercial." />
+                <DemoCrmMobileEmpty message="No hay leads activos todavía. Simula un tap válido o abre el portal para generar una señal comercial." />
               ) : (
                 recentLeads.map((lead) => {
                   const statusOverride = localLeadsStatus[lead.id] || lead.status;
@@ -5571,7 +5571,7 @@ function DemoCrmDashboard({
             <>
             <div className="demo-lab-crm-mobile-cards" aria-label="Eventos del Demo Lab para mobile">
               {liveEvents.length === 0 ? (
-                <DemoCrmMobileEmpty message="No hay escaneos historicos registrados. Simula un tap para ver el trail operativo." />
+                <DemoCrmMobileEmpty message="No hay escaneos históricos registrados. Simula un tap para ver el trail operativo." />
               ) : (
                 liveEvents.map((event) => (
                   <article key={event.id || `${event.created_at}-${event.uidMasked}`} className="demo-lab-crm-mobile-card">

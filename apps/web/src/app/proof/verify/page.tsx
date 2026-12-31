@@ -237,7 +237,7 @@ const proofFlow = [
   {
     label: "4. Recibo público",
     title: "Se publica un memo entendible",
-    body: "IOTA puede guardar un texto público minimo: caso, recurso, eventos, root y privacy=hash-only.",
+    body: "IOTA puede guardar un texto público mínimo: caso, recurso, eventos, root y privacy=hash-only.",
   },
   {
     label: "5. Verificacion",

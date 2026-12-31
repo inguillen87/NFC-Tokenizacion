@@ -110,7 +110,7 @@ test("Polygon and hash-only proof stay digital and do not assert physical custod
   assert.match(proof, /No prueba propiedad física/);
   assert.match(proof, /ninguna de las dos acredita por sí sola propiedad, ubicación o custodia física/);
   assert.match(proofComposer, /Registra evidencia declarada de un cambio de control/);
-  assert.match(proofComposer, /no prueba la entrega física por si sola/);
+  assert.match(proofComposer, /no prueba la entrega física por sí sola/);
   assert.doesNotMatch(proofComposer, /Prueba un cambio de control|Cierra un hito logistico verificable/);
 });
 

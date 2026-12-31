@@ -229,7 +229,7 @@ test("chain lab route is guided, truthful, retryable and connected to existing p
   assert.match(client, /Esto no es producción ni una promesa legal/);
   assert.match(client, /Los estados verdes requieren comprobaciones RPC/);
   assert.match(client, /El laboratorio no muestra links inventados/);
-  assert.match(client, /No prueba por si solo/);
+  assert.match(client, /No prueba por sí solo/);
   assert.match(client, /aria-live="polite"/);
   assert.match(client, /aria-label="Volver al Demo Lab"/);
   assert.match(client, /router\.refresh\(\)/);

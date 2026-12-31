@@ -92,13 +92,13 @@ const copyByLocale: Record<AppLocale, MotionCopy> = {
       title: "Mantenerlo, pero con una razon: que sea el estudio narrativo de nexID.",
       body: "Como mini película premium, sirve para vender sin abrir veinte pantallas. La perspectiva combina valor percibido, evidencia digital con límites y post venta activable.",
       lensTitle: "Cuatro lecturas en la misma escena",
-      verdict: "Decision: el motion pack queda, pero deja de ser maqueta y pasa a ser biblioteca comercial exportable.",
+      verdict: "Decisión: el motion pack queda, pero deja de ser maqueta y pasa a ser biblioteca comercial exportable.",
     },
     lenses: [
       { label: "Consumidor", title: "Toco y entiendo que puedo solicitar", body: "El celular valida el mensaje, explica el estado TT reportado y ofrece acciones sujetas a identidad, compra y política.", signal: "Solicitud + wallet" },
       { label: "Marca", title: "Convierto packaging en canal propio", body: "Cada producto abre datos de demanda, recompra, comunidad y marketplace con una experiencia que parece premium.", signal: "CRM + venta" },
       { label: "Operaciones", title: "Veo eventos y riesgo reportados", body: "La pieza muestra lote, estado TT, replay y puntos de lectura reportados; no prueba recorrido físico ni custodia.", signal: "Eventos + riesgo" },
-      { label: "Inversor", title: "El activo físico produce datos e ingresos", body: "La historia cierra en token/NFT, owner graph, tienda y analitica: no es autenticación aislada, es plataforma.", signal: "NFT + revenue" },
+      { label: "Inversor", title: "El activo físico produce datos e ingresos", body: "La historia cierra en token/NFT, owner graph, tienda y analítica: no es autenticación aislada, es plataforma.", signal: "NFT + revenue" },
     ],
     sections: {
       benchmark: "Aprendizajes de mercado",
@@ -134,7 +134,7 @@ const copyByLocale: Record<AppLocale, MotionCopy> = {
     story: [
       { title: "Producto nace", body: "La marca asigna UID, lote y experiencia antes de que el consumidor toque el producto." },
       { title: "Lectura del tag", body: "El consumidor consulta el mensaje desde el celular; distancia y origen solo aparecen si fueron reportados." },
-      { title: "SUN valida mensaje", body: "El sistema relaciona mensaje, tenant y reglas comerciales sin autenticar por si solo el producto físico." },
+      { title: "SUN valida mensaje", body: "El sistema relaciona mensaje, tenant y reglas comerciales sin autenticar por sí solo el producto físico." },
       { title: "Copia bloqueada", body: "Copiar una URL no abre beneficios, reclamo, tokenización ni tienda sensible." },
       { title: "Dueño reclama", body: "El usuario guarda producto, garantía, beneficios y relación directa con la marca." },
       { title: "NFT + tienda", body: "El pasaporte se vuelve activo: NFT, historial, recompra, eventos y datos accionables." },
@@ -174,7 +174,7 @@ const copyByLocale: Record<AppLocale, MotionCopy> = {
       body: "O motion pack transforma o Demo Lab em material de venda identificado como simulação. Mostra integração, estado TT reportado e mensagem NFC; não valida sozinho o lacre nem o produto físico. Ownership e NFT exigem política e evidência separada.",
       back: "Voltar ao laboratório",
       formats: "Ver formatos",
-      cardTitle: "Cena de produto / toque simulado / negocio",
+      cardTitle: "Cena de produto / toque simulado / negócio",
       cardBody: "A peca responde onde o tag e integrado, qual estado TT reporta, quando ownership pode ser solicitado e o que a política habilita.",
       chips: ["Produto primeiro", "Sem jargão", "Claim + NFT + loja"],
       status: "Toque simulado",

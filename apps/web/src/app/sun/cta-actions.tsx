@@ -307,12 +307,12 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
   const realTokenModalCopy = tokenPolicy === "issuer_transfer"
     ? "La transferencia del registro digital requiere prueba de compra o autorización del emisor; no concede propiedad por sí sola."
     : tokenPolicy === "lot_anchor"
-      ? "Una transacción confirmada puede registrar información declarada del lote; no prueba por si sola origen físico, recorrido ni propiedad individual."
+      ? "Una transacción confirmada puede registrar información declarada del lote; no prueba por sí sola origen físico, recorrido ni propiedad individual."
       : tokenPolicy === "manual_review"
         ? "La marca debe revisar y aprobar la solicitud antes de emitir el registro digital."
         : isOpenedConsumerFlow
-    ? "Una transacción confirmada puede registrar la apertura informada y declaraciones aprobadas de propiedad u origen; no prueba por si sola una apertura física ni el contenido."
-    : "Una transacción confirmada puede registrar declaraciones aprobadas de propiedad, origen o garantía; no prueba por si sola custodia ni contenido físico.";
+    ? "Una transacción confirmada puede registrar la apertura informada y declaraciones aprobadas de propiedad u origen; no prueba por sí sola una apertura física ni el contenido."
+    : "Una transacción confirmada puede registrar declaraciones aprobadas de propiedad, origen o garantía; no prueba por sí sola custodia ni contenido físico.";
   const tokenModalCopy = selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.tokenModal, realTokenModalCopy);
   const actionMeta: Record<string, { title: string; subtitle: string; icon: string; path: string; method: "POST" | "GET"; tone: string }> = {
     claimOwnership: {
@@ -391,7 +391,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
       return {
         ok: false,
         message: status === "failed"
-          ? `No se pudo guardar la solicitud de tokenizacion: ${tokenizationError(data) || "revisar gas, RPC o minter"}`
+          ? `No se pudo guardar la solicitud de tokenización: ${tokenizationError(data) || "revisar gas, RPC o minter"}`
           : normalizeReason(data),
       };
     }
@@ -401,7 +401,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
         ok: hasSavedRequest,
         message: hasSavedRequest
           ? `Solicitud protegida guardada. El anclaje queda pendiente de procesamiento o reconciliación${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; no se confirma automaticamente desde esta pantalla.`
-          : `No se pudo guardar la solicitud de tokenizacion: ${tokenizationError(data) || "procesamiento operativo requerido"}.`,
+          : `No se pudo guardar la solicitud de tokenización: ${tokenizationError(data) || "procesamiento operativo requerido"}.`,
       };
     }
 

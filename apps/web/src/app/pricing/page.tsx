@@ -121,7 +121,7 @@ const copyByLocale = {
         label: "Plataforma multi-marca",
         price: "Implementação cotada separadamente",
         recurring: "SaaS, suporte e uso por escopo aprovado",
-        body: "Para operações reguladas, multi-pais ou reseller com integrações.",
+        body: "Para operações reguladas, multipaís ou reseller com integrações.",
         cta: "Falar com enterprise",
         href: "/?contact=sales&intent=pricing_enterprise#contact-modal",
         featured: true,

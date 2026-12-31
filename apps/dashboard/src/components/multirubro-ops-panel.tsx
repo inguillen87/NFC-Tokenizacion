@@ -706,7 +706,7 @@ export function MultirubroOpsPanel({
         </div>
         <WorldMapRealtime
           title={streamState === "connected" ? "Heatmap de eventos NFC · stream conectado" : "Heatmap de eventos NFC reportados"}
-          subtitle={`Fuente ${demoDataMode ? "demo" : "API operativa"} · stream ${streamState}. Se conserva coordinate_source y precision reportada; un centroide de ciudad no se presenta como GPS y no prueba una ruta física.`}
+          subtitle={`Fuente ${demoDataMode ? "demo" : "API operativa"} · stream ${streamState}. Se conserva coordinate_source y precisión reportada; un centroide de ciudad no se presenta como GPS y no prueba una ruta física.`}
           points={visiblePoints}
           metadataRows={(point) => [{ label: "Fuente de ubicación", value: point.source || "No reportada" }]}
           initialExpanded

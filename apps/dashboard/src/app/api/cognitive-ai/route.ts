@@ -70,7 +70,7 @@ function fallbackOptimizedText(text: string, tone?: string) {
     return `Versión premium: ${clean || "descripción pendiente de datos del producto"}. Conserva únicamente la información declarada; origen, crianza, notas y premios requieren una ficha verificada.`;
   }
   if (isClubTone(tone)) {
-    return `Invitacion cuidada: ${clean || "beneficio exclusivo"} con cupos limitados, acceso preferencial y trato directo de la marca.`;
+    return `Invitación cuidada: ${clean || "beneficio exclusivo"} con cupos limitados, acceso preferencial y trato directo de la marca.`;
   }
   if (tone === "modern-web3") {
     return `Experiencia phygital: ${clean || "producto con identidad digital pendiente de contexto"}. Puede vincular un pasaporte y evidencia técnica cuando estén confirmados; no implica autenticidad física ni ownership.`;
@@ -103,18 +103,18 @@ function extractModelText(data: any) {
 
 function buildPrompt(tone?: string) {
   if (tone === "sommelier") {
-    return "Sos un sommelier enologo de lujo. Reescribi el texto en espanol para una bodega premium. Usa solo datos presentes en el texto: no inventes bodega, finca, terroir, premios, certificaciones, origen, proceso, anada ni propiedad. No uses garantizado, 100%, certificado o autentico si el input no lo afirma. Mejora tono, claridad y utilidad.";
+    return "Sos un sommelier enólogo de lujo. Reescribí el texto en español para una bodega premium. Usa solo datos presentes en el texto: no inventes bodega, finca, terroir, premios, certificaciones, origen, proceso, añada ni propiedad. No uses garantizado, 100%, certificado o auténtico si el input no lo afirma. Mejora tono, claridad y utilidad.";
   }
   if (isClubTone(tone)) {
-    return "Sos estratega de fidelizacion premium. Reescribi el texto en espanol con exclusividad, cupos limitados y acceso preferencial, sin prometer propiedad ni beneficios no verificados.";
+    return "Sos estratega de fidelización premium. Reescribí el texto en español con exclusividad, cupos limitados y acceso preferencial, sin prometer propiedad ni beneficios no verificados.";
   }
   if (tone === "modern-web3") {
-    return "Sos arquitecto de producto phygital. Reescribi el texto en espanol explicando pasaporte digital, trazabilidad, evidencia tecnica y tokenizacion opcional. No prometas ownership si no hay prueba de compra.";
+    return "Sos arquitecto de producto phygital. Reescribí el texto en español explicando pasaporte digital, trazabilidad, evidencia técnica y tokenización opcional. No prometas ownership si no hay prueba de compra.";
   }
   if (tone === "executive-summary") {
     return "Sos un consultor de negocios y analista estratégico experto en retail, trazabilidad y Web3. Analizá los KPIs y métricas proporcionados del sistema de autenticación de tags NFC de la bodega. Proporcioná un resumen ejecutivo sumamente claro, ejecutivo y conciso de 2 o 3 párrafos en español rioplatense. Detallá la salud operativa (taps totales, tasa de lecturas válidas), el nivel de alertas de riesgo (duplicados, tamper, dispersión geográfica) y una recomendación de acción estratégica concreta y proactiva para el negocio (ej. cómo fidelizar mejor o dónde ajustar la seguridad). No inventes datos que no estén presentes en las métricas de entrada.";
   }
-  return "Reescribi el texto en espanol para una marca premium. Debe sonar claro, sofisticado y util. No inventes datos, certificaciones, premios, origen, proceso, beneficios, propiedad ni claims no incluidos. No uses garantizado, 100%, certificado o autentico si el input no lo afirma.";
+  return "Reescribí el texto en español para una marca premium. Debe sonar claro, sofisticado y útil. No inventes datos, certificaciones, premios, origen, proceso, beneficios, propiedad ni claims no incluidos. No uses garantizado, 100%, certificado o auténtico si el input no lo afirma.";
 }
 
 async function postHuggingFaceChat(hfToken: string, payload: Record<string, unknown>) {
@@ -194,7 +194,7 @@ export async function POST(req: Request) {
         model: candidateModel,
         messages: [
           { role: "system", content: buildPrompt(tone) },
-          { role: "user", content: `Reescribi este borrador manteniendo la intencion original, pero elevando su nivel a premium:\n\n"${String(text)}"` },
+          { role: "user", content: `Reescribí este borrador manteniendo la intención original, pero elevando su nivel a premium:\n\n"${String(text)}"` },
         ],
         max_tokens: tokenBudgetFor(candidateModel),
         temperature: 0.65,

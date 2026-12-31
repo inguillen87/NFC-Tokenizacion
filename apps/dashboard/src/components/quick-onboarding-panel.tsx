@@ -69,7 +69,7 @@ export function QuickOnboardingPanel({ context = "dashboard" }: Props) {
         </div>
         <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
           <p className="text-sm font-semibold text-white">3. Manifest auditado</p>
-          <p className="mt-2 text-xs leading-5 text-slate-300">CSV/TXT con preflight: duplicados, batch mismatch, identidad de producto, banco visual y hash de auditoria.</p>
+          <p className="mt-2 text-xs leading-5 text-slate-300">CSV/TXT con preflight: duplicados, batch mismatch, identidad de producto, banco visual y hash de auditoría.</p>
         </div>
       </div>
 

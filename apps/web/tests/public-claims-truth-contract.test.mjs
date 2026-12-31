@@ -87,7 +87,7 @@ test("pharma and ROI copy remain evidence-led and measurable", () => {
 test("assistant bounds technical claims while the institutional video stays plain-language", () => {
   assert.match(assistant, /fresh cryptographic evidence from the tag message/);
   assert.match(assistant, /does not by itself prove the physical seal, contents or origin/);
-  assert.match(assistant, /El registro digital no prueba ownership ni autenticidad fisica/);
+  assert.match(assistant, /El registro digital no prueba ownership ni autenticidad física/);
   assert.doesNotMatch(assistant, /authentic physical presence|presencia fisica autentica|presenca fisica autentica/i);
 
   assert.match(video, /From the product to the next action/);

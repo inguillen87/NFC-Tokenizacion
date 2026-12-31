@@ -70,7 +70,7 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
     return {
       productLabel: "Cold Chain Proof",
       readiness: "Configuración sugerida: lote serializado, registros de QA y controles de campo.",
-      boardSignal: "Playbook orientativo para compliance: eventos minimos, privacidad por diseno y auditoria.",
+      boardSignal: "Playbook orientativo para compliance: eventos mínimos, privacidad por diseño y auditoría.",
       kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
       nextActions: [
         "Vincular QA de lote y temperatura como evento hash-only.",

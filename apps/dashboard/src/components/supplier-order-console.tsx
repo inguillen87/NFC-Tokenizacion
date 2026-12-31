@@ -668,9 +668,9 @@ export function SupplierOrderConsole({
     : activePackPurpose !== "legacy_unclassified"
       ? "Solo un pedido legacy_unclassified puede clasificarse por este flujo."
       : !canClassifyLegacyTrial
-        ? "Solo superadmin o supplier:pack_purpose_classify_trial puede ejecutar esta decision irreversible."
+        ? "Solo superadmin o supplier:pack_purpose_classify_trial puede ejecutar esta decisión irreversible."
         : !legacyTrialReasonContract.valid
-          ? "Escribe una razón de auditoria entre 16 y 1000 caracteres."
+          ? "Escribe una razón de auditoría entre 16 y 1000 caracteres."
           : legacyTrialConfirmation !== LEGACY_TRIAL_CLASSIFICATION_CONFIRMATION
             ? `Escribe exactamente ${LEGACY_TRIAL_CLASSIFICATION_CONFIRMATION}.`
             : "";
@@ -945,7 +945,7 @@ export function SupplierOrderConsole({
     }
 
     setPending(true);
-    setStatus("Registrando la decision auditada. No se modifican llaves, UID, BID, SDM ni estados de activación.");
+    setStatus("Registrando la decisión auditada. No se modifican llaves, UID, BID, SDM ni estados de activación.");
     try {
       await run(`/api/admin/supplier-orders/${encodeURIComponent(selectedOrderId)}/purpose/classify-trial`, {
         method: "POST",
@@ -960,7 +960,7 @@ export function SupplierOrderConsole({
       const authoritativeOrders = Array.isArray(authoritative.orders) ? authoritative.orders : [];
       const authoritativeOrder = authoritativeOrders.find((order) => order.id === selectedOrderId);
       if (!authoritativeOrder || effectiveSupplierPackPurpose(authoritativeOrder) !== "trial_integration") {
-        throw new Error("La decision fue recibida, pero el refresh autoritativo aun no confirma trial_integration. Reintenta exactamente la misma operación.");
+        throw new Error("La decisión fue recibida, pero el refresh autoritativo aún no confirma trial_integration. Reintenta exactamente la misma operación.");
       }
       const authoritativeSubBatches = Array.isArray(authoritativeOrder.sub_batches)
         ? authoritativeOrder.sub_batches

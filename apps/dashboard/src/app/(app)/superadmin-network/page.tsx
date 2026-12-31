@@ -203,7 +203,7 @@ export default async function SuperadminConsumerNetworkPage() {
     },
     {
       label: "Tags activos y testeables",
-      body: "El reseller o tenant puede ver cuantos tags ya estan listos para pegar y cuantos faltan.",
+      body: "El reseller o tenant puede ver cuántos tags ya están listos para pegar y cuántos faltan.",
       status: activeTags > 0 ? "ready" : importedTags > 0 ? "working" : "blocked",
       owner: "Operaciones",
     },
@@ -280,7 +280,7 @@ export default async function SuperadminConsumerNetworkPage() {
         {allSourcesReady ? <Card className="overflow-hidden p-0">
           <div className="border-b border-white/10 p-5">
             <h2 className="text-sm font-black uppercase tracking-[0.16em] text-cyan-200">Prioridades del dia</h2>
-            <p className="mt-1 text-sm text-slate-400">Lo que un superadmin o auditor deberia mirar antes de aprobar nuevos rollouts.</p>
+            <p className="mt-1 text-sm text-slate-400">Lo que un superadmin o auditor debería mirar antes de aprobar nuevos rollouts.</p>
           </div>
           <div className="divide-y divide-white/10">
             {[

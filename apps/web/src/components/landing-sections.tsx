@@ -358,7 +358,7 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
     ? {
       eyebrow: "Camadas de confiança para produtos físicos",
       title: "Uma plataforma. A camada certa para cada risco, custo e etapa de rollout.",
-      body: "nexID prioriza a operação de negocio: identidade do produto, validação SUN, CRM, loyalty, DPP e analytics. Blockchain é opcional e governado por política, não obrigatório em todo toque.",
+      body: "nexID prioriza a operação de negócio: identidade do produto, validação SUN, CRM, loyalty, DPP e analytics. Blockchain é opcional e governado por política, não obrigatório em todo toque.",
       note: "Polygon e IOTA são tecnologias integráveis, não parcerias oficiais salvo acordo público assinado. Não enviamos todo toque on-chain nem gravamos dados privados de clientes on-chain.",
       cta: "Ler docs de confiança",
       paths: [
@@ -379,7 +379,7 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
       eyebrow: "Capas de confianza para productos físicos",
       title: "Una plataforma. La capa correcta para cada riesgo, presupuesto y etapa.",
       body: "nexID mantiene primero el flujo de negocio: identidad de producto, validación SUN, CRM, loyalty, DPP y analítica. Blockchain es opcional y se activa por política, no por cada tap.",
-      note: "Polygon e IOTA son tecnologias integrables, no partnerships oficiales salvo acuerdo público firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
+      note: "Polygon e IOTA son tecnologías integrables, no partnerships oficiales salvo acuerdo público firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
       cta: "Leer docs de confianza",
       paths: [
         { label: "Rollout pyme", body: "Arranca con QR/GS1, pasaporte de producto, analítica por lote y soporte simple." },
@@ -946,7 +946,7 @@ export function AboutInmovarSection({ locale }: { locale: string }) {
       title: "nexID é um produto da Inmovar para marcas que precisam de confiança depois da venda.",
       body: "A Inmovar desenvolve tecnologia com IA, automação, integrações, blockchain, tokenização e plataformas operacionais. nexID aplica essa experiência a produtos premium, exportação, edições limitadas, credenciais e ativos onde autenticidade importa.",
       founder: "Liderado por Marcelo Guillen, engenheiro de informática e de telecomunicações, CEO e fundador da Inmovar.",
-      bullets: ["Piloto por linha, lote ou edição.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace e wallet opcional na mesma camada."],
+      bullets: ["Piloto por linha, lote ou edição.", "Experiência white-label para cada marca.", "API, dashboard, portal, marketplace e wallet opcional na mesma camada."],
       cta: "Falar sobre piloto",
     }
     : {
@@ -1182,8 +1182,8 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-4">
             {[
-              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada más economica: resolver, envase masivo, campañas, manuales y analítica básica. Ideal cuando no se necesita evidencia criptográfica dinámica del mensaje." },
-              { name: "NTAG213 / NTAG215", tag: "Toque simple", body: "Bajo costo NFC para entradas, credenciales, beneficios y productos de rotacion: UID serializado, reglas del servidor y experiencia sin cámara." },
+              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada más económica: resolver, envase masivo, campañas, manuales y analítica básica. Ideal cuando no se necesita evidencia criptográfica dinámica del mensaje." },
+              { name: "NTAG213 / NTAG215", tag: "Toque simple", body: "Bajo costo NFC para entradas, credenciales, beneficios y productos de rotación: UID serializado, reglas del servidor y experiencia sin cámara." },
               { name: "NTAG 424 DNA", tag: "SUN/SDM", body: "Cada toque genera un mensaje dinámico verificable para detectar copia del mensaje, replay y URLs reutilizadas. No certifica el objeto físico." },
               { name: "424 DNA TT + token", tag: "TT + política", body: "Para vino, lujo, salud y activos premium: reporta estado TT, actualiza el pasaporte y prepara propiedad digital sólo según evidencia y política aprobadas." },
             ].map((item, index) => (
@@ -1236,11 +1236,11 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
     : isBr
     ? [
       { visual: "qr", title: "Basic", example: "QR comum ou NFC UID para manuais, landing pages, garantia e primeiras métricas de scan.", fit: "Use quando velocidade importa mais que evidência criptográfica dinâmica da mensagem.", flow: ["Cliente escaneia", "Conteudo abre", "Lead ou garantia salva"] },
-      { visual: "ntag", title: "Secure tap", example: "NTAG215 para eventos ou NTAG 424 DNA com SUN dinâmico, UID serializado e regras server-side.", fit: "Para ingressos, credenciais, produtos de valor medio e validação frequente.", flow: ["Celular toca", "Backend valida UID/SUN", "Dashboard registra local"] },
+      { visual: "ntag", title: "Secure tap", example: "NTAG215 para eventos ou NTAG 424 DNA com SUN dinâmico, UID serializado e regras server-side.", fit: "Para ingressos, credenciais, produtos de valor médio e validação frequente.", flow: ["Celular toca", "Backend valida UID/SUN", "Dashboard registra local"] },
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + passaporte + registro Polygon opcional para titularidade aprovada por política, ciclo de vida e marketplace.", fit: "Para casos em que TT reportado, origem declarada e revenda importam.", flow: ["Tag reporta mudança TT", "Passaporte registra o reporte", "Política revisa titularidade ou voucher"] },
     ]
     : [
-      { visual: "qr", title: "Básico real", example: "QR común o NFC UID para manuales, paginas, registro de garantía y primeras métricas de escaneo.", fit: "Usalo cuando importa lanzar rápido y el riesgo de copia todavía no es crítico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantía"] },
+      { visual: "qr", title: "Básico real", example: "QR común o NFC UID para manuales, páginas, registro de garantía y primeras métricas de escaneo.", fit: "Usalo cuando importa lanzar rápido y el riesgo de copia todavía no es crítico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantía"] },
       { visual: "ntag", title: "Toque seguro", example: "NTAG215 para eventos o NTAG 424 DNA con SUN dinámico, UID serializado y reglas del servidor.", fit: "Para entradas, credenciales, productos de valor medio y operaciones con validación frecuente.", flow: ["El teléfono toca", "Servidor valida UID/SUN", "Panel registra ubicación"] },
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + pasaporte + registro Polygon opcional para propiedad aprobada por política, historial y tienda.", fit: "Para casos donde TT reportado, origen declarado y reventa importan.", flow: ["El tag reporta cambio TT", "El pasaporte registra el reporte", "La política revisa propiedad o voucher"] },
     ];

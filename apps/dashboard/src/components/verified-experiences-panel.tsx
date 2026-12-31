@@ -268,7 +268,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
 
           <div className="grid gap-3 lg:grid-cols-3">
             {experiences.map((experience, index) => (
-              <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className={`rounded-2xl border border-white/10 bg-slate-950/55 p-4 ${experience.rawStatus === "rejected" ? "opacity-60" : ""}`}>
+              <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className={`rounded-2xl border border-white/10 bg-slate-950/55 p-4 ${experience.rawStatus === "rejected" ? "border-dashed opacity-80" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">{experience.tenant}</p>

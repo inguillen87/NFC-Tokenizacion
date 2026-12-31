@@ -127,7 +127,7 @@ function summarizePayload(payload: unknown, mode: RunMode): { tone: string; titl
     return {
       tone: "danger",
       title: "UID decodificado pero no registrado",
-      detail: `Ahora si corresponde revisar manifest/importacion. UID: ${uid || "no informado"}.`,
+      detail: `Ahora sí corresponde revisar manifest/importación. UID: ${uid || "no informado"}.`,
     };
   }
 
@@ -264,7 +264,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
               value={sunUrl}
               onChange={(event) => setSunUrl(event.target.value)}
               className="mt-3 min-h-32 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-300"
-              placeholder="Pega acá la URL completa que generó el tap fisico: https://api.nexid.lat/sun?v=1&bid=..."
+              placeholder="Pegá acá la URL completa que generó el tap físico: https://api.nexid.lat/sun?v=1&bid=..."
             />
           </div>
 

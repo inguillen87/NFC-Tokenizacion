@@ -783,7 +783,7 @@ export default async function InvestorOnePagerPage() {
           <div className="investor-brief-section-heading">
             <div>
               <p className="investor-brief-eyebrow">Ruta de compra</p>
-              <h2 id="pilot-title">Un piloto con decision gates, no una demo sin salida.</h2>
+              <h2 id="pilot-title">Un piloto con decisión gates, no una demo sin salida.</h2>
             </div>
             <p>
               El cliente puede comenzar con QR/GS1 y sumar NFC seguro, operación offline, CRM, IOTA o Polygon solo cuando el riesgo y el presupuesto lo justifican.

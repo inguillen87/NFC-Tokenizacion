@@ -158,7 +158,7 @@ const DEMO_LEAD_TEMPLATES = [
 const DEMO_TICKET_TEMPLATES = [
   {
     title: "Alerta demo de lectura duplicada",
-    detail: "Incidente simulado para mostrar el flujo de revision antifraude.",
+    detail: "Incidente simulado para mostrar el flujo de revisión antifraude.",
     status: "open",
   },
   {
@@ -266,11 +266,11 @@ async function publicProofFallback() {
   try {
     response = await fetch(`${productUrls.api}/public/proof/summary`, { cache: "no-store" });
   } catch {
-    return emptyDemoSummary("Modo demo visual: feed publico no disponible en este runtime.");
+    return emptyDemoSummary("Modo demo visual: feed público no disponible en este runtime.");
   }
   const data = await response.json().catch(() => ({ ok: false, reason: "invalid public proof json" }));
   if (!response.ok || data?.ok === false) {
-    return emptyDemoSummary("Modo demo visual: feed publico no disponible en este runtime.");
+    return emptyDemoSummary("Modo demo visual: feed público no disponible en este runtime.");
   }
   const events = Array.isArray(data.latestPublicEvents) ? data.latestPublicEvents.map(safePublicEvent).filter(Boolean) : [];
   return NextResponse.json({

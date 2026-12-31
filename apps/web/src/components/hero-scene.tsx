@@ -693,7 +693,7 @@ const labels: Record<AppLocale, {
         nextAction: "Suporte oficial, registro ou reclamação",
         marketplace: "Acessorios oficiais + extensão de garantia",
         loyalty: "Registro de garantia, suporte prioritário e clube de upgrades",
-        businessValue: "Sinais de risco para garantia + registro pos-venda + ofertas de upgrade",
+        businessValue: "Sinais de risco para garantia + registro pós-venda + ofertas de upgrade",
         objectClass: "electronics-demo scanning",
         phoneTag: "ELECTRONICS - SERIAL_DEMO",
         steps: ["Toque simulado", "Consulta série declarada", "Oferece registro de garantia", "Mostra suporte"],

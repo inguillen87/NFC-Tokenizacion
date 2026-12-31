@@ -90,13 +90,13 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
       ? "What a team could operate after an eligible NFC event."
       : isBr
         ? "O que uma equipe poderia operar depois de um evento NFC elegível."
-        : "Lo que un equipo podria operar después de un evento NFC elegible.",
+        : "Lo que un equipo podría operar después de un evento NFC elegible.",
     hypothesisBadge: isEn ? "HYPOTHETICAL SCENARIO" : isBr ? "CENARIO HIPOTETICO" : "ESCENARIO HIPOTETICO",
     hypothesisNote: isEn
       ? "Generic brands, benefits and outcomes illustrate a configurable workflow. They are not customers, partners or measured performance."
       : isBr
         ? "Marcas, benefícios e resultados genéricos ilustram um fluxo configurável. Não são clientes, parceiros nem performance medida."
-        : "Marcas, beneficios y resultados genericos ilustran un flujo configurable. No son clientes, partners ni performance medida.",
+        : "Marcas, beneficios y resultados genéricos ilustran un flujo configurable. No son clientes, partners ni performance medida.",
     signalLabel: isEn ? "CRM signal" : isBr ? "Sinal CRM" : "Senal CRM",
     policyLabel: isEn ? "Policy gate" : isBr ? "Regra de política" : "Regla de política",
     resultLabel: isEn ? "Business result" : isBr ? "Resultado de negocio" : "Resultado comercial",

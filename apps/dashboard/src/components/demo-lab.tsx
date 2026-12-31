@@ -380,7 +380,7 @@ export function DemoLabControlCenter({
       <section className="grid gap-3 border-t border-white/10 pt-5 md:grid-cols-3" aria-label="Capas conectadas">
         <TrustLink icon={Database} label="nexID Core" body="Identidad, SUN, lote, evento y tenant." href="/events?source=demo" />
         <TrustLink icon={ShieldCheck} label="Proof / IOTA" body="Decoder y recibos hash-only verificables." href="/proof" />
-        <TrustLink icon={Boxes} label="Ownership / Polygon" body="Claims y certificados separados de la simulacion." href="/tokenization" />
+        <TrustLink icon={Boxes} label="Ownership / Polygon" body="Claims y certificados separados de la simulación." href="/tokenization" />
       </section>
 
       {canReset ? (

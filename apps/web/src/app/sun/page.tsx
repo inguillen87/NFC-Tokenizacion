@@ -1468,7 +1468,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : "Validación directa desde parametros SUN.";
   const carrierEducation = [
     { code: "qr_basic", name: "QR común", mode: "Contenido", body: "Abre una URL para contenido, leads, marketplace y analytics. Bajo costo, pero puede copiarse con una foto." },
-    { code: "gs1_digital_link", name: "QR GS1 Digital Link", mode: "Retail", body: "GTIN, lote, serie y vencimiento para retail/exportacion. Profesionaliza trazabilidad, no es anti-clon por si solo." },
+    { code: "gs1_digital_link", name: "QR GS1 Digital Link", mode: "Retail", body: "GTIN, lote, serie y vencimiento para retail/exportación. Profesionaliza trazabilidad, no es anti-clon por sí solo." },
     { code: "ntag213", name: "NTAG213", mode: "Tap web", body: "NFC económico para tap-to-web, garantías básicas y medición. Sin SUN dinámico." },
     { code: "ntag215", name: "NTAG215", mode: "UID", body: "UID + reglas server-side para eventos, credenciales y productos de valor medio. No es cripto premium." },
     { code: "ntag216", name: "NTAG216", mode: "Memoria", body: "Más memoria para journeys, payload local y activaciones con control operativo." },

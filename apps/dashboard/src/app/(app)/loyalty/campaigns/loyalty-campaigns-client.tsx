@@ -1910,7 +1910,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString("es-AR")}</strong></span>
                   </div>
                   {camp.measurement !== "confirmed" ? (
-                    <p className="mt-2 text-[11px] leading-relaxed text-violet-200">Valores de demostración o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-violet-200">Valores de demostración o borrador; no representan envíos, conversión ni recompra medidas de la empresa.</p>
                   ) : null}
                 </Card>
                 );
@@ -2087,7 +2087,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                             </button>
                             <button
                               type="button"
-                              title="Descartar la version optimizada y volver al borrador original"
+                              title="Descartar la versión optimizada y volver al borrador original"
                               onClick={() => {
                                 setShowOptimizedResult(false);
                                 setAppliedImprovements([]);
@@ -2105,7 +2105,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   {!showOptimizedResult && (
                     <Button
                       type="button"
-                      title="Analizar el texto y generar una version premium según el tono seleccionado"
+                      title="Analizar el texto y generar una versión premium según el tono seleccionado"
                       onClick={handleOptimizeText}
                       disabled={isOptimizing || !draftText.trim()}
                       className="w-full gap-2 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 border-none text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none"

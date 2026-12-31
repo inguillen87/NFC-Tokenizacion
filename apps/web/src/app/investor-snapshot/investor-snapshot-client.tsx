@@ -2173,7 +2173,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     },
     {
       id: "q-r3",
-      query: "Que evidencia queda para reportes ESG o auditoria circular?",
+      query: "¿Qué evidencia queda para reportes ESG o auditoría circular?",
       answer: "nexID puede registrar retornos, puntos de recarga, lote, operador y evidencia de ciclo. Los hitos relevantes pueden enviarse a una capa de prueba opcional y la operación diaria queda en nexID.",
       timestamp: "18:12:44",
       tag: "ESG",
@@ -2956,7 +2956,7 @@ export function InvestorSnapshotClient() {
           } else if (q.includes("origen") || q.includes("mendoza") || q.includes("viñedo") || q.includes("donde")) {
             reply = "El origen no está verificado en este demo. Cargá la ficha de trazabilidad y la fuente aprobada por la bodega antes de mostrar viñedo, ubicación o cosecha.";
           } else if (q.includes("blockchain") || q.includes("token") || q.includes("nft") || q.includes("web3")) {
-            reply = "La marca puede habilitar un certificado u ownership en Polygon cuando aporta valor. La blockchain no certifica por si sola el contenido fisico: la evidencia operativa sigue en nexID y en el carrier.";
+            reply = "La marca puede habilitar un certificado u ownership en Polygon cuando aporta valor. La blockchain no certifica por sí sola el contenido físico: la evidencia operativa sigue en nexID y en el carrier.";
           } else if (q.includes("cena") || q.includes("quedar bien") || q.includes("llevar") || q.includes("impresionar")) {
             reply = "Este fallback no recomienda una botella sin ficha aprobada. Cargá la ficha enológica y la red comercial autorizada para sugerir opciones o beneficios.";
           } else if (q.includes("convenio") || q.includes("alianza") || q.includes("catena") || q.includes("rutini")) {

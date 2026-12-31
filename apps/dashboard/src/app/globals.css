@@ -3199,3 +3199,7 @@ html[data-theme="dark"] .text-slate-500 { color: #8693a8; }
 /* Botón primario cian con texto blanco: pasa de 3,7 a 5,4 de contraste; el hover sigue aclarando. */
 html[data-theme="dark"] .bg-cyan-600:is(.text-white, [class*="!text-white"]) { background-color: #0e7490; }
 html[data-theme="dark"] .bg-cyan-600:is(.text-white, [class*="!text-white"]):hover { background-color: #0c7f9b; }
+/* Ejes de los gráficos: el gris fijo del trazo quedaba por debajo de AA en oscuro (#64748b ≈ 4,0) y, en los
+   gráficos que usan #94a3b8, también en claro (≈ 2,6). El número del eje toma un tono legible en cada tema. */
+html[data-theme="dark"] .recharts-cartesian-axis-tick-value { fill: #a8b7cc; }
+:where(html.theme-light, html[data-theme="light"]) .recharts-cartesian-axis-tick-value { fill: #526176; }

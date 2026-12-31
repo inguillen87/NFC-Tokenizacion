@@ -527,7 +527,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     `Taps del scope actual: ${scansTotal}. Mensajes aceptados: ${validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}.`,
     `Riesgo activo: ${riskSignals} senales entre duplicados y tamper (${riskRate}).`,
     `Risk Score: ${scansTotal > 0 && riskScore != null ? `${riskScore}/100` : "N/D"}.`,
-    `Próxima accion: ${scansTotal <= 0 ? "capturar y confirmar el primer tap de este filtro" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps validos"}.`,
+    `Próxima acción: ${scansTotal <= 0 ? "capturar y confirmar el primer tap de este filtro" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps válidos"}.`,
   ];
   const summaryTruth = describeCognitiveSummary(summaryDelivery);
   const sourceLabel = dataSource === "production" ? "Producción confirmada" : dataSource === "demo" ? "Demo identificada" : dataSource === "imported" ? "Importado identificado" : "Fuentes mixtas identificadas";

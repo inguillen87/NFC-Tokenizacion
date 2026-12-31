@@ -61,7 +61,7 @@ const copy: Record<AppLocale, {
     submit: "Enviar demo",
     loading: "Enviando...",
     sent: "Lead criado no super-admin.",
-    error: "Falta um contato valido ou não foi possível enviar.",
+    error: "Falta um contato válido ou não foi possível enviar.",
     delivery: "Notificação comercial enviada.",
     meeting: "Agendar reuniao",
     meetingHint: "Agenda direta para empresas, resellers ou clientes finais.",

@@ -69,3 +69,22 @@ test("ofertas del marketplace: segmento, tipo y estado en castellano, con el có
   assert.match(page, /title=\{item\.visibility \|\| "global_network"\}/);
   assert.doesNotMatch(page, /\{item\.(visibility|type|status) \|\| "[a-z_]+"\}\s*<\//);
 });
+
+test("los ejes de los gráficos se leen en los dos temas y una reseña rechazada sigue siendo legible", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const panel = await readFile(new URL("../src/components/verified-experiences-panel.tsx", import.meta.url), "utf8");
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const dark = css.match(/html\[data-theme="dark"\] \.recharts-cartesian-axis-tick-value \{ fill: (#[0-9a-f]{6}); \}/);
+  const light = css.match(/:where\(html\.theme-light, html\[data-theme="light"\]\) \.recharts-cartesian-axis-tick-value \{ fill: (#[0-9a-f]{6}); \}/);
+  assert.ok(dark && light, "hay un color de eje por tema");
+  assert.ok(ratio(dark[1], "#101c2e") >= 4.5, `eje en oscuro: ${ratio(dark[1], "#101c2e").toFixed(2)}`);
+  assert.ok(ratio(light[1], "#ffffff") >= 4.5, `eje en claro: ${ratio(light[1], "#ffffff").toFixed(2)}`);
+  // Antes la tarjeta rechazada bajaba todo su texto al 60 % y la ubicación quedaba en 3,4 de contraste.
+  assert.match(panel, /experience\.rawStatus === "rejected" \? "border-dashed opacity-80" : ""/);
+  assert.doesNotMatch(panel, /rawStatus === "rejected" \? "opacity-60"/);
+});

@@ -78,10 +78,10 @@ const PUBLIC_VERIFY_URL = withPath(productUrls.web, "/proof/verify");
 
 const EVENT_OPTIONS = [
   { value: "origin_attested", label: "Origen atestado", detail: "Declara el origen operativo de un lote o producto." },
-  { value: "qa_release", label: "Liberación de calidad", detail: "Registra que QA aprobo una version o lote." },
+  { value: "qa_release", label: "Liberación de calidad", detail: "Registra que QA aprobó una versión o lote." },
   { value: "custody_checkpoint", label: "Hito de custodia", detail: "Registra evidencia declarada de un cambio de control sin publicar datos sensibles." },
   { value: "field_scan", label: "Escaneo de campo", detail: "Registra una validación en planta, deposito o campo." },
-  { value: "delivery_confirmed", label: "Entrega declarada", detail: "Registra una confirmación operativa verificable; no prueba la entrega física por si sola." },
+  { value: "delivery_confirmed", label: "Entrega declarada", detail: "Registra una confirmación operativa verificable; no prueba la entrega física por sí sola." },
   { value: "claim_policy_opened", label: "Reclamo habilitado", detail: "Deja evidencia de la regla que habilito un reclamo." },
 ] as const;
 
@@ -117,7 +117,7 @@ function errorMessage(payload: Record<string, unknown>, fallback: string) {
     proof_payload_sensitive_key_rejected: "El payload contiene un campo sensible. Usa solo referencias no confidenciales.",
     tenant_not_found: "No se encontro la empresa indicada.",
     tenant_required: "Selecciona un tenant antes de registrar evidencia.",
-    public_resource_id_required: "No se pudo generar el compromiso publico SHA-256 para IOTA.",
+    public_resource_id_required: "No se pudo generar el compromiso público SHA-256 para IOTA.",
     public_resource_id_hash_required: "IOTA exige un compromiso publico SHA-256; el identificador interno permanece privado.",
     direct_event_hashes_forbidden: "En producción IOTA solo acepta eventos registrados y tenant-scoped.",
     readonly_demo_mutation_blocked: "El sandbox es de solo lectura. Ingresa con una cuenta operativa para emitir un recibo.",
@@ -179,7 +179,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
       try {
         const response = await fetch("/api/admin/proof/providers", { cache: "no-store", signal: controller.signal });
         const payload = await readJson(response);
-        if (!response.ok || payload.ok !== true) throw new Error(errorMessage(payload, "No se pudo consultar la politica de redes."));
+        if (!response.ok || payload.ok !== true) throw new Error(errorMessage(payload, "No se pudo consultar la política de redes."));
         setProviders(Array.isArray(payload.providers) ? payload.providers as ProviderReadiness[] : []);
       } catch (loadError) {
         if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "No se pudo consultar la política de redes.");
@@ -495,7 +495,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                 type="button"
               >
                 <RadioTower aria-hidden="true" />
-                <span><strong>IOTA testnet</strong><small>Publica el Merkle root cuando política, contrato y signer estan listos.</small></span>
+                <span><strong>IOTA testnet</strong><small>Publica el Merkle root cuando política, contrato y signer están listos.</small></span>
                 <em data-tone={iotaStatus.tone}>{iotaStatus.label}</em>
               </button>
               <Link className={styles.providerLink} href="/tokenization">
