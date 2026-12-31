@@ -112,3 +112,12 @@ test("resumir una serie larga nunca borra un pico fuera de rango, ni con envíos
     assert.equal(Math.max(...j.stages[0].metrics[0].series.map((p) => p.v)), 31);
   }
 });
+
+test("la historia pública usa el nombre que la empresa edita en el panel, no una copia vieja", () => {
+  const pub = readFileSync(new URL("../src/app/public/journey/route.ts", import.meta.url), "utf8");
+  // product_name / vintage / grape_varietal (ficha del lote) mandan; sun.product.* queda como respaldo.
+  assert.match(pub, /'name', COALESCE\(NULLIF\(b\.sdm_config->>'product_name', ''\), NULLIF\(b\.sdm_config #>> '\{sun,product,name\}', ''\)\)/);
+  assert.match(pub, /'vintage', COALESCE\(NULLIF\(b\.sdm_config->>'vintage', ''\), NULLIF\(b\.sdm_config #>> '\{sun,product,vintage\}', ''\)\)/);
+  assert.match(pub, /'varietal', COALESCE\(NULLIF\(b\.sdm_config->>'grape_varietal', ''\), NULLIF\(b\.sdm_config->>'varietal', ''\), NULLIF\(b\.sdm_config #>> '\{sun,product,varietal\}', ''\)\)/);
+  assert.doesNotMatch(pub, /b\.sdm_config->'sun'->'product' AS product/);
+});

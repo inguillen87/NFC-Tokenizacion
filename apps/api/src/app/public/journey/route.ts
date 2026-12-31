@@ -14,7 +14,15 @@ export async function GET(req: Request) {
   if (!TENANT_RE.test(tenant) || !BID_RE.test(bid)) return Response.json({ ok: false, reason: "journey_scope_required" }, { status: 400, headers });
   try {
     const rows = await sql`
-      SELECT b.sdm_config->'sun'->'journey' AS journey, b.sdm_config->'sun'->'product' AS product, t.name AS tenant_name
+      SELECT b.sdm_config->'sun'->'journey' AS journey,
+        -- La ficha que edita la empresa en el panel (product_name, vintage, grape_varietal) manda sobre la
+        -- copia anidada en sun.product: si no, al renombrar el producto la historia pública seguía con el nombre viejo.
+        jsonb_build_object(
+          'name', COALESCE(NULLIF(b.sdm_config->>'product_name', ''), NULLIF(b.sdm_config #>> '{sun,product,name}', '')),
+          'vintage', COALESCE(NULLIF(b.sdm_config->>'vintage', ''), NULLIF(b.sdm_config #>> '{sun,product,vintage}', '')),
+          'varietal', COALESCE(NULLIF(b.sdm_config->>'grape_varietal', ''), NULLIF(b.sdm_config->>'varietal', ''), NULLIF(b.sdm_config #>> '{sun,product,varietal}', ''))
+        ) AS product,
+        t.name AS tenant_name
       FROM batches b JOIN tenants t ON t.id = b.tenant_id WHERE b.bid = ${bid} AND t.slug = ${tenant} LIMIT 2`;
     if (rows.length !== 1) return Response.json({ ok: false, reason: "journey_not_found" }, { status: 404, headers: { ...headers, "cache-control": "no-store" } });
     const journey = publicJourneyView(rows[0].journey);
