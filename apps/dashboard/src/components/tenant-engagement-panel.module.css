@@ -904,3 +904,15 @@
     transition: none !important;
   }
 }
+
+/* Modo claro: los rótulos e íconos en celeste claro quedaban a 1,8:1 sobre blanco. Mismo tono que el resto del panel. */
+:global(html.theme-light) .panelHeading span,
+:global(html[data-theme="light"]) .panelHeading span,
+:global(html.theme-light) .panelHeading > svg,
+:global(html[data-theme="light"]) .panelHeading > svg,
+:global(html.theme-light) .kpiGrid article > span svg,
+:global(html[data-theme="light"]) .kpiGrid article > span svg,
+:global(html.theme-light) .emptyState > svg,
+:global(html[data-theme="light"]) .emptyState > svg {
+  color: #087f96;
+}
