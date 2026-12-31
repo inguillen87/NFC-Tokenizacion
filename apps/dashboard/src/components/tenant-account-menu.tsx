@@ -926,8 +926,8 @@ export function TenantAccountMenu({
       destination: "subscriptions",
       href: `${DASHBOARD_DESTINATIONS.subscriptions.href}${tenantQuery}`,
       icon: <CreditCard className="h-4 w-4" />,
-      label: "Plan y facturacion",
-      meta: "Plan, renovacion, uso y upgrade path",
+      label: "Plan y facturación",
+      meta: "Plan, renovación, uso y upgrade path",
     },
     {
       destination: "salesPlaybook",

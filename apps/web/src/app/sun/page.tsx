@@ -920,7 +920,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const sensorEvidenceLabel = hasReportedSensorEvidence
     ? "Evento recibido por API o integración"
     : hasDeclaredSensorEvidence
-      ? "Ficha estatica declarada por la empresa"
+      ? "Ficha estática declarada por la empresa"
       : "JSON simulado del Demo Lab";
   const sensorEvidenceBadge = hasReportedSensorEvidence ? "EVENTO RECIBIDO" : hasDeclaredSensorEvidence ? "DECLARADO" : "DEMO / JSON";
   const sensorHistory = Array.isArray(result.iot?.sensorHistory) ? result.iot.sensorHistory.slice(0, 4) : [];
@@ -1217,7 +1217,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     ? "El lote fue detectado, pero la lectura SUN no corresponde a una etiqueta autorizada. La marca debe revisar el perfil SUN o el registro del proveedor antes de habilitar acciones protegidas."
     : isReplay
       ? "La URL/SUN ya fue usada. Conservamos la evidencia y pedimos un nuevo tap físico para acciones comerciales."
-      : "Por seguridad, este producto no puede guardarse en la coleccion ni sumar puntos con esta lectura.";
+      : "Por seguridad, este producto no puede guardarse en la colección ni sumar puntos con esta lectura.";
   const journeySteps = [
     { id: "scan", label: "Tap NFC", done: true },
     { id: "verify", label: "Verificación", done: Boolean(result.status?.label) },
@@ -1467,15 +1467,15 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     ? "Consulta segura: prueba visible, acciones comerciales bloqueadas."
       : "Validación directa desde parametros SUN.";
   const carrierEducation = [
-    { code: "qr_basic", name: "QR comun", mode: "Contenido", body: "Abre una URL para contenido, leads, marketplace y analytics. Bajo costo, pero puede copiarse con una foto." },
+    { code: "qr_basic", name: "QR común", mode: "Contenido", body: "Abre una URL para contenido, leads, marketplace y analytics. Bajo costo, pero puede copiarse con una foto." },
     { code: "gs1_digital_link", name: "QR GS1 Digital Link", mode: "Retail", body: "GTIN, lote, serie y vencimiento para retail/exportacion. Profesionaliza trazabilidad, no es anti-clon por si solo." },
-    { code: "ntag213", name: "NTAG213", mode: "Tap web", body: "NFC economico para tap-to-web, garantías basicas y medición. Sin SUN dinámico." },
+    { code: "ntag213", name: "NTAG213", mode: "Tap web", body: "NFC económico para tap-to-web, garantías básicas y medición. Sin SUN dinámico." },
     { code: "ntag215", name: "NTAG215", mode: "UID", body: "UID + reglas server-side para eventos, credenciales y productos de valor medio. No es cripto premium." },
     { code: "ntag216", name: "NTAG216", mode: "Memoria", body: "Más memoria para journeys, payload local y activaciones con control operativo." },
     { code: "ntag424_dna", name: "NTAG 424 DNA", mode: "SUN/SDM", body: "Permite validar CMAC y contador dinámico para detectar replay o URLs reutilizadas. No certifica por sí solo el contenido ni el envase." },
     { code: "ntag424_dna_tt", name: "424 DNA TT", mode: "Tamper", body: "Suma el estado TT reportado por el tag: cerrado, abierto o no inicializado. Su significado físico depende de cómo se integra al packaging." },
-    { name: "QR comun", mode: "Contenido", body: "Abre una URL y sirve para campañas simples. Es barato, pero se puede copiar o reenviar." },
-    { name: "NTAG215", mode: "Tap UX", body: "Mejora velocidad y serializacion para eventos, credenciales y activaciones con reglas server-side." },
+    { name: "QR común", mode: "Contenido", body: "Abre una URL y sirve para campañas simples. Es barato, pero se puede copiar o reenviar." },
+    { name: "NTAG215", mode: "Tap UX", body: "Mejora velocidad y serialización para eventos, credenciales y activaciones con reglas server-side." },
     { name: "NTAG 424 DNA", mode: "SUN/SDM", body: "Permite validar CMAC y contador dinámico para detectar replay o URLs reutilizadas. No certifica por sí solo el contenido ni el envase." },
     { name: "424 DNA TT", mode: "Tamper", body: "Suma el estado TT reportado por el tag: cerrado, abierto o no inicializado. Su significado físico depende de cómo se integra al packaging." },
   ];
@@ -1529,7 +1529,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const productFirstStatusBody = isDemoPreview
     ? demoTruthCopy.productStatusBody
     : isQrScan
-      ? "Canal de bajo costo para informar, captar leads, medir interes y activar fidelizacion. No prueba autenticidad criptográfica NFC ni activa propiedad automaticamente."
+      ? "Canal de bajo costo para informar, captar leads, medir interés y activar fidelización. No prueba autenticidad criptográfica NFC ni activa propiedad automáticamente."
       : isFreshCommercialTap
     ? "La lectura está fresca: podés ver producto, bodega, lote, eventos declarados y certificado digital sin registrarte. Contacto, club o garantía son opt-in."
     : isSunProfileMismatch

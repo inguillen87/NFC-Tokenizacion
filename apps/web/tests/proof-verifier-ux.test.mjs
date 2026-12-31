@@ -54,7 +54,7 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /proof-hero-grid/);
   assert.match(page, /proof-fast-path/);
   assert.match(page, /proof-verification-console/);
-  assert.match(page, /Consola de verificación publica/);
+  assert.match(page, /Consola de verificación pública/);
   assert.match(page, /Un veredicto legible antes del detalle técnico/);
   assert.match(page, /proof-console-card--success/);
   assert.match(page, /proof-console-card--warning/);

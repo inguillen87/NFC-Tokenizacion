@@ -782,7 +782,7 @@ export default async function DocsPage() {
                 "No. Los taps se validan server-side. Las cadenas entran solo para ownership, certificados, claims, transferencias o anclas de prueba aprobadas.",
               ],
               [
-                "IOTA es zero-fee aca?",
+                "IOTA es zero-fee acá?",
                 "No. IOTA se posiciona como capa opcional de prueba/auditoria para hashes, Merkle roots, DPP y logística, sin claims de zero-fee.",
               ],
               [
@@ -791,7 +791,7 @@ export default async function DocsPage() {
               ],
               [
                 "NTAG 424 DNA funciona offline?",
-                "El chip puede generar una respuesta SUN/SDM fresca sin internet. Un navegador comun necesita conexión para el veredicto backend del mensaje, replay y política; la validación industrial offline exige una app o lector controlado con claves acotadas.",
+                "El chip puede generar una respuesta SUN/SDM fresca sin internet. Un navegador común necesita conexión para el veredicto backend del mensaje, replay y política; la validación industrial offline exige una app o lector controlado con claves acotadas.",
               ],
               [
                 "Podemos crear app o lector offline?",

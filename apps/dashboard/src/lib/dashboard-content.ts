@@ -179,7 +179,7 @@ export const dashboardContent: Record<AppLocale, DashboardContent> = {
       aiAnswerHeader: "Respuesta y procedencia",
       queryRadar: "Radar de consultas",
       liveQueries: "Consultas registradas",
-      intentDistribution: "Distribucion por intencion",
+      intentDistribution: "Distribución por intención",
       assistantLedger: "Ledger de asistentes",
       generatedAnswer: "Respuesta generada",
       category: "Categoria",

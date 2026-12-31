@@ -212,7 +212,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
         <div className="space-y-4">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.24em] text-cyan-200">Operación de lotes</p>
-            <h2 className="mt-2 text-3xl font-black tracking-tight text-white">SUN, TTStatus y recepcion de batches</h2>
+            <h2 className="mt-2 text-3xl font-black tracking-tight text-white">SUN, TTStatus y recepción de batches</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Usa esto antes de romper mas etiquetas: primero alinear el perfil del batch, despues validar una URL recien
               escaneada y finalmente diagnosticar si falla antes del manifest.
@@ -264,7 +264,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
               value={sunUrl}
               onChange={(event) => setSunUrl(event.target.value)}
               className="mt-3 min-h-32 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-300"
-              placeholder="Pega aca la URL completa que genero el tap fisico: https://api.nexid.lat/sun?v=1&bid=..."
+              placeholder="Pega acá la URL completa que generó el tap fisico: https://api.nexid.lat/sun?v=1&bid=..."
             />
           </div>
 

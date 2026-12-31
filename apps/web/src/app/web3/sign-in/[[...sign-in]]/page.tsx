@@ -51,7 +51,7 @@ export default async function Web3SignInPage({ searchParams }: { searchParams?: 
                 <Link
                   href={`/me/wallet?connect=metamask&next=${encodeURIComponent(nextPath)}`}
                   className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-slate-950/65 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-cyan-300/35 hover:text-cyan-100"
-                  title="Usar la conexión directa de wallet del Passport si Clerk o la extension bloquean el popup."
+                  title="Usar la conexión directa de wallet del Passport si Clerk o la extensión bloquean el popup."
                 >
                   Usar conexion directa de wallet
                 </Link>

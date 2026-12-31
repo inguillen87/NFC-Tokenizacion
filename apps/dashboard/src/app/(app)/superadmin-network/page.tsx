@@ -256,7 +256,7 @@ export default async function SuperadminConsumerNetworkPage() {
           { label: "Tags activos", value: activeTags.toLocaleString("es-AR"), detail: `${totalTags.toLocaleString("es-AR")} tags en inventario`, tone: activeTags > 0 ? "good" : "warn" },
           { label: "Batches premium", value: String(secureBatches), detail: "NTAG424 DNA / TT declarados", tone: secureBatches > 0 ? "good" : "warn" },
           { label: "Perfiles visuales", value: String(productAssets.length), detail: assetScores.length ? `${readyAssets} listos - score ${averageAssetScore}/100 sobre ${assetScores.length}` : `${readyAssets} listos - sin scores informados`, tone: readyAssets > 0 ? "good" : productAssets.length ? "warn" : "risk" },
-          { label: "Moderacion", value: String(pendingExperiences), detail: "Experiencias pendientes de aprobar", tone: pendingExperiences > 0 ? "warn" : "good" },
+          { label: "Moderación", value: String(pendingExperiences), detail: "Experiencias pendientes de aprobar", tone: pendingExperiences > 0 ? "warn" : "good" },
         ]}
         steps={steps}
         tenants={tenantRows}
@@ -286,7 +286,7 @@ export default async function SuperadminConsumerNetworkPage() {
             {[
               {
                 title: "Auditar carrier y promesa comercial",
-                body: "Ningún QR comun debe venderse como evidencia criptográfica del mensaje. NTAG424 DNA/TT debe tener llaves y pretest SUN.",
+                body: "Ningún QR común debe venderse como evidencia criptográfica del mensaje. NTAG424 DNA/TT debe tener llaves y pretest SUN.",
                 tone: secureBatches > 0 ? "good" : "warn",
                 href: "/batches",
               },

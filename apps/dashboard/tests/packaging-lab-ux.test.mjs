@@ -35,8 +35,8 @@ test("operator UX tells the physical-security truth for TT, non-TT, GS1 and UHF"
 });
 
 test("approval separation, activation gate and client-safe reports are visible", () => {
-  assert.match(panel, /Separacion de funciones/);
-  assert.match(panel, /excepcion autorizada y auditada/);
+  assert.match(panel, /Separación de funciones/);
+  assert.match(panel, /excepción autorizada y auditada/);
   assert.match(panel, /LAB READY/);
   assert.match(panel, /BLOCKED/);
   assert.match(panel, /format=pdf/);
@@ -51,7 +51,7 @@ test("creation and approval explain every fail-closed gate instead of silently d
   assert.match(panel, /La cola TT cruza la apertura real/);
   assert.match(panel, /const approvalChecks = \[/);
   assert.match(panel, /Pruebas obligatorias resueltas/);
-  assert.match(panel, /Separacion de funciones o excepcion auditada/);
+  assert.match(panel, /Separación de funciones o excepción auditada/);
   assert.match(panel, /<GateChecklist id="packaging-lab-create-readiness"/);
   assert.match(panel, /<GateChecklist id="packaging-lab-approval-readiness"/);
   assert.match(panel, /aria-describedby="packaging-lab-create-readiness"/);

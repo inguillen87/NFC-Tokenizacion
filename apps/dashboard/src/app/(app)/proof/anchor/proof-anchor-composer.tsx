@@ -78,7 +78,7 @@ const PUBLIC_VERIFY_URL = withPath(productUrls.web, "/proof/verify");
 
 const EVENT_OPTIONS = [
   { value: "origin_attested", label: "Origen atestado", detail: "Declara el origen operativo de un lote o producto." },
-  { value: "qa_release", label: "Liberacion de calidad", detail: "Registra que QA aprobo una version o lote." },
+  { value: "qa_release", label: "Liberación de calidad", detail: "Registra que QA aprobo una version o lote." },
   { value: "custody_checkpoint", label: "Hito de custodia", detail: "Registra evidencia declarada de un cambio de control sin publicar datos sensibles." },
   { value: "field_scan", label: "Escaneo de campo", detail: "Registra una validación en planta, deposito o campo." },
   { value: "delivery_confirmed", label: "Entrega declarada", detail: "Registra una confirmación operativa verificable; no prueba la entrega física por si sola." },
@@ -119,7 +119,7 @@ function errorMessage(payload: Record<string, unknown>, fallback: string) {
     tenant_required: "Selecciona un tenant antes de registrar evidencia.",
     public_resource_id_required: "No se pudo generar el compromiso publico SHA-256 para IOTA.",
     public_resource_id_hash_required: "IOTA exige un compromiso publico SHA-256; el identificador interno permanece privado.",
-    direct_event_hashes_forbidden: "En produccion IOTA solo acepta eventos registrados y tenant-scoped.",
+    direct_event_hashes_forbidden: "En producción IOTA solo acepta eventos registrados y tenant-scoped.",
     readonly_demo_mutation_blocked: "El sandbox es de solo lectura. Ingresa con una cuenta operativa para emitir un recibo.",
   };
   return known[reason] || reason || fallback;
@@ -323,7 +323,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
       setPhase(anchorStatus === "confirmed"
         ? "Recibo confirmado por IOTA y listo para verificación independiente."
         : ["pending", "submitted", "reconciling"].includes(anchorStatus)
-          ? "Solicitud persistida; la transacción esta enviada o en reconciliacion. Aun no está confirmada."
+          ? "Solicitud persistida; la transacción esta enviada o en reconciliación. Aun no está confirmada."
           : "Recibo local emitido y listo para verificación.");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo completar la operación.");
@@ -349,7 +349,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <Link className={styles.backLink} href="/proof"><ArrowLeft aria-hidden="true" /> Trust Operations</Link>
           <span className={styles.eyebrow}><FileCheck2 aria-hidden="true" /> Evidence Composer</span>
           <h1>De un registro operativo a evidencia verificable</h1>
-          <p>Registra evidencia privada, calcula su SHA-256 canonico y emite un recibo sin publicar el contenido sensible.</p>
+          <p>Registra evidencia privada, calcula su SHA-256 canónico y emite un recibo sin publicar el contenido sensible.</p>
         </div>
         <div className={styles.headerFacts} aria-label="Garantías del flujo">
           <span><ShieldCheck aria-hidden="true" /> Hash-only</span>
@@ -420,7 +420,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                     readOnly
                     value={publicResourceIdPending ? "Calculando SHA-256..." : publicResourceId}
                   />
-                  <small>Se deriva de tenant, tipo e ID interno con separacion de dominio. Solo el hash se publica; el ID original permanece off-chain.</small>
+                  <small>Se deriva de tenant, tipo e ID interno con separación de dominio. Solo el hash se publica; el ID original permanece off-chain.</small>
                 </label>
               ) : null}
               <label className={`${styles.field} ${styles.fullField}`}>
@@ -436,7 +436,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <section className={styles.formSection} aria-labelledby="metadata-title">
             <div className={styles.sectionHeading}>
               <div className={styles.sectionIcon}><KeyRound aria-hidden="true" /></div>
-              <div><span>Paso 2</span><h2 id="metadata-title">Datos que se convierten en evidencia</h2><p>Estos campos permanecen privados. Solo su resultado criptográfico puede verificarse publicamente.</p></div>
+              <div><span>Paso 2</span><h2 id="metadata-title">Datos que se convierten en evidencia</h2><p>Estos campos permanecen privados. Solo su resultado criptográfico puede verificarse públicamente.</p></div>
             </div>
             <div className={styles.fieldGrid}>
               <label className={styles.field}>

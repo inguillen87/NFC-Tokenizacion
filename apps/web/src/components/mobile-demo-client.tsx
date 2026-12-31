@@ -96,7 +96,7 @@ const ILLUSTRATIVE_ORIGINS: Record<VerticalTemplate["key"], { name: string; lat:
 
 const STATE_COPY: Record<ConsumerState, { label: string; tone: "green" | "amber" | "cyan" | "red"; message: string }> = {
   AUTH_PENDING: { label: "DEMO LOADING", tone: "cyan", message: "Preparando el escenario visual. La validación criptográfica SUN/SDM sólo ocurre en el flujo físico `/sun`." },
-  VALID: { label: "VALID", tone: "green", message: "Lectura aceptada por la demo; en produccion depende de validación backend, SUN/SDM y estado del lote." },
+  VALID: { label: "VALID", tone: "green", message: "Lectura aceptada por la demo; en producción depende de validación backend, SUN/SDM y estado del lote." },
   OPENED: { label: "TT OPEN REPORTED", tone: "cyan", message: "TT reporta abierto; no certifica apertura, sello ni contenido físico." },
   TAMPER_RISK: { label: "TT RISK REPORTED", tone: "amber", message: "La demo recibió una señal TT o de contexto para revisión; no prueba manipulación física." },
   CLAIMED: { label: "CLAIMED", tone: "green", message: "Ownership activado para lifecycle, soporte y postventa." },

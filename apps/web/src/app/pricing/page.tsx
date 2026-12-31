@@ -179,7 +179,7 @@ const copyByLocale = {
     ] satisfies Tier[],
     compare: [
       ["Identidad", "Piloto QR/NFC", "NFC seguro + pasaporte", "Grafo multi-marca"],
-      ["Evidencia del mensaje", "Checks básicos del resolver", "SUN/SDM y replay", "Política, alertas y auditoría; sin prueba física autonoma"],
+      ["Evidencia del mensaje", "Checks básicos del resolver", "SUN/SDM y replay", "Política, alertas y auditoría; sin prueba física autónoma"],
       ["Lifecycle", "Captura de lead", "Garantía, loyalty, ofertas", "Ownership, resale e integraciones"],
       ["Compliance", "Eventos exportables", "Campos DPP-ready", "Gobierno DPP/audit"],
       ["Operación", "Setup guiado", "Rollout prioritario", "Success dedicado; SLA luego de readiness review"],

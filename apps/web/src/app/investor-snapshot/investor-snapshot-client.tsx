@@ -1011,8 +1011,8 @@ export const INDUSTRY_SIM_DETAILS: Record<string, {
     nodes: ["PLT", "DIST", "POS", "RET"],
     iot: ["Temp: DEMO / sin fuente", "GS1: ejemplo no verificado", "Retorno: sin evento real"],
     steps: [
-      { title: "1. Produccion y serializacion", desc: "Flujo demo; requiere manifiesto aprobado" },
-      { title: "2. Distribucion y venta", desc: "Canal demo; requiere eventos de la marca" },
+      { title: "1. Producción y serialización", desc: "Flujo demo; requiere manifiesto aprobado" },
+      { title: "2. Distribución y venta", desc: "Canal demo; requiere eventos de la marca" },
       { title: "3. Retorno o refill", desc: "Sin operación real ni incentivo habilitado" }
     ],
     detailsTitle: "Ficha de envase",
@@ -2157,7 +2157,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
   botellas: [
     {
       id: "q-r1",
-      query: "Donde puedo devolver este envase y recuperar el deposito?",
+      query: "Donde puedo devolver este envase y recuperar el depósito?",
       answer: "El portal muestra puntos de retorno solo si la marca los cargo como operadores autorizados. nexID valida identidad del envase, estado del ciclo y política de incentivo antes de liberar el beneficio.",
       timestamp: "19:41:18",
       tag: "Retorno",
@@ -2166,7 +2166,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r2",
       query: "Este envase sirve para refill o ya cumplio su ciclo?",
-      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitizacion o retirado del circuito. La decision final depende de la política operativa cargada por la marca.",
+      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitización o retirado del circuito. La decision final depende de la política operativa cargada por la marca.",
       timestamp: "18:58:03",
       tag: "Refill",
       status: "respondido"
@@ -2917,7 +2917,7 @@ export function InvestorSnapshotClient() {
           } else if (q.includes("origen") || q.includes("lote") || q.includes("rosario")) {
             reply = "La ficha puede mostrar laboratorio, despacho, SENASA u otros documentos solo si fueron cargados y aprobados por la marca.";
           } else if (q.includes("plaga") || q.includes("hongo") || q.includes("enfermedad")) {
-            reply = "Las plagas objetivo, degradacion y restricciones se muestran según documentacion técnica aprobada; nexID no inventa claims agronomicos.";
+            reply = "Las plagas objetivo, degradación y restricciones se muestran según documentación técnica aprobada; nexID no inventa claims agronomicos.";
           } else if (q.includes("lluvia") || q.includes("viento") || q.includes("clima") || q.includes("lavado")) {
             reply = "Las condiciones de lluvia, viento y lavado deben salir de la etiqueta/ficha técnica cargada por el fabricante o distribuidor autorizado.";
           } else if (q.includes("convenio") || q.includes("cooperativa") || q.includes("pergamino") || q.includes("compras") || q.includes("granel")) {
@@ -2934,7 +2934,7 @@ export function InvestorSnapshotClient() {
           } else if (q.includes("resfrio") || q.includes("gripe") || q.includes("tos") || q.includes("tomar") || q.includes("dosis") || q.includes("medico") || q.includes("paracetamol")) {
             reply = "ALERTA: este producto y su composición son datos demo no verificados. No doy indicaciones médicas; consultá el prospecto oficial y a un profesional de salud.";
           } else if (q.includes("convenio") || q.includes("prepaga") || q.includes("cobertura") || q.includes("osde")) {
-            reply = "La cobertura solo se muestra si la marca o pagador cargo convenios vigentes y reglas aprobadas. nexID puede validar documentacion y estado del lote.";
+            reply = "La cobertura solo se muestra si la marca o pagador cargo convenios vigentes y reglas aprobadas. nexID puede validar documentación y estado del lote.";
           }
         } else if (selectedIndustry === "eventos") {
           reply = "Respuesta demo · no hay ticket, agenda, accesos ni servicios verificados. Cargá la fuente aprobada por el organizador antes de responder.";

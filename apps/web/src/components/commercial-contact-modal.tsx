@@ -41,7 +41,7 @@ const copy: Record<AppLocale, Record<string, string>> = {
     submit: "Enviar",
     submitted: "Enviado",
     close: "Cerrar",
-    success: "Lead guardado. El equipo enterprise lo revisa y responde dentro de 1 dia habil.",
+    success: "Lead guardado. El equipo enterprise lo revisa y responde dentro de 1 dia hábil.",
     error: "No se pudo enviar. Reintentá en unos segundos.",
     hint: "Contexto detectado",
     meeting: "Agendar reunion",
@@ -135,7 +135,7 @@ const intentMetaByLocale: Record<AppLocale, Record<string, IntentMeta>> = {
       role: "Buyer / piloto",
       vertical: "wine",
       volume: "10000",
-      message: "Quiero cotizar un piloto Starter y definir alcance, carrier, unidades y criterio de aceptacion.",
+      message: "Quiero cotizar un piloto Starter y definir alcance, carrier, unidades y criterio de aceptación.",
       badge: "starter",
     },
     pricing_pro: {
@@ -145,7 +145,7 @@ const intentMetaByLocale: Record<AppLocale, Record<string, IntentMeta>> = {
       role: "Buyer / rollout",
       vertical: "pharma",
       volume: "50000",
-      message: "Quiero evaluar el plan Pro con NFC seguro, tamper, CRM y soporte de implementacion.",
+      message: "Quiero evaluar el plan Pro con NFC seguro, tamper, CRM y soporte de implementación.",
       badge: "pro",
     },
     pricing_enterprise: {

@@ -17,7 +17,7 @@ export default async function ForgotPasswordPage() {
       <Card className="dashboard-auth-card relative z-10 w-full max-w-md p-8">
         <Link href="/" aria-label="nexID home" className="inline-flex items-center"><BrandLockup size={30} variant="pulse" theme="dark" className="brand-surface-auth" /></Link>
         <h1 className="mt-4 text-2xl font-bold text-white">{t.dashboard.forgotPassword}</h1>
-        <p className="mt-2 text-sm text-slate-400">{deliveryEnabled ? t.dashboard.auth.forgotBody : "La recuperacion automática requiere un proveedor de email o SMS configurado y confirmado."}</p>
+        <p className="mt-2 text-sm text-slate-400">{deliveryEnabled ? t.dashboard.auth.forgotBody : "La recuperación automática requiere un proveedor de email o SMS configurado y confirmado."}</p>
         <ForgotPasswordPanel emailPlaceholder={t.web.auth.emailPlaceholder} actionLabel={copy.auth.forgotAction} deliveryEnabled={deliveryEnabled} />
         <p className="mt-4 text-xs"><Link href="/login" className="text-cyan-300">{t.common.login}</Link></p>
         {deliveryEnabled ? <p className="mt-2 text-xs"><Link href="/reset-password" className="text-cyan-300">{copy.auth.resetTitle}</Link></p> : null}

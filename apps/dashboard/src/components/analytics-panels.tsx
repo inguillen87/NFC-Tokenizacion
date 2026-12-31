@@ -963,7 +963,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         </OpsPanel>
       </div>
 
-      <OpsPanel title="Puntos reportados por UID" subtitle="Comparacion de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
+      <OpsPanel title="Puntos reportados por UID" subtitle="Comparación de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
         <div className="space-y-3">
           {tagJourney.slice(0, 8).map((item) => {
             const declaredOrigin = isDeclaredProductOrigin(item.originSource);

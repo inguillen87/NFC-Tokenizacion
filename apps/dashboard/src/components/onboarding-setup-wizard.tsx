@@ -53,7 +53,7 @@ const VERTICALS: VerticalInfo[] = [
   {
     key: "pharma",
     name: "Pharma y salud",
-    description: "Cadena de frio reportada, controles de empaque configurables y evidencia regulatoria aportada.",
+    description: "Cadena de frío reportada, controles de empaque configurables y evidencia regulatoria aportada.",
     Icon: Activity,
     defaultClub: "Pharma Trust Program",
     defaultProduct: "Producto termosensible",
@@ -89,7 +89,7 @@ const VERTICALS: VerticalInfo[] = [
   {
     key: "documents",
     name: "Credenciales y diplomas",
-    description: "Emision y verificación publica de documentos firmados.",
+    description: "Emisión y verificación pública de documentos firmados.",
     Icon: FileCheck,
     defaultClub: "Certificaciones Globales",
     defaultProduct: "Credencial verificable",

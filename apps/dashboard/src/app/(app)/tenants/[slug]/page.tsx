@@ -74,7 +74,7 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
       kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
       nextActions: [
         "Vincular QA de lote y temperatura como evento hash-only.",
-        "Separar datos privados del paciente de la evidencia publica.",
+        "Separar datos privados del paciente de la evidencia pública.",
         "Conectar webhooks ERP y auditoria de recalls.",
       ],
     };
@@ -88,7 +88,7 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
       nextActions: [
         "Integrar validador con operación de ingreso.",
         "Monitorear replay/tamper en picos de evento.",
-        "Activar dashboard por venue y campanas post-evento.",
+        "Activar dashboard por venue y campañas post-evento.",
       ],
     };
   }
@@ -216,7 +216,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
 
   const operationalLinkCandidates = [
     { requiredPermission: "supplier_orders:read", href: `/admin/tenant-vault/${tenantParam}`, label: "Tenant Vault", body: "Órdenes, manifests, QA y evidencia segura." },
-    { destination: "batches" as const, href: `/batches?tenant=${tenantParam}`, label: "Lotes", body: "Emision, import y activación." },
+    { destination: "batches" as const, href: `/batches?tenant=${tenantParam}`, label: "Lotes", body: "Emisión, import y activación." },
     { destination: "tags" as const, href: `/tags?tenant=${tenantParam}`, label: "Tags", body: "NFC/QR, inventario y estado." },
     { destination: "events" as const, href: `/events?tenant=${tenantParam}`, label: "Eventos", body: "Lecturas, riesgo y auditoria." },
     { destination: "analytics" as const, href: `/analytics?tenant=${tenantParam}`, label: "Health operativo", body: "KPI, riesgo y tendencias." },
@@ -270,7 +270,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
 
             <div className="mt-6 grid gap-3 md:grid-cols-2" data-testid="tenant-detail-admin-actions">
               <div className="rounded-2xl border border-cyan-300/20 bg-cyan-400/10 p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Administracion de cuenta</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Administración de cuenta</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Navegación de demostración sobre el fixture, sin implicar una cuenta contratada.
                 </p>

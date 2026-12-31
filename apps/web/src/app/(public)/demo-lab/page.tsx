@@ -355,7 +355,7 @@ const PANEL_CONTENT: Record<
     context:
       "Este recorrido RBAC es ilustrativo: cada actor ve solo el pedido, batch o tarea que su rol permite. No afirma una relación de partner y no entrega claves NFC crudas, secretos de infraestructura ni acceso a la base de datos.",
     value:
-      "Escala la red operativa con permisos por tenant, trazabilidad de acciones y separacion de custodia, manteniendo la exportacion segura bajo control autorizado.",
+      "Escala la red operativa con permisos por tenant, trazabilidad de acciones y separación de custodia, manteniendo la exportación segura bajo control autorizado.",
     doc: { label: "Ver modelo de acceso", href: "/docs#trust-layers" },
   },
   "supplier-batch-factory": {
@@ -367,7 +367,7 @@ const PANEL_CONTENT: Record<
     context:
       "La fabrica muestra un plan simulado: tenant, pedido, cantidad, batches, sub-batches, perfil NFC, version de clave y gates de QA. No crea un pedido real, no programa tags y no exporta material de custodia.",
     value:
-      "Ventas, operaciones y el proveedor pueden revisar cantidades y criterios de aceptacion antes de autorizar un pack seguro, reduciendo errores sin revelar secretos NFC.",
+      "Ventas, operaciones y el proveedor pueden revisar cantidades y criterios de aceptación antes de autorizar un pack seguro, reduciendo errores sin revelar secretos NFC.",
     doc: { label: "Ver arquitectura de lotes", href: "/docs" },
   },
   "qr-gs1": {

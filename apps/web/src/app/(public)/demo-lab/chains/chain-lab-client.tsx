@@ -113,7 +113,7 @@ const GOALS: Array<{
     id: "audit",
     eyebrow: "Auditoria y trazabilidad",
     title: "Quiero demostrar que una evidencia no cambio",
-    body: "Para QA, cadena de frio, entrega, stewardship, sensores o un hito de custodia.",
+    body: "Para QA, cadena de frío, entrega, stewardship, sensores o un hito de custodia.",
     outcome: "Usa IOTA como recibo hash-only; los datos operativos siguen privados en nexID.",
     chains: ["iota"],
   },
@@ -386,7 +386,7 @@ export function ChainLabClient({ model, initialGoal }: ChainLabClientProps) {
       <div className={styles.environmentNotice}>
         <CircleAlert aria-hidden="true" />
         <div>
-          <strong>Esto no es produccion ni una promesa legal.</strong>
+          <strong>Esto no es producción ni una promesa legal.</strong>
           <p>{model.environmentNotice}</p>
         </div>
       </div>
@@ -514,12 +514,12 @@ export function ChainLabClient({ model, initialGoal }: ChainLabClientProps) {
               <aside className={styles.productionGate}>
                 <ShieldCheck aria-hidden="true" />
                 <div>
-                  <span className={styles.eyebrow}>Puerta de produccion</span>
+                  <span className={styles.eyebrow}>Puerta de producción</span>
                   <h3>Que falta antes de vender esto como mainnet enterprise</h3>
                   <ul>
                     <li>Política por tenant para decidir que hitos se anclan y cual es el presupuesto.</li>
                     <li>Separacion testnet/mainnet, monitoreo, alertas, runbook y SLA operativo.</li>
-                    <li>Custodia y autorizacion productiva auditadas; este laboratorio no las expone.</li>
+                    <li>Custodia y autorización productiva auditadas; este laboratorio no las expone.</li>
                     <li>Contrato comercial y legal que defina que representa cada prueba.</li>
                   </ul>
                 </div>

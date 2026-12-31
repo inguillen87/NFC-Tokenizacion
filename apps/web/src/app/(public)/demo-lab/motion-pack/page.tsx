@@ -78,7 +78,7 @@ const copyByLocale: Record<AppLocale, MotionCopy> = {
     },
     hero: {
       kicker: "Motion como sales studio",
-      title: "Una pelicula corta de producto: tocar, confiar, reclamar y vender.",
+      title: "Una película corta de producto: tocar, confiar, reclamar y vender.",
       body: "El motion pack convierte Demo Lab en material de venta identificado como simulación. Muestra integración, estado TT reportado y mensaje NFC; no valida por sí solo el sello ni el producto físico. Ownership y NFT requieren política y evidencia separada.",
       back: "Volver al laboratorio",
       formats: "Ver formatos",
@@ -90,7 +90,7 @@ const copyByLocale: Record<AppLocale, MotionCopy> = {
     director: {
       label: "Punto de vista",
       title: "Mantenerlo, pero con una razon: que sea el estudio narrativo de nexID.",
-      body: "Como mini pelicula premium, sirve para vender sin abrir veinte pantallas. La perspectiva combina valor percibido, evidencia digital con limites y post venta activable.",
+      body: "Como mini película premium, sirve para vender sin abrir veinte pantallas. La perspectiva combina valor percibido, evidencia digital con limites y post venta activable.",
       lensTitle: "Cuatro lecturas en la misma escena",
       verdict: "Decision: el motion pack queda, pero deja de ser maqueta y pasa a ser biblioteca comercial exportable.",
     },

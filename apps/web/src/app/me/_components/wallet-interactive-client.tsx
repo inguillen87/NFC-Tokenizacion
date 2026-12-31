@@ -267,7 +267,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
                         ) : (
                           <button
                             type="button"
-                            title="Prepara una transferencia P2P de ownership. En produccion debe firmarse con wallet antes de mover el NFT."
+                            title="Prepara una transferencia P2P de ownership. En producción debe firmarse con wallet antes de mover el NFT."
                             onClick={() => {
                               setTransferringUid(bid);
                               setTransferNotice(null);

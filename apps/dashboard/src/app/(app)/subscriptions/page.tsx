@@ -69,7 +69,7 @@ const SCENARIO_BY_TENANT: Record<string, Pick<SubscriptionAccount, "scenarioRene
     contractOwner: "Owner ilustrativo",
     usage: "Escenario 78k / 100k; no observado",
     expansion: "Escenario: warranty + loyalty",
-    riskNote: "Fixture comercial. No representa una cuenta ni una renovacion real.",
+    riskNote: "Fixture comercial. No representa una cuenta ni una renovación real.",
   },
   "cosmetica-norte": {
     scenarioRenewal: "2026-10-15",
@@ -291,7 +291,7 @@ export default async function SubscriptionsPage({
       </section>
 
       <DataTable {...copy.tableFeedback}
-        title="Escenarios ilustrativos de suscripcion"
+        title="Escenarios ilustrativos de suscripción"
         columns={[
           { key: "tenant", label: copy.tables.subscriptions.tenant },
           { key: "source", label: "Fuente" },

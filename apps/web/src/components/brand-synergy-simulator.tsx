@@ -85,7 +85,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         ? "Avaliando uma oferta configuravel com regras demo..."
         : "Evaluando una oferta configurable con reglas demo...",
     category: isEn ? "Category" : isBr ? "Categoria" : "Categoria",
-    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotetico de ativacao" : "Modelo hipotetico de activación",
+    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotético de ativacao" : "Modelo hipotético de activación",
     boardSubtitle: isEn
       ? "What a team could operate after an eligible NFC event."
       : isBr
@@ -149,11 +149,11 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
           ? "Safe return to the hotel after a validated tasting."
           : isBr
             ? "Permite voltar ao hotel com seguranca depois da degustacao."
-            : "Permite regresar al hotel con seguridad después de la degustacion.",
+            : "Permite regresar al hotel con seguridad después de la degustación.",
         feeText: isEn ? "Eligibility + consent" : isBr ? "Elegibilidade + consentimento" : "Elegibilidad + consentimiento",
         crmSignal: isEn ? "High-value tourist, verified tasting" : isBr ? "Turista VIP, degustacao verificada" : "Turista VIP, cata verificada",
         policyGate: isEn ? "Same-day tap + consent + route safety" : isBr ? "Tap no dia + consentimento + rota segura" : "Tap del dia + consentimiento + ruta segura",
-        businessResult: isEn ? "Configurable benefit and commercial attribution" : isBr ? "Beneficio configuravel e atribuicao comercial" : "Beneficio configurable y atribucion comercial",
+        businessResult: isEn ? "Configurable benefit and commercial attribution" : isBr ? "Beneficio configuravel e atribuicao comercial" : "Beneficio configurable y atribución comercial",
         proofMode: isEn ? "Hash-only + consent token" : isBr ? "Hash-only + token de consentimento" : "Hash-only + token de consentimiento",
       },
       {

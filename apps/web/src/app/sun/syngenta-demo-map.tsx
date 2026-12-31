@@ -23,7 +23,7 @@ const COPY = {
     denied: "No diste permiso. Podés seguir con el ejemplo de Mendoza.", unavailable: "No pudimos obtener tu zona. El ejemplo de Mendoza sigue disponible.", timeout: "La ubicación tardó demasiado. Podés reintentar o seguir con Mendoza.",
     visitor: "Tu zona aproximada · demo", visitorEvidence: "Ubicación del navegador con permiso, redondeada a dos decimales. Sólo para esta demostración; no es una lectura NFC ni un registro del CRM.",
     example: "Mendoza, Argentina · ejemplo", exampleEvidence: "Punto de muestra en Mendoza. No representa una persona, un envase ni una lectura NFC real.",
-    office: "Syngenta Argentina", reference: "Sede de referencia", officeEvidence: "Punto público de navegación en Waze para el domicilio de Av. del Libertador 1855. Referencia comercial, no origen de fabricación de este lote.", address: "Domicilio publicado en la hoja de seguridad. No indica dónde se fabricó este bidón.", officeLink: "Buscar la dirección en Google Maps", sourceLink: "Ver la fuente oficial", pointLink: "Ver el punto de referencia en Waze",
+    office: "Syngenta Argentina", reference: "Sede de referencia", officeEvidence: "Punto público de navegación en Waze para el domicilio de Av. del Libertador 1855. Referencia comercial, no origen de fábricación de este lote.", address: "Domicilio publicado en la hoja de seguridad. No indica dónde se fabricó este bidón.", officeLink: "Buscar la dirección en Google Maps", sourceLink: "Ver la fuente oficial", pointLink: "Ver el punto de referencia en Waze",
   },
   en: {
     eyebrow: "EXPLORE THE MAP", title: "The product, closer to you", intro: "Find Syngenta Argentina's office reference and a sample area in Mendoza, or try your approximate location.",

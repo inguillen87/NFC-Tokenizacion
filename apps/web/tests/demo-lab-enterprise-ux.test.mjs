@@ -402,7 +402,7 @@ test("demo lab trust scenario deep links open contextual wizard proof layers", a
   assert.doesNotMatch(client, /setTrustScenario\(null\)/);
   assert.match(client, /onVertical=\{handleVerticalChange\}/);
   assert.match(client, /IOTA puede anclar hashes logisticos seleccionados sin publicar operaciones privadas/);
-  assert.match(client, /Registro canonico/);
+  assert.match(client, /Registro canónico/);
   assert.match(client, /Polygon registra ownership después de validar evidencia NFC, comprador y política/);
   assert.match(client, /el NFT no es prueba física/);
   assert.doesNotMatch(client, /Polygon registra ownership despues de verificar el producto|Objeto autentico|prueba real de producto/);

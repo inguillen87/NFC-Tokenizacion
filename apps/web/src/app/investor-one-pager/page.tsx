@@ -735,7 +735,7 @@ export default async function InvestorOnePagerPage() {
         <div className="investor-brief-shell">
           <div className="investor-brief-section-heading">
             <div>
-              <p className="investor-brief-eyebrow">Due diligence util</p>
+              <p className="investor-brief-eyebrow">Due diligence útil</p>
               <h2 id="evidence-title">Lo verificable y sus limites, en la misma pantalla.</h2>
             </div>
             <p>

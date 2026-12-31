@@ -383,7 +383,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     if (status === "pending_retry" || (status === "failed" && hasSavedRequest)) {
       return {
         ok: true,
-        message: data.explainer || `Solicitud protegida guardada. Polygon Amoy queda pendiente de procesamiento o reconciliacion${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; todavía no hay NFT confirmado.`,
+        message: data.explainer || `Solicitud protegida guardada. Polygon Amoy queda pendiente de procesamiento o reconciliación${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; todavía no hay NFT confirmado.`,
       };
     }
 
@@ -400,7 +400,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
       return {
         ok: hasSavedRequest,
         message: hasSavedRequest
-          ? `Solicitud protegida guardada. El anclaje queda pendiente de procesamiento o reconciliacion${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; no se confirma automaticamente desde esta pantalla.`
+          ? `Solicitud protegida guardada. El anclaje queda pendiente de procesamiento o reconciliación${nextAttempt ? ` a partir de ${nextAttempt}` : ""}; no se confirma automaticamente desde esta pantalla.`
           : `No se pudo guardar la solicitud de tokenizacion: ${tokenizationError(data) || "procesamiento operativo requerido"}.`,
       };
     }
@@ -417,7 +417,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
     if (status === "pending" || status === "processing") {
       return {
         ok: true,
-        message: `Solicitud en cola para Polygon Amoy${nextAttempt ? `; elegible para revision a partir de ${nextAttempt}` : ""}. Estar en cola no confirma mint ni garantiza ejecucion automática.`,
+        message: `Solicitud en cola para Polygon Amoy${nextAttempt ? `; elegible para revision a partir de ${nextAttempt}` : ""}. Estar en cola no confirma mint ni garantiza ejecución automática.`,
       };
     }
 
@@ -1123,7 +1123,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
               onClick={() => void trigger("/api/public-cta/claim-ownership", "POST", "claimOwnership")}
               className="mt-3 w-full rounded-xl border border-emerald-300/35 bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 shadow-[0_16px_40px_rgba(16,185,129,0.22)] hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 transition"
             >
-              {pending ? "Procesando autorizacion..." : ocrVerification?.authorizationConfirmed ? "Enviar autorización y activar beneficios" : "Esperando aprobación de la marca o comprobante firmado"}
+              {pending ? "Procesando autorización..." : ocrVerification?.authorizationConfirmed ? "Enviar autorización y activar beneficios" : "Esperando aprobación de la marca o comprobante firmado"}
             </button>
             {!ocrVerification?.authorizationConfirmed ? (
               <p className="text-[11px] text-amber-300 text-center">

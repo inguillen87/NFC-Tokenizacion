@@ -143,7 +143,7 @@ export function TapClientExperience({ result }: { result: any }) {
                         <div className="absolute inset-0 bg-cyan-500/5 group-hover:bg-cyan-500/10 transition-colors" />
                         <div className="relative z-10">
                             <h3 className="text-sm font-bold text-white mb-2">Validación de compra</h3>
-                            <p className="text-[11px] text-cyan-200/70 mb-4 leading-relaxed">Verifica contacto y comprobante antes de activar garantía, beneficios o propiedad. Leer el QR o tocar la etiqueta no transfiere ownership automaticamente.</p>
+                            <p className="text-[11px] text-cyan-200/70 mb-4 leading-relaxed">Verifica contacto y comprobante antes de activar garantía, beneficios o propiedad. Leer el QR o tocar la etiqueta no transfiere ownership automáticamente.</p>
                            <a href="/me" className="block w-full py-3.5 rounded-xl bg-white text-slate-900 text-sm font-bold shadow-[0_0_20px_rgba(255,255,255,0.15)] transition-transform hover:scale-[1.02] active:scale-95">
                                Verificar compra
                            </a>

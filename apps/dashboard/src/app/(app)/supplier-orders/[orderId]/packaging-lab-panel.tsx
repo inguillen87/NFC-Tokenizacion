@@ -75,7 +75,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
   const [packagingType, setPackagingType] = useState("seed_bag");
   const [placementZone, setPlacementZone] = useState("");
   const [placementImageUrl, setPlacementImageUrl] = useState("");
-  const [objective, setObjective] = useState("Validar construccion, placement, lectura, linea y seguridad para el piloto productivo.");
+  const [objective, setObjective] = useState("Validar construcción, placement, lectura, línea y seguridad para el piloto productivo.");
   const [crossesOpening, setCrossesOpening] = useState(initialData?.order?.carrier_profile_code === "ntag424_dna_tt");
   const [requiresTailBreak, setRequiresTailBreak] = useState(initialData?.order?.carrier_profile_code === "ntag424_dna_tt");
   const [testDrafts, setTestDrafts] = useState<Record<string, { result: string; evidence: string }>>({});
@@ -113,7 +113,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
     { id: "critical-tests", label: "Pruebas criticas en PASS", ok: criticalNotPassed.length === 0 },
     {
       id: "separation-of-duties",
-      label: "Separacion de funciones o excepcion auditada",
+      label: "Separación de funciones o excepción auditada",
       ok: !sameOperator || (data?.permissions?.can_override === true && override && overrideReason.trim().length >= 16),
     },
   ];
@@ -247,7 +247,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-fuchsia-200">Packaging Lab</p>
-          <h2 className="mt-1 text-xl font-black text-white">Construccion física, placement y gate de activación</h2>
+          <h2 className="mt-1 text-xl font-black text-white">Construcción física, placement y gate de activación</h2>
           <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">
             Este laboratorio conecta el carrier aprobado con producto/SKU, evidencia fisica y pruebas reproducibles. Un lote productivo no puede activarse hasta que el recibo del Lab, el manifiesto, la cantidad y Supplier Production Acceptance esten vigentes.
           </p>
@@ -289,14 +289,14 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
                 {presetCode ? <p className="rounded-lg border border-fuchsia-300/20 bg-fuchsia-500/10 p-2 text-xs leading-5 text-fuchsia-100">
                   AGRO_SECURE_PACKAGING_PILOT propone construccion y placement; no aprueba nada. Exige ensayos fisicos, recibo inmutable y mantiene las claves fuera del Lab.
                 </p> : null}
-                <label className="block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Construccion existente
+                <label className="block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Construcción existente
                   <select value={carrierSpecId} onChange={(event) => { setCarrierSpecId(event.target.value); setPlacementId(""); }} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white">
                     <option value="">Crear desde spec aprobada</option>
                     {(data.carrier_specs || []).map((spec) => <option key={spec.id} value={spec.id}>{spec.name} / {spec.delivery_format}</option>)}
                   </select>
                 </label>
                 {!carrierSpecId ? <>
-                  <Field label="Nombre de construccion" value={carrierSpecName} onChange={setCarrierSpecName} />
+                  <Field label="Nombre de construcción" value={carrierSpecName} onChange={setCarrierSpecName} />
                   <label className="block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Formato de entrega
                     <select value={deliveryFormat} onChange={(event) => setDeliveryFormat(event.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white">
                       {deliveryFormats.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -378,7 +378,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
                   <p className="mt-1 text-xs leading-5 text-slate-400"><b className="text-slate-200">Target:</b> {test.target}</p>
                   {activeProject.status !== "APPROVED" && activeProject.status !== "ARCHIVED" ? <div className="mt-3 grid gap-2 md:grid-cols-[1fr_1fr_auto]">
                     <textarea value={draft.result} onChange={(event) => setTestDrafts({ ...testDrafts, [test.id]: { ...draft, result: event.target.value } })} placeholder="Resultado medido y unidades" className="min-h-20 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />
-                    <textarea value={draft.evidence} onChange={(event) => setTestDrafts({ ...testDrafts, [test.id]: { ...draft, evidence: event.target.value } })} placeholder="evidence://... o HTTPS sin query, uno por linea" className="min-h-20 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />
+                    <textarea value={draft.evidence} onChange={(event) => setTestDrafts({ ...testDrafts, [test.id]: { ...draft, evidence: event.target.value } })} placeholder="evidence://... o HTTPS sin query, uno por línea" className="min-h-20 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />
                     <div className="grid content-start gap-1">
                       <TestButton label="PASS" disabled={pending || !draft.result.trim()} onClick={() => void recordTest(test, "PASS")} />
                       <TestButton label="FAIL" disabled={pending || !draft.result.trim()} onClick={() => void recordTest(test, "FAIL")} />
@@ -392,15 +392,15 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
 
           <aside className="space-y-4">
             <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">
-              <h3 className="text-xs font-black uppercase tracking-[0.14em] text-slate-200">Gate de aprobacion</h3>
+              <h3 className="text-xs font-black uppercase tracking-[0.14em] text-slate-200">Gate de aprobación</h3>
               <p className="mt-2 text-xs leading-5 text-slate-400">Pendientes obligatorios: <b className="text-white">{unresolvedTests.length}</b>. Criticos sin PASS: <b className="text-white">{criticalNotPassed.length}</b>.</p>
               {isTt ? <p className="mt-2 text-xs text-cyan-100">TT exige placement cruzando apertura + tt_closed + tt_opened.</p> : <p className="mt-2 text-xs text-cyan-100">Este carrier no puede generar estado de tamper.</p>}
-              <label className="mt-3 block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Recomendacion al cliente
+              <label className="mt-3 block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Recomendación al cliente
                 <textarea value={recommendation} onChange={(event) => setRecommendation(event.target.value)} className="mt-1 min-h-24 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />
               </label>
               {sameOperator ? <div className="mt-3 rounded-lg border border-amber-300/25 bg-amber-500/10 p-3 text-xs text-amber-100">
-                <b>Separacion de funciones:</b> sos el owner del proyecto. Debe aprobar otro operador o usar una excepcion autorizada y auditada.
-                {data.permissions?.can_override ? <div className="mt-2"><Toggle label="Usar excepcion de un solo operador" checked={override} onChange={setOverride} />{override ? <textarea value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} placeholder="Razón obligatoria, mínimo 16 caracteres" className="mt-2 min-h-20 w-full rounded-lg border border-amber-200/25 bg-slate-950 px-3 py-2 text-xs text-white" /> : null}</div> : null}
+                <b>Separación de funciones:</b> sos el owner del proyecto. Debe aprobar otro operador o usar una excepción autorizada y auditada.
+                {data.permissions?.can_override ? <div className="mt-2"><Toggle label="Usar excepción de un solo operador" checked={override} onChange={setOverride} />{override ? <textarea value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} placeholder="Razón obligatoria, mínimo 16 caracteres" className="mt-2 min-h-20 w-full rounded-lg border border-amber-200/25 bg-slate-950 px-3 py-2 text-xs text-white" /> : null}</div> : null}
               </div> : null}
               <label className="mt-3 block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Motivo de fallo/archivo
                 <textarea value={decisionReason} onChange={(event) => setDecisionReason(event.target.value)} className="mt-1 min-h-20 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />
@@ -408,12 +408,12 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
               <GateChecklist id="packaging-lab-approval-readiness" title="Listo para aprobar" checks={approvalChecks} />
               <div className="mt-3 grid gap-2">
                 {activeProject.status === "TESTING" ? <>
-                  <button type="button" disabled={pending || approvalBlockers.length > 0} aria-describedby="packaging-lab-approval-readiness" title={approvalBlockers[0]?.label || "Aprobar construccion y placement"} onClick={() => void decide("APPROVE")} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black text-white disabled:opacity-40">Aprobar construccion y placement</button>
+                  <button type="button" disabled={pending || approvalBlockers.length > 0} aria-describedby="packaging-lab-approval-readiness" title={approvalBlockers[0]?.label || "Aprobar construcción y placement"} onClick={() => void decide("APPROVE")} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black text-white disabled:opacity-40">Aprobar construcción y placement</button>
                   <button type="button" disabled={pending || !data.permissions?.can_approve || !decisionReason.trim()} onClick={() => void decide("FAIL")} className="rounded-lg border border-rose-300/30 bg-rose-500/10 px-3 py-2 text-xs font-black text-rose-100 disabled:opacity-40">Marcar FAILED</button>
                 </> : null}
                 {activeProject.status === "FAILED" || activeProject.status === "APPROVED" ? <button type="button" disabled={pending || !data.permissions?.can_approve || !decisionReason.trim()} onClick={() => void decide("ARCHIVE")} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-slate-200 disabled:opacity-40">Archivar proyecto</button> : null}
               </div>
-              {activeProject.override_used ? <p className="mt-3 rounded-lg border border-amber-300/25 bg-amber-500/10 p-2 text-xs font-bold text-amber-100">Advertencia: esta aprobacion uso una excepcion auditada.</p> : null}
+              {activeProject.override_used ? <p className="mt-3 rounded-lg border border-amber-300/25 bg-amber-500/10 p-2 text-xs font-bold text-amber-100">Advertencia: esta aprobación uso una excepción auditada.</p> : null}
             </div>
 
             <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">

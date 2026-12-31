@@ -82,8 +82,8 @@ const SCENARIOS: Scenario[] = [
     id: "offline-verifier",
     label: "Pharma Cold Chain",
     vertical: "pharma",
-    description: "Unidad serializada, control offline y excepcion de cadena fria.",
-    proof: "Evento sintetico, sin dato de paciente",
+    description: "Unidad serializada, control offline y excepción de cadena fría.",
+    proof: "Evento sintético, sin dato de paciente",
     href: "/demo-lab?scenario=offline-verifier",
     icon: Snowflake,
   },
@@ -207,7 +207,7 @@ export function DemoLabControlCenter({
       });
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "La ejecucion demo fallo.");
+      setError(cause instanceof Error ? cause.message : "La ejecución demo fallo.");
     } finally {
       setPendingMode("");
     }
@@ -310,7 +310,7 @@ export function DemoLabControlCenter({
           <section className="border-t border-white/10 pt-4" aria-label="Ejecutar escenario seleccionado">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
-                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Ejecucion controlada</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Ejecución controlada</p>
                 <h3 className="mt-1 text-lg font-black text-white">{selected.label}</h3>
                 <p className="mt-1 text-sm leading-6 text-slate-400">Estas acciones generan una lectura demo. No publican IOTA, no mintean Polygon y no representan un tap físico.</p>
               </div>

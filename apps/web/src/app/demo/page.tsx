@@ -66,7 +66,7 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", DemoCopy> = {
     nextCards: [
       {
         title: "Quiero evaluarlo para mi empresa",
-        body: "SeguÍ con docs para entender rollout, perfiles de chip, batches, API y el estándar operativo antes de fabricar o pilotear.",
+        body: "SeguÍ con docs para entender rollout, perfiles de chip, batches, API y el estándar operativo antes de fábricar o pilotear.",
         href: "/docs",
         cta: "Ir a docs",
         kind: "internal",

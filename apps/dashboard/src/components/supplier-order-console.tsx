@@ -749,18 +749,18 @@ export function SupplierOrderConsole({
         ? "Selecciona un BID."
         : "";
   const exportPackBlockReason = !canExportPack
-    ? "Solo superadmin puede exportar el pack cifrado con llaves de fabrica."
+    ? "Solo superadmin puede exportar el pack cifrado con llaves de fábrica."
     : !selectedOrderId
       ? "Primero selecciona un Supplier Order."
       : activePackPurpose === "legacy_unclassified"
         ? "Propósito sin clasificar: no se exportan llaves de un registro legado sin clasificación auditada."
       : !packagingApproved
-        ? `Packaging ${packagingStatus}: completa y aproba la especificacion industrial antes de exportar llaves.`
+        ? `Packaging ${packagingStatus}: completa y aproba la especificación industrial antes de exportar llaves.`
         : packAlreadyExported
           ? "Pack ya exportado o con evidencia en Vault."
           : "";
   const offlineBlockReason = !canManageOfflineVerifier
-    ? "Solo superadmin o un usuario con supplier:offline_verifier puede emitir bundles offline sin llaves de fabrica."
+    ? "Solo superadmin o un usuario con supplier:offline_verifier puede emitir bundles offline sin llaves de fábrica."
     : !effectiveTenantSlug
       ? "Falta tenant slug."
       : "";
@@ -789,7 +789,7 @@ export function SupplierOrderConsole({
     : !selectedSubBatch
       ? "Selecciona un sub-batch del pedido."
       : !packagingApproved
-        ? "Completa la especificacion de packaging, evidencia física y aprobacion antes del pack."
+        ? "Completa la especificación de packaging, evidencia física y aprobación antes del pack."
         : !packAlreadyExported && canExportPack
           ? "Exporta el pack cifrado una sola vez y entrega la clave por canal separado."
         : normalStatus(selectedSubBatch.manifest_status) !== "imported"
@@ -973,7 +973,7 @@ export function SupplierOrderConsole({
           : authoritativeSubBatches[0]?.bid || ""
       ));
       resetLegacyTrialClassificationDraft();
-      setStatus("Pedido histórico clasificado como trial_integration. Disposicion permanente NON_SELLABLE: no habilita produccion, venta, claim, tokenización ni activación.");
+      setStatus("Pedido histórico clasificado como trial_integration. Disposición permanente NON_SELLABLE: no habilita producción, venta, claim, tokenización ni activación.");
     } catch (error) {
       // Keep the exact key only for retrying this exact payload. Changing the
       // order, reason, or confirmation clears or replaces the attempt.

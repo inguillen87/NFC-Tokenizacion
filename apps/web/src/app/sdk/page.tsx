@@ -128,7 +128,7 @@ const strategy = [
 
 const trustSignals = [
   { label: "Evidencia y riesgo", detail: "Validación del mensaje, anti-replay y senales del servidor.", Icon: ShieldCheck },
-  { label: "Implementacion controlada", detail: "API server-side para backend, POS y ERP.", Icon: Zap },
+  { label: "Implementación controlada", detail: "API server-side para backend, POS y ERP.", Icon: Zap },
   { label: "Estandares globales", detail: "QR, NFC, UHF y GS1 Digital Link.", Icon: Globe2 },
   { label: "Privacidad por diseno", detail: "Datos minimos y control del usuario.", Icon: KeyRound },
 ];
@@ -286,7 +286,7 @@ function SdkTopNav({ theme }: { theme: SdkTheme }) {
           <ThemeToggle initialTheme={theme} />
         </div>
         <div className="sdk-nav-actions">
-          <span className="sdk-api-status">API de produccion</span>
+          <span className="sdk-api-status">API de producción</span>
           <Link href="https://app.nexid.lat/login" className={buttonClassName("secondary")}>
             Iniciar sesion
           </Link>
@@ -396,7 +396,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Toronto", sublabel: "Recepcion", lat: 43.6532, lng: -79.3832 },
     verdict: "TRACE_SYNCED",
     proof: "UHF + NFC + sensor",
-    mobileBody: "Pallet, temperatura y recepcion quedan auditados con blockchain opcional por hito relevante.",
+    mobileBody: "Pallet, temperatura y recepción quedan auditados con blockchain opcional por hito relevante.",
   },
   electronics: {
     origin: { city: "Shenzhen", sublabel: "Serie", lat: 22.5431, lng: 114.0579 },
@@ -414,7 +414,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     tap: { city: "Copenhagen", sublabel: "Reventa", lat: 55.6761, lng: 12.5683 },
     verdict: "DPP_READY",
     proof: "QR + NFC + EU DPP",
-    mobileBody: "Composicion, cuidado, origen y reventa se muestran como passport verificable.",
+    mobileBody: "Composición, cuidado, origen y reventa se muestran como passport verificable.",
   },
 };
 
@@ -652,7 +652,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Un retry conserva el mismo Idempotency-Key y nunca duplica el documento aceptado.</div>
               <div className="rounded-lg border border-amber-300/20 bg-amber-500/10 p-3 text-sm text-amber-50">Un evento EPCIS declara un hecho de negocio: no reemplaza ni simula la verificación criptográfica SUN del tag NFC.</div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-400">Fundacion interoperable; no se presenta como certificación GS1 ni como implementacion completa de todas las extensiones EPCIS/CBV.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-400">Fundación interoperable; no se presenta como certificación GS1 ni como implementación completa de todas las extensiones EPCIS/CBV.</p>
           </Card>
           <Card className="overflow-hidden p-0">
             <div className="border-b border-white/10 px-5 py-4">
@@ -713,13 +713,13 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
         <Card className="p-6">
           <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200"><KeyRound className="h-4 w-4" />Implementacion comercial</p>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200"><KeyRound className="h-4 w-4" />Implementación comercial</p>
               <h2 className="mt-3 text-2xl font-black tracking-tight text-white">La empresa no compra solo tags: compra una capa operativa</h2>
               <p className="mt-4 text-sm leading-7 text-slate-300">Con SDK y APIs, nexID puede vender membresia, uso, integraciones, soporte, analytics y marketplace incluso cuando el cliente ya tiene QR, etiquetas o códigos de barra.</p>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
               <div className="sdk-commercial-benefit sdk-commercial-benefit--emerald rounded-lg border border-emerald-300/20 bg-emerald-500/10 p-4 text-sm text-emerald-50"><Store className="mb-3 h-5 w-5" />POS/caja valida compra antes de ownership.</div>
-              <div className="sdk-commercial-benefit sdk-commercial-benefit--cyan rounded-lg border border-cyan-300/20 bg-cyan-500/10 p-4 text-sm text-cyan-50"><Code2 className="mb-3 h-5 w-5" />SDK reduce friccion para programadores.</div>
+              <div className="sdk-commercial-benefit sdk-commercial-benefit--cyan rounded-lg border border-cyan-300/20 bg-cyan-500/10 p-4 text-sm text-cyan-50"><Code2 className="mb-3 h-5 w-5" />SDK reduce fricción para programadores.</div>
               <div className="sdk-commercial-benefit sdk-commercial-benefit--violet rounded-lg border border-violet-300/20 bg-violet-500/10 p-4 text-sm text-violet-50"><Webhook className="mb-3 h-5 w-5" />Webhooks alimentan procesos existentes.</div>
             </div>
           </div>

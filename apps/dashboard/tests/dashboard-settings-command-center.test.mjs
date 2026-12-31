@@ -55,7 +55,7 @@ test("settings page keeps tenant-scoped operational links", () => {
 test("tenant detail page exposes account administration without hiding it in the CRM", () => {
   assert.match(tenantDetailSource, /data-testid="tenant-detail-enterprise-profile"/);
   assert.match(tenantDetailSource, /data-testid="tenant-detail-admin-actions"/);
-  assert.match(tenantDetailSource, /Administracion de cuenta/);
+  assert.match(tenantDetailSource, /Administración de cuenta/);
   assert.match(tenantDetailSource, /Tenant account cockpit/);
   assert.match(tenantDetailSource, /Playbook ejecutivo/);
   assert.match(tenantDetailSource, /data-testid="tenant-proof-layer-grid"/);

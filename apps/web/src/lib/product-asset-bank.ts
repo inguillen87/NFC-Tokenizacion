@@ -194,7 +194,7 @@ function slotSet(kind: AssetVisualKind, input: ProductAssetInput): ProductAssetS
     {
       id: "model-3d",
       label: "Modelo 3D / GLB",
-      detail: hasModel ? "Modelo 3D listo para render interactivo por tenant." : "Opcional para experiencias premium con rotacion real.",
+      detail: hasModel ? "Modelo 3D listo para render interactivo por tenant." : "Opcional para experiencias premium con rotación real.",
       status: hasModel ? "ready" : "missing",
       tone: "model",
     },

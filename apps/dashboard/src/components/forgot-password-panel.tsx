@@ -18,7 +18,7 @@ export function ForgotPasswordPanel({
 
   async function submit() {
     if (!deliveryEnabled) {
-      setMessage("La recuperacion automática no está habilitada. Contacta al administrador de tu empresa.");
+      setMessage("La recuperación automática no está habilitada. Contactá al administrador de tu empresa.");
       return;
     }
     if (!email.trim() || !email.includes("@")) {
@@ -35,7 +35,7 @@ export function ForgotPasswordPanel({
 
     if (!res) {
       setPending(false);
-      setMessage("No se pudo contactar el servicio de recuperacion. Contacta al administrador de la empresa.");
+      setMessage("No se pudo contactar el servicio de recuperación. Contactá al administrador de la empresa.");
       return;
     }
 
@@ -45,7 +45,7 @@ export function ForgotPasswordPanel({
     setMessage(
       res.ok && ["sent", "delivered", "queued"].includes(deliveryStatus)
         ? "Si la cuenta existe, el proveedor de entrega acepto la solicitud. Revisá el canal configurado."
-        : "No hay confirmación de entrega del reset. Contacta al administrador de la empresa; no se emitio ningún envío desde esta pantalla.",
+        : "No hay confirmación de entrega del reset. Contactá al administrador de la empresa; no se emitio ningún envío desde esta pantalla.",
     );
   }
 
@@ -62,7 +62,7 @@ export function ForgotPasswordPanel({
         onChange={(event) => setEmail(event.target.value)}
       />
       <Button className="w-full" disabled={!deliveryEnabled || pending} onClick={submit}>
-        {!deliveryEnabled ? "Recuperacion no disponible" : pending ? "Solicitando..." : actionLabel}
+        {!deliveryEnabled ? "Recuperación no disponible" : pending ? "Solicitando..." : actionLabel}
       </Button>
       {!deliveryEnabled ? (
         <p className="rounded-xl border border-amber-300/25 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">

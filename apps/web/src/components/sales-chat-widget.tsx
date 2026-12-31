@@ -52,7 +52,7 @@ const copy: Record<AppLocale, WidgetCopy> = {
     subtitle: "215 vs 424 - muestras - cotizacion - reseller",
     input: "Escribi tu consulta",
     send: "Enviar",
-    placeholder: "Hola, necesito cotizacion para 50k botellas y tags 424.",
+    placeholder: "Hola, necesito cotización para 50k botellas y tags 424.",
     starter: ["Diferencia entre 215 y 424", "Quiero pedir muestras", "Quiero ser reseller"],
     contactName: "Nombre",
     contactEmail: "Email",
@@ -328,7 +328,7 @@ export function SalesChatWidget({ locale, deferUntilScroll = false }: { locale: 
       ? `I need quote, samples or a private meeting. Name: ${fullName}. Email: ${email}. WhatsApp: ${whatsapp}.`
       : locale === "pt-BR"
         ? `Quero proposta, amostras ou reuniao privada. Nome: ${fullName}. Email: ${email}. WhatsApp: ${whatsapp}.`
-        : `Quiero cotizacion, muestras o reunion privada. Nombre: ${fullName}. Email: ${email}. WhatsApp: ${whatsapp}.`;
+        : `Quiero cotización, muestras o reunion privada. Nombre: ${fullName}. Email: ${email}. WhatsApp: ${whatsapp}.`;
     void ask(scriptedMessage, true);
   };
 

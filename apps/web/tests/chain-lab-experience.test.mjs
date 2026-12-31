@@ -226,7 +226,7 @@ test("chain lab route is guided, truthful, retryable and connected to existing p
   assert.match(client, /Abrir la prueba/);
   assert.match(client, /consulta de evidencia en redes de prueba/);
   assert.match(page, /verificada, parcial o no disponible/);
-  assert.match(client, /Esto no es produccion ni una promesa legal/);
+  assert.match(client, /Esto no es producción ni una promesa legal/);
   assert.match(client, /Los estados verdes requieren comprobaciones RPC/);
   assert.match(client, /El laboratorio no muestra links inventados/);
   assert.match(client, /No prueba por si solo/);
@@ -235,7 +235,7 @@ test("chain lab route is guided, truthful, retryable and connected to existing p
   assert.match(client, /router\.refresh\(\)/);
   assert.match(modelSource, /\/proof\/verify\?layer=iota#iota-proof/);
   assert.match(modelSource, /\/proof\/ownership/);
-  assert.match(client, /Custodia y autorizacion productiva auditadas; este laboratorio no las expone/);
+  assert.match(client, /Custodia y autorización productiva auditadas; este laboratorio no las expone/);
   assert.doesNotMatch(client, /signer_configured/);
 
   assert.match(demoLab, /href="\/demo-lab\/chains"/);

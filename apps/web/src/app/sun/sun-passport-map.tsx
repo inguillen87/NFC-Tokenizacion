@@ -266,7 +266,7 @@ function originPresentation(point: SunPassportMapLocation | null, referenceConte
       ? { eyebrow: "Office reference · public point", meta: "Public contact address, not the manufacturing origin" }
       : locale === "pt-BR"
         ? { eyebrow: "Sede de referência · ponto público", meta: "Endereço público de contato, não a origem de fabricação" }
-        : { eyebrow: "Sede de referencia · punto público", meta: "Domicilio público de contacto, no origen de fabricación" };
+        : { eyebrow: "Sede de referencia · punto público", meta: "Domicilio público de contacto, no origen de fábricación" };
   }
   return point?.source === "public_producer_reference"
     ? locale === "en"
@@ -846,7 +846,7 @@ export function SunPassportMap({ origin, tap, showRoute, distanceLabel, tapTimeL
     ? { label: "Interactive map of the public office reference and the sample area or your approximate location", title: "OFFICE AND YOUR AREA · DEMO", intro: "General map without streets. This demo creates no NFC reading.", reference: "Office reference", focus: "Frame the available points on this demo map", openOffice: "Open the office reference ↗", sourceLabel: "Office reference:", noJourney: "The map shows a public contact reference and a sample or consented area. It does not identify this lot's manufacturing origin or a container journey." }
     : locale === "pt-BR"
       ? { label: "Mapa interativo da sede pública de referência e da área de exemplo ou da sua localização aproximada", title: "SEDE E SUA ÁREA · DEMO", intro: "Mapa geral, sem ruas. Esta demo não cria uma leitura NFC.", reference: "Sede de referência", focus: "Enquadrar os pontos disponíveis no mapa da demo", openOffice: "Abrir a sede de referência ↗", sourceLabel: "Sede de referência:", noJourney: "O mapa mostra uma referência pública de contato e uma área de exemplo ou compartilhada com permissão. Não indica a origem de fabricação deste lote nem o percurso da embalagem." }
-      : { label: "Mapa interactivo de la sede pública de referencia y la zona de ejemplo o tu ubicación aproximada", title: "SEDE Y TU ZONA · DEMO", intro: "Mapa general, sin calles. Esta demo no crea una lectura NFC.", reference: "Sede de referencia", focus: "Reencuadrar los puntos disponibles en este mapa de muestra", openOffice: "Abrir sede de referencia ↗", sourceLabel: "Sede de referencia:", noJourney: "El mapa muestra una referencia pública de contacto y una zona de ejemplo o compartida con permiso. No indica el origen de fabricación de este lote ni un recorrido del envase." };
+      : { label: "Mapa interactivo de la sede pública de referencia y la zona de ejemplo o tu ubicación aproximada", title: "SEDE Y TU ZONA · DEMO", intro: "Mapa general, sin calles. Esta demo no crea una lectura NFC.", reference: "Sede de referencia", focus: "Reencuadrar los puntos disponibles en este mapa de muestra", openOffice: "Abrir sede de referencia ↗", sourceLabel: "Sede de referencia:", noJourney: "El mapa muestra una referencia pública de contacto y una zona de ejemplo o compartida con permiso. No indica el origen de fábricación de este lote ni un recorrido del envase." };
   const mapAriaLabel = isAgroReference ? agroMapCopy.label : cartography === "reference"
     ? locale === "en" ? "Interactive map of the public vineyard point and the demo area" : locale === "pt-BR" ? "Mapa interativo do ponto público da vinícola e da área de exemplo" : "Mapa interactivo del punto público de la viña y la zona de la demo"
     : origin && tap

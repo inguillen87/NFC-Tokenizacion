@@ -378,11 +378,11 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
     : {
       eyebrow: "Capas de confianza para productos físicos",
       title: "Una plataforma. La capa correcta para cada riesgo, presupuesto y etapa.",
-      body: "nexID mantiene primero el flujo de negocio: identidad de producto, validación SUN, CRM, loyalty, DPP y analitica. Blockchain es opcional y se activa por política, no por cada tap.",
+      body: "nexID mantiene primero el flujo de negocio: identidad de producto, validación SUN, CRM, loyalty, DPP y analítica. Blockchain es opcional y se activa por política, no por cada tap.",
       note: "Polygon e IOTA son tecnologias integrables, no partnerships oficiales salvo acuerdo publico firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
       cta: "Leer docs de confianza",
       paths: [
-        { label: "Rollout pyme", body: "Arranca con QR/GS1, pasaporte de producto, analitica por lote y soporte simple." },
+        { label: "Rollout pyme", body: "Arranca con QR/GS1, pasaporte de producto, analítica por lote y soporte simple." },
         { label: "Rollout enterprise", body: "Suma Supplier Ops, Tenant Vault, NFC 424, verificador offline, ownership Polygon, prueba IOTA y UHF/IoT solo donde el riesgo lo justifica." },
       ],
       cards: [
@@ -699,7 +699,7 @@ export function PremiumVerticalShowcaseSection({ locale }: { locale: string }) {
     }
     : {
       kicker: "Una plataforma, muchos rubros",
-      title: "nexID va más alla de una vitrina de vinos. Es infraestructura para cualquier activo físico que necesite confianza.",
+      title: "nexID va más allá de una vitrina de vinos. Es infraestructura para cualquier activo físico que necesite confianza.",
       body: "Empezá con QR cuando el costo importa, sumá NFC o NTAG 424 DNA TT para evidencia criptográfica del mensaje y TT reportado, y conectá POS, logística, loyalty y CRM sin presentarlo como prueba del objeto físico.",
       cta: "Abrir SDK & APIs",
       secondary: "Abrir laboratorio",
@@ -954,7 +954,7 @@ export function AboutInmovarSection({ locale }: { locale: string }) {
       title: "nexID es un producto de Inmovar para marcas que necesitan confianza después de la venta.",
       body: "Inmovar desarrolla tecnología con inteligencia artificial, automatización, integraciones, blockchain, tokenización y plataformas operativas. nexID lleva esa experiencia a productos premium, exportación, ediciones limitadas, credenciales y activos donde la autenticidad importa.",
       founder: "Liderado por Marcelo Guillen, ingeniero informatico y de telecomunicaciones, CEO y fundador de Inmovar.",
-      bullets: ["Piloto por linea, lote o edicion.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace y wallet opcional en una misma capa operativa."],
+      bullets: ["Piloto por línea, lote o edición.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace y wallet opcional en una misma capa operativa."],
       cta: "Hablar de un piloto",
     };
 
@@ -1174,7 +1174,7 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">Configuración por riesgo</p>
-              <h3 className="mt-2 text-lg font-semibold text-white">De QR comun a NTAG 424 DNA TagTamper</h3>
+              <h3 className="mt-2 text-lg font-semibold text-white">De QR común a NTAG 424 DNA TagTamper</h3>
             </div>
             <Link href="/stack" className="risk-stack-link rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
               Ver capa tecnica
@@ -1182,8 +1182,8 @@ export function EventsTagPositioningSection({ locale }: { locale: string }) {
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-4">
             {[
-              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada más economica: resolver, envase masivo, campanas, manuales y analitica basica. Ideal cuando no se necesita evidencia criptográfica dinamica del mensaje." },
-              { name: "NTAG213 / NTAG215", tag: "Toque simple", body: "Bajo costo NFC para entradas, credenciales, beneficios y productos de rotacion: UID serializado, reglas del servidor y experiencia sin camara." },
+              { name: "QR / GS1 Digital Link", tag: "Contenido", body: "La entrada más economica: resolver, envase masivo, campañas, manuales y analítica básica. Ideal cuando no se necesita evidencia criptográfica dinámica del mensaje." },
+              { name: "NTAG213 / NTAG215", tag: "Toque simple", body: "Bajo costo NFC para entradas, credenciales, beneficios y productos de rotacion: UID serializado, reglas del servidor y experiencia sin cámara." },
               { name: "NTAG 424 DNA", tag: "SUN/SDM", body: "Cada toque genera un mensaje dinámico verificable para detectar copia del mensaje, replay y URLs reutilizadas. No certifica el objeto físico." },
               { name: "424 DNA TT + token", tag: "TT + política", body: "Para vino, lujo, salud y activos premium: reporta estado TT, actualiza el pasaporte y prepara propiedad digital sólo según evidencia y política aprobadas." },
             ].map((item, index) => (
@@ -1211,8 +1211,8 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
     {
       visual: "qr",
       title: "Basico real",
-      example: "QR comun o NFC UID para contenido, campanas, manuales, registro de garantía y primeras métricas.",
-      fit: "Cuando el riesgo de copia no es critico y lo importante es lanzar rápido.",
+      example: "QR común o NFC UID para contenido, campañas, manuales, registro de garantía y primeras métricas.",
+      fit: "Cuando el riesgo de copia no es crítico y lo importante es lanzar rápido.",
     },
     {
       visual: "ntag",
@@ -1240,7 +1240,7 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + passaporte + registro Polygon opcional para titularidade aprovada por política, ciclo de vida e marketplace.", fit: "Para casos em que TT reportado, origem declarada e revenda importam.", flow: ["Tag reporta mudança TT", "Passaporte registra o reporte", "Política revisa titularidade ou voucher"] },
     ]
     : [
-      { visual: "qr", title: "Básico real", example: "QR comun o NFC UID para manuales, paginas, registro de garantía y primeras métricas de escaneo.", fit: "Usalo cuando importa lanzar rápido y el riesgo de copia todavía no es critico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantía"] },
+      { visual: "qr", title: "Básico real", example: "QR común o NFC UID para manuales, paginas, registro de garantía y primeras métricas de escaneo.", fit: "Usalo cuando importa lanzar rápido y el riesgo de copia todavía no es crítico.", flow: ["Cliente escanea", "Abre contenido", "Se guarda contacto o garantía"] },
       { visual: "ntag", title: "Toque seguro", example: "NTAG215 para eventos o NTAG 424 DNA con SUN dinámico, UID serializado y reglas del servidor.", fit: "Para entradas, credenciales, productos de valor medio y operaciones con validación frecuente.", flow: ["El teléfono toca", "Servidor valida UID/SUN", "Panel registra ubicación"] },
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + pasaporte + registro Polygon opcional para propiedad aprobada por política, historial y tienda.", fit: "Para casos donde TT reportado, origen declarado y reventa importan.", flow: ["El tag reporta cambio TT", "El pasaporte registra el reporte", "La política revisa propiedad o voucher"] },
     ];
@@ -1575,7 +1575,7 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       name: "NTAG213",
       price: "USD 0.08 - 0.20",
       level: "Toque web",
-      promise: isEn ? "Low-cost NFC for campaigns and basic warranty." : isBr ? "NFC economico para campanhas e garantia basica." : "NFC económico para campañas y garantía básica.",
+      promise: isEn ? "Low-cost NFC for campaigns and basic warranty." : isBr ? "NFC economico para campanhas e garantia básica." : "NFC económico para campañas y garantía básica.",
       best: isEn ? "Tourism, local brands, simple activation." : isBr ? "Turismo, marcas locais, ativacao simples." : "Turismo, marcas locales, activacion simple.",
       risk: isEn ? "No dynamic SUN message evidence or physical-product proof." : isBr ? "Sem evidencia SUN dinamica nem prova do produto fisico." : "Sin evidencia SUN dinamica ni prueba del producto fisico.",
     },
@@ -1740,7 +1740,7 @@ export function WhiteLabelOperatingSystemSection({ locale }: { locale: string })
     isEn ? "Choose carrier profile by risk" : isBr ? "Escolher carrier por risco" : "Elegir soporte físico por riesgo",
     isEn ? "Import manifest CSV/TXT" : isBr ? "Importar manifest CSV/TXT" : "Importar manifiesto CSV/TXT",
     isEn ? "Activate audited batch" : isBr ? "Ativar lote auditado" : "Activar lote auditado",
-    isEn ? "Operate leads, tickets and analytics" : isBr ? "Operar leads, tickets e analytics" : "Operar contactos, casos y analitica",
+    isEn ? "Operate leads, tickets and analytics" : isBr ? "Operar leads, tickets e analytics" : "Operar contactos, casos y analítica",
     isEn ? "Export reports and reseller revenue" : isBr ? "Exportar relatorios e receita reseller" : "Exportar reportes e ingresos de distribuidor",
   ];
 
@@ -1757,7 +1757,7 @@ export function WhiteLabelOperatingSystemSection({ locale }: { locale: string })
               ? "The platform should guide printers, agencies, distributors and field teams with simple buttons, batch manifests, approval states, alerts and dashboards."
               : isBr
               ? "A plataforma guia graficas, agencias, distribuidores e times de campo com botoes simples, manifests, aprovacoes, alertas e dashboards."
-              : "La plataforma guia imprentas, agencias, distribuidores y equipos de campo con botones simples, manifiestos, aprobaciones, alertas y paneles."}
+              : "La plataforma guía imprentas, agencias, distribuidores y equipos de campo con botones simples, manifiestos, aprobaciones, alertas y paneles."}
           </p>
         </div>
         <div className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

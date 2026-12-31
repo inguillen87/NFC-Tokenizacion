@@ -13,7 +13,7 @@ export default async function DemoLabPage() {
       <SectionHeading
         eyebrow="Tenant demo operations"
         title="Demo Mission Control"
-        description="Ejecuta un recorrido controlado, distingue simulación de persistencia y abre la evidencia publica correcta. El panel no presenta un tap sintetico como blockchain ni mezcla datos entre tenants."
+        description="Ejecuta un recorrido controlado, distingue simulación de persistencia y abre la evidencia pública correcta. El panel no presenta un tap sintético como blockchain ni mezcla datos entre tenants."
       />
       <DemoLabControlCenter
         canReset={canReset}

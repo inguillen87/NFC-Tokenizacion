@@ -260,7 +260,7 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     guideTitle: "O que esta página resolve",
     guideBody:
       "Use para escrever, vender ou revisar copy. Se alguém tiver dúvida sobre como apresentar a empresa, explicar Verify / Passport / Rights ou que claims evitar, a resposta deve sair daqui.",
-    jumpTitle: "Como ler este guia",
+    jumpTitle: "Como ler este guía",
     jumpCards: [
       {
         title: "Approved",

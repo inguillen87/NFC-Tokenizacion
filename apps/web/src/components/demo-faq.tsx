@@ -20,7 +20,7 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
       },
       {
         q: "Como empieza un piloto real?",
-        a: "Elegimos una linea o lote, cargamos fotos reales, etiqueta, reglas de validación y beneficios; luego probamos taps físicos, portal de usuario, certificado y dashboard comercial.",
+        a: "Elegimos una línea o lote, cargamos fotos reales, etiqueta, reglas de validación y beneficios; luego probamos taps físicos, portal de usuario, certificado y dashboard comercial.",
       },
       {
         q: "¿Se puede entender todo sin usar celular?",

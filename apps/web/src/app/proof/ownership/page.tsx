@@ -127,13 +127,13 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
     return {
       label: "Ownership testnet verificado",
       title: "La wallet demo controla este token.",
-      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma dirección. Es una demostracion buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni titulo legal.",
+      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma dirección. Es una demostración buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni titulo legal.",
       className: "border-emerald-300/40 bg-emerald-500/12 text-emerald-950 dark:text-emerald-100",
     };
   }
   if (state === "confirmed") {
     return {
-      label: "Emision testnet confirmada",
+      label: "Emisión testnet confirmada",
       title: "El registro coincide con Polygon Amoy.",
       body: "La consulta actual confirmo contrato, eventos del mint, holder y metadata publica. El token sigue bajo custodia de plataforma, no de un comprador.",
       className: "border-emerald-300/40 bg-emerald-500/12 text-emerald-950 dark:text-emerald-100",
@@ -142,7 +142,7 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
   if (state === "partial") {
     return {
       label: "Prueba parcial",
-      title: "El token existe, pero falta cerrar una comprobacion.",
+      title: "El token existe, pero falta cerrar una comprobación.",
       body: "Mira la lista de controles: no mostramos un certificado como completo hasta que mint, owner y metadata coincidan.",
       className: "border-amber-300/50 bg-amber-400/12 text-amber-950 dark:text-amber-100",
     };
@@ -214,11 +214,11 @@ export default async function PolygonOwnershipPage() {
             </div>
             <p className="mt-6 text-xs font-black uppercase text-violet-700 dark:text-violet-300">{certificate.certificate_id || "NX-POLYGON-AMOY"}</p>
             <h1 className="mt-3 max-w-3xl text-4xl font-black leading-[1.04] sm:text-6xl">
-              {buyerControlled ? "Propiedad testnet que cualquiera puede comprobar." : "Una emision testnet que cualquiera puede comprobar."}
+              {buyerControlled ? "Propiedad testnet que cualquiera puede comprobar." : "Una emisión testnet que cualquiera puede comprobar."}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
               {buyerControlled
-                ? "nexID demuestra emision, transferencia, holder actual y control de wallet sin publicar identidad, factura ni secretos NFC. La wallet es un fixture comprador aislado y financiado solo para Polygon Amoy."
+                ? "nexID demuestra emisión, transferencia, holder actual y control de wallet sin publicar identidad, factura ni secretos NFC. La wallet es un fixture comprador aislado y financiado solo para Polygon Amoy."
                 : "nexID demuestra mint, holder y metadata sin publicar identidad, factura ni secretos NFC. Este fixture esta en custodia de la plataforma; buyer ownership exige firma de wallet y transferencia posterior."}
             </p>
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
@@ -236,7 +236,7 @@ export default async function PolygonOwnershipPage() {
             <div className={`${styles.mediaOverlay} absolute inset-x-0 bottom-0 p-5 backdrop-blur-md`}>
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-black uppercase text-cyan-300">{buyerControlled ? "Fixture buyer-controlled" : "Fixture de emision"}</p>
+                  <p className="text-[10px] font-black uppercase text-cyan-300">{buyerControlled ? "Fixture buyer-controlled" : "Fixture de emisión"}</p>
                   <strong className="mt-1 block text-xl" style={{ color: "#ffffff" }}>{certificate.product?.name || "Producto premium"}</strong>
                   <span className="mt-1 block text-xs" style={{ color: "#cbd5e1" }}>Token #{certificate.token_id || "-"} - {certificate.token?.symbol || "NXDT"}</span>
                 </div>
@@ -275,8 +275,8 @@ export default async function PolygonOwnershipPage() {
           <h2 className="mt-2 text-3xl font-black">Que esta probando cada sistema</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {[
-              { Icon: ShieldCheck, label: "nexID", title: "Aporta el contexto del producto", body: "En produccion, un tap fresco, el chip y la política tenant deben aprobarse antes de habilitar buyer ownership.", tone: "text-cyan-700 dark:text-cyan-300" },
-              { Icon: Network, label: "Polygon", title: buyerControlled ? "Registra transferencia y holder" : "Registra emision y holder", body: buyerControlled ? "El contrato NXDT muestra mint, transferencia y owner actual. El recibo mueve el token desde nexID a una wallet demo compradora." : "El contrato NXDT muestra mint, token ID, metadata y holder actual. En este piloto el holder es la wallet de custodia nexID.", tone: "text-violet-700 dark:text-violet-300" },
+              { Icon: ShieldCheck, label: "nexID", title: "Aporta el contexto del producto", body: "En producción, un tap fresco, el chip y la política tenant deben aprobarse antes de habilitar buyer ownership.", tone: "text-cyan-700 dark:text-cyan-300" },
+              { Icon: Network, label: "Polygon", title: buyerControlled ? "Registra transferencia y holder" : "Registra emisión y holder", body: buyerControlled ? "El contrato NXDT muestra mint, transferencia y owner actual. El recibo mueve el token desde nexID a una wallet demo compradora." : "El contrato NXDT muestra mint, token ID, metadata y holder actual. En este piloto el holder es la wallet de custodia nexID.", tone: "text-violet-700 dark:text-violet-300" },
               { Icon: LockKeyhole, label: "Privacidad", title: "No publica al comprador", body: "Una wallet es visible; nombre, email, factura, garantía y secretos NFC permanecen dentro de nexID.", tone: "text-emerald-700 dark:text-emerald-300" },
             ].map(({ Icon, label, title, body, tone }) => (
               <article key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.035]">

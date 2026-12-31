@@ -28,10 +28,10 @@ function cleanWeb3SignInError(error: unknown) {
         : "";
   const normalized = message.toLowerCase();
   if (normalized.includes("metamask") && (normalized.includes("not found") || normalized.includes("not installed"))) {
-    return "MetaMask no está disponible en este navegador. Abri esta pantalla desde MetaMask Mobile o desbloquea la extension.";
+    return "MetaMask no está disponible en este navegador. Abrí esta pantalla desde MetaMask Mobile o desbloquea la extensión.";
   }
   if (normalized.includes("already pending") || normalized.includes("already processing")) {
-    return "MetaMask ya tiene una firma pendiente. Abri la extension, confirma o cancela, y volvé a intentar.";
+    return "MetaMask ya tiene una firma pendiente. Abrí la extensión, confirma o cancela, y volvé a intentar.";
   }
   if (normalized.includes("user rejected") || normalized.includes("rejected")) {
     return "Firma cancelada. No se vinculo ninguna wallet.";

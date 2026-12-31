@@ -1448,7 +1448,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-black text-white">Sandbox WhatsApp controlado</h3>
-                <p className="text-[11px] text-slate-400">Prueba manual con destinatario opt-in. Produccion requiere sender aprobado y plantillas Meta.</p>
+                <p className="text-[11px] text-slate-400">Prueba manual con destinatario opt-in. Producción requiere sender aprobado y plantillas Meta.</p>
               </div>
               <AlertTriangle className="h-5 w-5 text-amber-300" />
             </div>
@@ -1711,7 +1711,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   <span className="truncate font-mono text-[11px] text-cyan-200">{member.phone_masked || "sin teléfono"}</span>
                   <button
                     type="button"
-                    title="Usar este usuario como ejemplo de personalizacion del mensaje"
+                    title="Usar este usuario como ejemplo de personalización del mensaje"
                     onClick={() => {
                       setSelectedCity(member.city || "all");
                       setDraftText(renderTemplateBody(selectedTemplate, member));
@@ -1762,7 +1762,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        title="Usar este usuario como ejemplo de personalizacion del mensaje"
+                        title="Usar este usuario como ejemplo de personalización del mensaje"
                         onClick={() => {
                           setSelectedCity(member.city || "all");
                           setDraftText(renderTemplateBody(selectedTemplate, member));
@@ -1859,7 +1859,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 </div>
                 <button 
                   type="button"
-                  title="Ir al editor de copy y optimizacion cognitiva"
+                  title="Ir al editor de copy y optimización cognitiva"
                   onClick={() => setActiveTab("ai-optimizer")}
                   className="text-xs font-bold text-purple-300 hover:text-purple-200 flex items-center gap-1 shrink-0"
                 >
@@ -1910,7 +1910,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                     <span>Recompensas emitidas: <strong className="text-white">{camp.rewardsCount.toLocaleString("es-AR")}</strong></span>
                   </div>
                   {camp.measurement !== "confirmed" ? (
-                    <p className="mt-2 text-[11px] leading-relaxed text-violet-200">Valores de demostracion o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-violet-200">Valores de demostración o borrador; no representan envios, conversion ni recompra medidas de la empresa.</p>
                   ) : null}
                 </Card>
                 );
@@ -1995,7 +1995,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                           <button
                             key={t.id}
                             type="button"
-                            title={`Usar perfil de redaccion ${t.label}: ${t.desc}`}
+                            title={`Usar perfil de redacción ${t.label}: ${t.desc}`}
                             onClick={() => setSelectedTone(t.id as "sommelier" | "vip-club" | "modern-web3")}
                             className={`p-2 rounded-xl border text-left transition-all duration-300 flex flex-col gap-0.5 ${
                               selectedTone === t.id
@@ -2369,8 +2369,8 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               />
               <button
                 type="submit"
-                title="Enviar mensaje al asistente de fidelizacion"
-                aria-label="Enviar mensaje al asistente de fidelizacion"
+                title="Enviar mensaje al asistente de fidelización"
+                aria-label="Enviar mensaje al asistente de fidelización"
                 className="absolute right-2 text-cyan-400 hover:text-cyan-300 transition"
               >
                 <Send className="w-4 h-4" />

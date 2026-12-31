@@ -185,7 +185,7 @@ export function ConsumerContactInput({
             value={draft.countryCode}
             onChange={(event) => onChange({ ...draft, countryCode: event.target.value })}
             disabled={disabled}
-            title="Código país. Para Argentina móvil usa +549 y escribi solo el numero local al lado."
+            title="Código país. Para Argentina móvil usa +549 y escribí solo el número local al lado."
             className={selectClass}
           >
             {COUNTRY_OPTIONS.map((option) => (

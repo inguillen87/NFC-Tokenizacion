@@ -81,7 +81,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "simulated",
     enterprise: true,
     statusDetail: {
-      "es-AR": "Orquestacion ilustrativa de DPP, Polygon e IOTA; no escribe cada tap on-chain.",
+      "es-AR": "Orquestación ilustrativa de DPP, Polygon e IOTA; no escribe cada tap on-chain.",
       "pt-BR": "Orquestracao ilustrativa de DPP, Polygon e IOTA; nao grava cada tap on-chain.",
       en: "Illustrative DPP, Polygon and IOTA orchestration; it does not write every tap on-chain.",
     },
@@ -127,7 +127,7 @@ const MODE_LABELS: Record<AppLocale, Record<DemoLabScenarioMode, string>> = {
 const MODE_EXPLANATIONS: Record<AppLocale, Record<DemoLabScenarioMode, string>> = {
   "es-AR": {
     demo: "Recorrido interactivo identificado como demo.",
-    simulated: "Datos y decisiones ilustrativos; no ejecutados en produccion.",
+    simulated: "Datos y decisiones ilustrativos; no ejecutados en producción.",
     configured: "Integración disponible; no equivale a evidencia live.",
     live: "Reservado para evidencia verificable devuelta por una fuente runtime.",
   },

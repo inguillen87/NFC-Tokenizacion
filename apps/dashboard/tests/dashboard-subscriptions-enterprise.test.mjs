@@ -34,7 +34,7 @@ test("subscriptions never aggregates fixtures as real revenue or renewals", () =
   assert.match(pageSource, /Renovaciones reales/);
   assert.match(pageSource, /No conectadas/);
   assert.match(pageSource, /Escenario seleccionado/);
-  assert.match(pageSource, /Escenarios ilustrativos de suscripcion/);
+  assert.match(pageSource, /Escenarios ilustrativos de suscripción/);
   assert.doesNotMatch(pageSource, /const totalMrr =/);
   assert.doesNotMatch(pageSource, /MRR visible/);
   assert.doesNotMatch(pageSource, /Renewals sanos/);
@@ -46,7 +46,7 @@ test("subscriptions page links billing decisions to tenant, integrations and CRM
   assert.match(pageSource, /href=\{`\/api-keys\$\{tenantQuery\}`\}/);
   assert.match(pageSource, /href=\{`\/leads-tickets\$\{tenantQuery\}`\}/);
   assert.match(pageSource, /href="\/sales-playbook"/);
-  assert.match(pageSource, /title="Escenarios ilustrativos de suscripcion"/);
+  assert.match(pageSource, /title="Escenarios ilustrativos de suscripción"/);
   assert.match(pageSource, /filterKey="status"/);
 });
 

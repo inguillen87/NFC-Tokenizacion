@@ -126,7 +126,7 @@ export function SupplierAssignedRequestWorkspace({ access, initialRequestId = ""
 
   return <main className={styles.root} data-testid="supplier-assigned-workspace">
     <header className={styles.hero}><div><p className={styles.eyebrow}>Operación interna de nexID</p><h1>Mis solicitudes asignadas</h1><p>Revisá las solicitudes a tu cargo y resolvé las aclaraciones con cada empresa.</p>
-      <div className={workbench.scope}><span className={workbench.mode}>{canWrite ? "Revisión y aclaraciones" : "Solo lectura"}</span><span>Sin permisos de fabricación, stock ni programación NFC.</span></div>
+      <div className={workbench.scope}><span className={workbench.mode}>{canWrite ? "Revisión y aclaraciones" : "Solo lectura"}</span><span>Sin permisos de fábricación, stock ni programación NFC.</span></div>
     </div></header>
     {!allowed ? <p role="alert" className={styles.notice}>No se confirmó acceso a solicitudes asignadas. No se consultaron datos.</p> : <>
       <section className={styles.card} aria-labelledby="assigned-inbox" aria-busy={listLoading}>

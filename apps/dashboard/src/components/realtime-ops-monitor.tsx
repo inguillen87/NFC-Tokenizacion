@@ -1045,7 +1045,7 @@ Acción recomendada: ${recommendation}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-100">Zonas accionables</p>
-              <p className="mt-1 text-xs text-slate-400">Priorizadas por lecturas, GPS reportado por cliente y riesgo explicito.</p>
+              <p className="mt-1 text-xs text-slate-400">Priorizadas por lecturas, GPS reportado por cliente y riesgo explícito.</p>
             </div>
             <p className="text-[11px] text-slate-500">Top {cityHotspots.length}</p>
           </div>

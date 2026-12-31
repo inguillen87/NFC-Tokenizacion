@@ -15,7 +15,7 @@ const safeguards = [
   {
     Icon: TimerReset,
     title: "Pack de un solo uso",
-    body: "Una segunda exportacion queda bloqueada. La correccion exige rotacion de lote o un pedido nuevo.",
+    body: "Una segunda exportación queda bloqueada. La corrección exige rotación de lote o un pedido nuevo.",
   },
   {
     Icon: LockKeyhole,
@@ -35,7 +35,7 @@ export function SupplierLegacyIntakeBlocked({ context = "supplier" }: SupplierLe
             <LockKeyhole aria-hidden="true" />
             Legacy intake bloqueado
           </span>
-          <h2 id="supplier-intake-title">Las llaves de fabrica ya no se pegan en el navegador.</h2>
+          <h2 id="supplier-intake-title">Las llaves de fábrica ya no se pegan en el navegador.</h2>
           <p>
             Supplier Order genera llaves batch cifradas en servidor, crea sub-batches, exporta un pack de un solo uso
             y registra evidencia en Tenant Vault.
