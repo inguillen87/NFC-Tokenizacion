@@ -114,4 +114,10 @@
   :where(.dashboard-main) :where(button, summary, select):where(:not([class*="h-"])) {
     min-height: 44px;
   }
+  /* Enlaces legales del pie de la web (privacidad, eliminar mis datos): medían 18 px de alto. */
+  :where(.site-footer-meta) :where(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
