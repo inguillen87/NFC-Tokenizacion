@@ -59611,7 +59611,7 @@ html:is(.theme-light, [data-theme="light"]) .nexid-sun-page > .rounded-xl[class*
 }
 
 .sun-result-journey small {
-  color: #64748b;
+  color: #94a3b8;
   font-size: .6875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -59705,7 +59705,7 @@ html:is(.theme-light, [data-theme="light"]) .sun-consumer-map-shell {
 }
 
 .sun-result-card__controls span {
-  color: #64748b;
+  color: #94a3b8;
   font-size: .6875rem;
   text-transform: uppercase;
 }

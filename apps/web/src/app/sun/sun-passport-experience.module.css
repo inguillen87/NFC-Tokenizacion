@@ -719,3 +719,15 @@
 .passport:global(.sun-tap-shell) :global(.sun-summary-status)[data-historical="true"] svg[data-kind] {
   animation: none;
 }
+
+/* Desplegable "Ver controles de esta lectura": zona táctil de 44 px sin mover el resto
+   (el relleno se compensa con margen negativo). */
+.passport :global(.sun-result-card__details summary) {
+  padding-block: 0.85rem;
+  margin-block: -0.6rem;
+}
+/* Los rótulos de la ficha se aclararon en oscuro para llegar a contraste AA; en claro conservan un tono oscuro. */
+:global(html:is(.theme-light, [data-theme="light"])) .passport :global(.sun-result-journey small),
+:global(html:is(.theme-light, [data-theme="light"])) .passport :global(.sun-result-card__controls span) {
+  color: #52657a;
+}

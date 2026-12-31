@@ -2376,7 +2376,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   : "Este bloque proviene de datos configurados, no de un sensor en vivo. Un historial solo aparece cuando llegan eventos con fuente y fecha."}
               </p>
               <details className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                <summary className="cursor-pointer text-xs font-black uppercase tracking-wider text-violet-100">Ver JSON normalizado</summary>
+                <summary className="-my-2 cursor-pointer py-3.5 text-xs font-black uppercase tracking-wider text-violet-100">Ver JSON normalizado</summary>
                 <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words text-xs leading-4 text-slate-400">{JSON.stringify(sensorJsonPreview, null, 2)}</pre>
               </details>
               {sensorHistory.length ? (
