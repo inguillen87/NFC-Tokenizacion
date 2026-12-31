@@ -15,6 +15,8 @@ export const SUN_LOCALE_COOKIE = "locale";
  * the evidence returned by the server.
  */
 export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
+  { es: "Ubicación simulada del Demo Lab", pt: "Localização simulada do Demo Lab", en: "Simulated Demo Lab location" },
+  { es: "Sandbox, sin promesa on-chain", pt: "Sandbox, sem promessa on-chain", en: "Sandbox, no on-chain promise" },
   { es: "Su club de beneficios está activo.", pt: "O clube de benefícios está ativo.", en: "Its rewards club is active." },
   { es: "por cada lectura válida.", pt: "por cada leitura válida.", en: "for every valid read." },
   { es: "Ver beneficios del club", pt: "Ver benefícios do clube", en: "See club rewards" },
