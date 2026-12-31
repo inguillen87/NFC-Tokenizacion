@@ -3,6 +3,7 @@ import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
 import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "../../../../lib/permission-policy";
 import { TenantEngagementPanel } from "../../../../components/tenant-engagement-panel";
+import { statusLabelEs } from "../../../../lib/status-label";
 import Link from "next/link";
 
 async function adminGet(context: AdminPageContext, path: string) {
@@ -130,7 +131,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
                        </div>
                        <div className="text-right">
                           <span className="text-sm font-bold text-emerald-400">{item.points} pts</span>
-                          <p className="text-[11px] text-slate-500 uppercase tracking-widest">{item.status}</p>
+                          <p className="text-[11px] text-slate-500 uppercase tracking-widest">{statusLabelEs(item.status)}</p>
                        </div>
                     </li>
                  ))}

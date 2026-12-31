@@ -88,6 +88,14 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat("es-AR").format(value);
 }
 
+const ACTOR_BOUNDARY_ES = "Un UID, tag o tap no se trata como persona. El contacto requiere un vínculo de identidad y consentimiento explícito vigente.";
+
+/** La API describe este límite en inglés para integraciones; el panel lo muestra en el idioma de la pantalla. */
+function actorBoundaryCopy(value: string | null | undefined) {
+  const text = String(value || "").trim();
+  return !text || /^A UID, tag or tap is never treated as a person\b/.test(text) ? ACTOR_BOUNDARY_ES : text;
+}
+
 function formatTimestamp(value: string) {
   const parsed = new Date(value);
   if (!Number.isFinite(parsed.getTime())) return "Fecha no disponible";
@@ -549,7 +557,7 @@ export function TenantEngagementPanel({
             <Fingerprint size={18} />
             <div>
               <strong>Lecturas de unidad ≠ acciones post-tap ≠ personas</strong>
-              <p>{data.boundaries.actor || "Un UID, tag o tap no se trata como persona. El contacto requiere un vínculo de identidad y consentimiento explícito vigente."} Cero acciones en esta vista no significa cero taps.</p>
+              <p>{actorBoundaryCopy(data.boundaries.actor)} Cero acciones en esta vista no significa cero taps.</p>
             </div>
           </footer>
         </div>
