@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { snapshotBatchConfigForUpdate } from "../../../../../lib/batch-config-snapshot";
 import { checkAdminWithPermission, getAdminTenantAccess } from "../../../../../lib/auth";
 import { json } from "../../../../../lib/http";
 import { sql } from "../../../../../lib/db";
@@ -71,11 +72,8 @@ export async function PATCH(req: Request, context: { params: Promise<{ bid: stri
 
   if(batches[0].editorial_managed)return json({ok:false,reason:"editorial_managed_use_studio",message:"Este lote utiliza revisión editorial. Continuá desde Passport Studio."},409);
 
-  const existingConfig = (batches[0].sdm_config && typeof batches[0].sdm_config === "object")
-    ? (batches[0].sdm_config as Record<string, any>)
-    : {};
-
-  const nextConfig = { ...existingConfig };
+  // Foto de lo guardado + copia profunda para editar (ver snapshotBatchConfigForUpdate).
+  const { previousJson: previousConfigJson, next: nextConfig } = snapshotBatchConfigForUpdate(batches[0].sdm_config);
 
   if (body.public_lot_label !== undefined) {
     const publicLotLabel = normalizePublicLotLabelInput(body.public_lot_label);
@@ -166,7 +164,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ bid: stri
   const updated = await sql/*sql*/`
     UPDATE batches
     SET sdm_config = ${JSON.stringify(nextConfig)}::jsonb
-    WHERE id = ${batches[0].id} AND NOT editorial_managed AND sdm_config IS NOT DISTINCT FROM ${JSON.stringify(batches[0].sdm_config)}::jsonb
+    WHERE id = ${batches[0].id} AND NOT editorial_managed AND sdm_config IS NOT DISTINCT FROM ${previousConfigJson}::jsonb
     RETURNING id, bid, sdm_config
   `;
 
