@@ -90,3 +90,17 @@ test("Proof Verify y el certificado de ownership están escritos con tildes y vo
   assert.ok(ownership.includes("nexID valida NFC/QR, lote y estado."));
   assert.ok(ownership.includes("Qué está probando cada sistema"));
 });
+
+test("Por audiencia y SDK hablan a quien visita la página, no a quien vende", async () => {
+  const [audiences, sdk] = await Promise.all([read("app/audiences/page.tsx"), read("app/sdk/page.tsx")]);
+  // Antes eran instrucciones internas ("Evitar arrancar con…", "Arrancá por el problema que más duele a ese buyer").
+  assert.doesNotMatch(audiences, /Pitch por audiencia|Evitar |Avoid |Arrancá por el problema|duele a ese buyer|llamada comercial|sales call|call comercial|buyer lens|wedge comercial/);
+  for (const phrase of ["Una misma plataforma, contada según quién decide", "Sin jerga cripto ni tokenización financiera para empezar.", "Cómo es una primera conversación con nosotros", "1. Empezamos por el problema de negocio que más te duele.", "Uma mesma plataforma, contada conforme quem decide", "What a first conversation with us looks like"]) assert.ok(audiences.includes(phrase), phrase);
+  // La tranquilidad se muestra como tal: tilde verde, no advertencia roja.
+  assert.match(audiences, /border-emerald-300\/30 bg-emerald-500\/10 px-3 py-2 text-xs text-emerald-200">✓ \{card\.avoid\}/);
+  assert.match(audiences, /\{copy\.exploreCta\}<ArrowRight/);
+  assert.match(audiences, /\{copy\.lens\}/);
+  for (const locale of ['lens: "según tu rol"', 'lens: "conforme o seu papel"', 'lens: "by role"']) assert.ok(audiences.includes(locale), locale);
+  assert.doesNotMatch(sdk, /nexID debe ganar|curioso de gondola|Por que lo construimos/);
+  assert.ok(sdk.includes("nexID apuesta a otra cosa: implementación rápida, costo de entrada bajo"));
+});

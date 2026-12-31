@@ -665,15 +665,15 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
 
         <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <Card className="p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Por que lo construimos</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Por qué lo construimos</p>
             <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Para integrar sin quedar atrapado en contratos caros</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              Muchos competidores venden plataformas potentes, pero la adopción suele depender de procesos cerrados, integraciones a medida y pricing poco flexible. nexID debe ganar por velocidad de implementación, costo de entrada, seguridad por política y experiencia clara para consumidor, marca e inversor.
+              Hay plataformas potentes en el mercado, pero adoptarlas suele depender de procesos cerrados, integraciones a medida y precios poco flexibles. nexID apuesta a otra cosa: implementación rápida, costo de entrada bajo, seguridad por política y una experiencia clara para consumidor, marca e inversor.
             </p>
             <div className="mt-5 grid gap-3">
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">QR no promete anti-copia criptografica: sirve para passport, leads, marketplace y analytics de bajo costo.</div>
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">NFC seguro y SUN aportan evidencia criptográfica del tag y controles anti-replay; por sí solos no autentican el producto físico ni eliminan toda clonación.</div>
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">POS + PIN separan lectura, compra y propiedad para no regalar ownership al curioso de gondola.</div>
+              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">POS + PIN separan lectura, compra y propiedad para no regalar ownership a quien solo lee la etiqueta en la góndola.</div>
             </div>
           </Card>
 
