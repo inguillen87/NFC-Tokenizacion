@@ -63,7 +63,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/app/api/admin/[...path]/route.ts":Object.freeze({before:'978ca471ba17573c4bff8b34eb1ea8ad2a2789c6105d8930f24c1bea4af5e409',after:'e63917bbfc17c01688d940e6bcd405676fe4bec0e6deea5991782da07bccee0f'}),
  "apps/dashboard/src/app/auth/clerk/super-admin/route.ts":Object.freeze({before:'57074e270708155903aa2803c54f48857f725df0db12a3f08d0565bbd6c8516d',after:'a5a924d511e42e01736e79f5a6a95dd0b8c4f30a00aded6198de99ddfb291092'}),
  "apps/dashboard/src/app/forgot-password/page.tsx":Object.freeze({before:'527ec24f4307cac4423b9265399144df30f3ce356140b323a26faf1fcccbe137',after:'97ee9bceeba8a245122ab42b208ca8962f935b727adc30dcd2bb401558215d11'}),
- "apps/dashboard/src/app/globals.css":Object.freeze({before:'c7dca4f159cb4cc69db1abcf4c8c1f1c6c1666560631c6039033568470e18ae8',after:'4c7ffe7d89e7e3eda47c29b0c27e644f73e589a0ef3d7c06187be2a8f5bf461d'}),
+ "apps/dashboard/src/app/globals.css":Object.freeze({before:'c7dca4f159cb4cc69db1abcf4c8c1f1c6c1666560631c6039033568470e18ae8',after:'3a135ba902ce6df9c2aeef39577173f4f8734966c949072ed2b90ea5731bb5ad'}),
  "apps/dashboard/src/app/layout.tsx":Object.freeze({before:'69f129348406ce6f1d1758f185756daf2aa1096717b992363295d511abcf481a',after:'cb765c632b7a5d6702c4ca32059ef90a618297b935f0191acbd7810073a4f732'}),
  "apps/dashboard/src/app/login/page.tsx":Object.freeze({before:'a8cdfe7410db5892b1e7d94b590582e9f8d3f0418c2aec081a804eae6cbb3975',after:'4470ac24a7e2932f75de3a3d626db6ac95e7895658cf0006a476c299479b6738'}),
  "apps/dashboard/src/app/register/page.tsx":Object.freeze({before:'42a1e45b6efad594e6fe7852142a62f4515054f342f6db4e8ab6d7163ccb4d06',after:'21ecd40bb2686c6a7477271d12d438f77267386519f3cd3ab02020721ab72b10'}),
