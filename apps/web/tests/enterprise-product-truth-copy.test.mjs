@@ -102,7 +102,7 @@ test("webhook analytics does not promise end-to-end real-time delivery", () => {
   assert.match(demoClient, /Con APIs o webhooks configurados/);
   assert.match(demoClient, /la demo no garantiza tiempo real extremo a extremo/);
   assert.match(demoClient, /Com APIs ou webhooks configurados/);
-  assert.match(demoClient, /a demo nao garante tempo real ponta a ponta/);
+  assert.match(demoClient, /a demo não garante tempo real ponta a ponta/);
   assert.match(demoClient, /With configured APIs or webhooks/);
   assert.match(demoClient, /does not guarantee end-to-end real time/);
 

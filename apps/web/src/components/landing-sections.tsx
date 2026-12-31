@@ -356,30 +356,30 @@ export function EnterpriseTrustLayersSection({ locale }: { locale: string }) {
     }
     : isBr
     ? {
-      eyebrow: "Camadas de confianca para produtos físicos",
+      eyebrow: "Camadas de confiança para produtos físicos",
       title: "Uma plataforma. A camada certa para cada risco, custo e etapa de rollout.",
-      body: "nexID prioriza a operacao de negocio: identidade do produto, validacao SUN, CRM, loyalty, DPP e analytics. Blockchain e opcional e governado por politica, nao obrigatorio em todo toque.",
-      note: "Polygon e IOTA sao tecnologias integraveis, nao parcerias oficiais salvo acordo publico assinado. Nao enviamos todo toque on-chain nem gravamos dados privados de clientes on-chain.",
-      cta: "Ler docs de confianca",
+      body: "nexID prioriza a operação de negocio: identidade do produto, validação SUN, CRM, loyalty, DPP e analytics. Blockchain é opcional e governado por política, não obrigatório em todo toque.",
+      note: "Polygon e IOTA são tecnologias integráveis, não parcerias oficiais salvo acordo público assinado. Não enviamos todo toque on-chain nem gravamos dados privados de clientes on-chain.",
+      cta: "Ler docs de confiança",
       paths: [
-        { label: "Rollout PME", body: "Comeca com QR/GS1, passport do produto, analytics por lote e suporte simples." },
+        { label: "Rollout PME", body: "Começa com QR/GS1, passport do produto, analytics por lote e suporte simples." },
         { label: "Rollout enterprise", body: "Adiciona Supplier Ops, Tenant Vault, NFC 424, verificador offline, ownership Polygon, prova IOTA e UHF/IoT apenas quando o risco justifica." },
       ],
       cards: [
-        { title: "QR / GS1", body: "Identidade visivel, dados do produto, resolver links e entrada low-cost para PMEs.", meta: "Identidade", icon: QrCode },
+        { title: "QR / GS1", body: "Identidade visível, dados do produto, resolver links e entrada low-cost para PMEs.", meta: "Identidade", icon: QrCode },
         { title: "NFC 424 DNA", body: "Mensagem SUN/SDM dinâmica por toque, projetada para resistir cópia da mensagem e replay quando chaves, contadores e validação server-side estão corretos; não é prova do produto físico.", meta: "Evidência da tag", icon: Fingerprint },
         { title: "Offline Verifier", body: "App ou leitor controlado para zonas rurais e industriais com chaves por device e sync posterior.", meta: "Campo", icon: Cpu },
         { title: "TagTamper", body: "Reporta uma mudança de estado TT para revisão; sozinho não comprova embalagem, conteúdo ou abertura física.", meta: "TT reportado", icon: ShieldCheck },
         { title: "Polygon", body: "Após evidência separada e aprovação do tenant, o comprador pode receber um registro digital de titularidade. A transação verifica o claim digital, não o item físico.", meta: "Titularidade digital", icon: BadgeCheck },
-        { title: "IOTA", body: "Ancora evidencias selecionadas da cadeia como hashes ou Merkle roots quando a politica de auditoria exige. Dados privados ficam fora da blockchain.", meta: "Cadeia de Suprimentos", icon: Network },
-        { title: "UHF / IoT", body: "Pallets, logistica, sensores e rastreabilidade industrial sem complicar o consumidor.", meta: "Industrial", icon: RadioTower },
+        { title: "IOTA", body: "Ancora evidências selecionadas da cadeia como hashes ou Merkle roots quando a política de auditoria exige. Dados privados ficam fora da blockchain.", meta: "Cadeia de Suprimentos", icon: Network },
+        { title: "UHF / IoT", body: "Pallets, logística, sensores e rastreabilidade industrial sem complicar o consumidor.", meta: "Industrial", icon: RadioTower },
       ],
     }
     : {
       eyebrow: "Capas de confianza para productos físicos",
       title: "Una plataforma. La capa correcta para cada riesgo, presupuesto y etapa.",
       body: "nexID mantiene primero el flujo de negocio: identidad de producto, validación SUN, CRM, loyalty, DPP y analítica. Blockchain es opcional y se activa por política, no por cada tap.",
-      note: "Polygon e IOTA son tecnologias integrables, no partnerships oficiales salvo acuerdo publico firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
+      note: "Polygon e IOTA son tecnologias integrables, no partnerships oficiales salvo acuerdo público firmado. No mandamos cada tap on-chain ni guardamos datos privados de clientes en blockchain.",
       cta: "Leer docs de confianza",
       paths: [
         { label: "Rollout pyme", body: "Arranca con QR/GS1, pasaporte de producto, analítica por lote y soporte simple." },
@@ -506,7 +506,7 @@ export function OfflineFieldOperationsSection({ locale }: { locale: string }) {
     }
     : isBr
     ? {
-      eyebrow: "Operacao offline e baixa conectividade",
+      eyebrow: "Operação offline e baixa conectividade",
       title: "Validação de mensagens em campo para fazendas, cavas, plantas, minas e armazéns sem sinal.",
       body: "Celulares e leitores autorizados avaliam a mensagem da tag e a política local disponível offline e enfileiram evidência com hash. O sync confirma o resultado digital, não autenticidade física, conteúdo, origem, lacre ou custódia.",
       docs: "Ler arquitetura offline",
@@ -516,8 +516,8 @@ export function OfflineFieldOperationsSection({ locale }: { locale: string }) {
       phoneSub: "Passe provisório até sincronizar",
       phoneWarning: "O sync confirma replay e política. Garantia e ownership continuam fluxos separados com aprovação; não há veredito físico.",
       stages: [
-        { label: "Enroll", body: "O administrador vincula o celular do operador com seguranca.", icon: Smartphone },
-        { label: "Bundle", body: "O sistema envia permissoes e dados dos produtos para o celular.", icon: KeyRound },
+        { label: "Enroll", body: "O administrador vincula o celular do operador com segurança.", icon: Smartphone },
+        { label: "Bundle", body: "O sistema envia permissões e dados dos produtos para o celular.", icon: KeyRound },
         { label: "Scan", body: "O app avalia a mensagem da tag e a política local mesmo sem internet.", icon: CloudOff },
         { label: "Sync", body: "Ao conectar, o servidor confirma replay e política; outros direitos exigem evidência separada.", icon: RotateCcw },
       ],
@@ -526,7 +526,7 @@ export function OfflineFieldOperationsSection({ locale }: { locale: string }) {
         ["Cava", "Adegas, cavas e salas de armazenamento"],
         ["Planta", "Fabricas, minas e QA remoto"],
       ],
-      warning: "Bundles offline nao retornam master keys, KMS nem chaves cruas de batch.",
+      warning: "Bundles offline não retornam master keys, KMS nem chaves cruas de batch.",
     }
     : {
       eyebrow: "Operación offline y baja conectividad",
@@ -692,7 +692,7 @@ export function PremiumVerticalShowcaseSection({ locale }: { locale: string }) {
     : isBr
     ? {
       kicker: "Uma plataforma, muitos setores",
-      title: "nexID vai alem de uma vitrine de vinho. E infraestrutura para qualquer ativo fisico que precise de confianca.",
+      title: "nexID vai além de uma vitrine de vinho. E infraestrutura para qualquer ativo físico que precise de confiança.",
       body: "Comece com QR quando o custo importa, adicione NFC ou NTAG 424 DNA TT para evidência criptográfica da mensagem e TT reportado, e conecte POS, logística, loyalty e CRM sem apresentar isso como prova do item físico.",
       cta: "Abrir SDK & APIs",
       secondary: "Abrir Laboratorio",
@@ -772,7 +772,7 @@ export function PlainLanguageValueSection({ locale }: { locale: string }) {
     : isBr
     ? {
       eyebrow: "Em palavras simples",
-      title: "nexID nao e uma empresa de chips. Transforma cada produto em um canal direto de confianca e pos-venda.",
+      title: "nexID não é uma empresa de chips. Transforma cada produto em um canal direto de confiança e pós-venda.",
       body: "Um produto premium não deveria desaparecer depois da fábrica ou da loja. nexID valida mensagens da tag, mostra o histórico declarado pela marca e mantém a relação com o comprador sem afirmar que o toque prova o item físico.",
       primary: "Agendar demo de 20 min",
       secondary: "Ver jornada do cliente",
@@ -785,9 +785,9 @@ export function PlainLanguageValueSection({ locale }: { locale: string }) {
         "O registro digital nasce com lote, origem e banco visual declarados.",
         "Cliente toca NFC ou QR e vê um resultado claro da mensagem/política: válido, sinalizado ou bloqueado.",
         "Depois da compra, evidência revisada separadamente e aprovação explícita podem liberar titularidade, garantia e benefícios.",
-        "Se o caso pedir, o certificado pode ser registrado na Polygon e conectado a wallet ou marketplace sob politica do tenant.",
+        "Se o caso pedir, o certificado pode ser registrado na Polygon e conectado a wallet ou marketplace sob política do tenant.",
       ],
-      note: "O usuario nao precisa entender blockchain. A tela deve explicar o que aconteceu, por que importa e qual e o próximo passo.",
+      note: "O usuário não precisa entender blockchain. A tela deve explicar o que aconteceu, por que importa e qual é o próximo passo.",
     }
     : {
       eyebrow: "En palabras simples",
@@ -943,17 +943,17 @@ export function AboutInmovarSection({ locale }: { locale: string }) {
     : isBr
     ? {
       eyebrow: "Quem constroi",
-      title: "nexID e um produto da Inmovar para marcas que precisam de confianca depois da venda.",
-      body: "A Inmovar desenvolve tecnologia com IA, automacao, integracoes, blockchain, tokenizacao e plataformas operacionais. nexID aplica essa experiencia a produtos premium, exportacao, edicoes limitadas, credenciais e ativos onde autenticidade importa.",
-      founder: "Liderado por Marcelo Guillen, engenheiro informatico e de telecomunicacoes, CEO e fundador da Inmovar.",
-      bullets: ["Piloto por linha, lote ou edicao.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace e wallet opcional na mesma camada."],
+      title: "nexID é um produto da Inmovar para marcas que precisam de confiança depois da venda.",
+      body: "A Inmovar desenvolve tecnologia com IA, automação, integrações, blockchain, tokenização e plataformas operacionais. nexID aplica essa experiência a produtos premium, exportação, edições limitadas, credenciais e ativos onde autenticidade importa.",
+      founder: "Liderado por Marcelo Guillen, engenheiro de informática e de telecomunicações, CEO e fundador da Inmovar.",
+      bullets: ["Piloto por linha, lote ou edição.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace e wallet opcional na mesma camada."],
       cta: "Falar sobre piloto",
     }
     : {
       eyebrow: "Quienes somos",
       title: "nexID es un producto de Inmovar para marcas que necesitan confianza después de la venta.",
       body: "Inmovar desarrolla tecnología con inteligencia artificial, automatización, integraciones, blockchain, tokenización y plataformas operativas. nexID lleva esa experiencia a productos premium, exportación, ediciones limitadas, credenciales y activos donde la autenticidad importa.",
-      founder: "Liderado por Marcelo Guillen, ingeniero informatico y de telecomunicaciones, CEO y fundador de Inmovar.",
+      founder: "Liderado por Marcelo Guillen, ingeniero informático y de telecomunicaciones, CEO y fundador de Inmovar.",
       bullets: ["Piloto por línea, lote o edición.", "Experiencia white-label para cada marca.", "API, dashboard, portal, marketplace y wallet opcional en una misma capa operativa."],
       cta: "Hablar de un piloto",
     };
@@ -989,7 +989,7 @@ export function RadarSection({ radar, locale }: { radar: any; locale: string }) 
   const isEn = locale === "en";
   const isBr = locale === "pt-BR";
   const demoLabel = isEn ? "Illustrative network" : isBr ? "Rede ilustrativa" : "Red ilustrativa";
-  const demoBody = isEn ? "Simulated nodes; not live telemetry." : isBr ? "Nodos simulados; nao e telemetria ao vivo." : "Nodos simulados; no es telemetría en vivo.";
+  const demoBody = isEn ? "Simulated nodes; not live telemetry." : isBr ? "Nodos simulados; não é telemetria ao vivo." : "Nodos simulados; no es telemetría en vivo.";
   return (
     <section className="container-shell py-16">
       <div className="grid items-center gap-12 lg:grid-cols-2">
@@ -1235,8 +1235,8 @@ export function PlansSection({ content, locale }: { content: Content; locale: st
     ]
     : isBr
     ? [
-      { visual: "qr", title: "Basic", example: "QR comum ou NFC UID para manuais, landing pages, garantia e primeiras metricas de scan.", fit: "Use quando velocidade importa mais que evidencia criptografica dinamica da mensagem.", flow: ["Cliente escaneia", "Conteudo abre", "Lead ou garantia salva"] },
-      { visual: "ntag", title: "Secure tap", example: "NTAG215 para eventos ou NTAG 424 DNA com SUN dinamico, UID serializado e regras server-side.", fit: "Para ingressos, credenciais, produtos de valor medio e validacao frequente.", flow: ["Celular toca", "Backend valida UID/SUN", "Dashboard registra local"] },
+      { visual: "qr", title: "Basic", example: "QR comum ou NFC UID para manuais, landing pages, garantia e primeiras métricas de scan.", fit: "Use quando velocidade importa mais que evidência criptográfica dinâmica da mensagem.", flow: ["Cliente escaneia", "Conteudo abre", "Lead ou garantia salva"] },
+      { visual: "ntag", title: "Secure tap", example: "NTAG215 para eventos ou NTAG 424 DNA com SUN dinâmico, UID serializado e regras server-side.", fit: "Para ingressos, credenciais, produtos de valor medio e validação frequente.", flow: ["Celular toca", "Backend valida UID/SUN", "Dashboard registra local"] },
       { visual: "tt", title: "Premium tokenizado", example: "NTAG 424 DNA TT + passaporte + registro Polygon opcional para titularidade aprovada por política, ciclo de vida e marketplace.", fit: "Para casos em que TT reportado, origem declarada e revenda importam.", flow: ["Tag reporta mudança TT", "Passaporte registra o reporte", "Política revisa titularidade ou voucher"] },
     ]
     : [
@@ -1371,14 +1371,14 @@ export function PremiumIdentitySection({ content, locale }: { content: Content; 
       proofRows: [
         ["Origem declarada", "Valle de Uco, Mendoza"],
         ["TT reportado", "NTAG 424 DNA TT aberto"],
-        ["Token", "Polygon opcional - sujeito a política e confirmacao RPC"],
+        ["Token", "Polygon opcional - sujeito a política e confirmação RPC"],
         ["Destinatário digital", "Carteira do comprador ou custódia digital do tenant"],
       ],
       cards: [
         { title: "Passaporte de titularidade", body: "Após evidência de compra separada e aprovação do tenant, o comprador pode receber um registro digital ligado à referência declarada e ao lote." },
-        { title: "Ciclo de garantia", body: "Garantia, suporte, devolucao e servico viram eventos auditaveis, nao formularios soltos." },
+        { title: "Ciclo de garantia", body: "Garantia, suporte, devolução e serviço viram eventos auditáveis, não formularios soltos." },
         { title: "Registros de proveniência declarada", body: "Origem, lote, canal e eventos reportados formam uma linha do tempo auditável, não prova de rota física." },
-        { title: "Aberturas de marketplace", body: "Vouchers, clube, regras de revenda e tokenizacao premium viram acoes pos-toque." },
+        { title: "Aberturas de marketplace", body: "Vouchers, clube, regras de revenda e tokenização premium viram ações pós-toque." },
       ],
       steps: ["Validar mensagem da tag", "Revisar evidência do claim", "Aprovar passaporte", "Abrir ações governadas"],
     }
@@ -1542,8 +1542,8 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
     ? {
       eyebrow: "Perfis de carrier",
       title: "Uma plataforma para QR, GS1, NFC, tamper, ownership proof e rastreabilidade industrial",
-      body: "nexID permite comecar com QR passport de baixo custo e evoluir para NFC criptografico, TagTamper, ownership Polygon, prova IOTA e logistica UHF/IoT sem refazer a operacao.",
-      note: "Faixas de planejamento para pilotos. A cotacao final depende de volume, impressao, encoding, importacao, integracoes, suporte e SLA.",
+      body: "nexID permite começar com QR passport de baixo custo e evoluir para NFC criptográfico, TagTamper, ownership Polygon, prova IOTA e logística UHF/IoT sem refazer a operação.",
+      note: "Faixas de planejamento para pilotos. A cotação final depende de volume, impressão, encoding, importação, integrações, suporte e SLA.",
       action: "Ver docs tecnicos",
     }
     : {
@@ -1567,8 +1567,8 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       name: "QR GS1 Digital Link",
       price: "USD 0.01 - 0.05",
       level: "Retail",
-      promise: isEn ? "GTIN, lot, serial and export-friendly identity." : isBr ? "GTIN, lote, serie e identidade para retail/exportacao." : "GTIN, lote, serie e identidad retail/exportacion.",
-      best: isEn ? "Food, pharma, agro, export." : isBr ? "Alimentos, pharma, agro, exportacao." : "Alimentos, pharma, agro, exportacion.",
+      promise: isEn ? "GTIN, lot, serial and export-friendly identity." : isBr ? "GTIN, lote, série e identidade para retail/exportação." : "GTIN, lote, serie e identidad retail/exportacion.",
+      best: isEn ? "Food, pharma, agro, export." : isBr ? "Alimentos, pharma, agro, exportação." : "Alimentos, pharma, agro, exportacion.",
       risk: isEn ? "Traceability declared by platform." : isBr ? "Rastreabilidade declarada pela plataforma." : "Trazabilidad declarada por plataforma.",
     },
     {
@@ -1576,22 +1576,22 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       price: "USD 0.08 - 0.20",
       level: "Toque web",
       promise: isEn ? "Low-cost NFC for campaigns and basic warranty." : isBr ? "NFC economico para campanhas e garantia básica." : "NFC económico para campañas y garantía básica.",
-      best: isEn ? "Tourism, local brands, simple activation." : isBr ? "Turismo, marcas locais, ativacao simples." : "Turismo, marcas locales, activacion simple.",
-      risk: isEn ? "No dynamic SUN message evidence or physical-product proof." : isBr ? "Sem evidencia SUN dinamica nem prova do produto fisico." : "Sin evidencia SUN dinamica ni prueba del producto fisico.",
+      best: isEn ? "Tourism, local brands, simple activation." : isBr ? "Turismo, marcas locais, ativação simples." : "Turismo, marcas locales, activación simple.",
+      risk: isEn ? "No dynamic SUN message evidence or physical-product proof." : isBr ? "Sem evidência SUN dinâmica nem prova do produto físico." : "Sin evidencia SUN dinámica ni prueba del producto físico.",
     },
     {
       name: "NTAG215 / 216",
       price: "USD 0.12 - 0.45",
       level: "Operacion",
-      promise: isEn ? "Serialized UID, events, credentials and high-frequency validation." : isBr ? "UID serializado, eventos, credenciais e validacao frequente." : "UID serializado, eventos, credenciales y validación frecuente.",
+      promise: isEn ? "Serialized UID, events, credentials and high-frequency validation." : isBr ? "UID serializado, eventos, credenciais e validação frequente." : "UID serializado, eventos, credenciales y validación frecuente.",
       best: isEn ? "Wristbands, tickets, access and mid-value products." : isBr ? "Pulseiras, tickets, acesso e produtos medios." : "Pulseras, tickets, accesos y productos medios.",
-      risk: isEn ? "Server-side duplicate controls, without SUN message evidence or physical-product proof." : isBr ? "Controle de duplicados server-side, sem evidencia SUN da mensagem nem prova do produto fisico." : "Control de duplicados server-side, sin evidencia SUN del mensaje ni prueba del producto fisico.",
+      risk: isEn ? "Server-side duplicate controls, without SUN message evidence or physical-product proof." : isBr ? "Controle de duplicados server-side, sem evidência SUN da mensagem nem prova do produto físico." : "Control de duplicados server-side, sin evidencia SUN del mensaje ni prueba del producto físico.",
     },
     {
       name: "NTAG424 DNA",
       price: "USD 0.55 - 0.90",
       level: "Secure",
-      promise: isEn ? "SUN/SDM, dynamic URL and anti-replay evidence." : isBr ? "SUN/SDM, URL dinamica e evidencia anti-replay." : "SUN/SDM, URL dinamica y evidencia anti-replay.",
+      promise: isEn ? "SUN/SDM, dynamic URL and anti-replay evidence." : isBr ? "SUN/SDM, URL dinamica e evidencia anti-replay." : "SUN/SDM, URL dinámica y evidencia anti-replay.",
       best: isEn ? "Premium products, documents, warranty." : isBr ? "Produtos premium, documentos, garantia." : "Productos premium, documentos, garantía.",
       risk: isEn ? "Strong tag-message evidence; not physical authenticity." : isBr ? "Evidência criptográfica forte da mensagem; não autenticidade física." : "Evidencia criptográfica fuerte del mensaje; no autenticidad física.",
     },
@@ -1600,32 +1600,32 @@ export function CarrierProfileMatrixSection({ locale }: { locale: string }) {
       price: "USD 0.85 - 1.25",
       level: "Luxury",
       promise: isEn ? "Cryptographic tag message plus reported open/closed TT state." : isBr ? "Mensagem criptográfica da tag mais estado TT aberto/fechado reportado." : "Mensaje criptográfico del tag más estado TT abierto/cerrado reportado.",
-      best: isEn ? "Wine, luxury, pharma, collectibles." : isBr ? "Vinho, luxo, pharma, colecionaveis." : "Vino, lujo, pharma, coleccionables.",
+      best: isEn ? "Wine, luxury, pharma, collectibles." : isBr ? "Vinho, luxo, pharma, colecionáveis." : "Vino, lujo, pharma, coleccionables.",
       risk: isEn ? "Best fit for ownership and token gates." : isBr ? "Ideal para titularidade digital e acessos por token." : "Ideal para propiedad digital y accesos por token.",
     },
     {
       name: "Polygon ownership",
       price: isEn ? "Policy add-on" : isBr ? "Add-on por política" : "Add-on por política",
       level: "Ownership",
-      promise: isEn ? "Certificates, claims, warranty transfer and premium ownership." : isBr ? "Certificados, claims, transferencia de garantia e ownership premium." : "Certificados, claims, transferencia de garantia y ownership premium.",
-      best: isEn ? "Luxury, collectibles, warranty and resale." : isBr ? "Luxo, colecionaveis, garantia e revenda." : "Lujo, coleccionables, garantia y reventa.",
-      risk: isEn ? "Only after fresh tap, validated buyer and tenant approval." : isBr ? "Somente com toque fresco, comprador validado e aprovacao do tenant." : "Solo con tap fresco, comprador validado y aprobacion de la marca.",
+      promise: isEn ? "Certificates, claims, warranty transfer and premium ownership." : isBr ? "Certificados, claims, transferencia de garantia e ownership premium." : "Certificados, claims, transferencia de garantía y ownership premium.",
+      best: isEn ? "Luxury, collectibles, warranty and resale." : isBr ? "Luxo, colecionáveis, garantia e revenda." : "Lujo, coleccionables, garantía y reventa.",
+      risk: isEn ? "Only after fresh tap, validated buyer and tenant approval." : isBr ? "Somente com toque fresco, comprador validado e aprovação do tenant." : "Solo con tap fresco, comprador validado y aprobación de la marca.",
     },
     {
       name: "IOTA proof layer",
       price: isEn ? "Proof add-on" : isBr ? "Add-on de prova" : "Add-on de prueba",
       level: "Audit",
-      promise: isEn ? "Audit evidence for logistics and product history." : isBr ? "Evidencia auditavel para logistica e ciclo de vida do produto." : "Evidencia auditable para logistica y ciclo de vida del producto.",
-      best: isEn ? "Regulated exports, auditing and transparent supply chain." : isBr ? "Exportacoes regulamentadas, auditoria e cadeia de suprimentos." : "Exportaciones reguladas, auditorias y cadena de suministro transparente.",
-      risk: isEn ? "Optional blockchain layer for public proof. No private data exposed." : isBr ? "Camada blockchain opcional para provas publicas. Sem expor dados privados." : "Capa blockchain opcional para confianza publica. No expone datos privados.",
+      promise: isEn ? "Audit evidence for logistics and product history." : isBr ? "Evidência auditável para logística e ciclo de vida do produto." : "Evidencia auditable para logística y ciclo de vida del producto.",
+      best: isEn ? "Regulated exports, auditing and transparent supply chain." : isBr ? "Exportações regulamentadas, auditoria e cadeia de suprimentos." : "Exportaciones reguladas, auditorias y cadena de suministro transparente.",
+      risk: isEn ? "Optional blockchain layer for public proof. No private data exposed." : isBr ? "Camada blockchain opcional para provas públicas. Sem expor dados privados." : "Capa blockchain opcional para confianza pública. No expone datos privados.",
     },
     {
       name: "UHF / IoT",
       price: isEn ? "Custom" : isBr ? "Custom" : "Custom",
       level: "Industrial",
       promise: isEn ? "Pallets, cartons, sensor events and operational traceability." : isBr ? "Pallets, caixas, eventos de sensores e rastreabilidade operacional." : "Pallets, cajas, eventos de sensores y trazabilidad operacional.",
-      best: isEn ? "Logistics, cold chain, warehouses and field operations." : isBr ? "Logística, cadeia fria, armazens e campo." : "Logística, cadena fria, depositos y campo.",
-      risk: isEn ? "Industrial evidence, not the consumer tap experience." : isBr ? "Evidencia industrial, nao a experiencia de toque do consumidor." : "Evidencia industrial, no la experiencia de tap del consumidor.",
+      best: isEn ? "Logistics, cold chain, warehouses and field operations." : isBr ? "Logística, cadeia fria, armazens e campo." : "Logística, cadena fría, depositos y campo.",
+      risk: isEn ? "Industrial evidence, not the consumer tap experience." : isBr ? "Evidência industrial, não a experiência de toque do consumidor." : "Evidencia industrial, no la experiencia de tap del consumidor.",
     },
   ];
 
@@ -1756,7 +1756,7 @@ export function WhiteLabelOperatingSystemSection({ locale }: { locale: string })
             {isEn
               ? "The platform should guide printers, agencies, distributors and field teams with simple buttons, batch manifests, approval states, alerts and dashboards."
               : isBr
-              ? "A plataforma guia graficas, agencias, distribuidores e times de campo com botoes simples, manifests, aprovacoes, alertas e dashboards."
+              ? "A plataforma guia graficas, agências, distribuidores e times de campo com botões simples, manifests, aprovações, alertas e dashboards."
               : "La plataforma guía imprentas, agencias, distribuidores y equipos de campo con botones simples, manifiestos, aprobaciones, alertas y paneles."}
           </p>
         </div>
@@ -1790,11 +1790,11 @@ export function UnitEconomicsSection({ locale }: { locale: string }) {
     { title: "424 DNA Seguro", hardware: "USD 0.55 - 0.90", saas: "SUN + detección de replay + panel", margin: "Evidencia del mensaje y auditoría" },
     { title: "DNA TT Premium", hardware: "USD 0.85 - 1.25", saas: "TT reportado + propiedad digital por política", margin: "Lujo, salud, vino, coleccionables" },
   ];
-  const title = isEn ? "A pricing story that works for small brands and enterprise rollouts" : isBr ? "Uma historia comercial para marcas pequenas e rollouts enterprise" : "Una historia comercial para marcas chicas y despliegues grandes";
+  const title = isEn ? "A pricing story that works for small brands and enterprise rollouts" : isBr ? "Uma história comercial para marcas pequenas e rollouts enterprise" : "Una historia comercial para marcas chicas y despliegues grandes";
   const body = isEn
     ? "The expensive chip is not the only product. The ladder starts with low-cost QR/GS1 and grows into NFC, tamper, dashboards, marketplace, loyalty and optional Polygon tokenization."
     : isBr
-    ? "O chip caro nao e o unico produto. A escada comeca em QR/GS1 e evolui para NFC, tamper, dashboards, marketplace, loyalty e tokenizacao Polygon opcional."
+    ? "O chip caro não é o único produto. A escada começa em QR/GS1 e evolui para NFC, tamper, dashboards, marketplace, loyalty e tokenização Polygon opcional."
     : "El chip caro no es el único producto. La escalera arranca con QR/GS1 y sube a NFC, sello, paneles, tienda, beneficios y tokenización Polygon opcional.";
 
   return (

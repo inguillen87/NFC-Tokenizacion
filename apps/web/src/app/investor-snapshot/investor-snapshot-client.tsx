@@ -2166,7 +2166,7 @@ const DEFAULT_CRM_QUERIES: Record<string, CrmQuery[]> = {
     {
       id: "q-r2",
       query: "Este envase sirve para refill o ya cumplio su ciclo?",
-      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitización o retirado del circuito. La decision final depende de la política operativa cargada por la marca.",
+      answer: "La ficha del envase puede mostrar si el lote esta apto para refill, pendiente de sanitización o retirado del circuito. La decisión final depende de la política operativa cargada por la marca.",
       timestamp: "18:58:03",
       tag: "Refill",
       status: "respondido"

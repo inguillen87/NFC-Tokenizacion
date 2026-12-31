@@ -216,7 +216,7 @@ function demoLabStructuredData(locale: string) {
   const description = isEn
     ? "Interactive product identity lab for NFC/QR verification, traceability, risk state and post-sale actions."
     : isBr
-      ? "Laboratorio interativo de identidade de produto para NFC/QR, rastreabilidade, risco e pos-venda."
+      ? "Laboratório interativo de identidade de produto para NFC/QR, rastreabilidade, risco e pós-venda."
       : "Laboratorio interactivo de identidad de producto para NFC/QR, trazabilidad, riesgo y postventa.";
   const steps = isEn
     ? ["Read the tag", "Validate message evidence", "Review reported events and context", "Unlock the permitted outcome"]
@@ -365,7 +365,7 @@ const PANEL_CONTENT: Record<
     title: "Supplier Batch Factory Demo",
     subtitle: "Orden, sub-batches, perfiles, QA y activación en un plan controlado",
     context:
-      "La fabrica muestra un plan simulado: tenant, pedido, cantidad, batches, sub-batches, perfil NFC, version de clave y gates de QA. No crea un pedido real, no programa tags y no exporta material de custodia.",
+      "La fabrica muestra un plan simulado: tenant, pedido, cantidad, batches, sub-batches, perfil NFC, versión de clave y gates de QA. No crea un pedido real, no programa tags y no exporta material de custodia.",
     value:
       "Ventas, operaciones y el proveedor pueden revisar cantidades y criterios de aceptación antes de autorizar un pack seguro, reduciendo errores sin revelar secretos NFC.",
     doc: { label: "Ver arquitectura de lotes", href: "/docs" },

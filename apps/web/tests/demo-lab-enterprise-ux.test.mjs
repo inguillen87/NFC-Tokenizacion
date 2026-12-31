@@ -401,7 +401,7 @@ test("demo lab trust scenario deep links open contextual wizard proof layers", a
   assert.doesNotMatch(client, /window\.history\.replaceState\(null, "", href\)/);
   assert.doesNotMatch(client, /setTrustScenario\(null\)/);
   assert.match(client, /onVertical=\{handleVerticalChange\}/);
-  assert.match(client, /IOTA puede anclar hashes logisticos seleccionados sin publicar operaciones privadas/);
+  assert.match(client, /IOTA puede anclar hashes logísticos seleccionados sin publicar operaciones privadas/);
   assert.match(client, /Registro canónico/);
   assert.match(client, /Polygon registra ownership después de validar evidencia NFC, comprador y política/);
   assert.match(client, /el NFT no es prueba física/);
@@ -486,7 +486,7 @@ test("demo lab wizard explains proof and business outcome for enterprise buyers"
   assert.match(client, /demo-lab-wizard-proof-decoder/);
   assert.match(client, /demo-lab-wizard-proof-grid/);
   assert.match(client, /demo-lab-wizard-map-proof-strip/);
-  assert.match(client, /Mapa para personas\. Recibo hash para auditoria\. Datos privados quedan en nexID/);
+  assert.match(client, /Mapa para personas\. Recibo hash para auditoría\. Datos privados quedan en nexID/);
   assert.match(client, /demo-lab-wizard-gano-lede/);
   assert.match(client, /executiveOutcomeCards\.map/);
   assert.match(css, /\.demo-lab-wizard-proof-decoder\s*\{[\s\S]*grid/);

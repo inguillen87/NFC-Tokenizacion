@@ -105,3 +105,13 @@ html[data-theme="light"] .sdk-brand-link > .sdk-brand-badge { border-color: rgb(
 @media (min-width: 1101px) {
   .sdk-top-nav-inner :is(.sdk-brand-badge, .sdk-desktop-nav a, .sdk-api-status, .sdk-nav-actions a) { white-space: nowrap; }
 }
+
+/* /sdk: el diagrama de señales ocupa lugar propio (ya no es un mapa de fondo). La leyenda que flotaba sobre
+   el mapa tapaba el cuarto paso en móvil y el pie del diagrama en escritorio: ahora va debajo, sin superponerse. */
+.sdk-global-hero-atlas:has(> .hero-trust-network) > .sdk-global-hero-atlas__caption { position: static; max-width: none; margin: 0.75rem 1rem 1rem; }
+@media (min-width: 901px) {
+  /* En escritorio la tarjeta de producto flotaba sobre el pie del diagrama y lo cortaba; con el diagrama de señales
+     va a continuación, como ya pasaba en tablet y móvil. El alto mínimo era para el mapa que ya no está. */
+  .sdk-proof-hero-system:has(.sdk-global-hero-atlas > .hero-trust-network) .sdk-global-hero-globe { min-height: 0 !important; }
+  .sdk-proof-hero-system:has(.sdk-global-hero-atlas > .hero-trust-network) > .sdk-proof-live-card { position: relative; right: auto; bottom: auto; margin: 0.85rem auto 0; }
+}

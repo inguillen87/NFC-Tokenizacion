@@ -314,7 +314,7 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Ficha del lote · no es lectura en vivo", pt: "Ficha do lote · não é leitura ao vivo", en: "Batch record · not a live reading" },
   { es: "Muestra demo · no es lectura en vivo", pt: "Demonstração · não é leitura ao vivo", en: "Demo sample · not a live reading" },
   { es: "Simulación local · sin hardware", pt: "Simulação local · sem hardware", en: "Local simulation · no hardware" },
-  { es: "Exposicion baja (simulada)", pt: "Baixa exposição (simulada)", en: "Low exposure (simulated)" },
+  { es: "Exposición baja (simulada)", pt: "Baixa exposição (simulada)", en: "Low exposure (simulated)" },
   { es: "Sin golpes críticos en la simulación", pt: "Sem impactos críticos na simulação", en: "No critical impacts in the simulation" },
   { es: "Fuente", pt: "Fonte", en: "Source" },
   { es: "Observada", pt: "Observada", en: "Observed" },

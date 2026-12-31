@@ -115,7 +115,7 @@ const copyByLocale: Record<
   "es-AR": {
     navTitle: "Mapa vivo de la doc",
     navBody: "La barra marca la sección visible y acelera una lectura técnica o comercial.",
-    consoleEyebrow: "Integracion guiada",
+    consoleEyebrow: "Integración guiada",
     consoleTitle: "Tabs reales para llevar la validación a un piloto",
     consoleBody:
       "Los snippets usan el endpoint canónico y credenciales server-side por tenant. La API key nunca va al navegador y el mismo contrato funciona en backend, POS o ERP.",
@@ -130,19 +130,19 @@ const copyByLocale: Record<
   },
   "pt-BR": {
     navTitle: "Mapa vivo da doc",
-    navBody: "A barra marca a secao visivel e acelera leitura tecnica ou comercial.",
-    consoleEyebrow: "Integracao guiada",
-    consoleTitle: "Tabs reais para levar validacao a um piloto",
+    navBody: "A barra marca a seção visível e acelera leitura técnica ou comercial.",
+    consoleEyebrow: "Integração guiada",
+    consoleTitle: "Tabs reais para levar validação a um piloto",
     consoleBody:
-      "Os snippets usam o endpoint canonico e credenciais server-side por tenant. A API key nunca vai ao navegador e o mesmo contrato funciona no backend, POS ou ERP.",
-    contractTitle: "Contrato minimo que deve chegar ao backend",
+      "Os snippets usam o endpoint canônico e credenciais server-side por tenant. A API key nunca vai ao navegador e o mesmo contrato funciona no backend, POS ou ERP.",
+    contractTitle: "Contrato mínimo que deve chegar ao backend",
     contractItems: sdkContractItems,
     copied: "Copiado",
     copy: "Copiar",
-    copyFailed: "Nao foi possivel copiar",
-    navAriaLabel: "Secoes da documentacao",
-    tabsAriaLabel: "Exemplos de integracao",
-    note: "A validacao produtiva termina server-side: replay, politica do tenant, ownership e garantia nao ficam no cliente.",
+    copyFailed: "Não foi possível copiar",
+    navAriaLabel: "Seções da documentação",
+    tabsAriaLabel: "Exemplos de integração",
+    note: "A validação produtiva termina server-side: replay, política do tenant, ownership e garantia não ficam no cliente.",
   },
   en: {
     navTitle: "Live docs map",

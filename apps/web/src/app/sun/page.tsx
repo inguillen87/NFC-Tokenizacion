@@ -879,7 +879,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         ? "GPS no autorizado"
         : hasCurrentTapCoords
           ? "Coordenada reportada"
-          : "Sin ubicacion";
+          : "Sin ubicación";
   const isNetworkEstimatedLocation = rawLocationSource === "ip_geo" || rawLocationSource === "edge_ip_approx";
   const summaryLocationSourceBadge = isDemoPreview
     ? "Dato simulado"
@@ -933,7 +933,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
       : "Simulación local · sin hardware";
   const dynamicTemp = sensorSnapshot?.cellarTemperature || (usesDemoSensorEvidence ? "15.2°C" : "N/A");
   const dynamicHumidity = sensorSnapshot?.humidity || (usesDemoSensorEvidence ? "62%" : "N/A");
-  const dynamicLight = sensorSnapshot?.lightExposure || (usesDemoSensorEvidence ? "Exposicion baja (simulada)" : "N/A");
+  const dynamicLight = sensorSnapshot?.lightExposure || (usesDemoSensorEvidence ? "Exposición baja (simulada)" : "N/A");
   const dynamicShock = sensorSnapshot?.transitShock || (usesDemoSensorEvidence ? "Sin golpes críticos en la simulación" : "N/A");
   const sensorJsonPreview = {
     evidenceKind: hasReportedSensorEvidence ? "reported" : hasDeclaredSensorEvidence ? "declared_static" : "simulated",
@@ -1207,7 +1207,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const protectedBannerTitle = isSnapshotView
     ? "Consulta segura"
     : isSunProfileMismatch
-      ? "Producto detectado, activacion pendiente"
+      ? "Producto detectado, activación pendiente"
     : isReplay
       ? "Replay bloqueado"
       : "Accion protegida";
@@ -1308,7 +1308,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : tokenPending
       ? "Mint pendiente"
       : tokenFailed
-        ? "Mint en revision"
+        ? "Mint en revisión"
         : tokenBlocked
           ? "Bloqueado"
           : normalizedTokenStatus.includes("sandbox") || normalizedTokenStatus.includes("simulated")
@@ -2407,7 +2407,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                             typeof reading.humidityPct === "number" ? `${reading.humidityPct.toFixed(0)}% HR` : null,
                             reading.lightExposure || null,
                             reading.transitShock || null,
-                          ].filter(Boolean).join(" · ") || (hasDeclaredSensorEvidence ? "Ficha sin métricas publicas" : "Evento sin métricas publicas")}
+                          ].filter(Boolean).join(" · ") || (hasDeclaredSensorEvidence ? "Ficha sin métricas públicas" : "Evento sin métricas públicas")}
                         </p>
                         {reading.deviceId ? <span className="mt-1 block font-mono text-xs text-slate-600 dark:text-slate-300">device: {reading.deviceId}</span> : null}
                       </li>

@@ -58,7 +58,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
     body: isEn
       ? "A tap is not just a certificate. nexID can validate NFC/SUN message evidence, apply consent and policy, and route an eligible commercial action without exposing private customer data."
       : isBr
-        ? "Um tap nao e apenas um certificado. nexID valida a evidencia da mensagem NFC/SUN, aplica consentimento e politica, e aciona uma resposta comercial elegivel sem expor dados privados."
+        ? "Um tap não é apenas um certificado. nexID valida a evidência da mensagem NFC/SUN, aplica consentimento e política, e aciona uma resposta comercial elegível sem expor dados privados."
         : "Un tap no es solo un certificado. nexID valida la evidencia del mensaje NFC/SUN, aplica consentimiento y política, y dispara una acción comercial elegible sin exponer datos privados.",
     flow: isEn
       ? ["Product", "Tap", "Policy", "Reward"]
@@ -71,7 +71,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
     terminalTitle: isEn ? "Guided offer model" : isBr ? "Modelo guiado de oferta" : "Modelo guiado de oferta",
     channel: isEn ? "Hypothetical scenario" : isBr ? "Cenario hipotetico" : "Escenario hipotetico",
     physicalTap: isEn ? "1 - Physical tap detected" : isBr ? "1 - Tap físico detectado" : "1 - Tap físico detectado",
-    authenticity: isEn ? "2 - NFC/SUN message evidence check" : isBr ? "2 - Checagem da evidencia da mensagem NFC/SUN" : "2 - Chequeo de evidencia del mensaje NFC/SUN",
+    authenticity: isEn ? "2 - NFC/SUN message evidence check" : isBr ? "2 - Checagem da evidência da mensagem NFC/SUN" : "2 - Chequeo de evidencia del mensaje NFC/SUN",
     query: isEn ? "3 - Business policy query" : isBr ? "3 - Consulta de política comercial" : "3 - Consulta de política comercial",
     voucher: isEn ? "4 - Action unlocked" : isBr ? "4 - Acao habilitada" : "4 - Accion habilitada",
     verified: isEn
@@ -82,40 +82,40 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
     matching: isEn
       ? "Evaluating a configurable offer under demo rules..."
       : isBr
-        ? "Avaliando uma oferta configuravel com regras demo..."
+        ? "Avaliando uma oferta configurável com regras demo..."
         : "Evaluando una oferta configurable con reglas demo...",
     category: isEn ? "Category" : isBr ? "Categoria" : "Categoria",
-    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotético de ativacao" : "Modelo hipotético de activación",
+    boardTitle: isEn ? "Hypothetical activation model" : isBr ? "Modelo hipotético de ativação" : "Modelo hipotético de activación",
     boardSubtitle: isEn
       ? "What a team could operate after an eligible NFC event."
       : isBr
-        ? "O que uma equipe poderia operar depois de um evento NFC elegivel."
+        ? "O que uma equipe poderia operar depois de um evento NFC elegível."
         : "Lo que un equipo podria operar después de un evento NFC elegible.",
     hypothesisBadge: isEn ? "HYPOTHETICAL SCENARIO" : isBr ? "CENARIO HIPOTETICO" : "ESCENARIO HIPOTETICO",
     hypothesisNote: isEn
       ? "Generic brands, benefits and outcomes illustrate a configurable workflow. They are not customers, partners or measured performance."
       : isBr
-        ? "Marcas, beneficios e resultados genericos ilustram um fluxo configuravel. Nao sao clientes, parceiros nem performance medida."
+        ? "Marcas, benefícios e resultados genéricos ilustram um fluxo configurável. Não são clientes, parceiros nem performance medida."
         : "Marcas, beneficios y resultados genericos ilustran un flujo configurable. No son clientes, partners ni performance medida.",
     signalLabel: isEn ? "CRM signal" : isBr ? "Sinal CRM" : "Senal CRM",
     policyLabel: isEn ? "Policy gate" : isBr ? "Regra de política" : "Regla de política",
     resultLabel: isEn ? "Business result" : isBr ? "Resultado de negocio" : "Resultado comercial",
     proofLabel: isEn ? "Public proof" : isBr ? "Prova publica" : "Prueba publica",
     proofVerifiedTitle: isEn ? "NFC evidence" : isBr ? "Evidencia NFC" : "Evidencia NFC",
-    proofVerifiedBody: isEn ? "SUN message + product policy" : isBr ? "Mensagem SUN + politica do produto" : "Mensaje SUN + politica de producto",
+    proofVerifiedBody: isEn ? "SUN message + product policy" : isBr ? "Mensagem SUN + política do produto" : "Mensaje SUN + politica de producto",
     proofPrivateTitle: isEn ? "Private" : isBr ? "Privado" : "Privado",
     proofPrivateBody: isEn
       ? "Consent and PII stay inside nexID"
       : isBr
         ? "Consentimento e PII ficam dentro de nexID"
         : "Consentimiento y PII quedan dentro de nexID",
-    proofActionTitle: isEn ? "Actionable" : isBr ? "Acionavel" : "Accionable",
+    proofActionTitle: isEn ? "Actionable" : isBr ? "Acionável" : "Accionable",
     proofActionBody: isEn
       ? "CRM signal, voucher or claim"
       : isBr
         ? "Sinal CRM, voucher ou claim"
         : "Senal CRM, voucher o reclamo",
-    metricMatchLabel: isEn ? "Scenario basis" : isBr ? "Base do cenario" : "Base del escenario",
+    metricMatchLabel: isEn ? "Scenario basis" : isBr ? "Base do cenário" : "Base del escenario",
     metricMatchValue: isEn ? "Buyer assumption" : isBr ? "Premissa do comprador" : "Supuesto del comprador",
     metricRiskLabel: isEn ? "Risk model" : isBr ? "Modelo de risco" : "Modelo de riesgo",
     metricRiskValue: isEn ? "To validate" : isBr ? "A validar" : "A validar",
@@ -123,13 +123,13 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
     privateDataLabel: isEn ? "private" : isBr ? "privado" : "privado",
     illustrativeLabel: isEn ? "Illustrative" : isBr ? "Ilustrativo" : "Ilustrativo",
     mobileViewLabel: isEn ? "Simulator view" : isBr ? "Vista do simulador" : "Vista del simulador",
-    businessView: isEn ? "Decision" : isBr ? "Decisao" : "Decision",
-    activationView: isEn ? "Activation" : isBr ? "Ativacao" : "Activacion",
+    businessView: isEn ? "Decision" : isBr ? "Decisão" : "Decision",
+    activationView: isEn ? "Activation" : isBr ? "Ativação" : "Activacion",
     privacy: isEn
       ? "Public proof stays hash-only. Customer identity, route detail and contracts remain private inside nexID."
       : isBr
         ? "A prova publica fica hash-only. Identidade, rota e contratos ficam privados dentro de nexID."
-        : "La prueba publica queda hash-only. Identidad, ruta y contratos quedan privados dentro de nexID.",
+        : "La prueba pública queda hash-only. Identidad, ruta y contratos quedan privados dentro de nexID.",
   };
 
   const scenarios = useMemo<Scenario[]>(
@@ -144,16 +144,16 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         scannedProduct: isEn ? "Premium wine demo lot" : isBr ? "Lote demo de vinho premium" : "Lote demo de vino premium",
         scannedBatch: "DEMO-WINE-2026-001",
         partnerBrand: isEn ? "Authorized mobility operator" : isBr ? "Operador de mobilidade autorizado" : "Operador de movilidad autorizado",
-        partnerBenefit: isEn ? "Configurable return transfer" : isBr ? "Traslado de retorno configuravel" : "Traslado de retorno configurable",
+        partnerBenefit: isEn ? "Configurable return transfer" : isBr ? "Traslado de retorno configurável" : "Traslado de retorno configurable",
         partnerBenefitDesc: isEn
           ? "Safe return to the hotel after a validated tasting."
           : isBr
-            ? "Permite voltar ao hotel com seguranca depois da degustacao."
+            ? "Permite voltar ao hotel com segurança depois da degustação."
             : "Permite regresar al hotel con seguridad después de la degustación.",
         feeText: isEn ? "Eligibility + consent" : isBr ? "Elegibilidade + consentimento" : "Elegibilidad + consentimiento",
-        crmSignal: isEn ? "High-value tourist, verified tasting" : isBr ? "Turista VIP, degustacao verificada" : "Turista VIP, cata verificada",
+        crmSignal: isEn ? "High-value tourist, verified tasting" : isBr ? "Turista VIP, degustação verificada" : "Turista VIP, cata verificada",
         policyGate: isEn ? "Same-day tap + consent + route safety" : isBr ? "Tap no dia + consentimento + rota segura" : "Tap del dia + consentimiento + ruta segura",
-        businessResult: isEn ? "Configurable benefit and commercial attribution" : isBr ? "Beneficio configuravel e atribuicao comercial" : "Beneficio configurable y atribución comercial",
+        businessResult: isEn ? "Configurable benefit and commercial attribution" : isBr ? "Benefício configurável e atribuição comercial" : "Beneficio configurable y atribución comercial",
         proofMode: isEn ? "Hash-only + consent token" : isBr ? "Hash-only + token de consentimento" : "Hash-only + token de consentimiento",
       },
       {
@@ -166,7 +166,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         scannedProduct: isEn ? "Serialized event wristband" : isBr ? "Pulseira serializada de evento" : "Pulsera serializada de evento",
         scannedBatch: "DEMO-EVENT-2026-001",
         partnerBrand: isEn ? "Participating venue operator" : isBr ? "Operador gastronomico participante" : "Operador gastronomico participante",
-        partnerBenefit: isEn ? "Configurable on-site benefit" : isBr ? "Beneficio configuravel no evento" : "Beneficio configurable en el evento",
+        partnerBenefit: isEn ? "Configurable on-site benefit" : isBr ? "Benefício configurável no evento" : "Beneficio configurable en el evento",
         partnerBenefitDesc: isEn
           ? "Unlocked only for verified attendees inside the venue."
           : isBr
@@ -174,8 +174,8 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
             : "Habilitada solo para asistentes verificados dentro del predio.",
         feeText: isEn ? "Access proof + audience match" : isBr ? "Prova de acesso + audiencia" : "Prueba de acceso + audiencia",
         crmSignal: isEn ? "Verified attendee inside venue" : isBr ? "Assistente verificado no evento" : "Asistente verificado en el predio",
-        policyGate: isEn ? "Wristband valid + location window" : isBr ? "Pulseira valida + janela de localizacao" : "Pulsera valida + ventana de ubicación",
-        businessResult: isEn ? "On-site redemption and sponsor attribution" : isBr ? "Canje no local e atribuicao ao patrocinador" : "Canje en predio y atribucion al sponsor",
+        policyGate: isEn ? "Wristband valid + location window" : isBr ? "Pulseira válida + janela de localização" : "Pulsera valida + ventana de ubicación",
+        businessResult: isEn ? "On-site redemption and sponsor attribution" : isBr ? "Canje no local e atribuição ao patrocinador" : "Canje en predio y atribución al sponsor",
         proofMode: isEn ? "Access proof + hash-only" : isBr ? "Prova de acesso + hash-only" : "Prueba de acceso + hash-only",
       },
       {
@@ -185,10 +185,10 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         icon: <Sparkles className="h-4 w-4" />,
         activeBg: "bg-gradient-to-r from-yellow-500 to-amber-600",
         activeBorder: "border-yellow-500",
-        scannedProduct: isEn ? "Limited-edition product demo" : isBr ? "Produto demo de edicao limitada" : "Producto demo de edicion limitada",
+        scannedProduct: isEn ? "Limited-edition product demo" : isBr ? "Produto demo de edição limitada" : "Producto demo de edición limitada",
         scannedBatch: "DEMO-LUXURY-2026-001",
         partnerBrand: isEn ? "Participating private club" : isBr ? "Clube privado participante" : "Club privado participante",
-        partnerBenefit: isEn ? "Configurable access benefit" : isBr ? "Beneficio de acesso configuravel" : "Beneficio de acceso configurable",
+        partnerBenefit: isEn ? "Configurable access benefit" : isBr ? "Benefício de acesso configurável" : "Beneficio de acceso configurable",
         partnerBenefitDesc: isEn
           ? "Verified ownership acts as a private membership signal."
           : isBr
@@ -197,7 +197,7 @@ export function BrandSynergySimulator({ locale }: { locale: string }) {
         feeText: isEn ? "Revenue share + fraud gate" : isBr ? "Receita compartilhada + antifraude" : "Revenue share + antifraude",
         crmSignal: isEn ? "Owner verified, resale-safe profile" : isBr ? "Dono verificado, perfil seguro para revenda" : "Dueno verificado, perfil seguro para reventa",
         policyGate: isEn ? "Fresh tap + ownership + risk gate" : isBr ? "Tap fresco + titularidade + risco" : "Tap fresco + titularidad + riesgo",
-        businessResult: isEn ? "VIP club access and resale trust" : isBr ? "Acesso VIP e confianca para revenda" : "Acceso VIP y confianza para reventa",
+        businessResult: isEn ? "VIP club access and resale trust" : isBr ? "Acesso VIP e confiança para revenda" : "Acceso VIP y confianza para reventa",
         proofMode: isEn ? "Ownership proof + private CRM" : isBr ? "Prova de titularidade + CRM privado" : "Prueba de propiedad + CRM privado",
       },
     ],

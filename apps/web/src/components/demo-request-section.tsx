@@ -57,12 +57,12 @@ const copy: Record<AppLocale, {
   "pt-BR": {
     eyebrow: "Demo enterprise",
     title: "Conte o caso e ativamos o follow-up comercial",
-    description: "Formulario curto: salvamos o lead no super-admin e disparamos a notificacao comercial para responder rápido.",
+    description: "Formulario curto: salvamos o lead no super-admin e disparamos a notificação comercial para responder rápido.",
     submit: "Enviar demo",
     loading: "Enviando...",
     sent: "Lead criado no super-admin.",
-    error: "Falta um contato valido ou nao foi possivel enviar.",
-    delivery: "Notificacao comercial enviada.",
+    error: "Falta um contato valido ou não foi possível enviar.",
+    delivery: "Notificação comercial enviada.",
     meeting: "Agendar reuniao",
     meetingHint: "Agenda direta para empresas, resellers ou clientes finais.",
     fields: {
@@ -70,7 +70,7 @@ const copy: Record<AppLocale, {
       contact: "Email ou WhatsApp",
       company: "Empresa",
       vertical: "Vertical",
-      notes: "O que voce quer validar na demo? (opcional)",
+      notes: "O que você quer validar na demo? (opcional)",
     },
   },
   en: {

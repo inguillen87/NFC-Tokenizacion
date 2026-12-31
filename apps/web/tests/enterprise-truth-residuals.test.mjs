@@ -38,7 +38,7 @@ test("desktop process simulator separates NFC evidence from physical authenticit
 test("brand synergy validates NFC and SUN evidence instead of claiming physical authenticity", () => {
   assert.match(brandSynergy, /NFC\/SUN message evidence check/);
   assert.match(brandSynergy, /Chequeo de evidencia del mensaje NFC\/SUN/);
-  assert.match(brandSynergy, /Checagem da evidencia da mensagem NFC\/SUN/);
+  assert.match(brandSynergy, /Checagem da evidência da mensagem NFC\/SUN/);
   assert.match(brandSynergy, /validate NFC\/SUN message evidence/);
   assert.match(brandSynergy, /NFC evidence/);
   assert.doesNotMatch(brandSynergy, /Authenticity check|Chequeo de autenticidad|Checagem de autenticidade|nexID can prove the product|nexID prueba el producto|nexID prova o produto/);

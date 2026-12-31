@@ -32,7 +32,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: false,
     statusDetail: {
       "es-AR": "Recorrido interactivo de identidad declarada; no verifica el producto físico.",
-      "pt-BR": "Jornada interativa de identidade declarada; nao verifica o produto fisico.",
+      "pt-BR": "Jornada interativa de identidade declarada; não verifica o produto físico.",
       en: "Interactive declared-identity journey; it does not verify the physical product.",
     },
   },
@@ -42,7 +42,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: false,
     statusDetail: {
       "es-AR": "Recorrido de mensaje NFC; un veredicto físico requiere el tag y la verificación runtime.",
-      "pt-BR": "Jornada de mensagem NFC; um veredito fisico exige a tag e a verificacao em runtime.",
+      "pt-BR": "Jornada de mensagem NFC; um veredito físico exige a tag e a verificação em runtime.",
       en: "NFC-message journey; a physical verdict requires the tag and runtime verification.",
     },
   },
@@ -51,8 +51,8 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     mode: "demo",
     enterprise: true,
     statusDetail: {
-      "es-AR": "Captura y decision local provisionales; el backend decide al sincronizar.",
-      "pt-BR": "Captura e decisao local provisorias; o backend decide ao sincronizar.",
+      "es-AR": "Captura y decisión local provisionales; el backend decide al sincronizar.",
+      "pt-BR": "Captura e decisão local provisorias; o backend decide ao sincronizar.",
       en: "Provisional local capture and decision; the backend decides after synchronization.",
     },
   },
@@ -62,7 +62,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Integración testnet configurada; el certificado runtime determina si la evidencia esta verificada.",
-      "pt-BR": "Integracao testnet configurada; o certificado em runtime determina se a evidencia foi verificada.",
+      "pt-BR": "Integração testnet configurada; o certificado em runtime determina se a evidência foi verificada.",
       en: "Testnet integration configured; the runtime certificate determines whether evidence is verified.",
     },
   },
@@ -72,7 +72,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Integración testnet configurada; cada recibo debe confirmar su estado runtime.",
-      "pt-BR": "Integracao testnet configurada; cada recibo deve confirmar seu estado em runtime.",
+      "pt-BR": "Integração testnet configurada; cada recibo deve confirmar seu estado em runtime.",
       en: "Testnet integration configured; every receipt must confirm its runtime state.",
     },
   },
@@ -82,7 +82,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Orquestación ilustrativa de DPP, Polygon e IOTA; no escribe cada tap on-chain.",
-      "pt-BR": "Orquestracao ilustrativa de DPP, Polygon e IOTA; nao grava cada tap on-chain.",
+      "pt-BR": "Orquestração ilustrativa de DPP, Polygon e IOTA; não grava cada tap on-chain.",
       en: "Illustrative DPP, Polygon and IOTA orchestration; it does not write every tap on-chain.",
     },
   },
@@ -92,7 +92,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Hitos de sensor reportados e ilustrativos; los intervalos sin evidencia siguen desconocidos.",
-      "pt-BR": "Marcos de sensor reportados e ilustrativos; intervalos sem evidencia continuam desconhecidos.",
+      "pt-BR": "Marcos de sensor reportados e ilustrativos; intervalos sem evidência continuam desconhecidos.",
       en: "Illustrative reported sensor milestones; intervals without evidence remain unknown.",
     },
   },
@@ -102,7 +102,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Recorrido RBAC ilustrativo; no afirma partnership ni entrega secretos NFC.",
-      "pt-BR": "Jornada RBAC ilustrativa; nao afirma parceria nem entrega segredos NFC.",
+      "pt-BR": "Jornada RBAC ilustrativa; não afirma parceria nem entrega segredos NFC.",
       en: "Illustrative RBAC journey; it claims no partnership and exposes no NFC secrets.",
     },
   },
@@ -112,7 +112,7 @@ export const DEMO_LAB_SCENARIO_CATALOG: Record<DemoLabScenarioId, DemoLabScenari
     enterprise: true,
     statusDetail: {
       "es-AR": "Plan de orden, sub-batches y QA ilustrativo; no crea pedidos ni exporta packs seguros.",
-      "pt-BR": "Plano ilustrativo de pedido, sub-batches e QA; nao cria pedidos nem exporta packs seguros.",
+      "pt-BR": "Plano ilustrativo de pedido, sub-batches e QA; não cria pedidos nem exporta packs seguros.",
       en: "Illustrative order, sub-batch and QA plan; it creates no orders and exports no secure packs.",
     },
   },
@@ -133,9 +133,9 @@ const MODE_EXPLANATIONS: Record<AppLocale, Record<DemoLabScenarioMode, string>> 
   },
   "pt-BR": {
     demo: "Jornada interativa identificada como demo.",
-    simulated: "Dados e decisoes ilustrativos; nao executados em producao.",
-    configured: "Integracao disponivel; nao equivale a evidencia live.",
-    live: "Reservado para evidencia verificavel devolvida por uma fonte em runtime.",
+    simulated: "Dados e decisões ilustrativos; não executados em produção.",
+    configured: "Integração disponível; não equivale a evidência live.",
+    live: "Reservado para evidência verificável devolvida por uma fonte em runtime.",
   },
   en: {
     demo: "Interactive journey explicitly identified as a demo.",
