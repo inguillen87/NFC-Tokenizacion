@@ -391,7 +391,7 @@ const docsCopy: Record<"es-AR" | "pt-BR" | "en", DocsCopy> = {
     trustOpsTitle: "Camada de confiança enterprise",
     trustOpsBullets: [
       "Polygon pode registrar um título de ownership digital e o controle de uma wallet quando identidade, compra e política forem aprovadas. A transação não prova propriedade, custódia ou autenticidade do objeto físico e não registra cada toque.",
-      "IOTA pode ancorar evidencias selecionadas da cadeia como hashes ou Merkle roots quando a politica de auditoria exige. Nao enviamos dados privados nem cada leitura individual on-chain.",
+      "IOTA pode ancorar evidências selecionadas da cadeia como hashes ou Merkle roots quando a política de auditoria exige. Não enviamos dados privados nem cada leitura individual on-chain.",
       "Supplier Encoding Pack entrega chaves de encoding apenas por sub-batch e canal cifrado; fábrica nunca recebe KMS nem database URLs.",
       "Tenant Vault mostra evidência, manifest, QA e hashes; não mostra segredos internos.",
     ],
@@ -654,13 +654,13 @@ export default async function DocsPage() {
         ]
       : locale === "pt-BR"
         ? [
-            { label: "Proof", detail: "Verificar hash publico", href: "/proof/verify", Icon: ShieldCheck },
-            { label: "IOTA", detail: "Evidencia auditavel hash-only", href: "/demo-lab?scenario=iota-proof", Icon: Network },
+            { label: "Proof", detail: "Verificar hash público", href: "/proof/verify", Icon: ShieldCheck },
+            { label: "IOTA", detail: "Evidência auditável hash-only", href: "/demo-lab?scenario=iota-proof", Icon: Network },
             { label: "Polygon", detail: "Ownership e revenda", href: "/demo-lab?scenario=polygon-ownership", Icon: Hexagon },
             { label: "Demo Lab", detail: "Rodar piloto guiado", href: "/demo-lab", Icon: Rocket },
           ]
         : [
-            { label: "Proof", detail: "Verificar hash publico", href: "/proof/verify", Icon: ShieldCheck },
+            { label: "Proof", detail: "Verificar hash público", href: "/proof/verify", Icon: ShieldCheck },
             { label: "IOTA", detail: "Evidencia auditada hash-only", href: "/demo-lab?scenario=iota-proof", Icon: Network },
             { label: "Polygon", detail: "Propiedad y reventa", href: "/demo-lab?scenario=polygon-ownership", Icon: Hexagon },
             { label: "Demo Lab", detail: "Probar piloto guiado", href: "/demo-lab", Icon: Rocket },
@@ -714,10 +714,10 @@ export default async function DocsPage() {
         }
       : locale === "pt-BR"
         ? {
-            title: "FAQ enterprise de confianca",
-            docsTitle: "Notas tecnicas internas para due diligence",
+            title: "FAQ enterprise de confiança",
+            docsTitle: "Notas técnicas internas para due diligence",
             docsNote:
-              "Disponiveis para compradores e parceiros qualificados; claims publicos seguem conservadores ate releases e acordos assinados.",
+              "Disponíveis para compradores e parceiros qualificados; claims públicos seguem conservadores até releases e acordos assinados.",
             docs: [
               "blockchain-architecture.md",
               "offline-nfc-validation.md",
@@ -730,39 +730,39 @@ export default async function DocsPage() {
             items: [
               [
                 "Parcerias oficiais?",
-                "Nao. Polygon e IOTA sao tecnologias integraveis; nao declarar parceria oficial sem acordo publico assinado.",
+                "Não. Polygon e IOTA são tecnologias integráveis; não declarar parceria oficial sem acordo público assinado.",
               ],
               [
                 "Todo toque vai on-chain?",
-                "Nao. Taps sao validados server-side. Chains entram apenas para ownership, certificados, claims, transferencias ou ancoras de prova aprovadas.",
+                "Não. Taps são validados server-side. Chains entram apenas para ownership, certificados, claims, transferências ou âncoras de prova aprovadas.",
               ],
               [
-                "IOTA e zero-fee aqui?",
-                "Nao. IOTA e camada opcional de prova/auditoria para hashes, Merkle roots, DPP e logistica, sem claims de zero-fee.",
+                "IOTA é zero-fee aqui?",
+                "Não. IOTA é camada opcional de prova/auditoria para hashes, Merkle roots, DPP e logística, sem claims de zero-fee.",
               ],
               [
                 "Cliente precisa de wallet?",
-                "Nao. A UX segue mobile-first. Wallet ou custodia sao opcionais e governadas por política.",
+                "Não. A UX segue mobile-first. Wallet ou custódia são opcionais e governadas por política.",
               ],
               [
                 "NTAG 424 DNA funciona offline?",
-                "O chip pode gerar uma resposta SUN/SDM fresca sem internet. Um browser comum ainda precisa de conexao para o veredito do backend sobre mensagem, replay e politica; validacao industrial offline exige app ou leitor controlado com chaves limitadas.",
+                "O chip pode gerar uma resposta SUN/SDM fresca sem internet. Um browser comum ainda precisa de conexão para o veredito do backend sobre mensagem, replay e política; validação industrial offline exige app ou leitor controlado com chaves limitadas.",
               ],
               [
                 "Podemos criar app ou leitor offline?",
-                "Sim, mas precisa usar chaves por device, batch e vencimento. Nunca colocar master keys do tenant no app consumidor. O resultado local da mensagem e provisório ate replay e politica no backend; ownership e garantia exigem evidencia separada.",
+                "Sim, mas precisa usar chaves por device, batch e vencimento. Nunca colocar master keys do tenant no app consumidor. O resultado local da mensagem é provisório até replay e política no backend; ownership e garantia exigem evidência separada.",
               ],
               [
                 "Dados privados ficam on-chain?",
-                "Nao. Dados privados e UIDs crus ficam off-chain; provas usam hashes, salts, regras e registros por tenant.",
+                "Não. Dados privados e UIDs crus ficam off-chain; provas usam hashes, salts, regras e registros por tenant.",
               ],
             ],
           }
         : {
             title: "FAQ enterprise de confianza",
-            docsTitle: "Notas tecnicas internas para due diligence",
+            docsTitle: "Notas técnicas internas para due diligence",
             docsNote:
-              "Disponibles para compradores y partners calificados; los claims publicos se mantienen conservadores hasta release y acuerdos firmados.",
+              "Disponibles para compradores y partners calificados; los claims públicos se mantienen conservadores hasta release y acuerdos firmados.",
             docs: [
               "blockchain-architecture.md",
               "offline-nfc-validation.md",
@@ -774,31 +774,31 @@ export default async function DocsPage() {
             ],
             items: [
               [
-                "Alianzas oficiales?",
-                "No. Polygon e IOTA son tecnologias integrables; no se debe declarar partnership oficial sin acuerdo publico firmado.",
+                "¿Alianzas oficiales?",
+                "No. Polygon e IOTA son tecnologías integrables; no se debe declarar partnership oficial sin acuerdo público firmado.",
               ],
               [
-                "Cada tap va on-chain?",
+                "¿Cada tap va on-chain?",
                 "No. Los taps se validan server-side. Las cadenas entran solo para ownership, certificados, claims, transferencias o anclas de prueba aprobadas.",
               ],
               [
-                "IOTA es zero-fee acá?",
-                "No. IOTA se posiciona como capa opcional de prueba/auditoria para hashes, Merkle roots, DPP y logística, sin claims de zero-fee.",
+                "¿IOTA es zero-fee acá?",
+                "No. IOTA se posiciona como capa opcional de prueba/auditoría para hashes, Merkle roots, DPP y logística, sin claims de zero-fee.",
               ],
               [
-                "El cliente necesita wallet?",
+                "¿El cliente necesita wallet?",
                 "No. La UX sigue mobile-first. Wallet o custodia son opcionales y dependen de la política de la marca.",
               ],
               [
-                "NTAG 424 DNA funciona offline?",
+                "¿NTAG 424 DNA funciona offline?",
                 "El chip puede generar una respuesta SUN/SDM fresca sin internet. Un navegador común necesita conexión para el veredicto backend del mensaje, replay y política; la validación industrial offline exige una app o lector controlado con claves acotadas.",
               ],
               [
-                "Podemos crear app o lector offline?",
-                "Si, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys de la marca en una app consumer. El resultado local del mensaje es provisional hasta replay y política en backend; ownership y garantía requieren evidencia separada.",
+                "¿Podemos crear app o lector offline?",
+                "Sí, pero debe usar claves por dispositivo, batch y vencimiento. Nunca se meten master keys de la marca en una app consumer. El resultado local del mensaje es provisional hasta replay y política en backend; ownership y garantía requieren evidencia separada.",
               ],
               [
-                "Datos privados quedan on-chain?",
+                "¿Los datos privados quedan on-chain?",
                 "No. Datos privados y UIDs crudos quedan off-chain; las pruebas usan hashes, salts, reglas y registros por tenant.",
               ],
             ],
@@ -850,7 +850,7 @@ export default async function DocsPage() {
         cta={{ label: copy.openLab, href: "/demo-lab" }}
       />
 
-      <nav className="docs-mobile-trust-rail md:hidden" aria-label={locale === "en" ? "Trust layer quick actions" : "Accesos rapidos de confianza"}>
+      <nav className="docs-mobile-trust-rail md:hidden" aria-label={locale === "en" ? "Trust layer quick actions" : "Accesos rápidos de confianza"}>
         {mobileTrustRail.map((item) => {
           const Icon = item.Icon;
           return (

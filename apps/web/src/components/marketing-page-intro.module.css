@@ -203,3 +203,65 @@
     transform: translateY(0);
   }
 }
+
+/* Tema oscuro: la portada acompaña al resto de la página en lugar de quedar como una tarjeta blanca. */
+:global(html[data-theme="dark"]) .root {
+  border-color: rgb(255 255 255 / 12%);
+  background: linear-gradient(
+    135deg,
+    rgb(8 18 32 / 96%),
+    rgb(10 24 42 / 96%) 58%,
+    rgb(7 30 38 / 96%)
+  );
+  box-shadow: 0 28px 80px rgb(0 0 0 / 38%);
+  color: #edf6ff;
+}
+
+:global(html[data-theme="dark"]) .glow {
+  background: radial-gradient(circle, rgb(34 211 238 / 20%), transparent 68%);
+}
+
+:global(html[data-theme="dark"]) .eyebrow {
+  color: #7fe3ee;
+}
+
+:global(html[data-theme="dark"]) .title {
+  color: #f3f9ff;
+}
+
+:global(html[data-theme="dark"]) .description {
+  color: #a9b8ca;
+}
+
+:global(html[data-theme="dark"]) .cta {
+  background: #2dd4bf;
+  box-shadow: 0 12px 28px rgb(45 212 191 / 18%);
+  color: #04222a;
+}
+
+:global(html[data-theme="dark"]) .cta:hover {
+  background: #5eead4;
+  box-shadow: 0 16px 32px rgb(45 212 191 / 24%);
+}
+
+:global(html[data-theme="dark"]) .cta:focus-visible {
+  outline-color: rgb(94 234 212 / 55%);
+}
+
+:global(html[data-theme="dark"]) .result {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(15 30 50 / 80%);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 24%);
+}
+
+:global(html[data-theme="dark"]) .resultNumber {
+  color: #67e8f9;
+}
+
+:global(html[data-theme="dark"]) .result strong {
+  color: #edf6ff;
+}
+
+:global(html[data-theme="dark"]) .result p {
+  color: #a9b8ca;
+}

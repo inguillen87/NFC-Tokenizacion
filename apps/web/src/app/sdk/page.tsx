@@ -71,7 +71,7 @@ if (!response.ok) throw new Error("No se pudo verificar el tap");
 const verification = await response.json();
 
 if (verification.verdict === "VALID") {
-  // Continuar en backend: POS token, claim y webhook por politica.
+  // Continuar en backend: POS token, claim y webhook por política.
 }`;
 const epcisCode = `// ERP/WMS backend - EPCIS capture is never called from a browser
 const response = await fetch("${NEXID_SDK_EPCIS_CAPTURE_URL}", {
@@ -92,7 +92,7 @@ console.log(receipt.captureID, receipt.canonicalProjectionCount);`;
 const pillars = [
   {
     icon: Code2,
-    title: "API privada para equipos tecnicos",
+    title: "API privada para equipos técnicos",
     body: "El backend del cliente conecta e-commerce, ERP o POS con credenciales por tenant y permisos explicitos. La API key nunca viaja al navegador.",
   },
   {
@@ -123,14 +123,14 @@ const flow = [
 const strategy = [
   { label: "LATAM", text: "Entrada barata con QR/SDK y chips NTAG DNA de menor costo cuando el caso lo justifica." },
   { label: "Europa", text: "Vinos, lujo y productos premium con NTAG 424 DNA, tamper, passport y trazabilidad fuerte." },
-  { label: "Global", text: "Interoperabilidad con GS1 Digital Link, integraciones API y tags hibridos NFC/UHF para escala logística." },
+  { label: "Global", text: "Interoperabilidad con GS1 Digital Link, integraciones API y tags híbridos NFC/UHF para escala logística." },
 ];
 
 const trustSignals = [
-  { label: "Evidencia y riesgo", detail: "Validación del mensaje, anti-replay y senales del servidor.", Icon: ShieldCheck },
+  { label: "Evidencia y riesgo", detail: "Validación del mensaje, anti-replay y señales del servidor.", Icon: ShieldCheck },
   { label: "Implementación controlada", detail: "API server-side para backend, POS y ERP.", Icon: Zap },
-  { label: "Estandares globales", detail: "QR, NFC, UHF y GS1 Digital Link.", Icon: Globe2 },
-  { label: "Privacidad por diseno", detail: "Datos minimos y control del usuario.", Icon: KeyRound },
+  { label: "Estándares globales", detail: "QR, NFC, UHF y GS1 Digital Link.", Icon: Globe2 },
+  { label: "Privacidad por diseño", detail: "Datos mínimos y control del usuario.", Icon: KeyRound },
 ];
 
 const enterpriseContracts = [
@@ -288,7 +288,7 @@ function SdkTopNav({ theme }: { theme: SdkTheme }) {
         <div className="sdk-nav-actions">
           <span className="sdk-api-status">API de producción</span>
           <Link href="https://app.nexid.lat/login" className={buttonClassName("secondary")}>
-            Iniciar sesion
+            Iniciar sesión
           </Link>
           <Link href="/?contact=sales&intent=sdk_access&source=sdk&return_to=%2Fsdk#contact-modal" className={buttonClassName()}>
             Solicitar acceso
@@ -321,7 +321,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     origin: { city: "Pergamino", sublabel: "Lote campo", lat: -33.8895, lng: -60.5736 },
     hub: { city: "Sao Paulo", sublabel: "Canal agro", lat: -23.5558, lng: -46.6396 },
     integration: { city: "Miami", sublabel: "ERP / GS1", lat: 25.7617, lng: -80.1918 },
-    tap: { city: "Bogota", sublabel: "Operador rural", lat: 4.711, lng: -74.0721 },
+    tap: { city: "Bogotá", sublabel: "Operador rural", lat: 4.711, lng: -74.0721 },
     verdict: "LOT_AUTHORIZED",
     proof: "424 DNA + canal",
     mobileBody: "Lote, origen y uso responsable quedan listos para sincronizar con el canal.",
@@ -338,7 +338,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
   pharma: {
     origin: { city: "Basel", sublabel: "Laboratorio", lat: 47.5596, lng: 7.5886 },
     hub: { city: "Madrid", sublabel: "Distribuidor", lat: 40.4168, lng: -3.7038 },
-    integration: { city: "Bogota", sublabel: "Recall API", lat: 4.711, lng: -74.0721 },
+    integration: { city: "Bogotá", sublabel: "Recall API", lat: 4.711, lng: -74.0721 },
     tap: { city: "Lima", sublabel: "Farmacia", lat: -12.0464, lng: -77.0428 },
     verdict: "BATCH_VERIFIED",
     proof: "QR + NFC + recall",
@@ -364,7 +364,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
   },
   bottle: {
     origin: { city: "Cordoba", sublabel: "Planta", lat: -31.4201, lng: -64.1888 },
-    hub: { city: "Santiago", sublabel: "Distribucion", lat: -33.4489, lng: -70.6693 },
+    hub: { city: "Santiago", sublabel: "Distribución", lat: -33.4489, lng: -70.6693 },
     integration: { city: "Lima", sublabel: "GS1 resolver", lat: -12.0464, lng: -77.0428 },
     tap: { city: "Quito", sublabel: "Retorno", lat: -0.1807, lng: -78.4678 },
     verdict: "GS1_RESOLVED",
@@ -393,7 +393,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     origin: { city: "Antofagasta", sublabel: "Planta", lat: -23.6509, lng: -70.3975 },
     hub: { city: "Panama", sublabel: "Hub", lat: 8.9824, lng: -79.5199 },
     integration: { city: "Houston", sublabel: "Sensor API", lat: 29.7604, lng: -95.3698 },
-    tap: { city: "Toronto", sublabel: "Recepcion", lat: 43.6532, lng: -79.3832 },
+    tap: { city: "Toronto", sublabel: "Recepción", lat: 43.6532, lng: -79.3832 },
     verdict: "TRACE_SYNCED",
     proof: "UHF + NFC + sensor",
     mobileBody: "Pallet, temperatura y recepción quedan auditados con blockchain opcional por hito relevante.",
@@ -402,7 +402,7 @@ const sdkVerticalProfiles: Record<PlatformDemoVertical, SdkVerticalProfile> = {
     origin: { city: "Shenzhen", sublabel: "Serie", lat: 22.5431, lng: 114.0579 },
     hub: { city: "Los Angeles", sublabel: "Importador", lat: 34.0522, lng: -118.2437 },
     integration: { city: "Mexico City", sublabel: "Soporte", lat: 19.4326, lng: -99.1332 },
-    tap: { city: "Bogota", sublabel: "Garantia", lat: 4.711, lng: -74.0721 },
+    tap: { city: "Bogotá", sublabel: "Garantía", lat: 4.711, lng: -74.0721 },
     verdict: "WARRANTY_READY",
     proof: "QR + NFC + DPP",
     mobileBody: "Serie, garantía y soporte por unidad quedan listos para postventa.",
@@ -427,7 +427,7 @@ function sdkAtlasForProfile(profile: SdkVerticalProfile): { points: VectorMapPoi
   const points: VectorMapPoint[] = [
     { id: "origin", label: profile.origin.city, sublabel: profile.origin.sublabel, lat: profile.origin.lat, lng: profile.origin.lng, scans: 1, risk: 0, tone: "origin", stageLabel: "Origen", evidence: "Lote demo" },
     { id: "custody-miami", label: profile.hub.city, sublabel: profile.hub.sublabel, lat: profile.hub.lat, lng: profile.hub.lng, scans: 1, risk: 0, tone: "hub", stageLabel: "Custodia", evidence: "Canal demo" },
-    { id: "custody-madrid", label: profile.integration.city, sublabel: profile.integration.sublabel, lat: profile.integration.lat, lng: profile.integration.lng, scans: 1, risk: 0, tone: "hub", stageLabel: "Integracion", evidence: "API + GS1" },
+    { id: "custody-madrid", label: profile.integration.city, sublabel: profile.integration.sublabel, lat: profile.integration.lat, lng: profile.integration.lng, scans: 1, risk: 0, tone: "hub", stageLabel: "Integración", evidence: "API + GS1" },
     { id: "tap", label: profile.tap.city, sublabel: profile.tap.sublabel, lat: profile.tap.lat, lng: profile.tap.lng, scans: 1, risk: 0, tone: "tap", stageLabel: "Tap final", evidence: profile.verdict },
   ];
 
@@ -561,11 +561,11 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
               <span>mueves y vendes.</span>
             </h1>
             <p>
-              Las APIs nexID y el acceso SDK privado asocian una referencia declarada de producto, empaque, evento o activo con una identidad digital y evidencia del mensaje NFC/SUN. La integracion se ejecuta desde el servidor del cliente, con credenciales por tenant y cambios controlados; no autentica por si sola el objeto fisico.
+              Las APIs nexID y el acceso SDK privado asocian una referencia declarada de producto, empaque, evento o activo con una identidad digital y evidencia del mensaje NFC/SUN. La integración se ejecuta desde el servidor del cliente, con credenciales por tenant y cambios controlados; no autentica por sí sola el objeto físico.
             </p>
             <div className="sdk-hero-actions">
               <Link href="/docs" className={buttonClassName()}>
-                <Code2 className="mr-2 h-4 w-4" />Explorar documentacion
+                <Code2 className="mr-2 h-4 w-4" />Explorar documentación
               </Link>
               <a href={NEXID_SDK_OPENAPI_URL} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary")}>
                 <ExternalLink className="mr-2 h-4 w-4" />OpenAPI v1
@@ -645,10 +645,10 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">ERP, WMS y supply chain</p>
             <h2 id="sdk-epcis-contract" className="mt-3 text-2xl font-black tracking-tight text-white">EPCIS 2.0 sin formato propietario obligatorio</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              Capture, consulta y exportacion usan un perfil JSON/JSON-LD acotado, identidades GS1 registradas por tenant, scopes separados de lectura y escritura, paginacion por cursor y proyeccion atomica al outbox de webhooks.
+              Capture, consulta y exportación usan un perfil JSON/JSON-LD acotado, identidades GS1 registradas por tenant, scopes separados de lectura y escritura, paginación por cursor y proyección atómica al outbox de webhooks.
             </p>
             <div className="mt-5 grid gap-3">
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Hasta 512 KiB, 100 eventos y 100 proyecciones canonicas por captura.</div>
+              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Hasta 512 KiB, 100 eventos y 100 proyecciones canónicas por captura.</div>
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">Un retry conserva el mismo Idempotency-Key y nunca duplica el documento aceptado.</div>
               <div className="rounded-lg border border-amber-300/20 bg-amber-500/10 p-3 text-sm text-amber-50">Un evento EPCIS declara un hecho de negocio: no reemplaza ni simula la verificación criptográfica SUN del tag NFC.</div>
             </div>
@@ -668,7 +668,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Por que lo construimos</p>
             <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Para integrar sin quedar atrapado en contratos caros</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              Muchos competidores venden plataformas potentes, pero la adopcion suele depender de procesos cerrados, integraciones a medida y pricing poco flexible. nexID debe ganar por velocidad de implementacion, costo de entrada, seguridad por politica y experiencia clara para consumidor, marca e inversor.
+              Muchos competidores venden plataformas potentes, pero la adopción suele depender de procesos cerrados, integraciones a medida y pricing poco flexible. nexID debe ganar por velocidad de implementación, costo de entrada, seguridad por política y experiencia clara para consumidor, marca e inversor.
             </p>
             <div className="mt-5 grid gap-3">
               <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">QR no promete anti-copia criptografica: sirve para passport, leads, marketplace y analytics de bajo costo.</div>
@@ -697,7 +697,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             </div>
           </Card>
           <Card className="p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Expansion</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Expansión</p>
             <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Una plataforma para LATAM, Europa y escala global</h2>
             <div className="mt-5 v3-space-y-3">
               {strategy.map((item) => (
@@ -715,7 +715,7 @@ export default async function SdkPage({ searchParams }: SdkPageProps) {
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200"><KeyRound className="h-4 w-4" />Implementación comercial</p>
               <h2 className="mt-3 text-2xl font-black tracking-tight text-white">La empresa no compra solo tags: compra una capa operativa</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-300">Con SDK y APIs, nexID puede vender membresia, uso, integraciones, soporte, analytics y marketplace incluso cuando el cliente ya tiene QR, etiquetas o códigos de barra.</p>
+              <p className="mt-4 text-sm leading-7 text-slate-300">Con SDK y APIs, nexID puede vender membresía, uso, integraciones, soporte, analytics y marketplace incluso cuando el cliente ya tiene QR, etiquetas o códigos de barra.</p>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
               <div className="sdk-commercial-benefit sdk-commercial-benefit--emerald rounded-lg border border-emerald-300/20 bg-emerald-500/10 p-4 text-sm text-emerald-50"><Store className="mb-3 h-5 w-5" />POS/caja valida compra antes de ownership.</div>

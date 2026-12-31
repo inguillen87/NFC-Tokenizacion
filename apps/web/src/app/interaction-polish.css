@@ -64,3 +64,44 @@ html body .nexid-pricing-card > a {
 }
 html body .nexid-pricing-card > a:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgb(8 127 120 / 0.85); }
 @media (prefers-reduced-motion: reduce) { html body .nexid-pricing-card > a:hover { transform: none; } }
+
+/* Diagrama de señales (hero-trust-network) y etiqueta "SDK & APIs" en tema claro: la etiqueta, el número y
+   el nombre de cada paso conservaban los colores del tema oscuro y casi no se leían sobre blanco. */
+html.theme-light .hero-trust-network__header > span,
+html[data-theme="light"] .hero-trust-network__header > span { border-color: rgb(8 145 178 / 0.32); background: rgb(207 250 254 / 0.7); color: #0b5c6b; }
+html.theme-light .hero-trust-network__stage > span,
+html[data-theme="light"] .hero-trust-network__stage > span { color: #0e7490; }
+html.theme-light .hero-trust-network__stage > small,
+html[data-theme="light"] .hero-trust-network__stage > small { color: #475569; }
+html.theme-light .hero-trust-network__stage > em,
+html[data-theme="light"] .hero-trust-network__stage > em { color: #5b6b80; }
+html.theme-light .sdk-brand-link > .sdk-brand-badge,
+html[data-theme="light"] .sdk-brand-link > .sdk-brand-badge { border-color: rgb(8 145 178 / 0.4); color: #0b5c6b; }
+
+/* Barra superior de /sdk: en notebooks y tablets apaisadas los enlaces se partían en dos o tres renglones.
+   Nada se oculta: cada rótulo queda en una línea y el conjunto se compacta según el ancho (mínimo 12 px).
+   El logotipo animado reserva espacio vacío a su derecha; acá se aprovecha. */
+@media (min-width: 1101px) and (max-width: 1560px) {
+  .sdk-top-nav .sdk-top-nav-inner { gap: clamp(0.4rem, 0.8vw, 0.9rem); padding-inline: clamp(0.6rem, 1vw, 1.5rem); }
+  .sdk-top-nav .sdk-brand-link { gap: 0.5rem; }
+  .sdk-top-nav .sdk-brand-link .brand-wordmark-svg { margin-right: -4rem; }
+  .sdk-top-nav .sdk-brand-link > .sdk-brand-badge { padding: 0.26rem 0.55rem; font-size: clamp(0.7rem, 0.82vw, 0.78rem); }
+  .sdk-top-nav .sdk-desktop-nav { gap: clamp(0.6rem, 1vw, 1.3rem); font-size: clamp(0.8rem, 1vw, 0.92rem); }
+  .sdk-top-nav .sdk-api-status { font-size: clamp(0.78rem, 0.92vw, 0.86rem); }
+  .sdk-top-nav .sdk-nav-actions { gap: 0.5rem; }
+  .sdk-top-nav .sdk-nav-actions a { padding-inline: clamp(0.6rem, 0.8vw, 1rem); font-size: clamp(0.8rem, 0.95vw, 0.9rem); }
+}
+@media (min-width: 1101px) and (max-width: 1200px) {
+  .sdk-top-nav .sdk-top-nav-inner { gap: 0.3rem; padding-inline: 0.5rem; }
+  .sdk-top-nav .sdk-brand-link { gap: 0.35rem; }
+  .sdk-top-nav .sdk-brand-link .brand-wordmark-svg { margin-right: -4.4rem; }
+  .sdk-top-nav .sdk-brand-link > .sdk-brand-badge { padding: 0.24rem 0.45rem; }
+  .sdk-top-nav .sdk-desktop-nav { gap: 0.5rem; font-size: 0.78rem; }
+  .sdk-top-nav .sdk-api-status { font-size: 0.75rem; }
+  .sdk-top-nav .sdk-nav-actions { gap: 0.35rem; }
+  .sdk-top-nav .sdk-nav-actions a { padding-inline: 0.5rem; font-size: 0.78rem; }
+  .sdk-top-nav .sdk-theme-toggle .theme-toggle { padding-inline: 0.6rem; }
+}
+@media (min-width: 1101px) {
+  .sdk-top-nav-inner :is(.sdk-brand-badge, .sdk-desktop-nav a, .sdk-api-status, .sdk-nav-actions a) { white-space: nowrap; }
+}

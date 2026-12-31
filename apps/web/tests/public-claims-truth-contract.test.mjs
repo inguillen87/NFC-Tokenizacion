@@ -121,7 +121,7 @@ test("audience, SDK and wallet surfaces name digital rights without authenticati
   assert.doesNotMatch(audiences, /Verify \(autenticidad \+ tamper\)|Presencia f.sica y cadena de custodia/);
 
   assert.match(sdk, /Mensaje NFC\/SUN - Evidencia - Derechos digitales/);
-  assert.match(sdk, /no autentica por si sola el objeto fisico/);
+  assert.match(sdk, /no autentica por sí sola el objeto físico/);
   assert.doesNotMatch(sdk, /Identidad - Autenticidad - Confianza|integrar autenticidad, QR/);
 
   assert.match(walletPage, /Son registros reportados en tu cuenta/);

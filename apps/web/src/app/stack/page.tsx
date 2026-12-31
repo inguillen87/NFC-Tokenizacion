@@ -37,15 +37,15 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", StackCopy> = {
     eyebrow: "Arquitectura explicada simple",
     title: "Del toque del producto al certificado digital",
     description: "La tecnología queda detrás. Para la marca y el comprador, el flujo conecta una lectura del tag con evidencia digital, historia declarada, cuenta del usuario, beneficios y certificado.",
-    jumpTitle: "Lee la secuencia completa",
+    jumpTitle: "Leé la secuencia completa",
     layers: [
-      { name: "1) Contacto", icon: "carrier", question: "¿Como entra el usuario?", whatItMeans: "NFC, QR o RFID como punto de contacto.", sellAs: "El producto abre una experiencia propia." },
+      { name: "1) Contacto", icon: "carrier", question: "¿Cómo entra el usuario?", whatItMeans: "NFC, QR o RFID como punto de contacto.", sellAs: "El producto abre una experiencia propia." },
       { name: "2) Identidad", icon: "identity", question: "¿Qué identidad digital consulta?", whatItMeans: "Cada unidad registrada referencia un identificador digital único.", sellAs: "La marca deja de mirar solo lotes y empieza a operar unidades registradas." },
       { name: "3) Confianza", icon: "trust", question: "¿Qué evidencia pasó la política?", whatItMeans: "Validación del mensaje, controles anti-replay, estado TT reportado y señales de riesgo.", sellAs: "Control operativo de marca, canal y comprador; no autentica por sí solo el objeto físico." },
       { name: "4) Passport", icon: "passport", question: "¿Qué historia está registrada?", whatItMeans: "Origen y lote declarados, eventos reportados, garantía y ownership digital.", sellAs: "Postventa, auditoría, datos propios y storytelling con fuente visible." },
       { name: "5) Derechos", icon: "rights", question: "¿Qué puede solicitar el usuario?", whatItMeans: "Solicitar ownership, guardar un certificado o iniciar beneficios; una transferencia, venta o NFT requiere un flujo implementado, recibo on-chain y settlement real cuando aplique.", sellAs: "Capacidad futura de fidelización, reventa y marketplace, sujeta a integración y revisión legal." },
     ],
-    compareTitle: "Comparativa rapida",
+    compareTitle: "Comparativa rápida",
     compareRows: [
       { topic: "Problema que resuelve", antiFraud: "Replay, mensajes inválidos y señales TT", passport: "La unidad registrada pierde contexto al salir de fábrica", tokenization: "No hay solicitud de ownership ni capacidad verificable para preparar derechos digitales" },
       { topic: "Resultado para operación", antiFraud: "Validar mensaje o exigir revisión", passport: "Registrar, auditar y mostrar datos declarados", tokenization: "Solicitar o preparar derechos; transferencias y ventas quedan pendientes hasta receipt y settlement reales" },
@@ -53,7 +53,7 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", StackCopy> = {
     ],
     closer: "nexID une toda la secuencia: leer el tag, validar el mensaje, revisar evidencia, solicitar ownership digital y activar beneficios.",
     headers: { topic: "Tema", antiFraud: "Antifraude", passport: "Passport", tokenization: "Tokenización" },
-    explainTitle: "Como explicarlo fácil en una reunion o deck",
+    explainTitle: "Cómo explicarlo fácil en una reunión o deck",
     explainBullets: [
       "Primero: el mensaje del tag y la política generan evidencia digital; no prueban por sí solos autenticidad física.",
       "Segundo: el usuario ve datos declarados o reportados y puede solicitar ownership digital.",
