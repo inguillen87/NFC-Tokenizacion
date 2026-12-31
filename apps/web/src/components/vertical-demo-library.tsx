@@ -13,16 +13,46 @@ const COPY: Record<Locale, { title: string; subtitle: string; why215: string; wh
   en: { title: "Vertical Demo Library", subtitle: "Choose a vertical and run a real CSV + JSON demo pack.", why215: "NTAG215 beats QR/email/photo for low-cost access, campaigns and simple tracking.", why424: "NTAG424 DNA TagTamper adds a dynamic message, replay controls and reported tamper state when the carrier and integration support them; it does not authenticate the physical product by itself.", openLab: "Open Demo Lab", downloadCsv: "Download CSV", downloadJson: "Download JSON", sim: "Simulates", forWho: "For" },
 };
 
-function metaByKey(key: string): Omit<PackMeta, "key" | "tag"> {
-  if (key.includes("wine")) return { simulates: "Bottle passport, reported uncork or tamper events and NFC message evidence.", audience: "wineries, export and premium retail" };
-  if (key.includes("events")) return { simulates: "Wristband tap, valid/duplicate access and gate control.", audience: "event agencies and venue operators" };
-  if (key.includes("cosmetics")) return { simulates: "Cap opening, tamper signal and product passport.", audience: "cosmetics brands and distributors" };
-  if (key.includes("agro")) return { simulates: "Reported bag-tear signal, declared lot data and origin traceability.", audience: "agro input companies and cooperatives" };
-  if (key.includes("pharma")) return { simulates: "Reported chain events, batch evidence and anti-replay checks.", audience: "pharma labs and regulated distributors" };
-  return { simulates: "Luxury tag evidence and a policy-gated ownership story.", audience: "luxury brands and activation partners" };
+// Qué simula cada pack y para quién es, en el idioma de la página (antes quedaba en inglés en las tres versiones).
+const PACK_META: Record<"wine" | "events" | "cosmetics" | "agro" | "pharma" | "luxury", Record<Locale, Omit<PackMeta, "key" | "tag">>> = {
+  wine: {
+    en: { simulates: "Bottle passport, reported uncork or tamper events and NFC message evidence.", audience: "wineries, export and premium retail" },
+    "es-AR": { simulates: "Pasaporte de botella, eventos de descorche o tamper reportados y evidencia del mensaje NFC.", audience: "bodegas, exportación y retail premium" },
+    "pt-BR": { simulates: "Passaporte da garrafa, eventos de abertura ou tamper informados e evidência da mensagem NFC.", audience: "vinícolas, exportação e varejo premium" },
+  },
+  events: {
+    en: { simulates: "Wristband tap, valid/duplicate access and gate control.", audience: "event agencies and venue operators" },
+    "es-AR": { simulates: "Toque de pulsera, acceso válido o duplicado y control de ingreso.", audience: "agencias de eventos y operadores de venues" },
+    "pt-BR": { simulates: "Toque de pulseira, acesso válido ou duplicado e controle de entrada.", audience: "agências de eventos e operadores de espaços" },
+  },
+  cosmetics: {
+    en: { simulates: "Cap opening, tamper signal and product passport.", audience: "cosmetics brands and distributors" },
+    "es-AR": { simulates: "Apertura de tapa, señal de tamper y pasaporte de producto.", audience: "marcas de cosmética y distribuidores" },
+    "pt-BR": { simulates: "Abertura da tampa, sinal de tamper e passaporte do produto.", audience: "marcas de cosméticos e distribuidores" },
+  },
+  agro: {
+    en: { simulates: "Reported bag-tear signal, declared lot data and origin traceability.", audience: "agro input companies and cooperatives" },
+    "es-AR": { simulates: "Señal reportada de rotura de bolsa, datos de lote declarados y trazabilidad de origen.", audience: "empresas de insumos agro y cooperativas" },
+    "pt-BR": { simulates: "Sinal informado de rompimento do saco, dados de lote declarados e rastreabilidade de origem.", audience: "empresas de insumos agro e cooperativas" },
+  },
+  pharma: {
+    en: { simulates: "Reported chain events, batch evidence and anti-replay checks.", audience: "pharma labs and regulated distributors" },
+    "es-AR": { simulates: "Eventos de cadena reportados, evidencia de lote y controles anti-replay.", audience: "laboratorios y distribuidores regulados" },
+    "pt-BR": { simulates: "Eventos de cadeia informados, evidência de lote e controles anti-replay.", audience: "laboratórios e distribuidores regulados" },
+  },
+  luxury: {
+    en: { simulates: "Luxury tag evidence and a policy-gated ownership story.", audience: "luxury brands and activation partners" },
+    "es-AR": { simulates: "Evidencia de etiqueta de lujo y una historia de ownership sujeta a política.", audience: "marcas de lujo y partners de activación" },
+    "pt-BR": { simulates: "Evidência de etiqueta de luxo e uma história de ownership sujeita a política.", audience: "marcas de luxo e parceiros de ativação" },
+  },
+};
+
+function metaByKey(key: string, locale: Locale = "en"): Omit<PackMeta, "key" | "tag"> {
+  const family = (["wine", "events", "cosmetics", "agro", "pharma"] as const).find((name) => key.includes(name)) ?? "luxury";
+  return PACK_META[family][locale] ?? PACK_META[family].en;
 }
 
-async function readPacks() {
+async function readPacks(locale: Locale) {
   const base = path.resolve(process.cwd(), 'public', 'demo');
 
   try {
@@ -43,7 +73,7 @@ async function readPacks() {
         const headers = lines[0]?.split(',').map((h) => h.trim()) || [];
         const first = (lines[1] || '').split(',').map((v) => v.trim());
         const row = Object.fromEntries(headers.map((h, i) => [h, first[i] || '']));
-        const meta = metaByKey(d.name);
+        const meta = metaByKey(d.name, locale);
         return { key: d.name, tag: String(row.ic_type || 'UNKNOWN'), ...meta };
       } catch {
         return null;
@@ -58,7 +88,7 @@ async function readPacks() {
 
 export async function VerticalDemoLibrary({ locale }: { locale: Locale }) {
   const t = COPY[locale];
-  const packs = await readPacks();
+  const packs = await readPacks(locale);
 
   return (
     <section className="container-shell py-12 v3-space-y-4">

@@ -15,11 +15,11 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
         a: "Una respuesta simple sobre el mensaje NFC/QR, el lote y origen declarados, la evidencia disponible y el siguiente paso permitido. No certifica por sí sola autenticidad física, contenido o procedencia.",
       },
       {
-        q: "Esto obliga al cliente a entender blockchain o NFT?",
+        q: "¿Esto obliga al cliente a entender blockchain o NFT?",
         a: "No. La experiencia principal habla de confianza, garantía y certificado digital. Blockchain o NFT aparecen solo si la marca decide usarlo para ownership, coleccionables o reventa.",
       },
       {
-        q: "Como empieza un piloto real?",
+        q: "¿Cómo empieza un piloto real?",
         a: "Elegimos una línea o lote, cargamos fotos reales, etiqueta, reglas de validación y beneficios; luego probamos taps físicos, portal de usuario, certificado y dashboard comercial.",
       },
       {
@@ -35,15 +35,15 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
         a: "El sistema clasifica resultados como VALID, NOT_ACTIVE, NOT_REGISTERED, REPLAY_SUSPECT o INVALID para auditar cada evento.",
       },
       {
-        q: "Offline significa verificación final sin backend?",
-        a: "No. El modo offline entrega una decision local limitada para operación de campo; el veredicto final se confirma al sincronizar con nexID y el bundle no incluye claves maestras.",
+        q: "¿Offline significa verificación final sin backend?",
+        a: "No. El modo offline entrega una decisión local limitada para operación de campo; el veredicto final se confirma al sincronizar con nexID y el bundle no incluye claves maestras.",
       },
       {
-        q: "Polygon e IOTA son obligatorios o partners oficiales?",
-        a: "No. Polygon se usa como capa opcional de ownership/certificado y IOTA como capa opcional de prueba/auditoria. No se afirma partnership ni que cada tap vaya on-chain.",
+        q: "¿Polygon e IOTA son obligatorios o partners oficiales?",
+        a: "No. Polygon se usa como capa opcional de ownership/certificado y IOTA como capa opcional de prueba/auditoría. No se afirma partnership ni que cada tap vaya on-chain.",
       },
       {
-        q: "La app usa GPS automaticamente?",
+        q: "¿La app usa GPS automáticamente?",
         a: "No. La ubicación se solicita solo por acción del usuario en la demo móvil y se puede continuar sin compartir GPS.",
       },
       {
@@ -62,11 +62,11 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
       },
       {
         q: "O cliente precisa entender blockchain ou NFT?",
-        a: "Nao. A experiencia principal fala de confianca, garantia e certificado digital. Blockchain ou NFT aparecem apenas quando a marca decide usar para ownership, colecionaveis ou revenda.",
+        a: "Não. A experiência principal fala de confiança, garantia e certificado digital. Blockchain ou NFT aparecem apenas quando a marca decide usar para ownership, colecionáveis ou revenda.",
       },
       {
-        q: "Como comeca um piloto real?",
-        a: "Escolhemos uma linha ou lote, carregamos fotos reais, etiqueta, regras de validacao e beneficios; depois testamos taps fisicos, portal, certificado e dashboard comercial.",
+        q: "Como começa um piloto real?",
+        a: "Escolhemos uma linha ou lote, carregamos fotos reais, etiqueta, regras de validação e benefícios; depois testamos taps físicos, portal, certificado e dashboard comercial.",
       },
       {
         q: "Dá para entender tudo sem celular?",
@@ -81,16 +81,16 @@ const faqByLocale: Record<Props["locale"], { title: string; lead: string; items:
         a: "A plataforma classifica eventos como VALID, NOT_ACTIVE, NOT_REGISTERED, REPLAY_SUSPECT ou INVALID.",
       },
       {
-        q: "Offline significa verificacao final sem backend?",
-        a: "Nao. O modo offline oferece uma decisao local limitada para operacao de campo; o veredito final e confirmado ao sincronizar com nexID e o bundle nao inclui chaves mestras.",
+        q: "Offline significa verificação final sem backend?",
+        a: "Não. O modo offline oferece uma decisão local limitada para operação de campo; o veredito final é confirmado ao sincronizar com nexID e o bundle não inclui chaves mestras.",
       },
       {
-        q: "Polygon e IOTA sao obrigatorios ou parceiros oficiais?",
-        a: "Nao. Polygon e uma camada opcional de ownership/certificado e IOTA e uma camada opcional de prova/auditoria. Nao afirmamos parceria nem que cada tap vai on-chain.",
+        q: "Polygon e IOTA são obrigatórios ou parceiros oficiais?",
+        a: "Não. Polygon é uma camada opcional de ownership/certificado e IOTA é uma camada opcional de prova/auditoria. Não afirmamos parceria nem que cada tap vai on-chain.",
       },
       {
         q: "O app usa GPS automaticamente?",
-        a: "Nao. A localizacao e solicitada apenas por acao do usuario na demo mobile e o fluxo continua sem compartilhar GPS.",
+        a: "Não. A localização é solicitada apenas por ação do usuário na demo mobile e o fluxo continua sem compartilhar GPS.",
       },
       {
         q: "Isso escala para nível enterprise?",

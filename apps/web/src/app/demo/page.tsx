@@ -242,7 +242,7 @@ export default async function PublicDemoPage() {
               {copy.howSteps.map((step, index) => (
                 <div key={step} className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-50">
                   <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full border border-cyan-300/30 text-xs text-cyan-200">{index + 1}</span>
-                  {step}
+                  {step.replace(/^\d+\.\s*/, "")}
                 </div>
               ))}
             </div>

@@ -58,3 +58,17 @@ test("textos de /sdk, /stack y /docs con tildes y signos de apertura", async () 
   for (const good of ['"¿Alianzas oficiales?"', '"¿Cada tap va on-chain?"', "Notas técnicas internas", "Accesos rápidos de confianza", "Não. Polygon e IOTA são tecnologias integráveis", "FAQ enterprise de confiança"]) assert.ok(docs.includes(good), good);
   for (const good of ['"Evidencia técnica"', '"Activo físico"', '"Evidência técnica"', '"Ações pós-toque"', '"Ativo físico"']) assert.ok(hero.includes(good), good);
 });
+
+test("la demo guiada habla en el idioma de la página: packs por rubro y preguntas frecuentes", async () => {
+  const [library, faq, demo] = await Promise.all([read("components/vertical-demo-library.tsx"), read("components/demo-faq.tsx"), read("app/demo/page.tsx")]);
+  for (const family of ["wine", "events", "cosmetics", "agro", "pharma", "luxury"]) {
+    const block = library.slice(library.indexOf(`  ${family}: {`), library.indexOf("  },", library.indexOf(`  ${family}: {`)));
+    for (const locale of ["en:", '"es-AR":', '"pt-BR":']) assert.ok(block.includes(locale), `${family} ${locale}`);
+  }
+  assert.match(library, /const meta = metaByKey\(d\.name, locale\);/);
+  assert.match(library, /Pasaporte de botella, eventos de descorche o tamper reportados y evidencia del mensaje NFC\./);
+  for (const q of ['"¿Esto obliga al cliente a entender blockchain o NFT?"', '"¿Cómo empieza un piloto real?"', '"¿Offline significa verificación final sin backend?"', '"¿Polygon e IOTA son obligatorios o partners oficiales?"', '"¿La app usa GPS automáticamente?"', '"Como começa um piloto real?"', '"Polygon e IOTA são obrigatórios ou parceiros oficiais?"']) assert.ok(faq.includes(q), q);
+  assert.doesNotMatch(faq, /\bNao\b|validacao|localizacao/);
+  // El paso ya lleva su número en la insignia: no se repite dentro del texto.
+  assert.match(demo, /\{step\.replace\(\/\^\\d\+\\\.\\s\*\/, ""\)\}/);
+});
