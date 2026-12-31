@@ -107,3 +107,11 @@
 
 /* 11. Los campos de formulario cambian de borde y sombra con suavidad al enfocarlos. */
 :where(input, select, textarea) { transition: border-color .16s ease-out, box-shadow .16s ease-out; }
+
+/* 12. En pantallas táctiles, los botones del panel sin alto propio llegan a 44 px, el mínimo cómodo para el dedo.
+       No toca los que ya definen su alto (íconos cuadrados, controles compactos) ni cambia nada con mouse. */
+@media (pointer: coarse) {
+  :where(.dashboard-main) :where(button, summary, select):where(:not([class*="h-"])) {
+    min-height: 44px;
+  }
+}

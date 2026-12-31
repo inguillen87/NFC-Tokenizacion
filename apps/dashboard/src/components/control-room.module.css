@@ -12,6 +12,7 @@
 .header p{font-size:12px;line-height:1.5;color:var(--ws-muted,#aebfd2);margin:4px 0 0;}
 .header nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .header a{font-size:12px;font-weight:750;color:var(--ws-accent,#6ee7ed);padding:8px 10px;min-height:36px;display:inline-flex;align-items:center;border:1px solid var(--ws-line,#294055);border-radius:9px;}
+@media (pointer:coarse){.header a{min-height:44px;}}
 .strip{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:8px 12px;color:var(--ws-muted,#aebfd2);font-size:12px;line-height:1.5;}
 .strip b{font-size:15px;color:var(--ws-text,#eaf4ff);margin-right:5px;font-variant-numeric:tabular-nums;}
 .mapLayout{--ws-text:#eaf4ff;--ws-muted:#aebfd2;--ws-panel:#0b1b2e;--ws-line:#294055;--ws-accent:#6ee7ed;--ws-soft:#103340;color:var(--ws-text);}
