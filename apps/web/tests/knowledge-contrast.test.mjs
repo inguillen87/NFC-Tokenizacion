@@ -72,3 +72,21 @@ test("la demo guiada habla en el idioma de la página: packs por rubro y pregunt
   // El paso ya lleva su número en la insignia: no se repite dentro del texto.
   assert.match(demo, /\{step\.replace\(\/\^\\d\+\\\.\\s\*\/, ""\)\}/);
 });
+
+test("la etiqueta electrónica de vino no depende del color que el tema claro reasigna", async () => {
+  const view = await read("components/wine-elabel-view.tsx");
+  // .text-white pasa a oscuro en tema claro; sobre el encabezado bordó dejaba el nombre del vino ilegible.
+  assert.doesNotMatch(view.replace(/^\s*\/\/.*$/gm, ""), /text-white(?![\/\w-])/);
+  assert.match(view, /from-\[#5b1a2b\] to-\[#3a0f1b\] px-6 py-7 text-\[#ffffff\]/);
+  assert.match(view, /"bg-\[#5b1a2b\] text-\[#ffffff\]"/);
+});
+
+test("Proof Verify y el certificado de ownership están escritos con tildes y voseo", async () => {
+  const [verify, ownership] = await Promise.all([read("app/proof/verify/page.tsx"), read("app/proof/ownership/page.tsx")]);
+  for (const good of ["Prueba pública para evidencia privada.", "¿Qué pega una empresa en este campo?", "Probá un proof completo sin saber blockchain.", "Hash-only por diseño", "Cómo empezar", "Próxima acción", "Cargá un caso demo o pegá un SHA."]) assert.ok(verify.includes(good), good);
+  for (const bad of ["Prueba publica", "recibo publico", "auditoria ", "evidencia minima", "Elegi un caso", "inclusion exacta"]) assert.ok(!verify.includes(bad), bad);
+  // "valida" como verbo no lleva tilde.
+  assert.ok(verify.includes("El verificador offline valida producto"));
+  assert.ok(ownership.includes("nexID valida NFC/QR, lote y estado."));
+  assert.ok(ownership.includes("Qué está probando cada sistema"));
+});

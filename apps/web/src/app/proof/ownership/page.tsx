@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Polygon Ownership Certificate | nexID",
-  description: "Certificado publico de ownership testnet con verificación on-chain, metadata HTTPS y limites de prueba explicados por nexID.",
+  description: "Certificado público de ownership testnet con verificación on-chain, metadata HTTPS y límites de prueba explicados por nexID.",
 };
 
 type CertificateCheck = { id: string; label: string; ok: boolean; detail: string };
@@ -127,7 +127,7 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
     return {
       label: "Ownership testnet verificado",
       title: "La wallet demo controla este token.",
-      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma dirección. Es una demostración buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni titulo legal.",
+      body: "Polygon confirma la transferencia desde nexID, ownerOf devuelve la wallet receptora y una firma EIP-191 archivada recupera esa misma dirección. Es una demostración buyer-controlled real en Amoy, no una prueba de presencia actual, identidad comercial ni título legal.",
       className: "border-emerald-300/40 bg-emerald-500/12 text-emerald-950 dark:text-emerald-100",
     };
   }
@@ -135,7 +135,7 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
     return {
       label: "Emisión testnet confirmada",
       title: "El registro coincide con Polygon Amoy.",
-      body: "La consulta actual confirmo contrato, eventos del mint, holder y metadata publica. El token sigue bajo custodia de plataforma, no de un comprador.",
+      body: "La consulta actual confirmó contrato, eventos del mint, holder y metadata pública. El token sigue bajo custodia de plataforma, no de un comprador.",
       className: "border-emerald-300/40 bg-emerald-500/12 text-emerald-950 dark:text-emerald-100",
     };
   }
@@ -143,7 +143,7 @@ function statusCopy(state: OwnershipCertificate["verification_state"], buyerCont
     return {
       label: "Prueba parcial",
       title: "El token existe, pero falta cerrar una comprobación.",
-      body: "Mira la lista de controles: no mostramos un certificado como completo hasta que mint, owner y metadata coincidan.",
+      body: "Mirá la lista de controles: no mostramos un certificado como completo hasta que mint, owner y metadata coincidan.",
       className: "border-amber-300/50 bg-amber-400/12 text-amber-950 dark:text-amber-100",
     };
   }
@@ -197,7 +197,7 @@ export default async function PolygonOwnershipPage() {
           </Link>
           <div className={`${styles.brand} min-w-0 text-center`}>
             <b className={`${styles.brandTitle} block truncate text-sm font-black`}>nexID Ownership</b>
-            <span className={`${styles.brandEyebrow} block text-[10px] font-black uppercase`}>certificado publico</span>
+            <span className={`${styles.brandEyebrow} block text-[10px] font-black uppercase`}>certificado público</span>
           </div>
           <div className={styles.themeControl}>
             <ThemeToggle />
@@ -219,7 +219,7 @@ export default async function PolygonOwnershipPage() {
             <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
               {buyerControlled
                 ? "nexID demuestra emisión, transferencia, holder actual y control de wallet sin publicar identidad, factura ni secretos NFC. La wallet es un fixture comprador aislado y financiado solo para Polygon Amoy."
-                : "nexID demuestra mint, holder y metadata sin publicar identidad, factura ni secretos NFC. Este fixture esta en custodia de la plataforma; buyer ownership exige firma de wallet y transferencia posterior."}
+                : "nexID demuestra mint, holder y metadata sin publicar identidad, factura ni secretos NFC. Este fixture está en custodia de la plataforma; buyer ownership exige firma de wallet y transferencia posterior."}
             </p>
             <div className="mt-7 flex flex-col gap-2 sm:flex-row">
               {buyerControlled ? <ExternalButton href={certificate.links?.claim_transaction_explorer}>Ver transferencia en Amoy</ExternalButton> : null}
@@ -272,7 +272,7 @@ export default async function PolygonOwnershipPage() {
       <section className={`${styles.surfaceBand} border-y`}>
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
           <p className="text-xs font-black uppercase text-cyan-700 dark:text-cyan-300">Tres capas, tres responsabilidades</p>
-          <h2 className="mt-2 text-3xl font-black">Que esta probando cada sistema</h2>
+          <h2 className="mt-2 text-3xl font-black">Qué está probando cada sistema</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {[
               { Icon: ShieldCheck, label: "nexID", title: "Aporta el contexto del producto", body: "En producción, un tap fresco, el chip y la política tenant deben aprobarse antes de habilitar buyer ownership.", tone: "text-cyan-700 dark:text-cyan-300" },
@@ -311,19 +311,19 @@ export default async function PolygonOwnershipPage() {
                 </div>
               </div>
             )) : (
-              <div className="p-5 text-sm text-slate-600 dark:text-slate-300">La API no respondio. No se muestra ningún check como aprobado por defecto.</div>
+              <div className="p-5 text-sm text-slate-600 dark:text-slate-300">La API no respondió. No se muestra ningún check como aprobado por defecto.</div>
             )}
           </div>
           {sourceCheck && !sourceCheck.ok ? (
             <p className="mt-3 rounded-lg border border-amber-300/50 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-500/10 dark:text-amber-100">
-              El bytecode y las lecturas del contrato son publicas, pero el source code todavia no aparece verificado en el explorer. Por eso este control queda pendiente y visible.
+              El bytecode y las lecturas del contrato son públicas, pero el source code todavía no aparece verificado en el explorer. Por eso este control queda pendiente y visible.
             </p>
           ) : null}
         </div>
 
         <aside className="rounded-lg border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#081426]">
-          <p className="text-xs font-black uppercase text-cyan-700 dark:text-cyan-300">Datos tecnicos traducidos</p>
-          <h2 className="mt-2 text-2xl font-black">Lo que veria un auditor</h2>
+          <p className="text-xs font-black uppercase text-cyan-700 dark:text-cyan-300">Datos técnicos traducidos</p>
+          <h2 className="mt-2 text-2xl font-black">Lo que vería un auditor</h2>
           <dl className="mt-5 grid gap-3">
             {[
               ["Red", `Polygon Amoy - Chain ID ${certificate.chain_id || 80002}`],
@@ -355,7 +355,7 @@ export default async function PolygonOwnershipPage() {
           {buyerControlled && certificate.wallet_control?.message ? (
             <details className="mt-5 border-t border-slate-200 pt-4 dark:border-white/10">
               <summary className="cursor-pointer text-xs font-black uppercase text-cyan-700 dark:text-cyan-300">Ver mensaje firmado</summary>
-              <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">Esta firma archivada demuestra que la wallet del fixture firmo el mensaje. No prueba presencia actual. No autoriza login, compra ni transferencia.</p>
+              <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">Esta firma archivada demuestra que la wallet del fixture firmó el mensaje. No prueba presencia actual. No autoriza login, compra ni transferencia.</p>
               <pre className="mt-3 whitespace-pre-wrap break-all font-mono text-[11px] leading-5 text-slate-500 dark:text-slate-400">{certificate.wallet_control.message}</pre>
               <p className="mt-3 break-all font-mono text-[10px] leading-4 text-slate-500 dark:text-slate-400">{certificate.wallet_control.signature}</p>
             </details>
@@ -366,7 +366,7 @@ export default async function PolygonOwnershipPage() {
       <section className={`${styles.deepBand} border-y`}>
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
           <p className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-300">{buyerControlled ? "Buyer ownership cerrado" : "De este fixture a buyer ownership"}</p>
-          <h2 className="mt-2 text-3xl font-black">{buyerControlled ? "Cuatro evidencias, una conclusion verificable" : "La cadena completa, sin confundir custodia con propiedad"}</h2>
+          <h2 className="mt-2 text-3xl font-black">{buyerControlled ? "Cuatro evidencias, una conclusión verificable" : "La cadena completa, sin confundir custodia con propiedad"}</h2>
           <div className="mt-7 grid gap-3 md:grid-cols-4">
             {[
               { Icon: Fingerprint, step: "1", title: "Verificar producto", body: "nexID valida NFC/QR, lote y estado." },

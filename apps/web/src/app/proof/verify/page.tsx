@@ -197,7 +197,7 @@ type DecodeResponse = {
 
 export const metadata: Metadata = {
   title: "Proof Verifier | nexID",
-  description: "Verificador publico hash-only para anchors, Merkle roots y evidencia DPP, QA y logística en nexID.",
+  description: "Verificador público hash-only para anchors, Merkle roots y evidencia DPP, QA y logística en nexID.",
 };
 
 const ENTERPRISE_PROOF_CONSOLE_URL = `${productUrls.app}/proof`;
@@ -222,11 +222,11 @@ const proofFlow = [
   {
     label: "1. Evento",
     title: "nexID registra el hecho",
-    body: "Puede ser un tap válido, QA de lote, entrega, custodia, DPP o reporte logistico.",
+    body: "Puede ser un tap válido, QA de lote, entrega, custodia, DPP o reporte logístico.",
   },
   {
     label: "2. Hash",
-    title: "Se calcula evidencia minima",
+    title: "Se calcula evidencia mínima",
     body: "El sistema genera un sha256 del evento canónico. No publica UIDs, clientes, rutas privadas ni keys.",
   },
   {
@@ -235,14 +235,14 @@ const proofFlow = [
     body: "Varios hashes se consolidan en un root auditable local o externo, según política de la marca.",
   },
   {
-    label: "4. Recibo publico",
+    label: "4. Recibo público",
     title: "Se publica un memo entendible",
-    body: "IOTA puede guardar un texto publico minimo: caso, recurso, eventos, root y privacy=hash-only.",
+    body: "IOTA puede guardar un texto público minimo: caso, recurso, eventos, root y privacy=hash-only.",
   },
   {
     label: "5. Verificacion",
-    title: "El tercero comprueba inclusion",
-    body: "Con el hash, un auditor o cliente confirma si esa evidencia esta incluida sin ver el dato privado.",
+    title: "El tercero comprueba inclusión",
+    body: "Con el hash, un auditor o cliente confirma si esa evidencia está incluida sin ver el dato privado.",
   },
 ];
 
@@ -261,14 +261,14 @@ const connectionCards = [
   },
   {
     title: "Consola privada enterprise",
-    body: "Operaciones gestiona anchors, estados y evidencia autorizada sin exponer datos sensibles en la vista publica.",
+    body: "Operaciones gestiona anchors, estados y evidencia autorizada sin exponer datos sensibles en la vista pública.",
     href: ENTERPRISE_PROOF_CONSOLE_URL,
     cta: "Abrir consola de Proof",
     external: true,
   },
   {
     title: "IOTA / Polygon",
-    body: "IOTA sirve como proof/auditoria opcional. Polygon queda separado para ownership, certificados y warranty transfer.",
+    body: "IOTA sirve como proof/auditoría opcional. Polygon queda separado para ownership, certificados y warranty transfer.",
     href: "/proof/ownership",
     cta: "Abrir certificado Polygon",
   },
@@ -277,7 +277,7 @@ const connectionCards = [
 const businessProofPoints = [
   {
     title: "Cliente o auditor",
-    body: "Pega un SHA o Raw input y ve si la evidencia existia, sin acceder al dato privado.",
+    body: "Pega un SHA o Raw input y ve si la evidencia existía, sin acceder al dato privado.",
   },
   {
     title: "Empresa",
@@ -310,7 +310,7 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
     public_receipt: {
       title: "Secure Delivery public proof receipt",
       business_claim: "Demuestra custodia y entrega verificable para un activo físico sin exponer manifiesto ni destinatario.",
-      manager_explanation: "Para ventas y compliance: el tercero comprueba que los hitos existian y que el recibo publico usa privacy=hash-only.",
+      manager_explanation: "Para ventas y compliance: el tercero comprueba que los hitos existían y que el recibo público usa privacy=hash-only.",
       on_chain_memo: "nexID-proof-v1|case=secure-delivery|vertical=logistica-premium|resource=secure_delivery_pack:SDL-AR-2026-0007|events=3|root=sha256:f27117194b62885a39abda2e5dcb1dc70b3d31eb887acc56b7ba1439be674917|privacy=hash-only",
       receipt_hash: "sha256:5f3d043787078d92611be1219039ca859afa08a413d3a3ac0f15e3007f38ad16",
       tx_hash: null,
@@ -343,7 +343,7 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
     ],
     proof_layers: [
       { layer: "nexID", purpose: "Eventos, policies y datos privados permanecen en la marca.", status: "activo" },
-      { layer: "IOTA", purpose: "Public proof hash-only para auditoria externa.", status: "testnet-ready" },
+      { layer: "IOTA", purpose: "Public proof hash-only para auditoría externa.", status: "testnet-ready" },
       { layer: "Polygon", purpose: "Certificado o ownership opcional si el activo lo requiere.", status: "opcional" },
     ],
   },
@@ -351,7 +351,7 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
     id: "pharma-cold-chain",
     title: "Pharma Cold Chain",
     vertical: "pharma-regulado",
-    headline: "Lote regulado con QA, cadena de frío y revision de tamper.",
+    headline: "Lote regulado con QA, cadena de frío y revisión de tamper.",
     body: "Caso pharma: un lote puede mostrar evidencia pública de QA y frío sin revelar pacientes, rutas internas ni documentos de calidad.",
     primary_event_hash: "sha256:46da892d32fdb4cca3fbf47fcb1a635a8ebd5580d47c023152af770ac9be7eb5",
     anchor_id: "22222222-2222-4222-8222-222222222222",
@@ -385,14 +385,14 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
       },
       {
         id: "cold_chain_checkpoint",
-        title: "Checkpoint de frio",
+        title: "Checkpoint de frío",
         event_type: "COLD_CHAIN_CHECKPOINT",
         hash: "sha256:1e3e1a4f15024a7f029c474e7848208c954b467e6989071864fe1504eb9e100d",
-        summary: "La cadena de frio queda incluida como hito de evidencia.",
+        summary: "La cadena de frío queda incluida como hito de evidencia.",
       },
       {
         id: "tamper_review",
-        title: "Revision tamper",
+        title: "Revisión tamper",
         event_type: "TAMPER_REVIEW",
         hash: "sha256:92fdd6fc4a58cbd646c1f54ada796b6c052079d9a32c2a854a3afa2a4b1d2a89",
         summary: "El estado de apertura o integridad queda auditado sin exponer datos operativos.",
@@ -400,8 +400,8 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
     ],
     proof_layers: [
       { layer: "nexID", purpose: "Conserva lote, QA, permisos y documentación sensible.", status: "activo" },
-      { layer: "IOTA", purpose: "Public proof hash-only para auditoria de calidad.", status: "testnet-ready" },
-      { layer: "Polygon", purpose: "Certificado transferible opcional para garantia o ownership.", status: "opcional" },
+      { layer: "IOTA", purpose: "Public proof hash-only para auditoría de calidad.", status: "testnet-ready" },
+      { layer: "Polygon", purpose: "Certificado transferible opcional para garantía o ownership.", status: "opcional" },
     ],
   },
   {
@@ -457,7 +457,7 @@ const FALLBACK_PUBLIC_PROOF_DEMO_CASES: DemoCase[] = [
     ],
     proof_layers: [
       { layer: "nexID", purpose: "Reglas de canal, UID, lote y datos sensibles quedan privados.", status: "activo" },
-      { layer: "IOTA", purpose: "Public proof hash-only para stewardship y auditoria.", status: "testnet-ready" },
+      { layer: "IOTA", purpose: "Public proof hash-only para stewardship y auditoría.", status: "testnet-ready" },
       { layer: "Polygon", purpose: "Certificado o claim transferible opcional.", status: "opcional" },
     ],
   },
@@ -625,7 +625,7 @@ function explainProofMemoField(key: string, value: string): DecodedProofField {
       key,
       label: "Caso de negocio",
       value,
-      meaning: `Identifica el flujo que genero el recibo publico: ${slugToLabel(value)}.`,
+      meaning: `Identifica el flujo que generó el recibo público: ${slugToLabel(value)}.`,
     };
   }
   if (key === "vertical") {
@@ -642,7 +642,7 @@ function explainProofMemoField(key: string, value: string): DecodedProofField {
       key,
       label: "Recurso auditado",
       value,
-      meaning: `Clase ${resourceType || "desconocida"} con referencia publica ${resourceId || "sin id publico"}. No revela UID/NFC secreto ni cliente final.`,
+      meaning: `Clase ${resourceType || "desconocida"} con referencia pública ${resourceId || "sin id público"}. No revela UID/NFC secreto ni cliente final.`,
     };
   }
   if (key === "events") {
@@ -667,8 +667,8 @@ function explainProofMemoField(key: string, value: string): DecodedProofField {
       label: "Política de privacidad",
       value,
       meaning: value === "hash-only"
-        ? "Solo se publica evidencia minima. Los datos sensibles quedan dentro de nexID."
-        : "Define que parte de la evidencia es publica y que parte queda privada.",
+        ? "Solo se publica evidencia mínima. Los datos sensibles quedan dentro de nexID."
+        : "Define qué parte de la evidencia es pública y qué parte queda privada.",
     };
   }
   return {
@@ -703,7 +703,7 @@ function decodeProofInputLocally(input: string): DecodeResponse {
     return {
       ok: false,
       reason: "unsupported_memo_format",
-      message: "Este decoder soporta memos publicos nexID-proof-v1. Si el explorer muestra un contract call, pegue el Raw input de la transacción memo.",
+      message: "Este decoder soporta memos públicos nexID-proof-v1. Si el explorer muestra un contract call, pegá el Raw input de la transacción memo.",
       input_format: inputFormat,
       raw_input_hex: rawInputHex,
       decoded_memo: decodedMemo,
@@ -744,14 +744,14 @@ function decodeProofInputLocally(input: string): DecodeResponse {
     executive_summary: demoCase
       ? publicationConfigured
         ? `${demoCase.title}: el memo coincide y la transacción está configurada, pero la API no está disponible para verificar receipt y Raw input por RPC.`
-        : `${demoCase.title}: el memo coincide con el recibo esperado, pero falta una transacción publica configurada para confirmar su publicación.`
-        : `Memo parseado: declara ${events} eventos sobre ${resource}, pero el texto por si solo no confirma que haya sido publicado on-chain.`,
-    business_meaning: "Lectura del contenido declarado. Para convertirlo en evidencia hay que comprobar la transacción, el Raw input y la inclusion del SHA.",
+        : `${demoCase.title}: el memo coincide con el recibo esperado, pero falta una transacción pública configurada para confirmar su publicación.`
+        : `Memo parseado: declara ${events} eventos sobre ${resource}, pero el texto por sí solo no confirma que haya sido publicado on-chain.`,
+    business_meaning: "Lectura del contenido declarado. Para convertirlo en evidencia hay que comprobar la transacción, el Raw input y la inclusión del SHA.",
     verification_steps: [
       "Abrir la transacción en el explorer y copiar Raw input.",
       "Pegar Raw input en el decoder de nexID.",
       "Comparar memo decodificado, Merkle root y política hash-only.",
-      "Verificar el hash del evento en Proof Verify para comprobar inclusion exacta.",
+      "Verificar el hash del evento en Proof Verify para comprobar inclusión exacta.",
     ],
     private_data_not_published: demoCase?.public_receipt.private_fields || [
       "UID/NFC secret material",
@@ -825,11 +825,11 @@ function statusTone(status: string | null | undefined) {
 }
 
 function decoderWarningLabel(warning: string) {
-  if (warning === "receipt_not_verified") return "El memo se pudo leer, pero su publicacion on-chain no fue verificada por este decoder.";
-  if (warning === "receipt_publication_unavailable") return "El memo coincide con un recibo demo conocido, pero falta la tx publica para confirmar que fue publicado.";
+  if (warning === "receipt_not_verified") return "El memo se pudo leer, pero su publicación on-chain no fue verificada por este decoder.";
+  if (warning === "receipt_publication_unavailable") return "El memo coincide con un recibo demo conocido, pero falta la tx pública para confirmar que fue publicado.";
   if (warning === "demo_receipt_mismatch") return "El caso o Merkle root se parece a un demo conocido, pero el memo no coincide exactamente con el recibo publicado.";
-  if (warning === "root_is_not_sha256") return "El Merkle root no tiene formato sha256 valido.";
-  if (warning === "privacy_policy_requires_review") return "La politica declarada no es hash-only y requiere revision.";
+  if (warning === "root_is_not_sha256") return "El Merkle root no tiene formato sha256 válido.";
+  if (warning === "privacy_policy_requires_review") return "La política declarada no es hash-only y requiere revisión.";
   if (warning.startsWith("missing_fields:")) return `Faltan campos obligatorios: ${warning.slice("missing_fields:".length)}.`;
   return warning;
 }
@@ -1005,22 +1005,22 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             ? verificationState === "failed"
               ? "Anchor fallido"
               : verificationState === "submitted"
-                ? "Anchor enviado, aun no confirmado"
+                ? "Anchor enviado, aún no confirmado"
                 : "Incluido en registro local"
             : "Evidencia no incluida";
   const resultExplanation = !eventHash
-    ? "Carga un caso demo o pega un SHA. La pantalla devuelve un veredicto entendible antes de mostrar detalles tecnicos."
+    ? "Cargá un caso demo o pegá un SHA. La pantalla devuelve un veredicto entendible antes de mostrar detalles técnicos."
     : invalidInput
-      ? "El valor no tiene el formato esperado. Usa sha256 seguido de 64 caracteres hexadecimales y un UUID solo si quieres limitar la búsqueda a un anchor."
+      ? "El valor no tiene el formato esperado. Usá sha256 seguido de 64 caracteres hexadecimales y un UUID solo si querés limitar la búsqueda a un anchor."
       : registryUnavailable
-        ? "No se pudo consultar el registro en este intento. Esto no equivale a no inclusion; vuelve a intentar antes de tomar una decision."
+        ? "No se pudo consultar el registro en este intento. Esto no equivale a no inclusión; volvé a intentar antes de tomar una decisión."
         : externallyConfirmed
           ? demoFixture
-            ? "IOTA RPC confirmo la red, la wallet publicadora, el contrato, el Merkle root y el memo exacto. Esto prueba la publicación del caso demo, no una operación privada de cliente."
-            : "El SHA esta incluido en un anchor con transacción externa confirmada."
+            ? "IOTA RPC confirmó la red, la wallet publicadora, el contrato, el Merkle root y el memo exacto. Esto prueba la publicación del caso demo, no una operación privada de cliente."
+            : "El SHA está incluido en un anchor con transacción externa confirmada."
           : included
-            ? "El SHA aparece en el registro, pero todavía no tiene confirmación externa suficiente para presentarlo como prueba publica final."
-            : "No se encontro inclusion para este SHA en el registro consultado.";
+            ? "El SHA aparece en el registro, pero todavía no tiene confirmación externa suficiente para presentarlo como prueba pública final."
+            : "No se encontró inclusión para este SHA en el registro consultado.";
   const resultTone = externallyConfirmed
     ? "proof-console-card--success"
     : invalidInput || registryUnavailable || verificationState === "failed"
@@ -1060,26 +1060,26 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
         : "Receipt tx pendiente",
       body: receiptExplorerUrl
         ? receiptRpcVerified
-          ? "RPC comprobo que el Raw input coincide exactamente con el memo publico esperado y fue emitido por la wallet nexID configurada."
+          ? "RPC comprobó que el Raw input coincide exactamente con el memo público esperado y fue emitido por la wallet nexID configurada."
           : "La transacción está disponible para inspección, pero la interfaz no la presenta como prueba final hasta completar el chequeo RPC."
         : "El verificador puede operar con registry local/API, pero no promete Raw input hasta tener una receipt tx publicada.",
       tone: receiptRpcVerified ? "proof-console-card--success" : receiptExplorerUrl ? "proof-console-card--info" : "proof-console-card--neutral",
     },
     {
-      label: "3. Anchor tecnico",
+      label: "3. Anchor técnico",
       title: anchorExplorerUrl
         ? anchorRpcVerified ? "Anchor confirmado por RPC" : "Anchor configurado, chequeo pendiente"
         : "Anchor tx pendiente",
       body: anchorExplorerUrl
         ? anchorRpcVerified
-          ? "RPC comprobo red, contrato, publisher, tenant hash, Merkle root, recurso y cantidad de eventos. El anchor sigue separado del memo legible."
+          ? "RPC comprobó red, contrato, publisher, tenant hash, Merkle root, recurso y cantidad de eventos. El anchor sigue separado del memo legible."
           : "La transacción técnica está disponible, pero no se presenta como anchor confirmado hasta comparar su calldata por RPC."
-        : "El anchor técnico aparecera cuando el Merkle root tenga una transacción externa asociada.",
+        : "El anchor técnico aparecerá cuando el Merkle root tenga una transacción externa asociada.",
       tone: anchorRpcVerified ? "proof-console-card--success" : anchorExplorerUrl ? "proof-console-card--info" : "proof-console-card--neutral",
     },
     {
       label: "4. Privacidad",
-      title: "Hash-only por diseno",
+      title: "Hash-only por diseño",
       body: "La empresa demuestra integridad sin publicar UIDs, clientes, rutas, manifiestos, lotes sensibles ni contratos comerciales.",
       tone: "proof-console-card--info",
     },
@@ -1088,14 +1088,14 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
     {
       label: "Veredicto",
       value: !eventHash ? "Demo lista" : resultHeadline,
-      body: !eventHash ? "Arranca con un caso demo y muestra la cadena completa en menos de un minuto." : resultExplanation,
+      body: !eventHash ? "Arrancá con un caso demo y mostrá la cadena completa en menos de un minuto." : resultExplanation,
     },
     {
-      label: "Red publica",
+      label: "Red pública",
       value: receiptExplorerUrl
         ? demoFixture
           ? receiptRpcVerified && anchorRpcVerified ? "IOTA testnet · RPC verified" : "IOTA testnet · checking"
-          : "Receipt publico"
+          : "Receipt público"
         : "API/registry",
       body: receiptExplorerUrl
         ? receiptRpcVerified
@@ -1109,7 +1109,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
       body: "Se prueba integridad sin publicar UID secreto, cliente, manifiesto, QA interno ni contrato.",
     },
     {
-      label: "Proxima accion",
+      label: "Próxima acción",
       value: receiptExplorerUrl ? "Abrir receipt tx" : "Cargar demo",
       body: receiptExplorerUrl
         ? "Abrir la receipt tx en IOTA Explorer, copiar Raw input y pasarlo por el decoder de nexID."
@@ -1126,7 +1126,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
   const explorerProofPath = [
     {
       title: "1. Transaccion",
-      body: "El boton Receipt tx abre la transacción real del recibo publico en IOTA Explorer, no el contract call del anchor.",
+      body: "El botón Receipt tx abre la transacción real del recibo público en IOTA Explorer, no el contract call del anchor.",
     },
     {
       title: "2. Raw input",
@@ -1866,10 +1866,10 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </div>
             <div className="v3-space-y-4">
               <h1 className="brand-editorial-gradient max-w-3xl text-4xl font-black leading-[0.98] tracking-normal text-slate-950 sm:text-6xl">
-                Prueba publica para evidencia privada.
+                Prueba pública para evidencia privada.
               </h1>
               <p className="max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-                Proof Verify permite que un cliente, auditor o inversor compruebe que una evidencia existia y no fue cambiada, sin ver el dato sensible que genero esa evidencia.
+                Proof Verify permite que un cliente, auditor o inversor compruebe que una evidencia existía y no fue cambiada, sin ver el dato sensible que generó esa evidencia.
               </p>
             </div>
             {showcaseDemo ? (
@@ -1889,8 +1889,8 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             <input type="hidden" name="return_to" value={demoLabBackHref} />
             <div className="grid gap-3">
               <div className="rounded-2xl border border-cyan-100 bg-cyan-50/70 p-4 text-sm leading-6 text-slate-700">
-                <strong className="block text-slate-950">Que pega una empresa en este campo?</strong>
-                Un hash de evento autorizado: por ejemplo QA de lote, entrega, claim, DPP o checkpoint logistico. Si el hash aparece en un anchor, la evidencia quedo incluida.
+                <strong className="block text-slate-950">¿Qué pega una empresa en este campo?</strong>
+                Un hash de evento autorizado: por ejemplo QA de lote, entrega, claim, DPP o checkpoint logístico. Si el hash aparece en un anchor, la evidencia quedó incluida.
               </div>
               <label className="grid gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-500">
                 Event hash
@@ -1922,9 +1922,9 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Arranque guiado</p>
-                <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Proba un proof completo sin saber blockchain.</h2>
+                <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Probá un proof completo sin saber blockchain.</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                  Elegi un caso, verificá su SHA y abrí el decoder del Raw input. La pantalla separa lo que prueba nexID, lo que ancla IOTA y lo que queda para Polygon ownership.
+                  Elegí un caso, verificá su SHA y abrí el decoder del Raw input. La pantalla separa lo que prueba nexID, lo que ancla IOTA y lo que queda para Polygon ownership.
                 </p>
               </div>
               <div className="proof-fast-path-actions grid gap-2 sm:grid-cols-3 lg:min-w-[34rem]">
@@ -1945,7 +1945,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <strong className="mt-1 block text-sm text-slate-950">{confirmedIotaAnchors} anchors reales</strong>
               </div>
               <div className="rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-3 py-2.5">
-                <span className="block text-[0.62rem] font-black uppercase tracking-[0.12em] text-cyan-700">Memo publico</span>
+                <span className="block text-[0.62rem] font-black uppercase tracking-[0.12em] text-cyan-700">Memo público</span>
                 <strong className="mt-1 block text-sm text-slate-950">{confirmedMemoReceipts} recibos decodificables</strong>
               </div>
               <div className="rounded-xl border border-violet-300/40 bg-violet-400/10 px-3 py-2.5">
@@ -1992,7 +1992,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
           <summary className="proof-disclosure-summary flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl px-1 text-left">
             <span>
               <span className="block text-[0.68rem] font-black uppercase tracking-[0.16em] text-cyan-700">Arquitectura y redes</span>
-              <strong className="mt-1 block text-lg leading-tight text-slate-950">Ver contratos, flujo Merkle y demos tecnicas</strong>
+              <strong className="mt-1 block text-lg leading-tight text-slate-950">Ver contratos, flujo Merkle y demos técnicas</strong>
             </span>
             <span aria-hidden="true" className="proof-disclosure-summary__icon grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-800">
               <ArrowRight className="h-4 w-4" />
@@ -2040,7 +2040,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
           <div className="mt-4 grid gap-3 lg:grid-cols-3">
             <div className="proof-flat rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
               <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-emerald-800">Para empresarios</p>
-              <p className="mt-2 text-sm leading-6 text-emerald-900">No hace falta entender blockchain: se verifica si la evidencia esta incluida y que información quedo privada.</p>
+              <p className="mt-2 text-sm leading-6 text-emerald-900">No hace falta entender blockchain: se verifica si la evidencia está incluida y qué información quedó privada.</p>
             </div>
             <div className="proof-flat rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4">
               <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-cyan-800">Para auditores</p>
@@ -2079,7 +2079,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-700">Polygon ownership layer</p>
                 <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Contrato real NXDT en Amoy.</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Esta capa emite un certificado transferible despues de la validacion nexID. Hoy el token publico demuestra mint, holder, metadata y codigo en testnet; sigue bajo custodia nexID y no se presenta como propiedad del comprador.
+                  Esta capa emite un certificado transferible después de la validación nexID. Hoy el token público demuestra mint, holder, metadata y código en testnet; sigue bajo custodia nexID y no se presenta como propiedad del comprador.
                 </p>
               </div>
               <span className={`rounded-full border px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.1em] ${polygonRpcVerified ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-800"}`}>
@@ -2135,9 +2135,9 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">IOTA proof layer</p>
-                <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Merkle root para auditoria publica.</h2>
+                <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Merkle root para auditoría pública.</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Esta capa prueba que un evento existia sin mostrar el evento. Es ideal para DPP, QA, cadena de custodia y auditoria externa.
+                  Esta capa prueba que un evento existía sin mostrar el evento. Es ideal para DPP, QA, cadena de custodia y auditoría externa.
                 </p>
               </div>
               <span className={`rounded-full border px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.1em] ${demoCatalog.testnet?.iota?.rpc_verified ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-800"}`}>
@@ -2162,7 +2162,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 </div>
               ) : (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                  Este entorno todavia no muestra una tx publica para este caso. La verificacion local ya prueba hash y Merkle root; cuando operaciones publique el anchor, este mismo panel muestra explorer real sin exponer datos privados.
+                  Este entorno todavía no muestra una tx pública para este caso. La verificación local ya prueba hash y Merkle root; cuando operaciones publique el anchor, este mismo panel muestra explorer real sin exponer datos privados.
                 </div>
               )}
             </dl>
@@ -2172,10 +2172,10 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
         <section className="proof-elevated rounded-[1.5rem] border border-slate-200 bg-white/84 p-5 shadow-xs">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Demos publicos verificables</p>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Demos públicos verificables</p>
               <h2 className="mt-2 text-3xl font-black leading-tight text-slate-950">Entrar, elegir un caso y verificar un SHA real.</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                Estos casos no usan marcas reales ni datos sensibles. El backend calcula hashes canonicos, Merkle roots reales y muestra la transaccion IOTA testnet cuando ese caso ya fue anclado.
+                Estos casos no usan marcas reales ni datos sensibles. El backend calcula hashes canónicos, Merkle roots reales y muestra la transacción IOTA testnet cuando ese caso ya fue anclado.
               </p>
             </div>
             <div className="rounded-2xl border border-cyan-100 bg-cyan-50/75 px-4 py-3 text-xs font-black uppercase tracking-[0.12em] text-cyan-800">
@@ -2223,7 +2223,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               </article>
             )) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm leading-7 text-slate-600 lg:col-span-3">
-                La API de demos no respondio ahora. El verificador manual sigue funcionando si pegas un hash autorizado.
+                La API de demos no respondió ahora. El verificador manual sigue funcionando si pegás un hash autorizado.
               </div>
             )}
           </div>
@@ -2237,7 +2237,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Consola de verificación pública</p>
               <h2 className="mt-2 text-3xl font-black leading-tight text-slate-950">Un veredicto legible antes del detalle técnico.</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Pensado para un gerente, auditor o inversor: primero muestra si la evidencia existe, despues abre la prueba externa y finalmente explica que datos nunca se publican.
+                Pensado para un gerente, auditor o inversor: primero muestra si la evidencia existe, después abre la prueba externa y finalmente explica qué datos nunca se publican.
               </p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 xl:justify-end">
@@ -2310,11 +2310,11 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </dl>
             ) : (
               <div className="proof-start-state mt-5 rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4">
-                <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-cyan-800">Como empezar</p>
+                <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-cyan-800">Cómo empezar</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   {[
-                    ["1", "Elegi un caso"],
-                    ["2", "Verifica el SHA"],
+                    ["1", "Elegí un caso"],
+                    ["2", "Verificá el SHA"],
                     ["3", "Abrí la prueba real"],
                   ].map(([step, label]) => (
                     <div key={step} className="proof-flat rounded-xl border border-cyan-200 bg-white/70 px-3 py-3">
@@ -2332,7 +2332,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             )}
             {result?.registry_warning ? (
               <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                El demo publico verifico con el anchor testnet disponible. El registry privado no respondio en este intento, por eso no se muestran anchors internos.
+                El demo público verificó con el anchor testnet disponible. El registry privado no respondió en este intento, por eso no se muestran anchors internos.
               </div>
             ) : null}
             {guidedDemo ? (
@@ -2342,7 +2342,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <p className="mt-2 text-sm leading-6 text-slate-700">
                   {activeDemo
                     ? guidedDemo.body
-                    : `${guidedDemo.body} Usa este ejemplo para ver la cadena completa: hash canónico, Merkle root, memo publico y datos privados protegidos.`}
+                    : `${guidedDemo.body} Usá este ejemplo para ver la cadena completa: hash canónico, Merkle root, memo público y datos privados protegidos.`}
                 </p>
                 {!eventHash ? (
                   <Link href={verifyHrefForDemo(guidedDemo, proofHandoff)} className="proof-secondary-cta mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-black uppercase tracking-[0.12em]">
@@ -2358,7 +2358,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                       </div>
                       <p className="mt-1 text-sm leading-6 text-slate-600">{event.summary}</p>
                       <details className="mt-2 rounded-xl border border-cyan-100 bg-cyan-50/40 px-3 py-2">
-                        <summary className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-cyan-800">Ver hash canonico</summary>
+                        <summary className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-cyan-800">Ver hash canónico</summary>
                         <p className="mt-2 break-all font-mono text-[0.72rem] font-bold text-slate-800">{event.hash}</p>
                       </details>
                     </div>
@@ -2367,7 +2367,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <div className="proof-flat mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-[0.68rem] font-black uppercase tracking-[0.16em] text-emerald-800">Recibo publico on-chain</p>
+                      <p className="text-[0.68rem] font-black uppercase tracking-[0.16em] text-emerald-800">Recibo público on-chain</p>
                       <h4 className="mt-2 text-lg font-black leading-tight text-emerald-950">{guidedDemo.public_receipt.title}</h4>
                     </div>
                     {guidedDemo.network_verification?.receipt?.verified === true ? (
@@ -2419,13 +2419,13 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Lectura ejecutiva</p>
                 <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">
-                  Que entiende un gerente sin leer blockchain?
+                  ¿Qué entiende un gerente sin leer blockchain?
                 </h2>
               </div>
               <BadgeCheck className="mt-1 h-6 w-6 shrink-0 text-cyan-700" />
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-700">
-              Resume el proof en tres ideas: que hecho queda probado, donde se ve la evidencia externa y que datos siguen privados dentro de nexID.
+              Resume el proof en tres ideas: qué hecho queda probado, dónde se ve la evidencia externa y qué datos siguen privados dentro de nexID.
             </p>
             <div className="proof-exec-readout-grid mt-4">
               {executiveReadout.map((item) => (
@@ -2438,7 +2438,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </div>
             <details className="proof-executive-method proof-flat mt-4 rounded-2xl border border-cyan-200 bg-white/70 p-3">
               <summary className="proof-disclosure-summary flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-black text-slate-950">
-                <span>Como se construye la prueba</span>
+                <span>Cómo se construye la prueba</span>
                 <ArrowRight className="proof-disclosure-summary__icon h-4 w-4 shrink-0 text-cyan-700" />
               </summary>
             <div className="proof-exec-steps mt-3">
@@ -2472,7 +2472,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {receiptExplorerUrl ? (
                 <a data-proof-explorer="receipt" href={receiptExplorerUrl} className="proof-receipt-action-link text-xs font-black uppercase tracking-[0.12em]" target="_blank" rel="noopener noreferrer">
-                  Abrir receipt tx donde esta el memo <ArrowRight className="h-4 w-4" />
+                  Abrir receipt tx donde está el memo <ArrowRight className="h-4 w-4" />
                 </a>
               ) : null}
               {guidedDemo ? (
@@ -2488,7 +2488,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </div>
             <details className="proof-explorer-guide proof-flat mt-4 rounded-2xl border border-cyan-200 bg-cyan-50/70 p-3" open={Boolean(requestedDecoderInput)}>
               <summary className="proof-disclosure-summary flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-black text-slate-950">
-                <span>Donde esta el memo en la blockchain?</span>
+                <span>¿Dónde está el memo en la blockchain?</span>
                 <ArrowRight className="proof-disclosure-summary__icon h-4 w-4 shrink-0 text-cyan-700" />
               </summary>
               <p className="mt-2 text-sm leading-6 text-slate-700">
@@ -2541,7 +2541,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 </article>
               )) : (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
-                  {result?.ok === false ? `El verificador respondio: ${result.reason || "error"}.` : "Ingresar un hash valido devuelve anchors compatibles y estado de inclusion."}
+                  {result?.ok === false ? `El verificador respondio: ${result.reason || "error"}.` : "Ingresar un hash válido devuelve anchors compatibles y estado de inclusión."}
                 </div>
               )}
             </div>
@@ -2557,7 +2557,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               </summary>
               <div className="proof-disclosure-body mt-4">
                 <p className="text-sm leading-6 text-slate-700">
-                  En IOTA EVM el memo queda dentro del campo <span className="font-mono font-black">Raw input</span>. El explorer lo muestra como hex; nexID lo decodifica como texto UTF-8 y lo explica para gerencia, auditoria o ventas.
+                  En IOTA EVM el memo queda dentro del campo <span className="font-mono font-black">Raw input</span>. El explorer lo muestra como hex; nexID lo decodifica como texto UTF-8 y lo explica para gerencia, auditoría o ventas.
                 </p>
 
               <form action="/proof/verify#proof-decoder" className="proof-flat mt-4 grid gap-3 rounded-2xl border border-cyan-200 bg-white/72 p-4">
@@ -2612,11 +2612,11 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                   <div className="proof-decoder-translation-grid mt-3">
                     <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <strong className="text-sm text-slate-950">Raw input = memo publico</strong>
+                        <strong className="text-sm text-slate-950">Raw input = memo público</strong>
                         <span className="rounded-full border border-cyan-200 bg-white/70 px-2 py-1 text-[0.62rem] font-black uppercase tracking-[0.12em] text-cyan-800">IOTA Explorer</span>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-slate-700">
-                        Esto es lo que se copia del explorer. Se ve como hex, pero representa el recibo publico escrito en la transaccion.
+                        Esto es lo que se copia del explorer. Se ve como hex, pero representa el recibo público escrito en la transacción.
                       </p>
                       <p className="proof-decoder-code mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-[0.72rem] font-bold leading-5 text-slate-900">
                         {decodedProof?.raw_input_hex || activeReceiptMemoHex || "Pegue un Raw input para ver el hex acá."}
@@ -2629,7 +2629,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                         <span className="rounded-full border border-emerald-200 bg-white/70 px-2 py-1 text-[0.62rem] font-black uppercase tracking-[0.12em] text-emerald-800">legible</span>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-emerald-900">
-                        Mismo contenido, sin hex: caso, vertical, recurso, cantidad de eventos, Merkle root y politica de privacidad.
+                        Mismo contenido, sin hex: caso, vertical, recurso, cantidad de eventos, Merkle root y política de privacidad.
                       </p>
                       <p className="proof-decoder-code mt-2 rounded-xl border border-emerald-200 bg-white/70 p-3 font-mono text-[0.72rem] font-bold leading-5 text-emerald-950">
                         {decodedProof?.decoded_memo || guidedDemo?.public_receipt.on_chain_memo || "El texto legible aparece después de decodificar."}
@@ -2641,7 +2641,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 {decodedProof?.ok && decodedProof.field_explanations?.length ? (
                   <details className="proof-field-details proof-flat rounded-2xl border border-slate-200 bg-slate-50 p-3">
                     <summary className="flex items-center justify-between gap-3 text-sm font-black text-slate-950">
-                      <span>Ver campos decodificados para auditoria</span>
+                      <span>Ver campos decodificados para auditoría</span>
                       <ArrowRight className="proof-field-details-icon h-4 w-4 shrink-0 text-cyan-700 transition" />
                     </summary>
                     <div className="mt-3 grid gap-2">
@@ -2688,7 +2688,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                   {[
                     { title: "1. Explorer", body: "Abrir memo tx y copiar Raw input." },
                     { title: "2. Decoder", body: "nexID traduce hex a contexto." },
-                    { title: "3. SHA", body: "Verificar inclusion exacta." },
+                    { title: "3. SHA", body: "Verificar inclusión exacta." },
                   ].map((step) => (
                     <div key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
                       <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-slate-700">{step.title}</p>
@@ -2742,14 +2742,14 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
           <details className="proof-manager-panel proof-elevated rounded-[1.5rem] border border-emerald-200 bg-emerald-50/75 p-4 shadow-xs">
             <summary className="proof-disclosure-summary flex min-h-12 cursor-pointer items-center justify-between gap-4">
               <span>
-                <span className="block text-xs font-black uppercase tracking-[0.18em] text-emerald-800">Como se lo explicas a gerencia</span>
+                <span className="block text-xs font-black uppercase tracking-[0.18em] text-emerald-800">Cómo se lo explicás a gerencia</span>
                 <strong className="mt-2 block text-xl leading-tight text-slate-950">El explorer prueba fecha y red. nexID prueba contexto.</strong>
               </span>
               <ArrowRight className="proof-disclosure-summary__icon h-5 w-5 shrink-0 text-emerald-700" />
             </summary>
             <div className="proof-manager-explain-grid mt-4">
               <div className="proof-flat rounded-2xl border border-emerald-200 bg-white/70 p-4">
-                <strong className="block text-sm text-emerald-950">Lo publico</strong>
+                <strong className="block text-sm text-emerald-950">Lo público</strong>
                 <p className="mt-2 text-sm leading-6 text-emerald-900">Caso, tipo de recurso, cantidad de eventos, Merkle root y política hash-only.</p>
               </div>
               <div className="proof-flat rounded-2xl border border-amber-200 bg-amber-50 p-4">
@@ -2758,7 +2758,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               </div>
               <div className="proof-flat rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4">
                 <strong className="block text-sm text-slate-950">El valor comercial</strong>
-                <p className="mt-2 text-sm leading-6 text-slate-700">Auditoria externa sin convertir blockchain en base de datos publica. Sirve para ventas, compliance, DPP, QA y reclamos.</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700">Auditoría externa sin convertir blockchain en base de datos pública. Sirve para ventas, compliance, DPP, QA y reclamos.</p>
               </div>
             </div>
           </details>
@@ -2773,7 +2773,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               </span>
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Capas del caso</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950">Que se prueba en nexID, IOTA y Polygon</h2>
+                <h2 className="mt-1 text-2xl font-black text-slate-950">Qué se prueba en nexID, IOTA y Polygon</h2>
               </div>
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -2787,7 +2787,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
             </div>
             <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
               {activeDemo.tx_hash
-                ? "Este caso ya tiene hash, Merkle root y transacción IOTA testnet reales. Sirve para mostrar auditoria externa sin publicar datos privados; producción cambia llaves, saldo, monitoreo y política de retención."
+                ? "Este caso ya tiene hash, Merkle root y transacción IOTA testnet reales. Sirve para mostrar auditoría externa sin publicar datos privados; producción cambia llaves, saldo, monitoreo y política de retención."
                 : "Este caso ya tiene hash y Merkle root reales. Cuando operaciones ancla el root en testnet o mainnet, la misma pantalla muestra tx y explorer sin cambiar la experiencia."}
             </div>
           </section>
@@ -2800,7 +2800,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <Layers className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Como se conecta</p>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">Cómo se conecta</p>
                 <h2 className="mt-1 text-2xl font-black text-slate-950">De demo a prueba verificable</h2>
               </div>
             </div>
@@ -2833,7 +2833,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               </span>
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-700">Para gente normal</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950">Que demuestra y que no</h2>
+                <h2 className="mt-1 text-2xl font-black text-slate-950">Qué demuestra y qué no</h2>
               </div>
             </div>
             <div className="mt-5 grid gap-3">
@@ -2846,8 +2846,8 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
                 <p className="mt-2 text-sm leading-6 text-amber-900">No reemplaza la validación NFC/SUN, el dashboard privado ni el certificado Polygon. Es una prueba externa de integridad, no una copia de toda la base.</p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <strong className="text-sm text-slate-950">Como se usa en ventas</strong>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Mostras Demo Lab, elegis un evento de negocio, ensenas su hash y después lo verificas acá. La empresa entiende privacidad, auditoria y compliance en menos de un minuto.</p>
+                <strong className="text-sm text-slate-950">Cómo se usa en ventas</strong>
+                <p className="mt-2 text-sm leading-6 text-slate-600">Mostrás Demo Lab, elegís un evento de negocio, enseñás su hash y después lo verificás acá. La empresa entiende privacidad, auditoría y compliance en menos de un minuto.</p>
               </div>
             </div>
           </article>
@@ -2860,7 +2860,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
           </div>
           <div className="flex gap-3">
             <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-cyan-800" />
-            <p>Polygon queda para ownership/certificados. IOTA/local proof queda para auditoria y DPP.</p>
+            <p>Polygon queda para ownership/certificados. IOTA/local proof queda para auditoría y DPP.</p>
           </div>
           <div className="flex gap-3">
             <Network className="mt-1 h-5 w-5 shrink-0 text-cyan-800" />
@@ -2874,7 +2874,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">Mensaje comercial correcto</p>
               <h2 className="mt-2 text-3xl font-black leading-tight">IOTA prueba evidencia. Polygon prueba ownership.</h2>
               <p className="mt-3 text-sm leading-7 text-slate-300">
-                Proof Verify existe para explicar auditoria sin complejidad blockchain: el cliente no necesita ver contratos, wallets ni payloads privados para comprobar integridad.
+                Proof Verify existe para explicar auditoría sin complejidad blockchain: el cliente no necesita ver contratos, wallets ni payloads privados para comprobar integridad.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -2886,7 +2886,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <Network className="mb-3 h-5 w-5 text-emerald-300" />
                 <strong className="block text-sm">IOTA opcional</strong>
-                <span className="mt-2 block text-xs leading-5 text-slate-400">Anchors de hashes o Merkle roots para auditoria.</span>
+                <span className="mt-2 block text-xs leading-5 text-slate-400">Anchors de hashes o Merkle roots para auditoría.</span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <ShieldCheck className="mb-3 h-5 w-5 text-violet-300" />

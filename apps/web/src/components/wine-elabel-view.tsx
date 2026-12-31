@@ -14,20 +14,22 @@ export function WineElabelView({ label, locale, basePath, sample = false }: { la
     label.netVolume ? [copy.volume, label.netVolume] : null,
   ].filter(Boolean) as string[][];
 
+  // La etiqueta tiene colores propios y no cambia con el tema del sitio. Se usa text-[#ffffff] en lugar de
+  // text-white porque el tema claro reasigna .text-white a un color oscuro y dejaba el título ilegible sobre el bordó.
   return (
     <main lang={locale} className="min-h-screen bg-[#f6f3ee] px-4 py-8 text-[#1d1a17] sm:py-12">
       <div className="mx-auto max-w-xl">
         <nav aria-label={copy.language} className="mb-6 flex flex-wrap justify-center gap-1.5">
           {ELABEL_LOCALES.map((code) => (
             <a key={code} href={`${basePath}?lang=${code}`} hrefLang={code} lang={code} aria-current={code === locale ? "true" : undefined}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition ${code === locale ? "bg-[#5b1a2b] text-white" : "bg-white text-[#5b1a2b] ring-1 ring-[#5b1a2b]/20 hover:ring-[#5b1a2b]/50"}`}>
+              className={`rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition ${code === locale ? "bg-[#5b1a2b] text-[#ffffff]" : "bg-white text-[#5b1a2b] ring-1 ring-[#5b1a2b]/20 hover:ring-[#5b1a2b]/50"}`}>
               {code}
             </a>
           ))}
         </nav>
 
         <article className="overflow-hidden rounded-3xl bg-white shadow-[0_20px_60px_-30px_rgba(91,26,43,.45)] ring-1 ring-black/5">
-          <header className="border-b border-black/5 bg-gradient-to-br from-[#5b1a2b] to-[#3a0f1b] px-6 py-7 text-white">
+          <header className="border-b border-black/5 bg-gradient-to-br from-[#5b1a2b] to-[#3a0f1b] px-6 py-7 text-[#ffffff]">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/70">{copy.eyebrow}</p>
             <h1 className="mt-2 text-3xl font-black leading-tight">{label.productName}</h1>
             {label.producer ? <p className="mt-1 text-sm text-white/80">{label.producer}</p> : null}

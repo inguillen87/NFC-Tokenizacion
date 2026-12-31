@@ -8,17 +8,17 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   const backLink = await readFile(new URL("../src/components/back-link.tsx", import.meta.url), "utf8");
 
   assert.match(page, /proof-secondary-cta/);
-  assert.match(page, /Que entiende un gerente sin leer blockchain/);
+  assert.match(page, /¿Qué entiende un gerente sin leer blockchain/);
   assert.match(page, /Decodificar Raw input/);
-  assert.match(page, /Abrir receipt tx donde esta el memo/);
+  assert.match(page, /Abrir receipt tx donde está el memo/);
   assert.match(page, /Abrir tx con memo en IOTA Explorer/);
   assert.match(page, /Traducir Raw input a negocio/);
   assert.match(page, /Explorer Decoder para C-level/);
-  assert.match(page, /Raw input = memo publico/);
+  assert.match(page, /Raw input = memo público/);
   assert.match(page, /nexID lo traduce a negocio/);
-  assert.match(page, /Ver campos decodificados para auditoria/);
+  assert.match(page, /Ver campos decodificados para auditoría/);
   assert.match(page, /Abrir tx con memo real/);
-  assert.match(page, /Donde esta el memo en la blockchain/);
+  assert.match(page, /¿Dónde está el memo en la blockchain/);
   assert.match(page, /Transaction details - Raw input/);
   assert.match(page, /proof-exec-readout-grid/);
   assert.match(page, /proof-exec-readout-card/);
@@ -65,7 +65,7 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /Leer memo real/);
   assert.match(page, /proof-fast-path-card__headline/);
   assert.match(page, /Arranque guiado/);
-  assert.match(page, /Proba un proof completo sin saber blockchain/);
+  assert.match(page, /Probá un proof completo sin saber blockchain/);
   assert.match(page, /Verificar SHA demo/);
   assert.match(page, /Decodificar memo/);
   assert.match(page, /Caso demo sugerido/);
@@ -114,7 +114,7 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /\.helpbot-hint\s*\{\s*display:\s*none !important/);
   assert.match(page, /@media \(max-width: 1023px\)[\s\S]*?\.helpbot-surface,[\s\S]*?\.helpbot-trigger,[\s\S]*?display:\s*none !important/);
   assert.match(page, /Anclaje externo confirmado/);
-  assert.match(page, /Anchor enviado, aun no confirmado/);
+  assert.match(page, /Anchor enviado, aún no confirmado/);
   assert.match(page, /#proof-result/);
   assert.match(page, /#proof-decoder/);
   assert.match(page, /proof-architecture-disclosure/);
@@ -136,9 +136,9 @@ test("proof verifier keeps the enterprise decoder readable and non-trapped", asy
   assert.match(page, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(page, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(page, /Abrir anchor tx/);
-  assert.match(page, /Abrir receipt tx donde esta el memo/);
+  assert.match(page, /Abrir receipt tx donde está el memo/);
   assert.match(page, /Abrir memo tx y copiar Raw input/);
-  assert.match(page, /Este entorno todavia no muestra una tx publica/);
+  assert.match(page, /Este entorno todavía no muestra una tx pública/);
   assert.match(backLink, /aria-label=\{label\}/);
   assert.match(backLink, /ArrowLeft/);
   assert.doesNotMatch(backLink, /\{"<-"\}/);
