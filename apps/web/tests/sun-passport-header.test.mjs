@@ -30,7 +30,7 @@ test("SUN header gives account access priority beside preferences while preservi
   assert.ok(source.indexOf("<SunLocaleSwitcher") < source.indexOf("<ThemeToggle"));
   assert.ok(source.indexOf("<ThemeToggle") < source.indexOf("sun-live-tap-pill"));
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\);/);
-  assert.match(css, /\.header \.utilities\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-template-columns: minmax\(0, 1fr\) 7\.625rem 2\.75rem;/);
+  assert.match(css, /\.header \.utilities\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(7\.625rem, max-content\) 2\.75rem;/);
   assert.match(css, /\.header \.status\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;/);
   assert.match(css, /@media \(max-width: 299px\)[\s\S]*?\.header \.accountLink \{ grid-column: 1 \/ -1; grid-row: 1;/);
   assert.match(css, /@media \(max-width: 299px\)[\s\S]*?\.header \.status \{ grid-column: 1 \/ -1; grid-row: 3;/);
