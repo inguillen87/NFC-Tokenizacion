@@ -6,6 +6,8 @@ import { getWebI18n } from "../../lib/locale";
 import { buildPublicPageMetadata } from "../../lib/public-page-metadata";
 import { MarketingPageIntro } from "../../components/marketing-page-intro";
 import { PublicSiteHeader } from "../../components/public-site-header";
+import { GlossaryDefinitions } from "../../components/glossary-definitions";
+import { glossaryDefinitionsByLocale } from "../../lib/glossary-definitions";
 import {
   ArrowRight,
   BadgeCheck,
@@ -71,28 +73,28 @@ const toneClasses = {
 
 const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
   "es-AR": {
-    eyebrow: "Language guide comercial",
-    title: "Cómo hablar de nexID sin perder claridad",
+    eyebrow: "Glosario y guía de lenguaje",
+    title: "Glosario nexID: cada concepto, explicado claro",
     description:
-      "Guía visual de lenguaje de marca y producto para web, deck, demos, ventas y documentación. Sirve para alinear discurso, evitar claims débiles y mantener una narrativa entendible para cliente, reseller o inversor.",
-    guideLabel: "Source of truth",
-    guideTitle: "Qué resuelve esta página",
+      "Definiciones en lenguaje llano de lo físico y lo digital: NFC, QR, TagTamper, pasaporte digital, tokenización. Más abajo publicamos la guía de lenguaje que usamos para explicarlos sin exagerar.",
+    guideLabel: "Guía de lenguaje",
+    guideTitle: "Por qué publicamos cómo hablamos",
     guideBody:
-      "Usala para escribir, vender o revisar copy. Si alguien duda entre cómo presentar la compañía, cómo explicar Verify / Passport / Rights o qué claims evitar, la respuesta debería salir de acá.",
+      "Preferimos que sepas qué afirmamos y qué no. Esta es la guía que siguen nuestro equipo y nuestros partners para explicar Verify, Passport y Rights sin prometer de más.",
     jumpTitle: "Cómo leer esta guía",
     jumpCards: [
       {
-        title: "Approved",
+        title: "Aprobado",
         body: "Lenguaje que expande la categoría y comunica producto real.",
         tone: "approved",
       },
       {
-        title: "Avoid / Restricted",
+        title: "A evitar",
         body: "Términos que achican el mercado, generan ruido o sobreprometen.",
         tone: "avoid",
       },
       {
-        title: "Say it like this",
+        title: "Decilo así",
         body: "Frases y reemplazos listos para usar en deck, landing, WhatsApp o demo.",
         tone: "say",
       },
@@ -229,10 +231,11 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     ],
     quickNavTitle: "Ir directo a",
     quickNav: [
-      { label: "Approved", href: "#approved", tone: "approved" },
-      { label: "Avoid", href: "#avoid", tone: "avoid" },
-      { label: "Usage", href: "#usage", tone: "neutral" },
-      { label: "Replacements", href: "#replacements", tone: "say" },
+      { label: "Definiciones", href: "#definiciones", tone: "neutral" },
+      { label: "Aprobados", href: "#approved", tone: "approved" },
+      { label: "A evitar", href: "#avoid", tone: "avoid" },
+      { label: "Según el canal", href: "#usage", tone: "neutral" },
+      { label: "Reemplazos", href: "#replacements", tone: "say" },
     ],
     exploreTitle: "Seguir explorando",
     exploreLinks: [
@@ -252,28 +255,28 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     ctaDemo: "Ver demo",
   },
   "pt-BR": {
-    eyebrow: "Language guide comercial",
-    title: "Como falar da nexID sem perder clareza",
+    eyebrow: "Glossário e guia de linguagem",
+    title: "Glossário nexID: cada conceito, explicado com clareza",
     description:
-      "Guia visual de linguagem de marca e produto para site, deck, demos, vendas e documentação. Ajuda a alinhar narrativa, evitar claims fracos e manter um discurso compreensível para cliente, revenda ou investidor.",
-    guideLabel: "Source of truth",
-    guideTitle: "O que esta página resolve",
+      "Definições em linguagem simples do físico e do digital: NFC, QR, TagTamper, passaporte digital, tokenização. Mais abaixo publicamos o guia de linguagem que usamos para explicá-los sem exagero.",
+    guideLabel: "Guia de linguagem",
+    guideTitle: "Por que publicamos como falamos",
     guideBody:
-      "Use para escrever, vender ou revisar copy. Se alguém tiver dúvida sobre como apresentar a empresa, explicar Verify / Passport / Rights ou que claims evitar, a resposta deve sair daqui.",
-    jumpTitle: "Como ler este guía",
+      "Preferimos que você saiba o que afirmamos e o que não. Este é o guia que nossa equipe e nossos parceiros seguem para explicar Verify, Passport e Rights sem prometer demais.",
+    jumpTitle: "Como ler este guia",
     jumpCards: [
       {
-        title: "Approved",
+        title: "Aprovado",
         body: "Linguagem que amplia a categoria e comunica produto real.",
         tone: "approved",
       },
       {
-        title: "Avoid / Restricted",
+        title: "A evitar",
         body: "Termos que encolhem o mercado, geram ruído ou prometem demais.",
         tone: "avoid",
       },
       {
-        title: "Say it like this",
+        title: "Diga assim",
         body: "Frases e substituições prontas para deck, landing, WhatsApp ou demo.",
         tone: "say",
       },
@@ -410,10 +413,11 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     ],
     quickNavTitle: "Ir direto para",
     quickNav: [
-      { label: "Approved", href: "#approved", tone: "approved" },
-      { label: "Avoid", href: "#avoid", tone: "avoid" },
-      { label: "Usage", href: "#usage", tone: "neutral" },
-      { label: "Replacements", href: "#replacements", tone: "say" },
+      { label: "Definições", href: "#definiciones", tone: "neutral" },
+      { label: "Aprovados", href: "#approved", tone: "approved" },
+      { label: "A evitar", href: "#avoid", tone: "avoid" },
+      { label: "Conforme o canal", href: "#usage", tone: "neutral" },
+      { label: "Substituições", href: "#replacements", tone: "say" },
     ],
     exploreTitle: "Continuar explorando",
     exploreLinks: [
@@ -433,14 +437,14 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     ctaDemo: "Ver demo",
   },
   en: {
-    eyebrow: "Commercial language guide",
-    title: "How to talk about nexID without losing clarity",
+    eyebrow: "Glossary and language guide",
+    title: "nexID glossary: every concept, explained plainly",
     description:
-      "A visual brand and product language guide for website, decks, demos, sales and documentation. Use it to align positioning, avoid weak claims and keep the story understandable for buyers, resellers and investors.",
-    guideLabel: "Source of truth",
-    guideTitle: "What this page solves",
+      "Plain-language definitions for the physical and the digital side: NFC, QR, TagTamper, digital passport, tokenization. Further down we publish the language guide we use to explain them without overstating.",
+    guideLabel: "Language guide",
+    guideTitle: "Why we publish how we talk",
     guideBody:
-      "Use this page to write, sell or review copy. If someone is unsure how to describe the company, explain Verify / Passport / Rights, or avoid misleading claims, this should be the answer hub.",
+      "We would rather you know what we claim and what we do not. This is the guide our team and partners follow to explain Verify, Passport and Rights without overpromising.",
     jumpTitle: "How to read this guide",
     jumpCards: [
       {
@@ -591,6 +595,7 @@ const copyByLocale: Record<"es-AR" | "pt-BR" | "en", GlossaryCopy> = {
     ],
     quickNavTitle: "Jump straight to",
     quickNav: [
+      { label: "Definitions", href: "#definiciones", tone: "neutral" },
       { label: "Approved", href: "#approved", tone: "approved" },
       { label: "Avoid", href: "#avoid", tone: "avoid" },
       { label: "Usage", href: "#usage", tone: "neutral" },
@@ -634,6 +639,8 @@ export default async function GlossaryPage() {
         description={copy.description}
         cta={{ label: copy.ctaDemo, href: "/demo-lab" }}
       />
+
+      <GlossaryDefinitions copy={glossaryDefinitionsByLocale[locale]} />
 
       <div className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
         <Card className="p-6 md:p-7">

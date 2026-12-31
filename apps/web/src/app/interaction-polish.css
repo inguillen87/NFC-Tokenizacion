@@ -115,3 +115,18 @@ html[data-theme="light"] .sdk-brand-link > .sdk-brand-badge { border-color: rgb(
   .sdk-proof-hero-system:has(.sdk-global-hero-atlas > .hero-trust-network) .sdk-global-hero-globe { min-height: 0 !important; }
   .sdk-proof-hero-system:has(.sdk-global-hero-atlas > .hero-trust-network) > .sdk-proof-live-card { position: relative; right: auto; bottom: auto; margin: 0.85rem auto 0; }
 }
+
+/* Aviso para instalar la app. Comparte el rincón inferior derecho con el botón del asistente (y, en móvil, con el
+   del chat comercial): se apoya encima de ellos en vez de quedar tapado. Además sigue el tema oscuro. */
+body:has(.helpbot-trigger) .pwa-install-card { margin-bottom: 3.75rem; }
+body:has(.about-page) .pwa-install-card,
+body:has(.landing-root) .pwa-install-card { margin-bottom: 0; }
+@media (max-width: 767px) {
+  body:has(.sales-widget-root) .pwa-install-card { margin-bottom: 4rem; }
+}
+html[data-theme="dark"] .pwa-install-card { border-color: rgb(255 255 255 / 14%); background-color: rgb(10 22 38 / 95%); box-shadow: 0 18px 55px rgb(0 0 0 / 45%); color: #edf6ff; }
+html[data-theme="dark"] .pwa-install-card .text-cyan-700 { color: #67e8f9; }
+html[data-theme="dark"] .pwa-install-card .text-slate-600 { color: #b4c2d3; }
+html[data-theme="dark"] .pwa-install-card button.bg-white { border-color: rgb(255 255 255 / 18%); background-color: rgb(255 255 255 / 6%); color: #dbe7f3; }
+html[data-theme="dark"] .pwa-install-card button.bg-white:hover { border-color: #67e8f9; color: #a5f3fc; }
+html[data-theme="dark"] .pwa-install-card .bg-cyan-50 { border-color: rgb(103 232 249 / 30%); background-color: rgb(34 211 238 / 12%); color: #cffafe; }

@@ -19,14 +19,14 @@ type CopyStatus =
 const snippetIds: SnippetId[] = ["curl", "node", "python"];
 
 export const docsSectionItems: Array<{ id: string; label: Record<Locale, string> }> = [
-  { id: "thesis", label: { "es-AR": "Tesis", "pt-BR": "Tese", en: "Thesis" } },
+  { id: "thesis", label: { "es-AR": "Producto", "pt-BR": "Produto", en: "Product" } },
   { id: "carrier-profiles", label: { "es-AR": "Chips", "pt-BR": "Chips", en: "Chips" } },
   { id: "api", label: { "es-AR": "API", "pt-BR": "API", en: "API" } },
-  { id: "rollout", label: { "es-AR": "Rollout", "pt-BR": "Rollout", en: "Rollout" } },
-  { id: "trust-layers", label: { "es-AR": "Trust layers", "pt-BR": "Trust layers", en: "Trust layers" } },
-  { id: "faq", label: { "es-AR": "FAQ", "pt-BR": "FAQ", en: "FAQ" } },
-  { id: "strategy", label: { "es-AR": "Estrategia", "pt-BR": "Estrategia", en: "Strategy" } },
-  { id: "actions", label: { "es-AR": "Acciones", "pt-BR": "Acoes", en: "Actions" } },
+  { id: "rollout", label: { "es-AR": "Despliegue", "pt-BR": "Implantação", en: "Rollout" } },
+  { id: "trust-layers", label: { "es-AR": "Capas de confianza", "pt-BR": "Camadas de confiança", en: "Trust layers" } },
+  { id: "faq", label: { "es-AR": "Preguntas", "pt-BR": "Perguntas", en: "FAQ" } },
+  { id: "strategy", label: { "es-AR": "Más lecturas", "pt-BR": "Mais leituras", en: "More reading" } },
+  { id: "actions", label: { "es-AR": "Siguientes pasos", "pt-BR": "Próximos passos", en: "Next steps" } },
 ];
 
 const sdkContractItems = [

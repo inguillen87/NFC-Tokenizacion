@@ -72,19 +72,19 @@ const publicPageConfig: Record<PublicPageKey, PublicPageConfig> = {
       "es-AR": {
         title: "Glosario de identidad de producto | nexID",
         description:
-          "Guía de lenguaje para explicar evidencia NFC/SUN, pasaportes digitales, trazabilidad declarada y tokenización con claridad en ventas, demos y documentación.",
+          "Definiciones claras de NFC, QR, TagTamper, pasaporte digital y tokenización, más la guía de lenguaje que usa nexID para explicar evidencia NFC/SUN y trazabilidad declarada sin exagerar.",
         imageAlt: "Referencia visual nexID para evidencia NFC/SUN y pasaportes digitales.",
       },
       "pt-BR": {
         title: "Glossário de identidade de produto | nexID",
         description:
-          "Guia de linguagem para explicar evidência NFC/SUN, passaportes digitais, rastreabilidade declarada e tokenização em vendas, demos e documentação.",
+          "Definições claras de NFC, QR, TagTamper, passaporte digital e tokenização, mais o guia de linguagem que a nexID usa para explicar evidência NFC/SUN e rastreabilidade declarada sem exagero.",
         imageAlt: "Referência visual nexID para evidência NFC/SUN e passaportes digitais.",
       },
       en: {
         title: "Product identity glossary | nexID",
         description:
-          "A practical language guide for explaining NFC/SUN evidence, digital passports, declared traceability and tokenization across sales, demos and documentation.",
+          "Plain-language definitions of NFC, QR, TagTamper, digital passports and tokenization, plus the language guide nexID uses to explain NFC/SUN evidence and declared traceability without overstating.",
         imageAlt: "A nexID visual reference for NFC/SUN evidence and digital passports.",
       },
     },
