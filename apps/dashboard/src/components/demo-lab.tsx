@@ -91,7 +91,7 @@ const SCENARIOS: Scenario[] = [
     id: "iota-proof",
     label: "Agro Stewardship",
     vertical: "agro",
-    description: "Origen, canal autorizado, lectura de campo y politica de reclamo.",
+    description: "Origen, canal autorizado, lectura de campo y política de reclamo.",
     proof: "Recibo hash-only IOTA",
     href: "/demo-lab?scenario=iota-proof",
     icon: Leaf,
@@ -100,7 +100,7 @@ const SCENARIOS: Scenario[] = [
     id: "polygon-ownership",
     label: "Ownership Polygon",
     vertical: "wine",
-    description: "Claim, garantia y gemelo transferible cuando la politica lo permite.",
+    description: "Claim, garantía y gemelo transferible cuando la política lo permite.",
     proof: "Certificado testnet separado del tap",
     href: "/demo-lab?scenario=polygon-ownership",
     icon: Boxes,
@@ -312,7 +312,7 @@ export function DemoLabControlCenter({
               <div className="max-w-2xl">
                 <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Ejecucion controlada</p>
                 <h3 className="mt-1 text-lg font-black text-white">{selected.label}</h3>
-                <p className="mt-1 text-sm leading-6 text-slate-400">Estas acciones generan una lectura demo. No publican IOTA, no mintean Polygon y no representan un tap fisico.</p>
+                <p className="mt-1 text-sm leading-6 text-slate-400">Estas acciones generan una lectura demo. No publican IOTA, no mintean Polygon y no representan un tap físico.</p>
               </div>
               <a href={`${productUrls.web}${selected.href}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-500/10 px-4 text-xs font-black text-cyan-100 hover:bg-cyan-500/15">
                 Abrir experiencia publica <ArrowUpRight className="h-4 w-4" />
@@ -356,7 +356,7 @@ export function DemoLabControlCenter({
           ) : (
             <div className="mt-4 rounded-lg border border-dashed border-white/15 bg-slate-950/25 p-5 text-sm text-slate-400">
               <Clock3 className="h-5 w-5 text-slate-500" />
-              <p className="mt-3 font-bold text-slate-200">Todavia no hay corrida en esta sesion.</p>
+              <p className="mt-3 font-bold text-slate-200">Todavía no hay corrida en esta sesión.</p>
               <p className="mt-1 leading-6">Ejecuta un estado para obtener fuente, persistencia, resultado y referencia operativa.</p>
             </div>
           )}
@@ -388,7 +388,7 @@ export function DemoLabControlCenter({
           <summary className="cursor-pointer text-xs font-black uppercase tracking-[0.14em] text-rose-200">Reset super-admin del corpus demo</summary>
           <p className="mt-3 text-sm text-slate-400">Solo elimina eventos con tenant demobodega, batch {BID} y source=demo. Preserva tenant, tags, lote y CRM.</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input value={resetText} onChange={(event) => setResetText(event.target.value)} aria-label="Confirmacion exacta del reset demo" placeholder={RESET_CONFIRMATION} className="min-h-11 flex-1 rounded-lg border border-white/10 bg-slate-950/70 px-3 text-sm text-white outline-none focus:border-rose-300/45" />
+            <input value={resetText} onChange={(event) => setResetText(event.target.value)} aria-label="Confirmación exacta del reset demo" placeholder={RESET_CONFIRMATION} className="min-h-11 flex-1 rounded-lg border border-white/10 bg-slate-950/70 px-3 text-sm text-white outline-none focus:border-rose-300/45" />
             <button type="button" disabled={resetText !== RESET_CONFIRMATION || Boolean(pendingMode)} onClick={() => void reset()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-rose-300/25 bg-rose-500/10 px-4 text-xs font-black text-rose-100 disabled:cursor-not-allowed disabled:opacity-40">
               {pendingMode === "reset" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Reset controlado
             </button>

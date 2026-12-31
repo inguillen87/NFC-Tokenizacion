@@ -743,7 +743,7 @@ function decodeProofInputLocally(input: string): DecodeResponse {
     field_explanations: Object.entries(fields).map(([key, value]) => explainProofMemoField(key, value)),
     executive_summary: demoCase
       ? publicationConfigured
-        ? `${demoCase.title}: el memo coincide y la transacción esta configurada, pero la API no esta disponible para verificar receipt y Raw input por RPC.`
+        ? `${demoCase.title}: el memo coincide y la transacción está configurada, pero la API no está disponible para verificar receipt y Raw input por RPC.`
         : `${demoCase.title}: el memo coincide con el recibo esperado, pero falta una transacción publica configurada para confirmar su publicación.`
         : `Memo parseado: declara ${events} eventos sobre ${resource}, pero el texto por si solo no confirma que haya sido publicado on-chain.`,
     business_meaning: "Lectura del contenido declarado. Para convertirlo en evidencia hay que comprobar la transacción, el Raw input y la inclusion del SHA.",
@@ -1061,7 +1061,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
       body: receiptExplorerUrl
         ? receiptRpcVerified
           ? "RPC comprobo que el Raw input coincide exactamente con el memo publico esperado y fue emitido por la wallet nexID configurada."
-          : "La transacción esta disponible para inspeccion, pero la interfaz no la presenta como prueba final hasta completar el chequeo RPC."
+          : "La transacción está disponible para inspeccion, pero la interfaz no la presenta como prueba final hasta completar el chequeo RPC."
         : "El verificador puede operar con registry local/API, pero no promete Raw input hasta tener una receipt tx publicada.",
       tone: receiptRpcVerified ? "proof-console-card--success" : receiptExplorerUrl ? "proof-console-card--info" : "proof-console-card--neutral",
     },
@@ -1073,7 +1073,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
       body: anchorExplorerUrl
         ? anchorRpcVerified
           ? "RPC comprobo red, contrato, publisher, tenant hash, Merkle root, recurso y cantidad de eventos. El anchor sigue separado del memo legible."
-          : "La transacción técnica esta disponible, pero no se presenta como anchor confirmado hasta comparar su calldata por RPC."
+          : "La transacción técnica está disponible, pero no se presenta como anchor confirmado hasta comparar su calldata por RPC."
         : "El anchor técnico aparecera cuando el Merkle root tenga una transacción externa asociada.",
       tone: anchorRpcVerified ? "proof-console-card--success" : anchorExplorerUrl ? "proof-console-card--info" : "proof-console-card--neutral",
     },

@@ -207,7 +207,7 @@ export function ProductAssetBankPanel({ canWrite = true, tenantSlug = "", techni
             </article>
           );
         })}
-        {!items.length ? <p className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">Sin perfiles para este filtro todavia.</p> : null}
+        {!items.length ? <p className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">Sin perfiles para este filtro todavía.</p> : null}
       </div>
 
       {technicalView ? (

@@ -56,11 +56,11 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
   if (key.includes("wine")) {
     return {
       productLabel: "Wine Trust Passport",
-      readiness: "Configuracion sugerida: etiquetado premium, postventa y defensa anti-replay.",
-      boardSignal: "Playbook orientativo: muestra movil, evidencia NFC y salida hash-only.",
+      readiness: "Configuración sugerida: etiquetado premium, postventa y defensa anti-replay.",
+      boardSignal: "Playbook orientativo: muestra móvil, evidencia NFC y salida hash-only.",
       kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
       nextActions: [
-        "Cerrar onboarding de lote proveedor con import y activacion.",
+        "Cerrar onboarding de lote proveedor con import y activación.",
         "Activar ownership, warranty y CTA post-scan para compradores.",
         "Presentar panel ejecutivo de riesgo por region y canal.",
       ],
@@ -69,7 +69,7 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
   if (key.includes("pharma")) {
     return {
       productLabel: "Cold Chain Proof",
-      readiness: "Configuracion sugerida: lote serializado, registros de QA y controles de campo.",
+      readiness: "Configuración sugerida: lote serializado, registros de QA y controles de campo.",
       boardSignal: "Playbook orientativo para compliance: eventos minimos, privacidad por diseno y auditoria.",
       kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
       nextActions: [
@@ -82,11 +82,11 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
   if (key.includes("events")) {
     return {
       productLabel: "Event Access Shield",
-      readiness: "Configuracion sugerida: ticketing, señales anti-replay y control de venue.",
-      boardSignal: "Playbook orientativo: validacion de credencial, replay, turnstile y leads del evento.",
+      readiness: "Configuración sugerida: ticketing, señales anti-replay y control de venue.",
+      boardSignal: "Playbook orientativo: validación de credencial, replay, turnstile y leads del evento.",
       kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
       nextActions: [
-        "Integrar validador con operacion de ingreso.",
+        "Integrar validador con operación de ingreso.",
         "Monitorear replay/tamper en picos de evento.",
         "Activar dashboard por venue y campanas post-evento.",
       ],
@@ -94,12 +94,12 @@ function tenantPlaybook(vertical: string): TenantPlaybook {
   }
   return {
     productLabel: "Secure Product Passport",
-    readiness: "Configuracion sugerida: trazabilidad digital y soporte comercial conectado.",
+    readiness: "Configuración sugerida: trazabilidad digital y soporte comercial conectado.",
     boardSignal: "Playbook orientativo para escalar por canal, producto y region.",
     kpis: { batches: "—", tags: "—", scans: "—", incidents: "Sin fuente operativa" },
     nextActions: [
-      "Consolidar lotes y politica de reorden.",
-      "Activar modulos de warranty, provenance y tokenizacion.",
+      "Consolidar lotes y política de reorden.",
+      "Activar modulos de warranty, provenance y tokenización.",
       "Definir playbook de expansion por canal.",
     ],
   };
@@ -135,7 +135,7 @@ function proofLayers(tenantSlug: string) {
     {
       destination: "tokenization" as const,
       label: "Polygon titularidad digital",
-      body: "Capa opcional para reclamo, garantia o certificado digital segun policy; no prueba propiedad fisica.",
+      body: "Capa opcional para reclamo, garantía o certificado digital según policy; no prueba propiedad física.",
       href: `/tokenization?tenant=${tenantSlug}`,
       icon: <Globe2 className="h-4 w-4" />,
       tone: "violet",
@@ -216,7 +216,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
 
   const operationalLinkCandidates = [
     { requiredPermission: "supplier_orders:read", href: `/admin/tenant-vault/${tenantParam}`, label: "Tenant Vault", body: "Órdenes, manifests, QA y evidencia segura." },
-    { destination: "batches" as const, href: `/batches?tenant=${tenantParam}`, label: "Lotes", body: "Emision, import y activacion." },
+    { destination: "batches" as const, href: `/batches?tenant=${tenantParam}`, label: "Lotes", body: "Emision, import y activación." },
     { destination: "tags" as const, href: `/tags?tenant=${tenantParam}`, label: "Tags", body: "NFC/QR, inventario y estado." },
     { destination: "events" as const, href: `/events?tenant=${tenantParam}`, label: "Eventos", body: "Lecturas, riesgo y auditoria." },
     { destination: "analytics" as const, href: `/analytics?tenant=${tenantParam}`, label: "Health operativo", body: "KPI, riesgo y tendencias." },
@@ -294,7 +294,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Navegacion</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Navegación</p>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Volve a la cartera o abrile al cliente una prueba publica mobile.
                 </p>

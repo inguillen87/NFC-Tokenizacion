@@ -37,5 +37,5 @@ export function describeCampaignMeasurement(measurement: CampaignMeasurement, co
   if (measurement === "demo_model") {
     return { badge: "Demo modelado", conversion, conversionLabel: "Conversion demo modelada" };
   }
-  return { badge: "Sin medicion", conversion: "Sin base", conversionLabel: "Conversion no medida" };
+  return { badge: "Sin medición", conversion: "Sin base", conversionLabel: "Conversion no medida" };
 }

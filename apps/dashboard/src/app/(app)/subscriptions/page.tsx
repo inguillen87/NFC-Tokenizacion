@@ -90,7 +90,7 @@ const SCENARIO_BY_TENANT: Record<string, Pick<SubscriptionAccount, "scenarioRene
     contractOwner: "Owner ilustrativo",
     usage: "Escenario 2k / 12k; no observado",
     expansion: "Escenario: turnstile anti-replay",
-    riskNote: "Fixture comercial. No representa un piloto ni una activacion contratada.",
+    riskNote: "Fixture comercial. No representa un piloto ni una activación contratada.",
   },
 };
 
@@ -170,7 +170,7 @@ export default async function SubscriptionsPage({
       <SectionHeading
         eyebrow={copy.nav.subscriptions}
         title={scopedTenant ? `Escenario de plan: ${primaryAccount?.tenant || scopedTenant}` : "Simulador de planes y cuentas"}
-        description="Vista ilustrativa para modelar precios, renovaciones, uso y expansion. Billing y contratos reales todavia no estan conectados a esta pantalla."
+        description="Vista ilustrativa para modelar precios, renovaciones, uso y expansion. Billing y contratos reales todavía no estan conectados a esta pantalla."
       />
 
       <ModuleAudienceHero
@@ -182,14 +182,14 @@ export default async function SubscriptionsPage({
         }}
         operator={{
           eyebrow: "Operator / Engineer read",
-          summary: "Cada plan ilustrativo traduce volumen, SLA, API, webhooks y proof anchors en una configuracion posible.",
+          summary: "Cada plan ilustrativo traduce volumen, SLA, API, webhooks y proof anchors en una configuración posible.",
           decision: "Disena el entitlement; no habilites features hasta confirmar el contrato en una fuente real.",
-          cta: "Leelo como la union entre plataforma, billing y operacion.",
+          cta: "Leelo como la union entre plataforma, billing y operación.",
         }}
         buyer={{
           eyebrow: "Buyer / Client read",
           summary: "El comprador puede explorar un recorrido de escalamiento con precios y capacidades modelados.",
-          decision: "Decidis si el plan cubre el rollout actual y que modulo conviene activar despues.",
+          decision: "Decidis si el plan cubre el rollout actual y que módulo conviene activar después.",
           cta: "Mostralo cuando el comprador pregunte como crece nexID dentro de su empresa.",
         }}
       />

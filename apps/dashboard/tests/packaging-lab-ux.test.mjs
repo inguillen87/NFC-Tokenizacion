@@ -29,7 +29,7 @@ test("operator UX tells the physical-security truth for TT, non-TT, GS1 and UHF"
   assert.match(panel, /no infiere ni expone tamper/i);
   assert.match(panel, /La cola cruza la apertura real/);
   assert.match(panel, /GS1 es identidad declarada/);
-  assert.match(panel, /UHF es trazabilidad logistica y nunca recibe K_META\/K_FILE SUN/);
+  assert.match(panel, /UHF es trazabilidad logística y nunca recibe K_META\/K_FILE SUN/);
   assert.match(panel, /tt_closed/);
   assert.match(panel, /tt_opened/);
 });

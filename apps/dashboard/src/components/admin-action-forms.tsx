@@ -507,7 +507,7 @@ export function AdminActionForms({
             <textarea suppressHydrationWarning
               disabled={!canEdit}
               className="min-h-24 rounded-xl border border-white/10 bg-slate-950 px-3 py-2 font-mono text-xs"
-              placeholder="Pega una URL /sun recien escaneada desde una tag fisica"
+              placeholder="Pega una URL /sun recién escaneada desde una tag física"
               value={urlValidation.sampleUrl}
               onChange={(event) => setUrlValidation({ sampleUrl: event.target.value })}
             />

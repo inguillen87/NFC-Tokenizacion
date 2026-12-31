@@ -2105,7 +2105,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                   {!showOptimizedResult && (
                     <Button
                       type="button"
-                      title="Analizar el texto y generar una version premium segun el tono seleccionado"
+                      title="Analizar el texto y generar una version premium según el tono seleccionado"
                       onClick={handleOptimizeText}
                       disabled={isOptimizing || !draftText.trim()}
                       className="w-full gap-2 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 border-none text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:brightness-110 disabled:opacity-50 disabled:pointer-events-none"

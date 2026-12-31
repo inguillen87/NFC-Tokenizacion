@@ -18,11 +18,11 @@ export function ForgotPasswordPanel({
 
   async function submit() {
     if (!deliveryEnabled) {
-      setMessage("La recuperacion automatica no esta habilitada. Contacta al administrador de tu empresa.");
+      setMessage("La recuperacion automática no está habilitada. Contacta al administrador de tu empresa.");
       return;
     }
     if (!email.trim() || !email.includes("@")) {
-      setMessage("Ingresa un correo valido.");
+      setMessage("Ingresa un correo válido.");
       return;
     }
 
@@ -44,8 +44,8 @@ export function ForgotPasswordPanel({
     setPending(false);
     setMessage(
       res.ok && ["sent", "delivered", "queued"].includes(deliveryStatus)
-        ? "Si la cuenta existe, el proveedor de entrega acepto la solicitud. Revisa el canal configurado."
-        : "No hay confirmacion de entrega del reset. Contacta al administrador de la empresa; no se emitio ningun envio desde esta pantalla.",
+        ? "Si la cuenta existe, el proveedor de entrega acepto la solicitud. Revisá el canal configurado."
+        : "No hay confirmación de entrega del reset. Contacta al administrador de la empresa; no se emitio ningún envío desde esta pantalla.",
     );
   }
 

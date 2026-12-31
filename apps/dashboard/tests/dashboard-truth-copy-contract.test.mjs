@@ -82,7 +82,7 @@ test("mobile demo keeps sensitive actions disabled until a physical NFC scan", (
 
 test("onboarding configures evidence controls and policy-bound digital title only", () => {
   assert.match(onboardingWizard, /controles de empaque configurables y evidencia regulatoria aportada/);
-  assert.match(onboardingWizard, /titularidad digital transferible segun politica/);
+  assert.match(onboardingWizard, /titularidad digital transferible según política/);
   assert.match(onboardingWizard, /Gobierna evidencia y controles digitales; no[\s\S]*certifica estado, autenticidad ni propiedad fisica/);
   assert.doesNotMatch(onboardingWizard, /autenticidad de empaque|propiedad transferible para ediciones limitadas/);
 });

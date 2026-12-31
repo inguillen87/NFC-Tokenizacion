@@ -344,7 +344,7 @@ function GamificationGeoOfferStudio({
   return (
     <OpsPanel title="Gamification & geotargeted offers studio" subtitle="Simulación de multiplicadores sobre los puntos del dataset visible. No ejecuta campañas ni implica geolocalización continua.">
       {!rows.length ? (
-        <p className="text-sm text-slate-400">Sin coordenadas suficientes para activar ofertas por zona. Hace un tap con GPS o revisa la resolucion de ciudad.</p>
+        <p className="text-sm text-slate-400">Sin coordenadas suficientes para activar ofertas por zona. Hace un tap con GPS o revisa la resolución de ciudad.</p>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.75fr)]">
           <div className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950/60">
@@ -527,7 +527,7 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     `Taps del scope actual: ${scansTotal}. Mensajes aceptados: ${validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}.`,
     `Riesgo activo: ${riskSignals} senales entre duplicados y tamper (${riskRate}).`,
     `Risk Score: ${scansTotal > 0 && riskScore != null ? `${riskScore}/100` : "N/D"}.`,
-    `Proxima accion: ${scansTotal <= 0 ? "capturar y confirmar el primer tap de este filtro" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps validos"}.`,
+    `Próxima accion: ${scansTotal <= 0 ? "capturar y confirmar el primer tap de este filtro" : riskSignals > 0 ? "abrir feed filtrado por riesgo y bloquear acciones comerciales sensibles" : "activar marketplace, club y puntos sobre taps validos"}.`,
   ];
   const summaryTruth = describeCognitiveSummary(summaryDelivery);
   const sourceLabel = dataSource === "production" ? "Producción confirmada" : dataSource === "demo" ? "Demo identificada" : dataSource === "imported" ? "Importado identificado" : "Fuentes mixtas identificadas";

@@ -87,7 +87,7 @@ function summarizePayload(payload: unknown, mode: RunMode): { tone: string; titl
     return {
       tone: "warning",
       title: "Replay detectado",
-      detail: "La URL ya fue usada. La UX debe pedir un nuevo tap fisico antes de ownership, garantia o NFT.",
+      detail: "La URL ya fue usada. La UX debe pedir un nuevo tap físico antes de ownership, garantía o NFT.",
     };
   }
 
@@ -103,7 +103,7 @@ function summarizePayload(payload: unknown, mode: RunMode): { tone: string; titl
     return {
       tone: "warning",
       title: "Tap valido: sello abierto",
-      detail: `UID ${uid || "decodificado"} con TTStatus ${ttRaw || result}. Ajustar garantia, reclamo y narrativa de apertura.`,
+      detail: `UID ${uid || "decodificado"} con TTStatus ${ttRaw || result}. Ajustar garantía, reclamo y narrativa de apertura.`,
     };
   }
 
@@ -142,7 +142,7 @@ function summarizePayload(payload: unknown, mode: RunMode): { tone: string; titl
   return {
     tone: "neutral",
     title: result || "Respuesta recibida",
-    detail: reason || "Revisa el JSON tecnico para decidir si es crypto, manifest, replay o estado fisico.",
+    detail: reason || "Revisá el JSON técnico para decidir si es crypto, manifest, replay o estado físico.",
   };
 }
 
@@ -175,7 +175,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
           body: "{}",
         });
       } else {
-        if (!cleanUrl) throw new Error("Pega una URL /sun recien escaneada desde una tag fisica.");
+        if (!cleanUrl) throw new Error("Pega una URL /sun recién escaneada desde una tag física.");
         response = await fetch(mode === "debug" ? "/api/admin/sun/debug-verify" : "/api/admin/sun/validate", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -191,7 +191,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
         throw new Error(message || `La API respondio ${response.status}.`);
       }
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "No se pudo ejecutar la accion.");
+      setError(requestError instanceof Error ? requestError.message : "No se pudo ejecutar la acción.");
     } finally {
       setPending(null);
     }
@@ -211,7 +211,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
       <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
         <div className="space-y-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-cyan-200">Operacion de lotes</p>
+            <p className="text-xs font-black uppercase tracking-[0.24em] text-cyan-200">Operación de lotes</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight text-white">SUN, TTStatus y recepcion de batches</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Usa esto antes de romper mas etiquetas: primero alinear el perfil del batch, despues validar una URL recien
@@ -289,7 +289,7 @@ export function BatchSunValidator({ bid, defaultBid = "DEMO-2026-02", canRepair 
           ) : null}
 
           <pre className="max-h-96 overflow-auto rounded-2xl border border-slate-800 bg-black/45 p-4 text-xs leading-5 text-slate-300">
-            {result ? JSON.stringify(result, null, 2) : "Todavia no hay resultado. Ejecuta validar o debug con una URL real."}
+            {result ? JSON.stringify(result, null, 2) : "Todavía no hay resultado. Ejecuta validar o debug con una URL real."}
           </pre>
         </div>
       </div>

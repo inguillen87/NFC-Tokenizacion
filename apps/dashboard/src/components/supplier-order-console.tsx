@@ -196,7 +196,7 @@ const carrierProfiles = [
   { value: "ntag424_dna_tt", label: "NTAG 424 DNA TagTamper - sello fisico" },
   { value: "gs1_digital_link", label: "QR GS1 Digital Link" },
   { value: "qr_basic", label: "QR seguro - experiencia web" },
-  { value: "uhf_rfid", label: "UHF / EPC - logistica y agro" },
+  { value: "uhf_rfid", label: "UHF / EPC - logística y agro" },
   { value: "event_wristband", label: "Pulsera NFC - eventos/acceso" },
   { value: "hotel_keycard", label: "Credencial / keycard hotel" },
   { value: "iot_tracker_placeholder", label: IOT_TRACKER_CARRIER_LABEL },
@@ -659,7 +659,7 @@ export function SupplierOrderConsole({
         : !Number.isFinite(totalQuantityValue) || totalQuantityValue <= 0
           ? "Cantidad total invalida."
           : !Number.isFinite(subBatchSizeValue) || subBatchSizeValue <= 0
-            ? "Tamano de sub-batch invalido."
+            ? "Tamano de sub-batch inválido."
             : subBatchSizeValue > totalQuantityValue
               ? "El sub-batch no puede superar la cantidad total."
               : "";
@@ -670,7 +670,7 @@ export function SupplierOrderConsole({
       : !canClassifyLegacyTrial
         ? "Solo superadmin o supplier:pack_purpose_classify_trial puede ejecutar esta decision irreversible."
         : !legacyTrialReasonContract.valid
-          ? "Escribe una razon de auditoria entre 16 y 1000 caracteres."
+          ? "Escribe una razón de auditoria entre 16 y 1000 caracteres."
           : legacyTrialConfirmation !== LEGACY_TRIAL_CLASSIFICATION_CONFIRMATION
             ? `Escribe exactamente ${LEGACY_TRIAL_CLASSIFICATION_CONFIRMATION}.`
             : "";
@@ -789,11 +789,11 @@ export function SupplierOrderConsole({
     : !selectedSubBatch
       ? "Selecciona un sub-batch del pedido."
       : !packagingApproved
-        ? "Completa la especificacion de packaging, evidencia fisica y aprobacion antes del pack."
+        ? "Completa la especificacion de packaging, evidencia física y aprobacion antes del pack."
         : !packAlreadyExported && canExportPack
           ? "Exporta el pack cifrado una sola vez y entrega la clave por canal separado."
         : normalStatus(selectedSubBatch.manifest_status) !== "imported"
-          ? "Valida el manifiesto con dry-run y despues importalo."
+          ? "Valida el manifiesto con dry-run y después importalo."
           : normalStatus(selectedSubBatch.qa_status) !== "passed"
             ? activePackPurpose === "production"
               ? "Completa el plan QA v2 aprobado por tenant-admin y la recepción aprobada por otro actor autorizado."
@@ -945,7 +945,7 @@ export function SupplierOrderConsole({
     }
 
     setPending(true);
-    setStatus("Registrando la decision auditada. No se modifican llaves, UID, BID, SDM ni estados de activacion.");
+    setStatus("Registrando la decision auditada. No se modifican llaves, UID, BID, SDM ni estados de activación.");
     try {
       await run(`/api/admin/supplier-orders/${encodeURIComponent(selectedOrderId)}/purpose/classify-trial`, {
         method: "POST",
@@ -960,7 +960,7 @@ export function SupplierOrderConsole({
       const authoritativeOrders = Array.isArray(authoritative.orders) ? authoritative.orders : [];
       const authoritativeOrder = authoritativeOrders.find((order) => order.id === selectedOrderId);
       if (!authoritativeOrder || effectiveSupplierPackPurpose(authoritativeOrder) !== "trial_integration") {
-        throw new Error("La decision fue recibida, pero el refresh autoritativo aun no confirma trial_integration. Reintenta exactamente la misma operacion.");
+        throw new Error("La decision fue recibida, pero el refresh autoritativo aun no confirma trial_integration. Reintenta exactamente la misma operación.");
       }
       const authoritativeSubBatches = Array.isArray(authoritativeOrder.sub_batches)
         ? authoritativeOrder.sub_batches
@@ -973,11 +973,11 @@ export function SupplierOrderConsole({
           : authoritativeSubBatches[0]?.bid || ""
       ));
       resetLegacyTrialClassificationDraft();
-      setStatus("Pedido historico clasificado como trial_integration. Disposicion permanente NON_SELLABLE: no habilita produccion, venta, claim, tokenizacion ni activacion.");
+      setStatus("Pedido histórico clasificado como trial_integration. Disposicion permanente NON_SELLABLE: no habilita produccion, venta, claim, tokenización ni activación.");
     } catch (error) {
       // Keep the exact key only for retrying this exact payload. Changing the
       // order, reason, or confirmation clears or replaces the attempt.
-      setStatus(error instanceof Error ? error.message : "No se pudo clasificar el pedido historico.");
+      setStatus(error instanceof Error ? error.message : "No se pudo clasificar el pedido histórico.");
     } finally {
       setPending(false);
     }
@@ -1089,7 +1089,7 @@ export function SupplierOrderConsole({
       return;
     }
     if (!packagingApproved) {
-      setStatus(`Pack bloqueado: packaging ${packagingStatus}. Abri el detalle del pedido y completa el release fisico antes de exponer claves a fabrica.`);
+      setStatus(`Pack bloqueado: packaging ${packagingStatus}. Abri el detalle del pedido y completa el release físico antes de exponer claves a fabrica.`);
       return;
     }
     if (packAlreadyExported) {
@@ -1252,7 +1252,7 @@ export function SupplierOrderConsole({
       });
       updateSubBatchStatus(qaBid.trim(), { qa_status: passed ? "passed" : "failed" });
       setStatus(passed
-        ? `QA aprobado por evidencia SUN: ${qaRequiredManifestUids} UIDs unicos, replay ligado al evento original${requiresTtstatus ? " y apertura TagTamper electronica" : ""}.`
+        ? `QA aprobado por evidencia SUN: ${qaRequiredManifestUids} UIDs únicos, replay ligado al evento original${requiresTtstatus ? " y apertura TagTamper electrónica" : ""}.`
         : "QA rechazado. No activar este sub-batch.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "No se pudo actualizar QA.");
@@ -1494,7 +1494,7 @@ export function SupplierOrderConsole({
               </div>
 
               <label className="mt-3 block" htmlFor="legacy-trial-reason">
-                <span className="text-xs font-black uppercase tracking-[0.12em] text-rose-100">Razon auditada (16-1000)</span>
+                <span className="text-xs font-black uppercase tracking-[0.12em] text-rose-100">Razón auditada (16-1000)</span>
                 <textarea
                   id="legacy-trial-reason"
                   className="mt-1 min-h-24 w-full rounded-xl border border-rose-200/25 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
@@ -1507,7 +1507,7 @@ export function SupplierOrderConsole({
                     setLegacyTrialReason(event.target.value);
                     legacyTrialClassificationAttempt.current = null;
                   }}
-                  placeholder="Explica por que este pedido historico corresponde exclusivamente a una prueba de integracion no vendible."
+                  placeholder="Explica por que este pedido histórico corresponde exclusivamente a una prueba de integración no vendible."
                 />
                 <span id="legacy-trial-reason-count" className="mt-1 block text-xs text-rose-100/80">
                   {legacyTrialReasonContract.length}/1000 caracteres
@@ -1515,7 +1515,7 @@ export function SupplierOrderConsole({
               </label>
 
               <label className="mt-3 block" htmlFor="legacy-trial-confirmation">
-                <span className="text-xs font-black uppercase tracking-[0.12em] text-rose-100">Confirmacion exacta</span>
+                <span className="text-xs font-black uppercase tracking-[0.12em] text-rose-100">Confirmación exacta</span>
                 <input
                   id="legacy-trial-confirmation"
                   className="mt-1 w-full rounded-xl border border-rose-200/25 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white placeholder:text-slate-500"
@@ -1715,7 +1715,7 @@ export function SupplierOrderConsole({
                 </select>
               </label>
               <Field label="Public key / fingerprint" value={offlineDeviceFingerprint} onChange={setOfflineDeviceFingerprint} placeholder="public key or sha256 fingerprint, never private key" />
-              <Field label="Operator ref" value={offlineOperatorRef} onChange={setOfflineOperatorRef} placeholder="turno, tecnico o contratista" />
+              <Field label="Operator ref" value={offlineOperatorRef} onChange={setOfflineOperatorRef} placeholder="turno, técnico o contratista" />
             </div>
 
             <label className="mt-3 block">

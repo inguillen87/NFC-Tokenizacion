@@ -350,7 +350,7 @@ function getTrustScenarioContext(
       eyebrow: isEn ? "Ownership layer" : "Capa ownership",
       title: isEn ? "Polygon records ownership after NFC evidence, buyer and policy checks." : "Polygon registra ownership después de validar evidencia NFC, comprador y política.",
       body: isEn ? "This scenario explains the policy and links to a runtime certificate. Only that certificate may call a testnet mint confirmed when its current RPC checks pass; nexID keeps physical authenticity separate from the NFT." : "Este escenario explica la politica y enlaza un certificado runtime. Solo ese certificado puede llamar confirmado al mint testnet cuando pasan sus checks RPC actuales; nexID mantiene la autenticidad fisica separada del NFT.",
-      publicProof: isEn ? "Visible when available: request, testnet tx and owner status, each with its current verification state." : "Publico cuando esta disponible: solicitud, tx testnet y estado de owner, cada uno con su estado actual de verificación.",
+      publicProof: isEn ? "Visible when available: request, testnet tx and owner status, each with its current verification state." : "Publico cuando está disponible: solicitud, tx testnet y estado de owner, cada uno con su estado actual de verificación.",
       privateData: isEn ? "Private: buyer identity, invoice, warranty policy and CRM segment." : "Privado: identidad del comprador, factura, política de garantía y segmento CRM.",
       decisionPath: isEn
         ? [

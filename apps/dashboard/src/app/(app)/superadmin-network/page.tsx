@@ -215,7 +215,7 @@ export default async function SuperadminConsumerNetworkPage() {
     },
     {
       label: "Riesgo bajo control",
-      body: "Duplicados, replay y tamper se tratan como bloqueo comercial, no como dato tecnico escondido.",
+      body: "Duplicados, replay y tamper se tratan como bloqueo comercial, no como dato técnico escondido.",
       status: totalDuplicates + totalTamper > Math.max(totalScans * 0.12, 4) ? "blocked" : totalScans > 0 ? "ready" : "working",
       owner: "Seguridad",
     },
@@ -232,7 +232,7 @@ export default async function SuperadminConsumerNetworkPage() {
       <SectionHeading
         eyebrow="Superadmin network"
         title="Consola global para operar tenants, resellers, auditores y clubes"
-        description="Una vista ejecutiva y operativa para pasar de piloto a rollout: lotes, tags, riesgo, marketplace, experiencias con evidencia y tokenizacion."
+        description="Una vista ejecutiva y operativa para pasar de piloto a rollout: lotes, tags, riesgo, marketplace, experiencias con evidencia y tokenización."
       />
 
       <BlockchainHsmHealth />
@@ -286,7 +286,7 @@ export default async function SuperadminConsumerNetworkPage() {
             {[
               {
                 title: "Auditar carrier y promesa comercial",
-                body: "Ningun QR comun debe venderse como evidencia criptografica del mensaje. NTAG424 DNA/TT debe tener llaves y pretest SUN.",
+                body: "Ningún QR comun debe venderse como evidencia criptográfica del mensaje. NTAG424 DNA/TT debe tener llaves y pretest SUN.",
                 tone: secureBatches > 0 ? "good" : "warn",
                 href: "/batches",
               },
@@ -294,18 +294,18 @@ export default async function SuperadminConsumerNetworkPage() {
                 title: "Completar banco visual de producto",
                 body: assetScores.length
                   ? `Antes de presentar a cliente premium: ${realPhotoAssets} fotos aportadas, ${labelAssets} etiquetas y score visual ${averageAssetScore}/100 sobre ${assetScores.length} perfiles.`
-                  : `Antes de presentar a cliente premium: ${realPhotoAssets} fotos aportadas, ${labelAssets} etiquetas y ningun score visual informado.`,
+                  : `Antes de presentar a cliente premium: ${realPhotoAssets} fotos aportadas, ${labelAssets} etiquetas y ningún score visual informado.`,
                 tone: readyAssets > 0 ? "good" : "warn",
                 href: "/batches",
               },
               {
                 title: "Revisar experiencias con evidencia",
-                body: "Aprobar solo comentarios con tap fisico, contacto validado y producto guardado/reclamado.",
+                body: "Aprobar solo comentarios con tap físico, contacto validado y producto guardado/reclamado.",
                 tone: pendingExperiences > 0 ? "warn" : "good",
                 href: "/loyalty/experiences",
               },
               {
-                title: "Controlar tokenizacion y wallet",
+                title: "Controlar tokenización y wallet",
                 body: "Las unidades premium tienen que mostrar certificado, wallet custodial o MetaMask y link de blockchain cuando aplique.",
                 tone: pendingTokenization > 0 ? "warn" : "good",
                 href: "/tokenization",
@@ -336,7 +336,7 @@ export default async function SuperadminConsumerNetworkPage() {
             {[
               "1. Recibi la caja de tags y el remito del proveedor.",
               "2. Subi manifest CSV/TXT con UID, lote, SKU, producto y fotos.",
-              "3. nexID valido duplicados, carrier, batch y llaves.",
+              "3. nexID válido duplicados, carrier, batch y llaves.",
               "4. Pegue una muestra y toque el producto real.",
               "5. El passport mobile mostro producto, origen, estado y CTA correcto.",
               "6. Active portal, marketplace, club, garantia y NFT opcional.",

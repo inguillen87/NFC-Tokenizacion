@@ -65,7 +65,7 @@ const VERTICALS: VerticalInfo[] = [
   {
     key: "luxury",
     name: "Lujo y coleccionables",
-    description: "Evidencia digital configurable, garantia y titularidad digital transferible segun politica.",
+    description: "Evidencia digital configurable, garantía y titularidad digital transferible según política.",
     Icon: Gem,
     defaultClub: "Collectors Club",
     defaultProduct: "Edicion limitada",
@@ -77,7 +77,7 @@ const VERTICALS: VerticalInfo[] = [
   {
     key: "agro",
     name: "Agroindustrial",
-    description: "Trazabilidad de lotes, canal autorizado y verificacion offline.",
+    description: "Trazabilidad de lotes, canal autorizado y verificación offline.",
     Icon: Sprout,
     defaultClub: "Agro Certificado",
     defaultProduct: "Insumo agricola fiscalizado",
@@ -89,12 +89,12 @@ const VERTICALS: VerticalInfo[] = [
   {
     key: "documents",
     name: "Credenciales y diplomas",
-    description: "Emision y verificacion publica de documentos firmados.",
+    description: "Emision y verificación publica de documentos firmados.",
     Icon: FileCheck,
     defaultClub: "Certificaciones Globales",
     defaultProduct: "Credencial verificable",
     defaultOrigin: "Sede emisora",
-    defaultAddress: "Direccion de la entidad emisora",
+    defaultAddress: "Dirección de la entidad emisora",
     defaultLat: -33.4429,
     defaultLng: -70.6439,
   },
@@ -165,11 +165,11 @@ export function OnboardingSetupWizard({ session }: Props) {
         }),
       });
       const data = await response.json().catch(() => ({})) as { reason?: string };
-      if (!response.ok) throw new Error(data.reason || "No se pudo guardar la configuracion.");
+      if (!response.ok) throw new Error(data.reason || "No se pudo guardar la configuración.");
       setSuccess(true);
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "No se pudo guardar la configuracion.");
+      setError(caught instanceof Error ? caught.message : "No se pudo guardar la configuración.");
     } finally {
       setPending(false);
     }
@@ -182,7 +182,7 @@ export function OnboardingSetupWizard({ session }: Props) {
         <div>
           <span className={styles.eyebrow}>Workspace configurado</span>
           <h2>La identidad base de la empresa quedo guardada.</h2>
-          <p>La lectura operativa se actualizara con las nuevas politicas y defaults.</p>
+          <p>La lectura operativa se actualizara con las nuevas políticas y defaults.</p>
         </div>
       </section>
     );
@@ -195,7 +195,7 @@ export function OnboardingSetupWizard({ session }: Props) {
           <span className={styles.eyebrow}>Setup obligatorio del workspace</span>
           <h2 id="tenant-setup-title">Define el contexto antes de emitir el primer lote.</h2>
           <p>
-            Tenant <strong>{session.tenantSlug || "sin scope"}</strong>. Esta configuracion determina politica SUN,
+            Tenant <strong>{session.tenantSlug || "sin scope"}</strong>. Esta configuración determina política SUN,
             claim, manifest, origen declarado y experiencia por defecto. Gobierna evidencia y controles digitales; no
             certifica estado, autenticidad ni propiedad fisica.
           </p>
@@ -211,7 +211,7 @@ export function OnboardingSetupWizard({ session }: Props) {
         <div className={styles.verticalStep}>
           <div className={styles.stepIntro}>
             <span>01</span>
-            <div><h3>Selecciona la vertical</h3><p>Aplicamos una politica inicial que luego puede auditarse desde Settings y SDK.</p></div>
+            <div><h3>Selecciona la vertical</h3><p>Aplicamos una política inicial que luego puede auditarse desde Settings y SDK.</p></div>
           </div>
           <div className={styles.verticalGrid} role="radiogroup" aria-label="Vertical de la empresa">
             {VERTICALS.map((vertical) => {

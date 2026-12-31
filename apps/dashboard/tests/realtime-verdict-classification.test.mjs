@@ -53,7 +53,7 @@ test("all realtime risk derivatives use the centralized classification", () => {
 test("only the explicit consented GPS provenance class is campaign-eligible", () => {
   assert.match(source, /classifyLocationProvenance\(value\) === "consented_gps"/);
   assert.match(source, /GPS reportado por cliente/);
-  assert.match(source, /no verificacion independiente/);
+  assert.match(source, /no verificación independiente/);
   assert.match(source, /isClientReportedGps\(item\.locationSource\)/);
   assert.doesNotMatch(source, /source === "browser_gps"|source\.includes\("gps"\)/);
 });

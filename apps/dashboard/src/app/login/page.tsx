@@ -31,24 +31,24 @@ function firstParam(value: string | string[] | undefined) {
 function authNoticeForCode(code?: string) {
   switch (code) {
     case "clerk_not_configured":
-      return "Google/Clerk no esta configurado con claves live para este deploy.";
+      return "Google/Clerk no está configurado con claves live para este deploy.";
     case "clerk_email_unverified":
       return "Clerk no devolvio un email verificado. Verifica el email en Google/Clerk y reintenta.";
     case "clerk_session_token_missing":
-      return "Clerk no entrego una sesion verificable. Cerra la sesion de Google/Clerk y volve a ingresar.";
+      return "Clerk no entregó una sesión verificable. Cerrá la sesión de Google/Clerk y volvé a ingresar.";
     case "clerk_session_invalid":
-      return "La API rechazo la sesion Clerk. Revisa issuer, claves y dominios autorizados de Clerk.";
+      return "La API rechazó la sesión Clerk. Revisá issuer, claves y dominios autorizados de Clerk.";
     case "clerk_authorized_party_invalid":
-      return "La sesion Google es valida, pero la API no reconoce app.nexid.lat como origen autorizado. La configuracion del entorno debe corregirse antes de reintentar.";
+      return "La sesión Google es válida, pero la API no reconoce app.nexid.lat como origen autorizado. La configuración del entorno debe corregirse antes de reintentar.";
     case "clerk_session_expired":
-      return "La sesion Google/Clerk vencio. Volve a iniciar sesion para obtener una credencial nueva.";
+      return "La sesión Google/Clerk venció. Volvé a iniciar sesión para obtener una credencial nueva.";
     case "clerk_google_required":
       return "El acceso Super Admin exige una cuenta Google verificada. Reinicia el ingreso y elegi el Google fundador autorizado.";
     case "clerk_verification_unavailable":
-      return "Clerk no pudo verificar la sesion por una falla de claves o JWKS en la API. El acceso permanece cerrado hasta recuperar la verificacion.";
+      return "Clerk no pudo verificar la sesión por una falla de claves o JWKS en la API. El acceso permanece cerrado hasta recuperar la verificación.";
     case "clerk_verification_not_configured":
     case "clerk_authorized_parties_not_configured":
-      return "La verificacion Clerk de la API no esta configurada para este dominio.";
+      return "La verificación Clerk de la API no está configurada para este dominio.";
     case "clerk_super_admin_allowlist_not_configured":
       return "El acceso global permanece cerrado: falta configurar la allowlist server-side de Super Admin.";
     case "auth_upstream_unavailable":

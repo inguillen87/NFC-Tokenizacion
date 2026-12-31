@@ -37,8 +37,8 @@ function locationSourceLabel(row: TenantTapRealtimeEvent) {
   const source = String(row.locationSource || "").toLowerCase();
   if (isClientReportedGps(source)) {
     return row.locationAccuracyM
-      ? `GPS reportado por cliente (+/-${Math.round(row.locationAccuracyM)}m); no verificacion independiente`
-      : "GPS reportado por cliente; no verificacion independiente";
+      ? `GPS reportado por cliente (+/-${Math.round(row.locationAccuracyM)}m); no verificación independiente`
+      : "GPS reportado por cliente; no verificación independiente";
   }
   if (source === "ip_geo") return "IP aproximada";
   if (source.includes("error") || source.includes("denied")) return "GPS no autorizado";
@@ -274,7 +274,7 @@ export function RealtimeOpsMonitor({
         recommendation = "Abrir eventos filtrados por riesgo, revisar UID/lote y bloquear acciones comerciales si el ratio supera 15%.";
       } else if (unknown > 0) {
         diagnosis = `${unknown} eventos estan sin clasificar, NOT_REGISTERED o NOT_ACTIVE; requieren revision operativa pero no se cuentan como fraude.`;
-        recommendation = "Revisar registro y activacion de lote/tag sin elevar esos estados a alerta de riesgo.";
+        recommendation = "Revisar registro y activación de lote/tag sin elevar esos estados a alerta de riesgo.";
       } else if (repeatedInterest > 3) {
         diagnosis = "Interés repetido: los mismos productos se están escaneando varias veces.";
         recommendation = "Ofrecer puntos extra, cata guiada o descuento si el usuario deja contacto voluntario.";

@@ -80,8 +80,8 @@ const EVENT_OPTIONS = [
   { value: "origin_attested", label: "Origen atestado", detail: "Declara el origen operativo de un lote o producto." },
   { value: "qa_release", label: "Liberacion de calidad", detail: "Registra que QA aprobo una version o lote." },
   { value: "custody_checkpoint", label: "Hito de custodia", detail: "Registra evidencia declarada de un cambio de control sin publicar datos sensibles." },
-  { value: "field_scan", label: "Escaneo de campo", detail: "Registra una validacion en planta, deposito o campo." },
-  { value: "delivery_confirmed", label: "Entrega declarada", detail: "Registra una confirmacion operativa verificable; no prueba la entrega fisica por si sola." },
+  { value: "field_scan", label: "Escaneo de campo", detail: "Registra una validación en planta, deposito o campo." },
+  { value: "delivery_confirmed", label: "Entrega declarada", detail: "Registra una confirmación operativa verificable; no prueba la entrega física por si sola." },
   { value: "claim_policy_opened", label: "Reclamo habilitado", detail: "Deja evidencia de la regla que habilito un reclamo." },
 ] as const;
 
@@ -112,7 +112,7 @@ function errorMessage(payload: Record<string, unknown>, fallback: string) {
   const message = readText(payload.message);
   if (message) return message;
   const known: Record<string, string> = {
-    ledger_provider_disabled: "La red esta deshabilitada por la politica de la empresa.",
+    ledger_provider_disabled: "La red esta deshabilitada por la política de la empresa.",
     ledger_provider_runtime_disabled: "La red no tiene un runtime de escritura activo.",
     proof_payload_sensitive_key_rejected: "El payload contiene un campo sensible. Usa solo referencias no confidenciales.",
     tenant_not_found: "No se encontro la empresa indicada.",
@@ -182,7 +182,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
         if (!response.ok || payload.ok !== true) throw new Error(errorMessage(payload, "No se pudo consultar la politica de redes."));
         setProviders(Array.isArray(payload.providers) ? payload.providers as ProviderReadiness[] : []);
       } catch (loadError) {
-        if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "No se pudo consultar la politica de redes.");
+        if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "No se pudo consultar la política de redes.");
       } finally {
         if (!controller.signal.aborted) setProvidersPending(false);
       }
@@ -288,7 +288,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
       }
       eventId = readText(eventPayload.proof_event_id);
       const payloadHash = readText(eventPayload.payload_hash);
-      if (!eventId || !payloadHash) throw new Error("La API no devolvio la identidad criptografica del evento.");
+      if (!eventId || !payloadHash) throw new Error("La API no devolvio la identidad criptográfica del evento.");
 
       setPhase(selectedProvider === "iota"
         ? "2 de 2: enviando el Merkle root a IOTA testnet..."
@@ -321,12 +321,12 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
       });
       const anchorStatus = readText((anchorPayload.anchor as Record<string, unknown> | undefined)?.status).toLowerCase();
       setPhase(anchorStatus === "confirmed"
-        ? "Recibo confirmado por IOTA y listo para verificacion independiente."
+        ? "Recibo confirmado por IOTA y listo para verificación independiente."
         : ["pending", "submitted", "reconciling"].includes(anchorStatus)
-          ? "Solicitud persistida; la transaccion esta enviada o en reconciliacion. Aun no esta confirmada."
-          : "Recibo local emitido y listo para verificacion.");
+          ? "Solicitud persistida; la transacción esta enviada o en reconciliacion. Aun no está confirmada."
+          : "Recibo local emitido y listo para verificación.");
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "No se pudo completar la operacion.");
+      setError(submitError instanceof Error ? submitError.message : "No se pudo completar la operación.");
       setPhase(eventId ? "Evento registrado; recibo pendiente." : "Operacion detenida.");
     } finally {
       setPending(false);
@@ -351,7 +351,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <h1>De un registro operativo a evidencia verificable</h1>
           <p>Registra evidencia privada, calcula su SHA-256 canonico y emite un recibo sin publicar el contenido sensible.</p>
         </div>
-        <div className={styles.headerFacts} aria-label="Garantias del flujo">
+        <div className={styles.headerFacts} aria-label="Garantías del flujo">
           <span><ShieldCheck aria-hidden="true" /> Hash-only</span>
           <span><LockKeyhole aria-hidden="true" /> Tenant scoped</span>
           <span><Database aria-hidden="true" /> Auditado</span>
@@ -367,7 +367,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
       {isDemo ? (
         <div className={styles.readonlyNotice} role="status">
           <CircleAlert aria-hidden="true" />
-          <div><strong>Sandbox de solo lectura</strong><p>Puedes recorrer el flujo y revisar la politica de redes. Para emitir evidencia real, ingresa con una cuenta operativa autorizada.</p></div>
+          <div><strong>Sandbox de solo lectura</strong><p>Puedes recorrer el flujo y revisar la política de redes. Para emitir evidencia real, ingresa con una cuenta operativa autorizada.</p></div>
         </div>
       ) : !canWrite ? (
         <div className={styles.readonlyNotice} role="status">
@@ -395,7 +395,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                   required
                   value={tenantSlug}
                 />
-                <small>{tenantLocked ? "Fijado por tu sesion." : "Selecciona el workspace que sera propietario de la evidencia."}</small>
+                <small>{tenantLocked ? "Fijado por tu sesión." : "Selecciona el workspace que sera propietario de la evidencia."}</small>
               </label>
               <datalist id="proof-tenants">
                 {tenants.map((tenant) => <option key={readText(tenant.slug)} value={readText(tenant.slug)}>{readText(tenant.name)}</option>)}
@@ -410,7 +410,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
               <label className={`${styles.field} ${styles.fullField}`}>
                 <span>Identificador del recurso</span>
                 <input disabled={!formInteractive} onChange={(event) => setResourceId(event.target.value)} placeholder="Ej. LOTE-MZA-2026-0031" required value={resourceId} />
-                <small>Usa un ID interno no sensible; no incluyas nombres de pacientes, clientes ni secretos.</small>
+                <small>Usá un ID interno no sensible; no incluyas nombres de pacientes, clientes ni secretos.</small>
               </label>
               {selectedProvider === "iota" ? (
                 <label className={`${styles.field} ${styles.fullField}`}>
@@ -436,7 +436,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <section className={styles.formSection} aria-labelledby="metadata-title">
             <div className={styles.sectionHeading}>
               <div className={styles.sectionIcon}><KeyRound aria-hidden="true" /></div>
-              <div><span>Paso 2</span><h2 id="metadata-title">Datos que se convierten en evidencia</h2><p>Estos campos permanecen privados. Solo su resultado criptografico puede verificarse publicamente.</p></div>
+              <div><span>Paso 2</span><h2 id="metadata-title">Datos que se convierten en evidencia</h2><p>Estos campos permanecen privados. Solo su resultado criptográfico puede verificarse publicamente.</p></div>
             </div>
             <div className={styles.fieldGrid}>
               <label className={styles.field}>
@@ -453,7 +453,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                 <input disabled={!formInteractive} onChange={(event) => setOccurredAt(event.target.value)} required type="datetime-local" value={occurredAt} />
               </label>
               <label className={styles.field}>
-                <span>Codigo de sitio</span>
+                <span>Código de sitio</span>
                 <input disabled={!formInteractive} onChange={(event) => setLocationCode(event.target.value)} placeholder="PLANTA-AR-04" value={locationCode} />
               </label>
               <label className={styles.field}>
@@ -462,7 +462,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
               </label>
               <label className={`${styles.field} ${styles.fullField}`}>
                 <span>Nota operativa opcional</span>
-                <textarea disabled={!formInteractive} maxLength={240} onChange={(event) => setNotes(event.target.value)} placeholder="Descripcion breve, sin datos personales ni secretos." rows={3} value={notes} />
+                <textarea disabled={!formInteractive} maxLength={240} onChange={(event) => setNotes(event.target.value)} placeholder="Descripción breve, sin datos personales ni secretos." rows={3} value={notes} />
                 <small>{notes.length}/240 caracteres</small>
               </label>
             </div>
@@ -471,7 +471,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
           <section className={styles.formSection} aria-labelledby="provider-title">
             <div className={styles.sectionHeading}>
               <div className={styles.sectionIcon}><Network aria-hidden="true" /></div>
-              <div><span>Paso 3</span><h2 id="provider-title">Destino de la prueba</h2><p>Solo se habilitan proveedores aprobados por politica y listos para escritura.</p></div>
+              <div><span>Paso 3</span><h2 id="provider-title">Destino de la prueba</h2><p>Solo se habilitan proveedores aprobados por política y listos para escritura.</p></div>
             </div>
             <div className={styles.providerGrid} aria-busy={providersPending}>
               <button
@@ -495,12 +495,12 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
                 type="button"
               >
                 <RadioTower aria-hidden="true" />
-                <span><strong>IOTA testnet</strong><small>Publica el Merkle root cuando politica, contrato y signer estan listos.</small></span>
+                <span><strong>IOTA testnet</strong><small>Publica el Merkle root cuando política, contrato y signer estan listos.</small></span>
                 <em data-tone={iotaStatus.tone}>{iotaStatus.label}</em>
               </button>
               <Link className={styles.providerLink} href="/tokenization">
                 <Fingerprint aria-hidden="true" />
-                <span><strong>Polygon ownership</strong><small>Se gestiona por separado para NFT, garantia o reclamo de propiedad.</small></span>
+                <span><strong>Polygon ownership</strong><small>Se gestiona por separado para NFT, garantía o reclamo de propiedad.</small></span>
                 <em>Ir a Tokenization <ArrowRight aria-hidden="true" /></em>
               </Link>
             </div>
@@ -511,7 +511,7 @@ export function ProofAnchorComposer({ canWrite, defaultOccurredAt, initialTenant
               {pending ? <LoaderCircle aria-hidden="true" className={styles.spinner} /> : <ShieldCheck aria-hidden="true" />}
               {pending ? "Emitiendo prueba..." : "Registrar evento y emitir recibo"}
             </button>
-            <p>La API rechaza campos sensibles y registra la accion en el audit log.</p>
+            <p>La API rechaza campos sensibles y registra la acción en el audit log.</p>
           </div>
         </form>
 

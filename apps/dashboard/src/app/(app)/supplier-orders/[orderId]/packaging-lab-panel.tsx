@@ -247,7 +247,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-fuchsia-200">Packaging Lab</p>
-          <h2 className="mt-1 text-xl font-black text-white">Construccion fisica, placement y gate de activacion</h2>
+          <h2 className="mt-1 text-xl font-black text-white">Construccion física, placement y gate de activación</h2>
           <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">
             Este laboratorio conecta el carrier aprobado con producto/SKU, evidencia fisica y pruebas reproducibles. Un lote productivo no puede activarse hasta que el recibo del Lab, el manifiesto, la cantidad y Supplier Production Acceptance esten vigentes.
           </p>
@@ -267,7 +267,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <TruthRule ok={!nonTtSecure || activeProject?.tamper_evidence_mode === "none"} title="424 sin TT" body="Autentica SUN/CMAC y replay; no infiere ni expone tamper." />
         <TruthRule ok={!isTt || activeProject?.crosses_opening === true} title="424 TT" body="TT solo se aprueba si la cola conductiva cruza la apertura real y se rompe al abrir." />
-        <TruthRule ok title="GS1 / UHF" body="GS1 es identidad declarada. UHF es trazabilidad logistica y nunca recibe K_META/K_FILE SUN." />
+        <TruthRule ok title="GS1 / UHF" body="GS1 es identidad declarada. UHF es trazabilidad logística y nunca recibe K_META/K_FILE SUN." />
       </div>
 
       {!activeProject ? (
@@ -334,7 +334,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
                   {isTt ? <div className="grid gap-2">
                     <Toggle label="La cola cruza la apertura real" checked={crossesOpening} onChange={setCrossesOpening} />
                     <Toggle label="Abrir obliga a romper la cola" checked={requiresTailBreak} onChange={setRequiresTailBreak} />
-                  </div> : <p className="rounded-lg border border-cyan-300/20 bg-cyan-500/10 p-2 text-xs text-cyan-100">Tamper electronico deshabilitado para este carrier.</p>}
+                  </div> : <p className="rounded-lg border border-cyan-300/20 bg-cyan-500/10 p-2 text-xs text-cyan-100">Tamper electrónico deshabilitado para este carrier.</p>}
                 </> : null}
               </div>
 
@@ -400,7 +400,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
               </label>
               {sameOperator ? <div className="mt-3 rounded-lg border border-amber-300/25 bg-amber-500/10 p-3 text-xs text-amber-100">
                 <b>Separacion de funciones:</b> sos el owner del proyecto. Debe aprobar otro operador o usar una excepcion autorizada y auditada.
-                {data.permissions?.can_override ? <div className="mt-2"><Toggle label="Usar excepcion de un solo operador" checked={override} onChange={setOverride} />{override ? <textarea value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} placeholder="Razon obligatoria, minimo 16 caracteres" className="mt-2 min-h-20 w-full rounded-lg border border-amber-200/25 bg-slate-950 px-3 py-2 text-xs text-white" /> : null}</div> : null}
+                {data.permissions?.can_override ? <div className="mt-2"><Toggle label="Usar excepcion de un solo operador" checked={override} onChange={setOverride} />{override ? <textarea value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} placeholder="Razón obligatoria, mínimo 16 caracteres" className="mt-2 min-h-20 w-full rounded-lg border border-amber-200/25 bg-slate-950 px-3 py-2 text-xs text-white" /> : null}</div> : null}
               </div> : null}
               <label className="mt-3 block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Motivo de fallo/archivo
                 <textarea value={decisionReason} onChange={(event) => setDecisionReason(event.target.value)} className="mt-1 min-h-20 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white" />

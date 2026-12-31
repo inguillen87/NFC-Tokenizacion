@@ -59,18 +59,18 @@ function parseAccuracy(value: CoordinateValue): number | null {
 function reportedCoordinateLabel(source: string, accuracyM: number | null) {
   if (["browser_gps_approximate_consent","browser_geolocation_approximate_consent","browser_approximate_consent"].includes(source)) {
     return accuracyM == null
-      ? "Ubicacion aproximada compartida con consentimiento"
-      : `Ubicacion aproximada compartida con consentimiento +/-${Math.round(accuracyM)} m`;
+      ? "Ubicación aproximada compartida con consentimiento"
+      : `Ubicación aproximada compartida con consentimiento +/-${Math.round(accuracyM)} m`;
   }
   if (source === "browser_gps" || source === "browser_gps_reported") {
-    return accuracyM == null ? "GPS historico reportado; precision no informada" : `GPS historico reportado +/-${Math.round(accuracyM)} m`;
+    return accuracyM == null ? "GPS histórico reportado; precisión no informada" : `GPS histórico reportado +/-${Math.round(accuracyM)} m`;
   }
   if (["ip_geo", "ip_approx", "edge_ip_approx"].includes(source)) {
-    return accuracyM == null ? "Ubicacion aproximada por IP" : `Ubicacion aproximada por IP +/-${Math.round(accuracyM)} m`;
+    return accuracyM == null ? "Ubicación aproximada por IP" : `Ubicación aproximada por IP +/-${Math.round(accuracyM)} m`;
   }
   const sourceLabel = source || "fuente no informada";
   return accuracyM == null
-    ? `Coordenada reportada; precision no informada (${sourceLabel})`
+    ? `Coordenada reportada; precisión no informada (${sourceLabel})`
     : `Coordenada reportada +/-${Math.round(accuracyM)} m (${sourceLabel})`;
 }
 

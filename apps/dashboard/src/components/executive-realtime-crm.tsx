@@ -231,7 +231,7 @@ function realtimeSourcePresentation(
     const isDemo = source === "demo";
     return {
       label: isSeed ? "Respaldo seed" : isDemo ? "Demo de respaldo" : "Fuente no confirmada",
-      detail: detail || "La fuente operativa no esta confirmada.",
+      detail: detail || "La fuente operativa no está confirmada.",
       badge: "border-amber-300/30 bg-amber-400/10 text-amber-100",
     };
   }
@@ -292,8 +292,8 @@ function locationSourceLabel(row: TenantTapRealtimeEvent) {
   const source = String(row.locationSource || "").toLowerCase();
   const coordinate = strictCoordinatePair(row.lat, row.lng);
   if (isClientReportedGps(source)) return coordinate
-    ? (row.locationAccuracyM ? `GPS reportado por dispositivo (+/-${Math.round(row.locationAccuracyM)}m); no verificacion independiente` : "GPS reportado por dispositivo; no verificacion independiente")
-    : "GPS reportado sin coordenada valida; no verificacion independiente";
+    ? (row.locationAccuracyM ? `GPS reportado por dispositivo (+/-${Math.round(row.locationAccuracyM)}m); no verificación independiente` : "GPS reportado por dispositivo; no verificación independiente")
+    : "GPS reportado sin coordenada valida; no verificación independiente";
   if (source === "ip_geo") return coordinate ? "IP aproximada" : "IP sin coordenada válida; ciudad estimada";
   if (source.includes("error") || source.includes("denied")) return coordinate ? "Coordenada reportada; GPS no autorizado" : "GPS no autorizado; ciudad estimada";
   return coordinate ? "Coordenada reportada; precisión no informada" : row.city ? "Ciudad estimada; no es GPS" : "Sin ubicación utilizable";

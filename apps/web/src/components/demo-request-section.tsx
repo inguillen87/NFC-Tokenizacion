@@ -149,7 +149,7 @@ export function DemoRequestSection({ locale }: { locale: AppLocale }) {
             <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
             <div className="mt-5 grid gap-2 text-sm text-slate-300">
               <div className="rounded-xl border border-cyan-300/20 bg-cyan-500/10 p-3">1. Lead nuevo en super-admin.</div>
-              <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3">2. Notificación comercial por webhook/WhatsApp si esta configurado.</div>
+              <div className="rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3">2. Notificación comercial por webhook/WhatsApp si está configurado.</div>
               <div className="rounded-xl border border-violet-300/20 bg-violet-500/10 p-3">3. Seguimiento desde tickets, cotizador y Demo Lab.</div>
               <div className="rounded-xl border border-amber-300/20 bg-amber-500/10 p-3">4. Agenda directa si el lead quiere hablar ahora.</div>
             </div>

@@ -685,7 +685,7 @@ export function MultirubroOpsPanel({
       ) : null}
 
       <div className="mt-4">
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px]" aria-label="Filtro por fuente de ubicacion">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px]" aria-label="Filtro por fuente de ubicación">
           {([
             ["all", `Todas (${points.length})`],
             ["precise", `GPS reportado (${locationSummary.precise})`],
@@ -708,7 +708,7 @@ export function MultirubroOpsPanel({
           title={streamState === "connected" ? "Heatmap de eventos NFC · stream conectado" : "Heatmap de eventos NFC reportados"}
           subtitle={`Fuente ${demoDataMode ? "demo" : "API operativa"} · stream ${streamState}. Se conserva coordinate_source y precision reportada; un centroide de ciudad no se presenta como GPS y no prueba una ruta física.`}
           points={visiblePoints}
-          metadataRows={(point) => [{ label: "Fuente de ubicacion", value: point.source || "No reportada" }]}
+          metadataRows={(point) => [{ label: "Fuente de ubicación", value: point.source || "No reportada" }]}
           initialExpanded
         />
       </div>
