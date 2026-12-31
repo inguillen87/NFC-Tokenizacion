@@ -731,3 +731,7 @@
 :global(html:is(.theme-light, [data-theme="light"])) .passport :global(.sun-result-card__controls span) {
   color: #52657a;
 }
+/* En claro, los números de paso (01 · 02 · 03) quedaban en celeste claro sobre blanco (1,8:1). */
+:global(html:is(.theme-light, [data-theme="light"])) .passport :global(.sun-result-journey li > span) {
+  color: #0e7490;
+}
