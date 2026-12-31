@@ -916,3 +916,24 @@
 :global(html[data-theme="light"]) .emptyState > svg {
   color: #087f96;
 }
+
+/* Modo claro: los acentos por dominio y por fuente son tonos claros pensados para fondo oscuro.
+   Como texto o ícono sobre blanco se oscurecen a la mitad (de 1,6–2,8:1 pasan a más de 4,5:1);
+   los fondos, bordes y barras conservan el color original. */
+:global(html.theme-light) .domainIcon,
+:global(html[data-theme="light"]) .domainIcon,
+:global(html.theme-light) .domainGrid button > b,
+:global(html[data-theme="light"]) .domainGrid button > b,
+:global(html.theme-light) .activityIcon,
+:global(html[data-theme="light"]) .activityIcon,
+:global(html.theme-light) .domainEyebrow,
+:global(html[data-theme="light"]) .domainEyebrow {
+  color: color-mix(in srgb, var(--domain-accent) 50%, #0f172a);
+}
+
+:global(html.theme-light) .sourceList button > b,
+:global(html[data-theme="light"]) .sourceList button > b,
+:global(html.theme-light) .sourceBadge,
+:global(html[data-theme="light"]) .sourceBadge {
+  color: color-mix(in srgb, var(--source-color) 50%, #0f172a);
+}
