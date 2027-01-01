@@ -13,6 +13,8 @@ test("la pantalla de reseñas ofrece moderar todas las que trae la consulta", as
 
 test("los totales de certificados no cambian al filtrar la lista", async () => {
   const panel = await read("components/tokenization-queue-panel.tsx");
-  assert.match(panel, /total: allRows\.length/);
-  assert.doesNotMatch(panel, /total: rows\.length/);
+  assert.match(panel, /rows=\{allRows\}/);
+  const board = await read("components/certificates-board.tsx");
+  assert.match(board, /certificateSummary\(items\.map/);
+  assert.doesNotMatch(board, /certificateSummary\(shown/);
 });

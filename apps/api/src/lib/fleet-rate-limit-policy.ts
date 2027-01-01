@@ -74,6 +74,7 @@ export function classifyFleetRateLimit(pathname: string, method: string): FleetR
   if (verb === "GET" && (
     path === "/admin/observability/service-levels"
     || path === "/admin/risk-analytics"
+    || path === "/admin/tokenization/chain-check"
   )) return "observability_read";
   if (path === "/sommelier/chat" || path === "/assistant/chat" || path === "/realtime/session" || path === "/admin/campaigns/test-whatsapp") return "ai_expensive";
   if (verb !== "GET" && (

@@ -67,7 +67,7 @@ export default async function TokenizationPage() {
       <SectionHeading
         eyebrow="Gemelo digital"
         title="Certificados digitales de tus productos"
-        description="Del tap NFC validado al certificado digital. Mirá qué está en cola, qué quedó confirmado y qué es solo una simulación. Una transferencia no figura como hecha hasta tener recibo y dueño verificados en la red."
+        description="Qué productos ya tienen su certificado en la red y cuáles esperan. Una transferencia no figura como hecha hasta tener recibo y dueño verificados en la red."
       />
 
       <TokenizationQueuePanel canWrite={canWrite} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} guide={guide} photos={photos} />
