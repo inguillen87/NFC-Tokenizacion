@@ -10,6 +10,8 @@ import { ensureSdkSchema } from "../../../../../lib/commercial-runtime-schema";
 import { adminCriticalRateLimitIdentity, enforceCriticalRateLimit } from "../../../../../lib/critical-rate-limit";
 import { sql } from "../../../../../lib/db";
 import { json } from "../../../../../lib/http";
+import { processWebhookDeliveryBatch } from "../../../../../lib/sdk-webhooks";
+import { scheduleWebhookOutboxDrain } from "../../../../../lib/webhook-outbox-drain";
 import {
   resolveWebhookTenant,
   WEBHOOK_ADMIN_BODY_MAX_BYTES,
@@ -101,6 +103,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       })}::jsonb)
     `;
     if (!rows[0]) return json({ ok: false, reason: "webhook_delivery_not_found" }, 404, NO_STORE);
+    await scheduleWebhookOutboxDrain(() => processWebhookDeliveryBatch(5), { force: true });
     return json({
       ok: true,
       tenant: { slug: tenant.slug, name: tenant.name },

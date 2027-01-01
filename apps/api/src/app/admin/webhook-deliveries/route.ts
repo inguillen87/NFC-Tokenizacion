@@ -5,6 +5,8 @@ import { checkAdmin, getAdminPrincipal } from "../../../lib/auth";
 import { ensureSdkSchema } from "../../../lib/commercial-runtime-schema";
 import { sql } from "../../../lib/db";
 import { json } from "../../../lib/http";
+import { processWebhookDeliveryBatch } from "../../../lib/sdk-webhooks";
+import { scheduleWebhookOutboxDrain } from "../../../lib/webhook-outbox-drain";
 import { resolveWebhookTenant, safeWebhookEndpointProjection, webhookLifecycleFailure } from "../../../lib/webhook-lifecycle";
 import { checkWebhookPermission } from "../webhooks/policy";
 
@@ -32,6 +34,8 @@ export async function GET(req: Request) {
     if ((principal.scope !== "super_admin" || requestedTenant) && !tenant) {
       return json({ ok: false, reason: "tenant_not_found" }, 404);
     }
+    // Alguien mira sus avisos: de paso salen los reintentos que ya vencieron.
+    await scheduleWebhookOutboxDrain(() => processWebhookDeliveryBatch(5));
     const limit = boundedLimit(searchParams.get("limit"));
     const status = String(searchParams.get("status") || "").trim().toLowerCase();
     const eventName = String(searchParams.get("eventName") || "").trim().toLowerCase();

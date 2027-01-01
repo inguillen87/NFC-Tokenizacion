@@ -9,10 +9,14 @@ import { resolveEventLocalTime } from "@product/core";
 import { effectiveTenantFilter } from "../../../lib/admin-tenant-filter";
 import { classifyPhysicalTapSealState, isAuthenticatedNfcMessage } from "../../../lib/admin-physical-taps";
 import { projectConsentedPostTapLocation } from "../../../lib/post-tap-location-projection";
+import { processWebhookDeliveryBatch } from "../../../lib/sdk-webhooks";
+import { scheduleWebhookOutboxDrain } from "../../../lib/webhook-outbox-drain";
 
 export async function GET(req: Request) {
   const auth = await checkAdminWithPermission(req, "events.read_sensitive");
   if (auth) return auth;
+  // El centro en vivo se consulta seguido: aprovecha para que salgan los avisos con reintento vencido.
+  await scheduleWebhookOutboxDrain(() => processWebhookDeliveryBatch(5));
 
   const { searchParams } = new URL(req.url);
   const { forcedTenantSlug } = getAdminTenantScope(req);

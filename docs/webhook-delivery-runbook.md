@@ -38,6 +38,16 @@ requires the exact configured `aud`, service-account `email`, and
 `email_verified=true` before rate limiting, body parsing, database access, or
 tenant-controlled network egress.
 
+### When the scheduler is down (2027-01-01)
+
+Google closed the billing account of `nexid-security-staging` on 2026-09-14, so the
+Scheduler job stopped. Since 2027-01-01 the API also drains the outbox by itself
+(`src/lib/webhook-outbox-drain.ts`): after the response of every request that saves a
+new delivery or replays one, and at most once a minute per process when somebody uses
+the live centre or the deliveries screen, which is what moves due retries. It is a
+second engine, not a replacement: the Scheduler stays the primary one because retries
+of a company with no traffic wait for it.
+
 `x-internal-webhook-key` remains supported as a recovery fallback. It is
 accepted only when a non-empty `INTERNAL_WEBHOOK_WORKER_KEY` matches using a
 constant-time digest comparison. Missing or partial OIDC configuration and a

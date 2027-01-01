@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import { ensureSdkSchema } from "./commercial-runtime-schema";
+import { scheduleWebhookOutboxDrain } from "./webhook-outbox-drain";
 import { sql } from "./db";
 import { deliverWebhookRequest, safeWebhookError } from "./webhook-egress";
 import {
@@ -167,6 +168,8 @@ export async function dispatchTenantWebhooks(input: {
   const attempted = Number(receipt.attempted || 0);
   const queued = Number(receipt.queued || 0);
   const deduplicated = Number(receipt.deduplicated || 0);
+  // El aviso ya quedó guardado. Se entrega después de responder, sin esperar al programador externo.
+  if (queued > 0) await scheduleWebhookOutboxDrain(() => processWebhookDeliveryBatch(5), { force: true });
   return { attempted, confirmed: queued + deduplicated, queued, deduplicated, delivered: 0, eventId };
 }
 
