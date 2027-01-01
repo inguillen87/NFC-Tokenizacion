@@ -371,3 +371,13 @@
     font-size: 0.7rem;
   }
 }
+
+/* Teléfono: el recorrido de la integración en dos columnas y la presentación, más corta. */
+@media (max-width: 639px) {
+  .heroCopy h2 { font-size: 1.25rem; line-height: 1.25; }
+  .heroCopy > p:not(.eyebrow) { margin-top: .4rem; font-size: .875rem; line-height: 1.5; }
+  .badges { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .badges span { flex: none; }
+  .pipeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pipeline li { grid-template-columns: 1.2rem minmax(0, 1fr); gap: .4rem; align-items: start; padding: .7rem .75rem; }
+}

@@ -546,29 +546,31 @@ async function readPolygonService(tenantId: string | null, cutoff: string, windo
 }
 
 async function readIotaService(tenantId: string | null, cutoff: string, window: ServiceLevelWindowId): Promise<ServiceLevelService> {
+  // Sólo lectura y tolerante: funciona con la tabla anterior (sin error_code, next_attempt_at ni los
+  // estados nuevos) y con la actual. Las pruebas guardan la misma marca también en error_message.
   const rows = await sql/*sql*/`
     SELECT
       count(*) FILTER (
         WHERE anchor.created_at >= ${cutoff}::timestamptz
-          AND anchor.status IN ('confirmed', 'failed')
+          AND anchor.status::text IN ('confirmed', 'failed')
       )::integer AS eligible,
       count(*) FILTER (
         WHERE anchor.created_at >= ${cutoff}::timestamptz
-          AND anchor.status = 'confirmed'
+          AND anchor.status::text = 'confirmed'
       )::integer AS good,
       count(*) FILTER (
-        WHERE anchor.status IN ('pending', 'submitted', 'reconciling')
+        WHERE anchor.status::text IN ('pending', 'submitted', 'reconciling')
       )::integer AS queue_depth,
       count(*) FILTER (
-        WHERE anchor.status IN ('pending', 'submitted', 'reconciling')
-          AND COALESCE(anchor.next_attempt_at, anchor.created_at) < now()
+        WHERE anchor.status::text IN ('pending', 'submitted', 'reconciling')
+          AND COALESCE((to_jsonb(anchor)->>'next_attempt_at')::timestamptz, anchor.created_at) < now()
       )::integer AS overdue,
       COALESCE(EXTRACT(EPOCH FROM (now() - min(anchor.created_at) FILTER (
-        WHERE anchor.status IN ('pending', 'submitted', 'reconciling')
+        WHERE anchor.status::text IN ('pending', 'submitted', 'reconciling')
       ))), 0)::bigint AS oldest_age_seconds
     FROM evidence_anchors anchor
     WHERE lower(anchor.provider) = 'iota'
-      AND COALESCE(anchor.error_code, '') <> 'mock_test_only'
+      AND COALESCE(to_jsonb(anchor)->>'error_code', anchor.error_message, '') <> 'mock_test_only'
       AND (${tenantId}::uuid IS NULL OR anchor.tenant_id = ${tenantId}::uuid)
   `;
   const row = rows[0] || {};

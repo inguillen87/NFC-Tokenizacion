@@ -91,7 +91,11 @@ test("all service metrics are persisted aggregates with demo exclusion and tenan
   assert.match(observabilitySource, /source::text, 'real'\) <> 'demo'/);
   assert.match(observabilitySource, /event_mode = 'live'/);
   assert.match(observabilitySource, /NOT IN \('demo', 'simulated'\)/);
-  assert.match(observabilitySource, /error_code, ''\) <> 'mock_test_only'/);
+  // Las pruebas quedan afuera aunque la tabla todavía no tenga error_code: la marca también está en error_message.
+  assert.match(observabilitySource, /COALESCE\(to_jsonb\(anchor\)->>'error_code', anchor\.error_message, ''\) <> 'mock_test_only'/);
+  const iota = observabilitySource.slice(observabilitySource.indexOf("async function readIotaService"), observabilitySource.indexOf("function alertsFromServices"));
+  assert.doesNotMatch(iota, /anchor\.(?:next_attempt_at|error_code)\b/, "columnas que la tabla anterior no tiene");
+  assert.doesNotMatch(iota, /anchor\.status (?:IN|=)/, "un estado que el tipo anterior no conoce haría fallar toda la consulta");
   assert.match(observabilitySource, /evt_canonical_/);
   assert.doesNotMatch(observabilitySource, /["']canonical:/);
   assert.match(observabilitySource, /delivery\.payload->>'schemaVersion'.*<> '1\.0'/);
