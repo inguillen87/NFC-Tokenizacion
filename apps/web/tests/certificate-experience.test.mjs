@@ -16,6 +16,14 @@ test("the verdict never calls a repeated or unvalidated reading good", () => {
   for (const state of ["replay_blocked", "tamper_review", "not_verified", ""]) assert.notEqual(certificateVerdict(cert({ verification: { state, nfcMessageValidated: false } })).tone, "good", state);
 });
 
+test("a simulated reading is always labelled as a demonstration", () => {
+  const demo = cert({ demonstration: true });
+  assert.equal(certificateVerdict(demo).title, "Certificado de demostración");
+  assert.match(certificateVerdict(demo).text, /simulada/);
+  assert.equal(certificateSteps(demo)[0].title, "Lectura de demostración");
+  assert.notEqual(certificateVerdict(cert({ demonstration: true, verification: { state: "replay_blocked" } })).tone, "good");
+});
+
 test("the network step only says checked when it was read and matches this tag", () => {
   assert.equal(chain("linked").state, "ok");
   assert.match(chain("linked").title, /red de prueba/);

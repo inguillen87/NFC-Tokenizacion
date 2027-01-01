@@ -5,6 +5,8 @@ export type ChainCheck = { state?: "linked" | "unlinked" | "missing" | "unavaila
 export type Certificate = {
   id?: string;
   publicUrl?: string;
+  /** Lectura simulada de la empresa de muestra. */
+  demonstration?: boolean;
   links?: { certificateUrl?: string | null; walletUrl?: string | null; marketplaceUrl?: string | null; explorerUrl?: string | null };
   verification?: {
     state?: string;
@@ -49,6 +51,7 @@ export function certificateVerdict(cert: Certificate): { tone: "good" | "warn" |
   const validated = cert.verification?.nfcMessageValidated === true || cert.verification?.tagMessageValidated === true;
   const state = String(cert.verification?.state || "");
   const brand = cert.product?.brand || cert.tenant?.name || "la marca";
+  if (validated && cert.demonstration) return { tone: "good", title: "Certificado de demostración", text: `La lectura es simulada: muestra cómo se ve el certificado de un producto de ${brand}.` };
   if (validated && /open_reported|opened/.test(state) && !/closed/.test(state)) return { tone: "good", title: "Lectura validada, etiqueta abierta", text: `El mensaje de la etiqueta es válido y avisa que ya fue abierta. Es lo esperado si alguien ya abrió el producto de ${brand}.` };
   if (validated) return { tone: "good", title: "Lectura validada", text: `nexID comprobó el mensaje de la etiqueta de este producto de ${brand}.` };
   if (state === "replay_blocked") return { tone: "bad", title: "Este enlace ya se usó", text: "Repite una lectura anterior, así que no prueba nada nuevo. Acercá el teléfono a la etiqueta para tener una lectura propia." };
@@ -78,7 +81,7 @@ export function certificateSteps(cert: Certificate): CertificateStep[] {
           ? { title: "Certificado en Polygon", text: "Fue un ensayo: no hay certificado en la red.", state: "none" }
           : { title: "Certificado en Polygon", text: "Este producto no tiene uno. Es opcional y lo decide la marca.", state: "none" };
   return [
-    { title: resultLabel(tap.result), text: [place, fmtDate(tap.at)].filter(Boolean).join(" · "), state: validated ? "ok" : "bad" },
+    { title: cert.demonstration ? "Lectura de demostración" : resultLabel(tap.result), text: [place, fmtDate(tap.at)].filter(Boolean).join(" · "), state: validated ? "ok" : "bad" },
     cert.ownership?.claimed
       ? { title: "Guardado a nombre de su dueño", text: `En nexID${cert.ownership.claimedAt ? `, el ${fmtDate(cert.ownership.claimedAt, false)}` : ""}. No mostramos quién es.`, state: "ok" }
       : { title: "Todavía sin dueño registrado", text: validated ? "Quien tenga el producto puede guardarlo a su nombre con una lectura nueva." : "Hace falta una lectura válida para guardarlo.", state: "none" },

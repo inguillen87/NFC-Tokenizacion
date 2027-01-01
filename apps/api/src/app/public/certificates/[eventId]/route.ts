@@ -87,6 +87,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
       e.batch_id,
       e.uid_hex,
       e.result,
+      e.source AS event_source,
       e.reason,
       e.created_at,
       e.city,
@@ -292,6 +293,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
       name: row.tenant_name,
       clubName: row.club_name || null,
     },
+    // Lectura simulada de la empresa de muestra: la pantalla tiene que decirlo.
+    demonstration: String(row.event_source || "").trim().toLowerCase() === "demo",
     tap: {
       eventId: String(row.event_id),
       result: row.result || null,
