@@ -2454,11 +2454,6 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
         {syngentaDemo ? <SyngentaDemoExperience key={locale} locale={locale} scenario={demoScenario} /> : null}
 
         <section id="sun-services" className="scroll-mt-24 v3-space-y-3" aria-label="Servicios y beneficios del producto">
-            {!valleDemo && !syngentaDemo ? <ReportProblemForm
-              {...reportContext}
-              productName={productDisplayName}
-              locale={locale}
-            /> : null}
             <div id="consumer-choice" className="scroll-mt-24">
               {valleDemo ? <ValleSecretoDemoServices locale={locale} /> : syngentaDemo ? <SyngentaDemoServices locale={locale} scenario={demoScenario} /> : hasSourceResult ? <SunServicesHub
                 eventId={eventId}
@@ -2508,10 +2503,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
               </a>
             ) : null}
 
+            {!valleDemo && !syngentaDemo ? <ReportProblemForm
+              {...reportContext}
+              productName={productDisplayName}
+              locale={locale}
+            /> : null}
+
             {!isDemoPreview && hasSourceResult ? <details className="group rounded-2xl border border-white/10 bg-slate-950/45 p-3">
               <summary className="cursor-pointer list-none text-xs font-black text-slate-200 marker:hidden">
                 <span className="flex min-h-11 items-center justify-between gap-3">
-                  Como se protege cada accion
+                  Cómo se protege cada acción
                   <span className="text-cyan-300 transition group-open:rotate-180" aria-hidden="true">⌄</span>
                 </span>
               </summary>

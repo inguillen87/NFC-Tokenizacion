@@ -30,3 +30,19 @@
   max-width: 100%;
   white-space: normal;
 }
+
+/* Acciones reales: lo primero que se ve al abrir Servicios. */
+.live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.live > * { min-height: 64px; }
+.live strong { display: block; font-size: 15px; font-weight: 800; line-height: 1.3; }
+.live small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; line-height: 1.4; }
+
+@media (min-width: 640px) {
+  .live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

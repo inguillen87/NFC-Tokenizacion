@@ -22,3 +22,16 @@ test("el botón de opinión se lee en claro y en oscuro y no aplasta el texto en
   assert.match(css, /text-decoration: none; color: #06281f; background: var\(--passport-accent, #0d9488\)/);
   assert.match(css, /:global\(html:is\(\.theme-light, \[data-theme="light"\]\)\) \.cta \{ color: #fff; \}/);
 });
+
+test("en Servicios lo primero son los botones, salvo que la lectura tenga observaciones", async () => {
+  const hub = await readFile(new URL("../src/app/sun/sun-services-hub.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
+  const view = hub.slice(hub.indexOf('<section className="sun-services-card'));
+  assert.match(hub, /first: !isDemo && riskState !== "clear"/);
+  const warning = view.indexOf("{readingNotice.first ? readingNotice.node : null}"), actions = view.indexOf("{serviceActions}"), promotion = view.indexOf('data-sun-experience-placement="services_promotion"');
+  assert.ok(warning > 0 && warning < actions && actions < promotion);
+  // El aviso de configuración parcial dice «abajo»: tiene que seguir antes que los botones.
+  assert.ok(hub.indexOf("PARTIAL_CONFIGURATION_COPY[activeLocale") < hub.indexOf('aria-label="Servicios disponibles para este producto"'));
+  // Reportar un problema sigue disponible, después de los servicios.
+  assert.ok(page.indexOf("<SunServicesHub") < page.indexOf("<ReportProblemForm"));
+});

@@ -179,7 +179,7 @@ try {
   for (const trace of ['club-absent', 'club-published']) {
     const issued = await (await fetch(api + '/qa-issue')).json();
     await page.goto(`${base}/sun?snapshot=${issued.eventId}&trace=${trace}&access=qa-only&fresh=${encodeURIComponent(issued.token)}`, { waitUntil: 'load' });
-    await page.locator('summary').filter({ hasText: 'Como se protege cada accion' }).click();
+    await page.locator('summary').filter({ hasText: 'Cómo se protege cada acción' }).click();
     const guidance = page.getByTestId('post-tap-next-step');
     assert.ok(await guidance.isVisible());
     const club = guidance.getByRole('button', { name: /Entrar al club de la marca/ });
