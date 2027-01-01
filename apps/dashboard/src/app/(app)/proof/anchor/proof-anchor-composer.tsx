@@ -130,7 +130,7 @@ function providerStatus(provider: ProviderReadiness | undefined) {
   if (provider.write_enabled) return { label: "Listo para emitir", tone: "success" };
   if (provider.runtime_status === "policy_disabled") return { label: "Deshabilitado por politica", tone: "warning" };
   if (provider.runtime_status === "read_only") return { label: "Solo lectura", tone: "neutral" };
-  if (provider.runtime_status === "misconfigured") return { label: "Configuracion incompleta", tone: "danger" };
+  if (provider.runtime_status === "misconfigured") return { label: "Configuración incompleta", tone: "danger" };
   return { label: "No disponible", tone: "neutral" };
 }
 

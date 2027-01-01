@@ -244,7 +244,7 @@ export default function SalesPlaybookPage() {
           Comparativa para elegir el control adecuado sin promesas absolutas.
         </p>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Comparativa entre NFC y QR">
           <table className="print-table w-full border-collapse text-left text-xs text-slate-300">
             <thead>
               <tr className="border-b border-white/10 text-[11px] font-black uppercase text-slate-400 bg-slate-900/50 print-bg-dark">

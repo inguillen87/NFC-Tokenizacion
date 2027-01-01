@@ -1725,17 +1725,17 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               </div>
             ))}
           </div>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto md:block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Clientes y sus lecturas">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-2">Usuario</th>
                   <th className="px-4 py-2">Ciudad</th>
-                  <th className="px-4 py-2">Telefono</th>
+                  <th className="px-4 py-2">Teléfono</th>
                   <th className="px-4 py-2">Lecturas</th>
                   <th className="px-4 py-2">Puntos</th>
                   <th className="px-4 py-2">Consentimiento</th>
-                  <th className="px-4 py-2">Accion</th>
+                  <th className="px-4 py-2">Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -2371,7 +2371,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 type="submit"
                 title="Enviar mensaje al asistente de fidelización"
                 aria-label="Enviar mensaje al asistente de fidelización"
-                className="absolute right-2 text-cyan-400 hover:text-cyan-300 transition"
+                className="absolute right-1 grid h-8 w-8 place-items-center rounded-lg text-cyan-400 hover:text-cyan-300 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70"
               >
                 <Send className="w-4 h-4" />
               </button>

@@ -6,7 +6,7 @@ type ProductRow = { uidHex: string; bid: string; productName: string; winery: st
 
 export function TopProductsTable({ items }: { items: ProductRow[] }) {
   return (
-    <div className="overflow-auto border border-white/5 rounded-2xl bg-slate-950/40 p-1" aria-label="Top products table">
+    <div className="overflow-auto border border-white/5 rounded-2xl bg-slate-950/40 p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Productos más escaneados">
       <table className="w-full text-xs border-collapse">
         <thead>
           <tr className="border-b border-white/5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">

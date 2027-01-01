@@ -201,7 +201,7 @@ export default async function TagsPage({ searchParams }: { searchParams: Promise
         {!rows.length ? (
           <p className="rounded-xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-400">{sourceReady ? "La fuente no devolvió tags para este scope/filtro." : "La fuente no pudo cargarse; este estado no representa inventario cero."}</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-white/10">
+          <div className="overflow-x-auto rounded-2xl border border-white/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Listado de etiquetas">
             <table className="w-full min-w-[1180px] text-left text-xs">
               <thead className="border-b border-white/10 bg-slate-950/60 text-slate-400">
                 <tr>

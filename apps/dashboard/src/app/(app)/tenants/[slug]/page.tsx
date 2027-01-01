@@ -207,7 +207,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
   const layers = layerCandidates.filter(canOpenScopedLink);
 
   const accountActionCandidates = [
-    { destination: "settings" as const, href: DASHBOARD_DESTINATIONS.settings.href, label: "Configuracion", icon: <Settings className="h-4 w-4" />, tone: "cyan" },
+    { destination: "settings" as const, href: DASHBOARD_DESTINATIONS.settings.href, label: "Configuración", icon: <Settings className="h-4 w-4" />, tone: "cyan" },
     { destination: "users" as const, href: DASHBOARD_DESTINATIONS.users.href, label: "Usuarios", icon: <Users className="h-4 w-4" />, tone: "green" },
     { destination: "apiKeys" as const, href: `/api-keys?tenant=${tenantParam}`, label: "API", icon: <KeyRound className="h-4 w-4" />, tone: "violet" },
     { destination: "subscriptions" as const, href: `/subscriptions?tenant=${tenantParam}`, label: "Plan", icon: <CreditCard className="h-4 w-4" />, tone: "amber" },
@@ -354,7 +354,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ s
             <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"><dt className="text-slate-400">Slug</dt><dd className="mt-1 break-all font-bold text-white">{tenant.slug}</dd></div>
             <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"><dt className="text-slate-400">Vertical</dt><dd className="mt-1 font-bold text-white">{tenant.vertical}</dd></div>
             <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"><dt className="text-slate-400">Health del fixture</dt><dd className="mt-1 font-bold text-white">{tenant.health}</dd></div>
-            <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"><dt className="text-slate-400">Region / plan ilustrativos</dt><dd className="mt-1 font-bold text-white">{tenant.region} / {tenant.plan}</dd></div>
+            <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"><dt className="text-slate-400">Región / plan ilustrativos</dt><dd className="mt-1 font-bold text-white">{tenant.region} / {tenant.plan}</dd></div>
           </dl>
         </Card>
 

@@ -3203,3 +3203,7 @@ html[data-theme="dark"] .bg-cyan-600:is(.text-white, [class*="!text-white"]):hov
    gráficos que usan #94a3b8, también en claro (≈ 2,6). El número del eje toma un tono legible en cada tema. */
 html[data-theme="dark"] .recharts-cartesian-axis-tick-value { fill: #a8b7cc; }
 :where(html.theme-light, html[data-theme="light"]) .recharts-cartesian-axis-tick-value { fill: #526176; }
+/* Tablas que se desplazan: al llegar con el teclado se ve dónde está el foco. */
+[role="region"][tabindex="0"][class*="tableWrap"]:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
+/* Al saltar a una parte de la pantalla, el título queda debajo del encabezado fijo. */
+#panel-contenido h2 { scroll-margin-top: 6.5rem; }

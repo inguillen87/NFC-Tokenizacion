@@ -329,7 +329,7 @@ Acción recomendada: ${recommendation}
         { key: "Zona_Horaria", label: "Zona Horaria" },
         { key: "Fecha_UTC_Auditoria", label: "Fecha UTC Auditoría" },
         { key: "Veredicto", label: "Veredicto" },
-        { key: "Clasificacion_nexID", label: "Clasificacion nexID" },
+        { key: "Clasificacion_nexID", label: "Clasificación nexID" },
         { key: "Riesgo_Explicito", label: "Riesgo explicito" },
         { key: "Riesgo_Reportado_Upstream", label: "Riesgo reportado upstream" },
         { key: "Ciudad", label: "Ciudad" },

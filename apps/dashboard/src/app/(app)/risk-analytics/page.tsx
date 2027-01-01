@@ -246,7 +246,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                   description={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_DESCRIPTION : "No hubo lecturas con estos filtros en el período. Ampliá el período o tocá una etiqueta para registrar una."}
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Eventos explicables">
                   <table className="min-w-full text-left text-xs">
                     <thead className="bg-slate-950/70 text-slate-400">
                       <tr><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">{context.canSelectTenant ? "Empresa / lote" : "Lote"}</th><th className="px-4 py-3">Resultado</th><th className="px-4 py-3">Riesgo</th><th className="px-4 py-3">Reglas / acción</th></tr>

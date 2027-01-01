@@ -211,7 +211,7 @@ const result = await response.json();`, [active]);
                 {copyState === "copied" ? "Copiado" : "Copiar"}
               </button>
             </div>
-            <pre><code>{visibleCode}</code></pre>
+            <pre tabIndex={0} aria-label="Código de ejemplo"><code>{visibleCode}</code></pre>
           </div>
 
           <p className={styles.truthNote}>

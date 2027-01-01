@@ -97,7 +97,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
   const criticalNotPassed = tests.filter((test) => ["substrate_identification", "secure_sample_validates", "replay_rejected", "tt_closed", "tt_opened"].includes(test.code) && test.status !== "PASS");
   const createChecks = [
     { id: "permission", label: "Permiso para gestionar Packaging Lab", ok: data?.permissions?.can_manage === true },
-    { id: "construction", label: "Construccion identificada", ok: Boolean(carrierSpecId || carrierSpecName.trim()) },
+    { id: "construction", label: "Construcción identificada", ok: Boolean(carrierSpecId || carrierSpecName.trim()) },
     { id: "sku", label: "SKU vinculado", ok: Boolean(sku.trim()) },
     { id: "placement", label: "Placement o zona exacta definidos", ok: Boolean(placementId || placementZone.trim()) },
     { id: "objective", label: "Objetivo de ensayo definido", ok: Boolean(objective.trim()) },
@@ -282,7 +282,7 @@ export function PackagingLabPanel({ orderId, initialData }: { orderId: string; i
               <div className="space-y-3">
                 <label className="block text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">Preset operativo
                   <select value={presetCode} onChange={(event) => applyPreset(event.target.value)} className="mt-1 w-full rounded-lg border border-fuchsia-300/25 bg-slate-950 px-3 py-2 text-sm text-white">
-                    <option value="">Configuracion manual</option>
+                    <option value="">Configuración manual</option>
                     {(data.presets || []).map((preset) => <option key={preset.code} value={preset.code}>{preset.name} / v{preset.version}</option>)}
                   </select>
                 </label>

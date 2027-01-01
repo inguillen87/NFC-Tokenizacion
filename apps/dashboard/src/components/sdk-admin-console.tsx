@@ -741,7 +741,7 @@ export function SdkAdminConsole({
           </section>
         ) : null}
 
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-6 overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Credenciales de tu empresa">
           <table className="w-full min-w-[900px] text-left text-sm">
             <caption className="sr-only">Credenciales de tu empresa</caption>
             <thead className="text-xs uppercase tracking-[0.14em] text-slate-500">

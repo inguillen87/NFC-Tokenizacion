@@ -23,3 +23,13 @@
 .root :is(button, summary, dl):focus-visible { outline: 3px solid var(--ca-accent); outline-offset: 3px; }
 .limit { margin-top: 16px; }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .card { padding: 16px; } }
+/* Resumen compacto: el número a la derecha y las acciones en una sola línea, para ver la bandeja sin bajar. */
+.root .hint { margin: 2px 0 10px; } .root .header p { margin: 2px 0; } .root .limit { margin-top: 8px; } .root > .caption { margin: 0; }
+.grid { gap: 12px; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; column-gap: 12px; padding: 12px 16px; }
+.card > * { grid-column: 1; } .card > .provenance, .card > .caption { margin: 0; }
+.card > .count { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; font-size: 34px; line-height: 1; }
+.card > .details { margin: 4px 0 0; } .card > .details[open] { grid-column: 1 / -1; }
+.root .card > .action { grid-column: 2; margin: 4px 0 0; }
+.card > .details[open] + .action { grid-column: 1 / -1; }
+@media (max-width: 760px) { .card { padding: 12px 14px; } }

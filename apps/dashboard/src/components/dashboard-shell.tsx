@@ -3,7 +3,7 @@
 import { BrandDot, BrandLockup, ThemeToggle as SharedThemeToggle } from "@product/ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useCallback, useState, useRef, useEffect } from "react";
 import { dashboardContent } from "../lib/dashboard-content";
 import type { UserRole } from "../lib/dashboard-content";
 import {
@@ -19,6 +19,7 @@ import { TenantAccountMenu } from "./tenant-account-menu";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
 import headerStyles from "./dashboard-shell-header.module.css";
 import { dashboardTaskCopy, groupTaskNavigation, pickFrequentDestinations, readNavUsage, recordNavUsage, taskDestinationLabel } from "../lib/dashboard-task-navigation";
+import { CommandCenter, PageIndex } from "./command-center";
 import { useMobileNavigation } from "./use-mobile-navigation";
 import { ReleaseNotesLink } from "./release-notes-link";
 import { SupplierOperatorShell } from "./supplier-operator-shell";
@@ -193,6 +194,7 @@ export function DashboardShellInner({
   const navigationTriggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const mainRegionRef = useRef<HTMLDivElement>(null);
+  const getMainRegion = useCallback(() => mainRegionRef.current, []);
   // Un solo "contenido principal" por pantalla: muchas páginas ya traen su propio <main>;
   // sólo cuando falta, este contenedor asume ese rol para lectores de pantalla.
   useEffect(() => {
@@ -226,12 +228,7 @@ export function DashboardShellInner({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setIsMobileSidebarOpen(true);
-        searchRef.current?.focus();
-        return;
-      }
+      // Ctrl/⌘ + K lo atiende CommandCenter, el buscador central.
       if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
         e.preventDefault();
         searchRef.current?.focus();
@@ -697,6 +694,7 @@ export function DashboardShellInner({
                 </div>
                 <h1 className={`${headerStyles.title} font-extrabold tracking-[-0.025em] text-white`} title={contextualHeader.title} aria-describedby="dashboard-header-context dashboard-header-audience dashboard-header-data-status">{contextualHeader.title}</h1>
               </div>
+              {forbidden ? null : <CommandCenter destinations={authorizedTaskItems} locale={locale} getRoot={getMainRegion} frequent={frequentItems.map((item) => item.href)} />}
             </div>
             <div className={headerStyles.controls} role="group" aria-label="Controles del workspace">
               {canOpenDestination("leadsTickets") ? (
@@ -787,6 +785,8 @@ export function DashboardShellInner({
             </div>
           ) : children}
         </div>
+
+        <PageIndex locale={locale} getRoot={getMainRegion} pathname={pathname} />
 
         <nav aria-label="Navegación rápida" className="dashboard-mobile-dock fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-slate-950/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-4 gap-2">

@@ -211,7 +211,7 @@ export function TagLifecyclePanel({
             </p>
           )}
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-white/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Historial de estados de la etiqueta">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="bg-slate-950/65 text-slate-400"><tr><th className="px-3 py-2">Revisión</th><th className="px-3 py-2">Transición</th><th className="px-3 py-2">Razón</th><th className="px-3 py-2">Actor</th><th className="px-3 py-2">Fecha</th></tr></thead>
               <tbody>

@@ -150,7 +150,7 @@ export default async function OfflineDashboardPage({
               Todavía no hay escaneos offline sincronizados para este tenant.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border bg-card">
+            <div className="overflow-x-auto rounded-lg border bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Escaneos offline sincronizados">
               <table className="w-full min-w-[980px] text-left text-sm">
                 <thead className="border-b bg-muted text-xs uppercase text-muted-foreground">
                   <tr>

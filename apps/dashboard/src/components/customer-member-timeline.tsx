@@ -217,11 +217,11 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
 
   return (
     <section className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950/70 shadow-[0_26px_80px_rgba(15,23,42,0.14)]" data-testid="customer-member-timeline">
-      <header className="border-b border-white/10 bg-slate-900/70 px-5 py-6 sm:px-7">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.55fr)] lg:items-end">
+      <header className="border-b border-white/10 bg-slate-900/70 px-5 py-4 sm:px-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.55fr)] lg:items-end">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">Historial durable por miembro</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">Del tap a la relación con el cliente.</h2>
+            <h2 className="mt-1 text-xl font-black tracking-tight text-white">Del tap a la relación con el cliente.</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
               Lecturas, incidentes, puntos y pedidos unidos únicamente por el identificador interno del miembro y, cuando existe, por el evento de tap.
             </p>
@@ -249,7 +249,7 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
         </div>
       </header>
 
-      <div className="px-5 py-6 sm:px-7">
+      <div className={visibleTimeline.availability === "not_selected" ? "px-5 py-3 sm:px-6" : "px-5 py-5 sm:px-6"}>
         {mayRefreshHistory ? <div className="mb-5 flex flex-wrap items-center gap-3" data-testid="member-history-recovery">
           <button type="button" onClick={refreshHistory} disabled={isNavigating} aria-busy={isNavigating}
             className="min-h-11 rounded-xl border border-cyan-300/30 px-4 py-2 text-sm font-bold text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
@@ -264,9 +264,9 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
         ) : null}
 
         {visibleTimeline.availability !== "ready" ? (
-          <div className="rounded-2xl border border-dashed border-white/20 bg-slate-900/70 px-5 py-10 text-center" role="status">
-            <UserRound className="mx-auto h-8 w-8 text-slate-500" />
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-300">{stateMessage}</p>
+          <div className="flex items-center gap-3 text-left" role="status">
+            <UserRound className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+            <p className="text-sm leading-6 text-slate-300">{stateMessage}</p>
           </div>
         ) : visibleTimeline.items.length ? (
           <div>
@@ -277,7 +277,7 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
               </div>
               {visibleTimeline.hasMore ? <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-200">Hay actividad anterior</span> : <span className={visibleTimeline.partial ? "rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-amber-100" : "rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200"}>{visibleTimeline.partial ? "Cobertura parcial" : "Historial cargado"}</span>}
             </div>
-            <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-gradient-to-b before:from-emerald-300/70 before:via-cyan-300/35 before:to-transparent">
+            <ol tabIndex={0} aria-label="Eventos del miembro" className="relative max-h-[32rem] space-y-3 overflow-y-auto pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-gradient-to-b before:from-emerald-300/70 before:via-cyan-300/35 before:to-transparent">
               {visibleTimeline.items.map((event) => {
                 const copy = eventCopy(event);
                 const Icon = copy.icon;

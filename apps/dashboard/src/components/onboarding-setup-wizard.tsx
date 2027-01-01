@@ -250,8 +250,8 @@ export function OnboardingSetupWizard({ session }: Props) {
             <Field id="tenant-name" label="Marca o empresa" value={tenantName} onChange={setTenantName} required Icon={Building2} />
             <Field id="product-label" label="Producto por defecto" value={productLabel} onChange={setProductLabel} />
             <Field id="club-name" label="Programa o club" value={clubName} onChange={setClubName} />
-            <Field id="origin-label" label="Region de origen" value={originLabel} onChange={setOriginLabel} Icon={Globe} />
-            <Field id="origin-address" label="Direccion operativa" value={originAddress} onChange={setOriginAddress} Icon={MapPin} wide />
+            <Field id="origin-label" label="Región de origen" value={originLabel} onChange={setOriginLabel} Icon={Globe} />
+            <Field id="origin-address" label="Dirección operativa" value={originAddress} onChange={setOriginAddress} Icon={MapPin} wide />
             <Field id="origin-lat" label="Latitud" value={originLat} onChange={setOriginLat} type="number" required min={-90} max={90} />
             <Field id="origin-lng" label="Longitud" value={originLng} onChange={setOriginLng} type="number" required min={-180} max={180} />
           </div>

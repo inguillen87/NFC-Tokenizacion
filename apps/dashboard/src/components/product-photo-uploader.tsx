@@ -235,6 +235,7 @@ export function ProductPhotoUploader({ tenantSlug, canWrite }: { tenantSlug: str
                         accept={ACCEPTED.join(",")}
                         className="sr-only"
                         tabIndex={-1}
+                        aria-label={`${slot.label}: archivo de imagen`}
                         onChange={(event) => { void handleFile(slot.key, event.target.files?.[0]); event.target.value = ""; }}
                       />
                     </div>

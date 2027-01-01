@@ -169,7 +169,7 @@ export default async function SdkVisionPage() {
             <span><ShieldCheck aria-hidden="true" /> Tenant y scope validados</span>
           </div>
         </div>
-        <pre className={styles.code}><code>{serverExample}</code></pre>
+        <pre className={styles.code} tabIndex={0} aria-label="Ejemplo para tu servidor"><code>{serverExample}</code></pre>
       </section>
 
       <section className={styles.section} aria-labelledby="governance-title">

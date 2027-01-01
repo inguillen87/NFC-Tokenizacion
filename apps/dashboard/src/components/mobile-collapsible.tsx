@@ -17,7 +17,7 @@ export function MobileCollapsible({ id, label, summary, children }: { id: string
         onClick={() => setOpen((value) => !value)}
         className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-400/30 bg-transparent px-3 text-left text-sm font-bold sm:hidden"
       >
-        <span>{label}{summary ? <span className="font-semibold text-cyan-600 dark:text-cyan-300"> · {summary}</span> : null}</span>
+        <span>{label}{summary ? <span className="font-semibold text-cyan-700 dark:text-cyan-300"> · {summary}</span> : null}</span>
         <span aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
       <div id={id} className={open ? "" : "max-sm:hidden"}>{children}</div>
