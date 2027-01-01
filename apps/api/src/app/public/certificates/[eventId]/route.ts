@@ -6,6 +6,7 @@ import { json } from "../../../../lib/http";
 import { ensureConsumerPortalSchema } from "../../../../lib/commercial-runtime-schema";
 import { ensureSunTenantProfilesSchema } from "../../../../lib/sun-tenant-profile-schema";
 import { ensureTokenizationRequestsSchema } from "../../../../lib/tokenization-schema";
+import { checkCertificateOnChain } from "../../../../lib/polygon-chain-check";
 import { normalizeTokenizationStatus } from "../../../../lib/tokenization-status";
 import { buildProductAssetProfile, readProductAssetMedia } from "../../../../lib/product-asset-profile";
 import { isClaimableOwnershipResult } from "../../../../lib/ownership-policy";
@@ -114,6 +115,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
       tp.locale_data,
       ow.status AS ownership_status,
       ow.claimed_at AS ownership_claimed_at,
+      tok.id AS tokenization_id,
+      tok.bid AS tokenization_bid,
+      tok.external_ref AS tokenization_external_ref,
       tok.status AS tokenization_status,
       tok.network AS tokenization_network,
       tok.tx_hash AS tokenization_tx_hash,
@@ -138,7 +142,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
       LIMIT 1
     ) ow ON TRUE
     LEFT JOIN LATERAL (
-      SELECT status, network, tx_hash, token_id, anchor_hash, processed_at, requested_at
+      SELECT id, bid, external_ref, status, network, tx_hash, token_id, anchor_hash, processed_at, requested_at
       FROM tokenization_requests tr
       WHERE COALESCE(e.uid_hex, '') <> ''
         AND tr.tenant_id = e.tenant_id
@@ -147,7 +151,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
           tr.batch_id = e.batch_id
           OR (b.bid IS NOT NULL AND tr.bid = b.bid)
         )
-      ORDER BY tr.requested_at DESC
+      ORDER BY (tr.token_id IS NOT NULL AND tr.tx_hash IS NOT NULL) DESC, tr.requested_at DESC
       LIMIT 1
     ) tok ON TRUE
     WHERE e.id = ${eventId}
@@ -194,6 +198,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
   });
   const tokenStatus = normalizeTokenizationStatus(row.tokenization_status);
   const txUrl = explorerUrl(row.tokenization_network, row.tokenization_tx_hash);
+  // Se lee el certificado en la red y se compara con la huella de esta etiqueta. Si la red no responde, no se afirma.
+  const chainCheck = await checkCertificateOnChain({
+    id: String(row.tokenization_id || ""),
+    bid: row.tokenization_bid,
+    uid_hex: row.uid_hex,
+    token_id: row.tokenization_token_id,
+    tx_hash: row.tokenization_tx_hash,
+    external_ref: row.tokenization_external_ref,
+    network: row.tokenization_network,
+  }, { timeoutMs: 2_500 });
+  const provenOnChain = chainCheck?.state === "linked" && chainCheck.receipt === "confirmed";
   const claimed = String(row.ownership_status || "").toLowerCase() === "claimed";
   const resultCode = String(row.result || "").toUpperCase();
   const tagMessageValidated = isClaimableOwnershipResult(resultCode);
@@ -319,16 +334,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ eventId:
       anchorHash: row.tokenization_anchor_hash || null,
       processedAt: row.tokenization_processed_at || null,
       explorerUrl: tagMessageValidated ? txUrl : null,
+      chainCheck,
     },
     trust: {
       score: null,
       basis: "explicit_evidence_factors_only",
       factors: [
-        { label: "Mensaje NFC elegible según policy", ok: tagMessageValidated },
-        { label: "Identidad de chip disponible", ok: Boolean(row.uid_hex) },
-        { label: "Tenant y lote registrados", ok: Boolean(row.tenant_slug && row.bid) },
-        { label: "Claim de consumidor registrado", ok: tagMessageValidated && claimed },
-        { label: "Referencia Polygon disponible", ok: Boolean(tagMessageValidated && txUrl && row.tokenization_token_id && tokenStatus === "anchored") },
+        { label: "Mensaje de la etiqueta válido", ok: tagMessageValidated },
+        { label: "Etiqueta identificada", ok: Boolean(row.uid_hex) },
+        { label: "Marca y lote registrados", ok: Boolean(row.tenant_slug && row.bid) },
+        { label: "Guardado por un consumidor", ok: tagMessageValidated && claimed },
+        { label: "Certificado comprobado en Polygon", ok: Boolean(tagMessageValidated && txUrl && row.tokenization_token_id && (provenOnChain || (tokenStatus === "anchored" && !["unlinked", "missing"].includes(String(chainCheck?.state))))) },
       ],
     },
     timeline: timelineRows.map((item) => ({

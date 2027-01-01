@@ -105,7 +105,10 @@ test("event certificate uses message-validation evidence and never legacy authen
   assert.match(page, /verification\?\.nfcMessageValidated === true/);
   assert.match(page, /verification\?\.tagMessageValidated === true/);
   assert.doesNotMatch(page, /verification\?\.authentic === true|Boolean\([^\n]*authentic/);
-  assert.match(page, /no confirma autenticidad/);
-  assert.match(page, /Ownership.*Bloqueado/s);
-  assert.doesNotMatch(page, /confirma autenticidad y origen/);
+  // Sin mensaje validado no hay accesos a billetera ni catálogo.
+  assert.match(page, /const actionEligible = nfcMessageValidated &&/);
+  assert.match(page, /no confirma ni descarta la autenticidad/);
+  const model = await readFile(new URL("../src/app/certificado/[eventId]/certificate-model.ts", import.meta.url), "utf8");
+  assert.match(model, /no confirma autenticidad/);
+  for (const source of [page, model]) assert.doesNotMatch(source, /confirma autenticidad y origen|verification\?\.authentic\b/);
 });

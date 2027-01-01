@@ -6,10 +6,9 @@ const read = (path) => readFile(new URL(`../src/${path}`, import.meta.url), "utf
 const FIXED_DARK = [
   ["app/s/[token]/layout.tsx", "app/s/[token]/page.tsx", "bg-[#030712]"],
   ["app/r/[token]/layout.tsx", "app/r/[token]/page.tsx", "bg-[#030712]"],
-  ["app/certificado/[eventId]/layout.tsx", "app/certificado/[eventId]/page.tsx", "bg-[#070b14]"],
 ];
 
-test("pase, voucher y certificado se ven igual con el tema claro: usan siempre el tema oscuro", async () => {
+test("pase y voucher se ven igual con el tema claro: usan siempre el tema oscuro", async () => {
   for (const [layoutPath, pagePath, background] of FIXED_DARK) {
     const [layout, page] = await Promise.all([read(layoutPath), read(pagePath)]);
     // La página pinta un fondo oscuro fijo; sin esto, el tema claro dejaba texto oscuro sobre ese fondo.

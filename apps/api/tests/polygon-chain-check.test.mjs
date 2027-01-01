@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { AbiCoder, Interface } from "ethers";
-import { certificateLocation, checkCertificatesOnChain } from "../src/lib/polygon-chain-check.ts";
+import { certificateLocation, checkCertificateOnChain, checkCertificatesOnChain } from "../src/lib/polygon-chain-check.ts";
 import { buildChipUidHash } from "../src/lib/tokenization-hash.ts";
 
 const CONTRACT = "0x673cae3d79f825bba9cfb2096184c295a5c9eb4c";
@@ -81,4 +81,22 @@ test("the route stays inside the company and never writes", async () => {
   assert.ok(source.indexOf("checkAdminPermission(req, \"tokenization:read\")") < source.indexOf("await sql"));
   assert.match(source, /forcedTenantSlug: getAdminTenantScope\(req\)\.forcedTenantSlug/);
   assert.doesNotMatch(source, /\b(?:UPDATE|INSERT|DELETE)\b|anchorTokenizationRequest/);
+});
+
+test("a public page reads the network once every few minutes and retries soon when it did not answer", async () => {
+  const one = { ...row("publico", "04AAAAAAAAAAAA", "17"), network: "polygon-amoy" };
+  const good = network({ 17: "04AAAAAAAAAAAA" });
+  const first = await checkCertificateOnChain(one, { source, fetchImpl: good.fetchImpl, now: 1_000 });
+  assert.equal(first.state, "linked");
+  assert.deepEqual(Object.keys(first).sort(), ["observedAt", "receipt", "state"]);
+  const asked = good.calls.length;
+  await checkCertificateOnChain(one, { source, fetchImpl: good.fetchImpl, now: 2_000 });
+  assert.equal(good.calls.length, asked);
+  await checkCertificateOnChain(one, { source, fetchImpl: good.fetchImpl, now: 1_000 + 6 * 60_000 });
+  assert.ok(good.calls.length > asked);
+  const other = { ...one, id: "otro" };
+  assert.equal((await checkCertificateOnChain(other, { source, fetchImpl: network({}, { down: ["http"] }).fetchImpl, now: 1_000 })).state, "unavailable");
+  assert.equal((await checkCertificateOnChain(other, { source, fetchImpl: good.fetchImpl, now: 30_000 })).state, "linked");
+  assert.equal(await checkCertificateOnChain({ ...one, token_id: null }, { source, fetchImpl: good.fetchImpl }), null);
+  assert.equal(await checkCertificateOnChain({ ...one, network: "polygon" }, { source, fetchImpl: good.fetchImpl }), null);
 });

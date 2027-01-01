@@ -21,19 +21,19 @@ test("post tap preserves public certificates while authenticated product and wal
   assert.doesNotMatch(productsPage, /\/certificado\//);
 });
 
-test("public certificate page gives wallet marketplace and explorer exits", async () => {
-  const page = await readFile(new URL("../src/app/certificado/[eventId]/page.tsx", import.meta.url), "utf8");
+test("public certificate page gives wallet, catalogue and explorer exits and never overstates the evidence", async () => {
+  const [page, view] = await Promise.all(["page", "certificate-experience"].map((name) => readFile(new URL(`../src/app/certificado/[eventId]/${name}.tsx`, import.meta.url), "utf8")));
   const walletCard = await readFile(new URL("../src/app/me/wallet/metamask-sandbox-card.tsx", import.meta.url), "utf8");
 
   assert.match(page, /public\/certificates/);
-  assert.match(page, /Abrir Wallet/);
-  assert.match(page, /Marketplace/);
-  assert.match(page, /Polygonscan/);
-  assert.match(page, /Cobertura de evidencia/);
   assert.match(page, /tagMessageValidated/);
-  assert.match(page, /confirmedEvidenceCount/);
-  assert.doesNotMatch(page, /score \|\| 88|confirma el evento fisico|"Autenticidad"/i);
-  assert.match(page, /Banco real de assets/);
-  assert.match(page, /assetProfile\.primaryImageUrl/);
+  assert.match(view, /Ver en Polygonscan/);
+  assert.match(view, /href=\{walletHref\}/);
+  assert.match(view, /href=\{marketplaceHref\}/);
+  assert.match(view, /confirmedEvidenceCount/);
+  assert.match(view, /No garantiza el contenido ni quién tiene el producto/);
+  assert.match(view, /assets\.primaryImageUrl/);
+  assert.match(view, /assets\.slots\.map/);
+  for (const source of [page, view]) assert.doesNotMatch(source, /score \|\| 88|confirma el evento fisico|"Autenticidad"|ownership declarado|mintear/i);
   assert.match(walletCard, /0xa11ce00000000000000000000000000000000424/);
 });

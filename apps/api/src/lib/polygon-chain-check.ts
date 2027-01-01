@@ -140,3 +140,20 @@ export async function checkCertificatesOnChain(rows: readonly ChainCheckRow[], o
   }
   return result(null, rows.map(blank));
 }
+
+const recent = new Map<string, { until: number; check: ChainCheck; observedAt: string }>();
+const RECENT_LIMIT = 500;
+
+/** Un solo certificado, con memoria breve por proceso. null cuando no hay nada emitido que comprobar. */
+export async function checkCertificateOnChain(row: ChainCheckRow & { network?: string | null }, options: Parameters<typeof checkCertificatesOnChain>[1] & { now?: number } = {}) {
+  if (!row.token_id || !row.tx_hash || String(row.network || "").trim().toLowerCase() !== "polygon-amoy") return null;
+  const now = options.now ?? Date.now();
+  const key = [row.id, row.token_id, row.tx_hash, row.external_ref].join("|");
+  const known = recent.get(key);
+  if (known && known.until > now) return { state: known.check.state, receipt: known.check.receipt, observedAt: known.observedAt };
+  const { checks, observedAt } = await checkCertificatesOnChain([row], options);
+  const check = checks[0];
+  if (recent.size >= RECENT_LIMIT) recent.clear();
+  recent.set(key, { until: now + (check.state === "unavailable" ? 20_000 : 5 * 60_000), check, observedAt });
+  return { state: check.state, receipt: check.receipt, observedAt };
+}
