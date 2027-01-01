@@ -1,0 +1,19 @@
+.root { --st-bg: #ffffff; --st-line: #cbd8e4; --st-ink: #12263d; --st-muted: #52647a; --st-on: #0e7490; --st-on-ink: #ffffff; min-width: 0; }
+:global(html[data-theme="dark"]) .root { --st-bg: #0b1728; --st-line: #2b3e57; --st-ink: #f1f6fc; --st-muted: #a8b7cc; --st-on: #67e8f9; --st-on-ink: #06212b; }
+.bar { position: sticky; z-index: 20; top: 4.25rem; display: flex; gap: .25rem; width: fit-content; max-width: 100%; margin-bottom: 1rem; padding: .3rem; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--st-line); border-radius: 1rem; background: var(--st-bg); box-shadow: 0 12px 30px rgb(4 12 24 / 14%); }
+.bar::-webkit-scrollbar { display: none; }
+.tab { display: inline-flex; align-items: center; gap: .5rem; flex: none; min-height: 2.75rem; padding: .4rem 1rem; border: 0; border-radius: .75rem; background: transparent; color: var(--st-muted); font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .18s ease-out, color .18s ease-out, transform .18s ease-out; }
+.tab:hover { color: var(--st-ink); background: color-mix(in srgb, var(--st-on) 12%, transparent); }
+.tab:active { transform: scale(.97); }
+.tab[aria-selected="true"] { background: var(--st-on); color: var(--st-on-ink); }
+.tab:focus-visible { outline: 2px solid var(--st-on); outline-offset: -4px; }
+.tab[aria-selected="true"]:focus-visible { outline-color: var(--st-on-ink); }
+.count { min-width: 1.4rem; padding: 0 .35rem; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); font-size: .75rem; line-height: 1.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+.panel { min-width: 0; }
+.panel > * + * { margin-top: 1.25rem; }
+.panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .panel:not([hidden]) { animation: st-in .24s cubic-bezier(.25, 1, .5, 1); } }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+@keyframes st-in { from { opacity: 0; transform: translateY(8px); } }
+@media print { .bar { display: none; } .panel[hidden] { display: block; } .panel + .panel { margin-top: 1.25rem; } }
+@media (forced-colors: active) { .tab[aria-selected="true"] { outline: 2px solid Highlight; } }

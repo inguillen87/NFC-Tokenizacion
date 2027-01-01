@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadFlowDiagram, type ReadFlowBranch } from "./charts/read-flow-diagram";
+import { SectionTabs } from "./section-tabs";
 import { useMemo, useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -456,6 +458,7 @@ function unknownEs(value: unknown) {
 }
 
 export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSource, sourceDetail, tenantView = false }: AnalyticsPanelsProps) {
+  const [tab, setTab] = useState("resumen");
   const [selectedDay, setSelectedDay] = useState<string>("");
   const [riskCategoryFilter, setRiskCategoryFilter] = useState<string>("ALL");
   const [feedSeverityFilter, setFeedSeverityFilter] = useState<string>("all");
@@ -547,6 +550,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
       ? ["DUPLICATE", "REPLAY_SUSPECT"].includes(String(item.result || "").toUpperCase())
       : riskCategoryFilter === "Alertas de manipulación"
       ? ["TAMPER", "TAMPERED", "OPENED"].includes(String(item.result || "").toUpperCase())
+      : riskCategoryFilter === "INVALID"
+      ? String(item.result || "").toUpperCase() === "INVALID"
       : true;
     const severity = classifyEventAlertSeverity(item.result);
     const severityMatch = matchesSeverityFilter(severity, feedSeverityFilter);
@@ -638,6 +643,19 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
     coordinateSourceCounts: point.coordinateSourceCounts,
   }));
 
+  const flowBranches: ReadFlowBranch[] = [
+    { id: "ALL", label: "Válidas", value: validRate == null ? 0 : Math.round(scansTotal * (validRate / 100)), color: "#10b981", detail: "El mensaje del chip fue aceptado. No prueba por sí solo el producto físico." },
+    { id: "Repetidas / duplicadas", label: "Repetidas", value: Number(api.duplicates || 0), color: "#f59e0b", detail: "El mismo enlace se abrió otra vez: puede ser alguien que recargó la página o una copia del enlace." },
+    { id: "Alertas de manipulación", label: "Manipulación", value: Number(api.tamper || 0), color: "#ef4444", detail: "La etiqueta informó el precinto abierto o una señal de manipulación." },
+    { id: "INVALID", label: "Inválidas", value: invalidRate == null ? 0 : Math.round(scansTotal * (invalidRate / 100)), color: "#8b5cf6", detail: "El mensaje no pasó la verificación." },
+  ];
+  const openFlowBranch = (id: string) => {
+    setRiskCategoryFilter(id);
+    setFeedSeverityFilter("all");
+    setSelectedDay("");
+    setTab("eventos");
+  };
+
   if (!hasOperationalData) {
     return (
       <div className="space-y-6">
@@ -707,9 +725,10 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {sourceBanner}
-      <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+      <div className="rounded-2xl border border-white/10 bg-slate-900/60 px-4 py-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-white">Exportaciones</p>
@@ -718,7 +737,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           <AnalyticsExportActions data={data} />
         </div>
       </div>
-      <div className={`grid gap-4 sm:grid-cols-2 ${tenantView ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+      </div>
+      <div data-glow="compact" className={`grid grid-cols-2 gap-3 ${tenantView ? "lg:grid-cols-3" : "xl:grid-cols-4"}`}>
         <TrendStatCard label={kpis.scans} value={String(api.scans ?? 0)} numericValue={Number(api.scans ?? 0)} series={trend.map((day) => day.scans)} delta={meaningfulDelta(kpis.scansDelta)} tone="good" />
         <TrendStatCard label={kpis.validInvalid} value={validityDisplay} delta={meaningfulDelta(kpis.validInvalidDelta)} tone="good" />
         <TrendStatCard label={kpis.duplicates} value={String(api.duplicates ?? 0)} numericValue={Number(api.duplicates ?? 0)} series={trend.map((day) => day.duplicates)} higherIsBetter={false} delta={meaningfulDelta(kpis.duplicatesDelta)} tone="warn" />
@@ -729,7 +749,221 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
         <StatCard label={extra.geoDistribution} value={`${api.geoRegions ?? 0} regiones`} delta={meaningfulDelta(extra.geoDistributionDelta === "heatmap del scope" ? "con el filtro actual" : extra.geoDistributionDelta)} />
       </div>
 
-      <details className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>
+      <SectionTabs label="Secciones de Analítica" value={tab} onValueChange={setTab} tabs={[
+          { id: "resumen", label: "Resumen", content: <>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OpsPanel title={kpis.trendTitle} subtitle="Volumen y señales de riesgo en el rango seleccionado. Tocá un día para filtrar los eventos.">
+          {!trend.length ? <p className="text-sm text-slate-400">Sin datos para el período seleccionado.</p> : (
+            <TapVelocityChart data={trend} onSelectDay={setSelectedDay} />
+          )}
+          {selectedDay ? <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-cyan-200">Día seleccionado: {formatTrendDay(selectedDay)} <button type="button" onClick={() => setTab("eventos")} className="rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-2.5 py-1 font-bold text-cyan-100 hover:bg-cyan-500/25">Ver sus eventos →</button><button type="button" onClick={() => setSelectedDay("")} className="rounded border border-cyan-300/30 px-1.5 py-0.5 text-[11px] hover:bg-cyan-400/10">Quitar filtro</button></p> : null}
+        </OpsPanel>
+        <OpsPanel title="Qué pasó con cada lectura" subtitle="Una misma lectura puede entrar en más de un grupo.">
+          <ReadFlowDiagram total={scansTotal} branches={flowBranches} onOpen={openFlowBranch} />
+        </OpsPanel>
+      </div>
+          </> },
+          { id: "eventos", label: "Eventos y productos", count: feed.length, content: <>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OpsPanel title="Muestra de eventos del período" subtitle={`Actividad reciente del dataset ${sourceLabel.toLowerCase()}.`}>
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
+            <p>{riskCategoryFilter === "ALL" && !selectedDay ? "Eventos recientes de tu empresa." : <>Filtro: <b>{[riskCategoryFilter === "ALL" ? "" : riskCategoryFilter === "INVALID" ? "Inválidas" : riskCategoryFilter, selectedDay ? formatTrendDay(selectedDay) : ""].filter(Boolean).join(" · ")}</b> <button type="button" onClick={() => { setRiskCategoryFilter("ALL"); setSelectedDay(""); }} className="ml-1 rounded-lg border border-cyan-300/30 px-2 py-1 font-bold text-cyan-200">Quitar</button></>}</p>
+            <label>
+              Severidad
+              <select suppressHydrationWarning value={feedSeverityFilter} onChange={(event) => setFeedSeverityFilter(event.target.value)} className="ml-2 rounded border border-white/10 bg-slate-950 px-2 py-1 text-slate-100">
+                <option value="all">Todas</option>
+                <option value="critical">Crítica</option>
+                <option value="high">Alta</option>
+                <option value="medium">Media</option>
+                <option value="none">Sin alerta</option>
+              </select>
+            </label>
+          </div>
+          <div className="space-y-2">
+            {(filteredFeed.length ? filteredFeed : []).slice(0, 10).map((item) => {
+              const severity = classifyEventAlertSeverity(item.result);
+              const tone = severity === "critical" ? "risk" : severity === "high" ? "warn" : severity === "medium" ? "neutral" : "good";
+              return (
+                <div key={item.id} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
+                  <p className="flex flex-wrap items-center gap-2"><b>{FEED_RESULT_LABEL[String(item.result || "").toUpperCase()] ?? item.result}</b> · {item.uidHex} · {item.bid} {severity !== "none" ? <StatusChip label={`Alerta ${SEVERITY_LABEL_ES[severity] ?? severity}`} tone={tone} /> : null}</p>
+                  <p className="text-slate-400">{unknownEs(item.city)}, {item.country} · {unknownEs(item.device)} · {fmtDate(item.createdAt)}</p>
+                </div>
+              );
+            })}
+            {!filteredFeed.length ? <p className="text-sm text-slate-400">Sin eventos recientes para este filtro.</p> : null}
+          </div>
+        </OpsPanel>
+        <OpsPanel title="Productos más leídos" subtitle="Activos con más lecturas, última ubicación reportada y tokenización.">
+          <TopProductsTable items={products} />
+        </OpsPanel>
+      </div>
+          </> },
+          { id: "lugares", label: "Lugares y equipos", content: <>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OpsPanel title="Distribución geográfica declarada" subtitle="Agregados por red/IP o teléfono: no prueban presencia física en cada ciudad.">
+          <div className="grid gap-3 md:grid-cols-2">
+            <GeoBars
+              title="Países"
+              rows={countries.slice(0, 6).map((c) => ({ key: c.country, label: COUNTRY_NAME_ES[String(c.country).toUpperCase()] ?? c.country, value: Number(c.scans) || 0, note: Number(c.risk) > 0 ? `${c.risk} con riesgo` : "sin riesgo" }))}
+            />
+            <GeoBars
+              title="Ciudades"
+              rows={cities.slice(0, 6).map((c) => ({ key: `${c.city}-${c.country}`, label: `${unknownEs(c.city)}, ${c.country}`, value: Number(c.scans) || 0, note: c.lastSeen ? `última: ${fmtDate(c.lastSeen)}` : "" }))}
+            />
+          </div>
+        </OpsPanel>
+        <OpsPanel title="Dispositivos" subtitle={`Sistema, navegador, equipo y zona horaria sobre ${sourceLabel.toLowerCase()}.`}>
+          <div className="grid gap-3 md:grid-cols-2">
+            <DeviceBucket title="Sistema" items={devices?.os || []} />
+            <DeviceBucket title="Navegador" items={devices?.browser || []} />
+            <DeviceBucket title="Tipo de equipo" items={devices?.deviceType || []} />
+            <DeviceBucket title="Zona horaria" items={devices?.timezones || []} />
+          </div>
+          <p className="mt-2 text-xs text-slate-300">Lecturas desde celular: <b>{formatAnalyticsPercentage(mobileSharePercent)}</b></p>
+          <div className="mt-3">
+            <DeviceRiskMatrix rows={deviceSignals} />
+          </div>
+        </OpsPanel>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm"><span>La exploración espacial tiene su propio centro geográfico.</span><Link prefetch={false} href="/analytics/map" className="font-bold text-cyan-300">Abrir mapa y fuentes →</Link></div>
+          </> },
+          { id: "riesgo", label: "Riesgo", count: riskSignals, content: <>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OpsPanel title="Semáforo de riesgo" subtitle="Cada dimensión sobre su base. Tocá una para filtrar el feed.">
+          <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
+          <p className="mt-2 text-xs text-cyan-200">Filtro de riesgo: {riskCategoryFilter === "ALL" ? "todas las dimensiones" : riskCategoryFilter}</p>
+        </OpsPanel>
+        <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y lecturas válidas. Reclamo, garantía y marketplace aparecen cuando haya eventos propios.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
+              <p className="text-xs text-slate-400">Lecturas válidas</p>
+              <p className="text-2xl font-semibold text-emerald-300">{validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
+              <p className="text-xs text-slate-400">Señales de riesgo</p>
+              <p className="text-2xl font-semibold text-amber-200">{(api.duplicates ?? 0) + (api.tamper ?? 0)}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <StatusChip label={`Duplicadas ${api.duplicates ?? 0}`} tone="warn" />
+            <StatusChip label={`Manipulación ${api.tamper ?? 0}`} tone="risk" />
+          </div>
+          <div className="mt-4">
+            <TrustFunnelChart data={trustFunnel} />
+          </div>
+        </OpsPanel>
+        <OpsPanel title="Modelos con más riesgo" subtitle="Modelos y combinaciones con mayor riesgo relativo.">
+          <div className="space-y-2">
+            {deviceSignals.map((device) => (
+              <div key={device.device} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
+                <div className="flex items-center justify-between gap-2"><p className="font-semibold text-white">{device.device}</p><p>{device.scans} {device.scans === 1 ? "lectura" : "lecturas"}</p></div>
+                <p className="text-slate-400">Países: <b>{device.countries}</b> · Válidas: <b>{device.validRate}%</b> · Riesgo: <b>{device.risk}</b></p>
+              </div>
+            ))}
+            {!deviceSignals.length ? <p className="text-sm text-slate-400">Sin señales de dispositivo suficientes.</p> : null}
+          </div>
+        </OpsPanel>
+      </div>
+          </> },
+          { id: "recorridos", label: "Recorridos", content: <>
+      <div className="grid gap-6 ">
+        <OpsPanel title="Recorrido del tag" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido físico.">
+          <div className="space-y-2">
+            {tagJourney.map((item) => {
+              const product = productByUid.get(String(item.uid || "").toUpperCase());
+              const declaredOrigin = isDeclaredProductOrigin(item.originSource);
+              const initialLabel = journeyInitialPointLabel(item.originSource);
+              const distance = declaredOrigin ? distanceKm(item.origin.lat, item.origin.lng, item.current.lat, item.current.lng) : null;
+              const originHref = mapHref(item.origin.lat, item.origin.lng);
+              const currentHref = mapHref(item.current.lat, item.current.lng);
+              return (
+                <div key={item.uid} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">{product?.productName || item.uid}</p>
+                    <p>{item.taps} {item.taps === 1 ? "lectura" : "lecturas"} · {declaredOrigin ? `distancia recta ${fmtDistance(distance)}` : "sin distancia logística"}</p>
+                  </div>
+                  <p className="mt-1 text-slate-300">{initialLabel}: <b>{item.origin.city}, {item.origin.country}</b> · última lectura: <b>{item.current.city}, {item.current.country}</b></p>
+                  <p className="text-slate-400">Primera lectura: {fmtDate(item.firstSeenAt)} · última: {fmtDate(item.lastSeenAt)} · {unknownEs(item.lastDevice)}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {originHref ? <a href={originHref} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300/30 px-2 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-400/10">{declaredOrigin ? "Ver origen declarado" : "Ver primer tap"}</a> : null}
+                    {currentHref ? <a href={currentHref} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-300/30 px-2 py-1 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-400/10">Ver tap</a> : null}
+                  </div>
+                </div>
+              );
+            })}
+            {!tagJourney.length ? <p className="text-sm text-slate-400">Sin recorridos de tags para el filtro actual.</p> : null}
+          </div>
+        </OpsPanel>
+      </div>
+      <OpsPanel title="Puntos reportados por UID" subtitle="Comparación de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
+        <div className="space-y-3">
+          {tagJourney.slice(0, 8).map((item) => {
+            const declaredOrigin = isDeclaredProductOrigin(item.originSource);
+            return <div key={`lane-${item.uid}`} className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-200">
+              <div className="flex items-center justify-between">
+                <p className="font-semibold text-white">{item.uid}</p>
+                <StatusChip label={`${item.taps} taps`} tone={item.taps > 20 ? "good" : "neutral"} />
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-slate-300">
+                <span className="rounded bg-emerald-500/20 px-2 py-1 text-[11px]">{journeyInitialPointLabel(item.originSource)}: {item.origin.city}, {item.origin.country}</span>
+                <span className="text-slate-500">{declaredOrigin ? "referencia / tap" : "antes / despues; sin ruta"}</span>
+                <span className="rounded bg-cyan-500/20 px-2 py-1 text-[11px]">Ultimo tap: {item.current.city}, {item.current.country}</span>
+                <span className="ml-auto text-slate-400">{item.lastDevice}</span>
+              </div>
+            </div>;
+          })}
+          {!tagJourney.length ? <p className="text-sm text-slate-400">Sin journeys para construir lane visual.</p> : null}
+        </div>
+      </OpsPanel>
+          </> },
+          { id: "comercial", label: "Señales comerciales", content: <>
+      <OpsPanel
+        title="Señales comerciales agregadas"
+        subtitle="Lectura de tu empresa para segmentación y experiencia. Mide cobertura de señales reportadas; no identifica personas ni estima ingresos."
+      >
+        <div data-commercial-signals-aggregate-only="true" className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Muestra del filtro</p>
+              <p className="mt-1 text-2xl font-black text-white">{commercialSignals?.sampleSize ?? 0}</p>
+              <p className="mt-1 text-xs text-slate-400">taps persistidos</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-300/15 bg-emerald-500/10 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Contexto ampliado</p>
+              <p className="mt-1 text-2xl font-black text-emerald-100">
+                {formatAnalyticsPercentage((commercialSignals?.coverage.extendedConsent.share || 0) * 100)}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">con aceptación explícita</p>
+            </div>
+            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-500/10 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Confianza de cobertura</p>
+              <p className="mt-1 text-2xl font-black text-cyan-100">{friendlyConfidence(commercialSignals?.confidence || "none")}</p>
+              <p className="mt-1 text-xs text-slate-400">depende de la muestra, no valida el modelo informado</p>
+            </div>
+          </div>
+
+          {commercialSignals?.sampleSize ? (
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <SignalBucket title="Modelo o dispositivo reportado" coverage={commercialSignals.reportedModel.coverage} items={commercialSignals.reportedModel.buckets} />
+              <SignalBucket title="Capacidad del dispositivo" coverage={commercialSignals.deviceCapability.coverage} items={commercialSignals.deviceCapability.bands} />
+              <SignalBucket title="Tipo de conexión" coverage={commercialSignals.connection.coverage} items={commercialSignals.connection.effectiveTypes} />
+              <SignalBucket title="Fuente de ubicación" coverage={commercialSignals.location.coverage} items={commercialSignals.location.sources} />
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-400">
+              Todavía no hay taps con contexto comercial en este filtro.
+            </p>
+          )}
+
+          <p className="rounded-xl border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-5 text-amber-100">
+            Las capacidades son una señal técnica reportada por el navegador. No representan poder adquisitivo ni nivel socioeconómico. El panel muestra sólo estadísticas agregadas, sin coordenadas exactas ni contexto técnico individual.
+          </p>
+        </div>
+      </OpsPanel>
+      <details className="rounded-xl border border-white/10 p-3" onToggle={event=>setShowGeoExperiments(event.currentTarget.open)}><summary className="min-h-9 cursor-pointer text-sm font-bold">Escenarios comerciales avanzados · simulación, no resultados</summary>{showGeoExperiments && <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />}</details>
+          </> },
+          { id: "detalle", label: "Definiciones", content: <>
+      <details open className="rounded-xl border border-white/10 p-3"><summary className="min-h-9 cursor-pointer text-sm font-bold">Definiciones y denominadores de los indicadores</summary><OpsPanel title="Control operativo" subtitle={`Resumen calculado exclusivamente sobre ${sourceLabel.toLowerCase()}.`}>
         <div className="grid gap-3 md:grid-cols-4">
           <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3">
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">Taps</p>
@@ -775,214 +1009,8 @@ export function AnalyticsPanels({ kpis, extra, data, mapMode = "demo", dataSourc
           Exportar PDF (imprimir reporte)
         </button>
       </OpsPanel></details>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title={kpis.trendTitle} subtitle="Volumen y señales de riesgo en el rango seleccionado. Click en un punto para filtrar feed.">
-          {!trend.length ? <p className="text-sm text-slate-400">Sin datos para el período seleccionado.</p> : (
-            <TapVelocityChart data={trend} onSelectDay={setSelectedDay} />
-          )}
-          {selectedDay ? <p className="mt-2 flex items-center gap-2 text-xs text-cyan-200">Día seleccionado: {formatTrendDay(selectedDay)} <button type="button" onClick={() => setSelectedDay("")} className="rounded border border-cyan-300/30 px-1.5 py-0.5 text-[11px] hover:bg-cyan-400/10">Quitar filtro</button></p> : null}
-        </OpsPanel>
-
-        <OpsPanel title="Mensajes y señales de riesgo" subtitle="Etapas calculadas sólo con taps y lecturas válidas. Reclamo, garantía y marketplace aparecen cuando haya eventos propios.">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <p className="text-xs text-slate-400">Lecturas válidas</p>
-              <p className="text-2xl font-semibold text-emerald-300">{validRate == null ? "N/D" : `${validRate.toFixed(1)}%`}</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <p className="text-xs text-slate-400">Señales de riesgo</p>
-              <p className="text-2xl font-semibold text-amber-200">{(api.duplicates ?? 0) + (api.tamper ?? 0)}</p>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <StatusChip label={`Duplicadas ${api.duplicates ?? 0}`} tone="warn" />
-            <StatusChip label={`Manipulación ${api.tamper ?? 0}`} tone="risk" />
-          </div>
-          <div className="mt-4">
-            <TrustFunnelChart data={trustFunnel} />
-          </div>
-        </OpsPanel>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Distribución geográfica declarada" subtitle="Agregados por red/IP o teléfono: no prueban presencia física en cada ciudad.">
-          <div className="grid gap-3 md:grid-cols-2">
-            <GeoBars
-              title="Países"
-              rows={countries.slice(0, 6).map((c) => ({ key: c.country, label: COUNTRY_NAME_ES[String(c.country).toUpperCase()] ?? c.country, value: Number(c.scans) || 0, note: Number(c.risk) > 0 ? `${c.risk} con riesgo` : "sin riesgo" }))}
-            />
-            <GeoBars
-              title="Ciudades"
-              rows={cities.slice(0, 6).map((c) => ({ key: `${c.city}-${c.country}`, label: `${unknownEs(c.city)}, ${c.country}`, value: Number(c.scans) || 0, note: c.lastSeen ? `última: ${fmtDate(c.lastSeen)}` : "" }))}
-            />
-          </div>
-        </OpsPanel>
-
-        <OpsPanel title="Dispositivos" subtitle={`Sistema, navegador, equipo y zona horaria sobre ${sourceLabel.toLowerCase()}.`}>
-          <div className="grid gap-3 md:grid-cols-2">
-            <DeviceBucket title="Sistema" items={devices?.os || []} />
-            <DeviceBucket title="Navegador" items={devices?.browser || []} />
-            <DeviceBucket title="Tipo de equipo" items={devices?.deviceType || []} />
-            <DeviceBucket title="Zona horaria" items={devices?.timezones || []} />
-          </div>
-          <p className="mt-2 text-xs text-slate-300">Lecturas desde celular: <b>{formatAnalyticsPercentage(mobileSharePercent)}</b></p>
-          <div className="mt-3">
-            <DeviceRiskMatrix rows={deviceSignals} />
-          </div>
-        </OpsPanel>
-      </div>
-
-      <OpsPanel
-        title="Señales comerciales agregadas"
-        subtitle="Lectura de tu empresa para segmentación y experiencia. Mide cobertura de señales reportadas; no identifica personas ni estima ingresos."
-      >
-        <div data-commercial-signals-aggregate-only="true" className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Muestra del filtro</p>
-              <p className="mt-1 text-2xl font-black text-white">{commercialSignals?.sampleSize ?? 0}</p>
-              <p className="mt-1 text-xs text-slate-400">taps persistidos</p>
-            </div>
-            <div className="rounded-2xl border border-emerald-300/15 bg-emerald-500/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Contexto ampliado</p>
-              <p className="mt-1 text-2xl font-black text-emerald-100">
-                {formatAnalyticsPercentage((commercialSignals?.coverage.extendedConsent.share || 0) * 100)}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">con aceptación explícita</p>
-            </div>
-            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-500/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Confianza de cobertura</p>
-              <p className="mt-1 text-2xl font-black text-cyan-100">{friendlyConfidence(commercialSignals?.confidence || "none")}</p>
-              <p className="mt-1 text-xs text-slate-400">depende de la muestra, no valida el modelo informado</p>
-            </div>
-          </div>
-
-          {commercialSignals?.sampleSize ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <SignalBucket title="Modelo o dispositivo reportado" coverage={commercialSignals.reportedModel.coverage} items={commercialSignals.reportedModel.buckets} />
-              <SignalBucket title="Capacidad del dispositivo" coverage={commercialSignals.deviceCapability.coverage} items={commercialSignals.deviceCapability.bands} />
-              <SignalBucket title="Tipo de conexión" coverage={commercialSignals.connection.coverage} items={commercialSignals.connection.effectiveTypes} />
-              <SignalBucket title="Fuente de ubicación" coverage={commercialSignals.location.coverage} items={commercialSignals.location.sources} />
-            </div>
-          ) : (
-            <p className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-400">
-              Todavía no hay taps con contexto comercial en este filtro.
-            </p>
-          )}
-
-          <p className="rounded-xl border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-5 text-amber-100">
-            Las capacidades son una señal técnica reportada por el navegador. No representan poder adquisitivo ni nivel socioeconómico. El panel muestra sólo estadísticas agregadas, sin coordenadas exactas ni contexto técnico individual.
-          </p>
-        </div>
-      </OpsPanel>
-
-      <details className="rounded-xl border border-white/10 p-3" onToggle={event=>setShowGeoExperiments(event.currentTarget.open)}><summary className="min-h-9 cursor-pointer text-sm font-bold">Escenarios comerciales avanzados · simulación, no resultados</summary>{showGeoExperiments && <GamificationGeoOfferStudio cities={cities} geoPoints={geoOfferPoints} mapMode={mapMode} />}</details>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm"><span>La exploración espacial tiene su propio centro geográfico.</span><Link prefetch={false} href="/analytics/map" className="font-bold text-cyan-300">Abrir mapa y fuentes →</Link></div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Muestra de eventos del período" subtitle={`Actividad reciente del dataset ${sourceLabel.toLowerCase()}.`}>
-          <div className="mb-2 flex items-center justify-between gap-2 text-xs text-slate-300">
-            <p>Eventos recientes de tu empresa.</p>
-            <label>
-              Severidad
-              <select suppressHydrationWarning value={feedSeverityFilter} onChange={(event) => setFeedSeverityFilter(event.target.value)} className="ml-2 rounded border border-white/10 bg-slate-950 px-2 py-1 text-slate-100">
-                <option value="all">Todas</option>
-                <option value="critical">Crítica</option>
-                <option value="high">Alta</option>
-                <option value="medium">Media</option>
-                <option value="none">Sin alerta</option>
-              </select>
-            </label>
-          </div>
-          <div className="space-y-2">
-            {(filteredFeed.length ? filteredFeed : []).slice(0, 10).map((item) => {
-              const severity = classifyEventAlertSeverity(item.result);
-              const tone = severity === "critical" ? "risk" : severity === "high" ? "warn" : severity === "medium" ? "neutral" : "good";
-              return (
-                <div key={item.id} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
-                  <p className="flex flex-wrap items-center gap-2"><b>{FEED_RESULT_LABEL[String(item.result || "").toUpperCase()] ?? item.result}</b> · {item.uidHex} · {item.bid} {severity !== "none" ? <StatusChip label={`Alerta ${SEVERITY_LABEL_ES[severity] ?? severity}`} tone={tone} /> : null}</p>
-                  <p className="text-slate-400">{unknownEs(item.city)}, {item.country} · {unknownEs(item.device)} · {fmtDate(item.createdAt)}</p>
-                </div>
-              );
-            })}
-            {!filteredFeed.length ? <p className="text-sm text-slate-400">Sin eventos recientes para este filtro.</p> : null}
-          </div>
-        </OpsPanel>
-
-        <OpsPanel title="Productos más leídos" subtitle="Activos con más lecturas, última ubicación reportada y tokenización.">
-          <TopProductsTable items={products} />
-        </OpsPanel>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <OpsPanel title="Semáforo de riesgo" subtitle="Cada dimensión sobre su base. Tocá una para filtrar el feed.">
-          <RiskRadarChart data={riskRadar} onSelectCategory={(label) => setRiskCategoryFilter(label)} />
-          <p className="mt-2 text-xs text-cyan-200">Filtro de riesgo: {riskCategoryFilter === "ALL" ? "todas las dimensiones" : riskCategoryFilter}</p>
-        </OpsPanel>
-
-        <OpsPanel title="Modelos con más riesgo" subtitle="Modelos y combinaciones con mayor riesgo relativo.">
-          <div className="space-y-2">
-            {deviceSignals.map((device) => (
-              <div key={device.device} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
-                <div className="flex items-center justify-between gap-2"><p className="font-semibold text-white">{device.device}</p><p>{device.scans} {device.scans === 1 ? "lectura" : "lecturas"}</p></div>
-                <p className="text-slate-400">Países: <b>{device.countries}</b> · Válidas: <b>{device.validRate}%</b> · Riesgo: <b>{device.risk}</b></p>
-              </div>
-            ))}
-            {!deviceSignals.length ? <p className="text-sm text-slate-400">Sin señales de dispositivo suficientes.</p> : null}
-          </div>
-        </OpsPanel>
-
-        <OpsPanel title="Recorrido del tag" subtitle="Distingue origen declarado de primer tap reportado; no reconstruye un recorrido físico.">
-          <div className="space-y-2">
-            {tagJourney.map((item) => {
-              const product = productByUid.get(String(item.uid || "").toUpperCase());
-              const declaredOrigin = isDeclaredProductOrigin(item.originSource);
-              const initialLabel = journeyInitialPointLabel(item.originSource);
-              const distance = declaredOrigin ? distanceKm(item.origin.lat, item.origin.lng, item.current.lat, item.current.lng) : null;
-              const originHref = mapHref(item.origin.lat, item.origin.lng);
-              const currentHref = mapHref(item.current.lat, item.current.lng);
-              return (
-                <div key={item.uid} className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-xs text-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold">{product?.productName || item.uid}</p>
-                    <p>{item.taps} {item.taps === 1 ? "lectura" : "lecturas"} · {declaredOrigin ? `distancia recta ${fmtDistance(distance)}` : "sin distancia logística"}</p>
-                  </div>
-                  <p className="mt-1 text-slate-300">{initialLabel}: <b>{item.origin.city}, {item.origin.country}</b> · última lectura: <b>{item.current.city}, {item.current.country}</b></p>
-                  <p className="text-slate-400">Primera lectura: {fmtDate(item.firstSeenAt)} · última: {fmtDate(item.lastSeenAt)} · {unknownEs(item.lastDevice)}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {originHref ? <a href={originHref} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300/30 px-2 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-400/10">{declaredOrigin ? "Ver origen declarado" : "Ver primer tap"}</a> : null}
-                    {currentHref ? <a href={currentHref} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-300/30 px-2 py-1 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-400/10">Ver tap</a> : null}
-                  </div>
-                </div>
-              );
-            })}
-            {!tagJourney.length ? <p className="text-sm text-slate-400">Sin recorridos de tags para el filtro actual.</p> : null}
-          </div>
-        </OpsPanel>
-      </div>
-
-      <OpsPanel title="Puntos reportados por UID" subtitle="Comparación de puntos reportados por activo; solo un origen de pasaporte se etiqueta como declarado.">
-        <div className="space-y-3">
-          {tagJourney.slice(0, 8).map((item) => {
-            const declaredOrigin = isDeclaredProductOrigin(item.originSource);
-            return <div key={`lane-${item.uid}`} className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-xs text-slate-200">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold text-white">{item.uid}</p>
-                <StatusChip label={`${item.taps} taps`} tone={item.taps > 20 ? "good" : "neutral"} />
-              </div>
-              <div className="mt-2 flex items-center gap-2 text-slate-300">
-                <span className="rounded bg-emerald-500/20 px-2 py-1 text-[11px]">{journeyInitialPointLabel(item.originSource)}: {item.origin.city}, {item.origin.country}</span>
-                <span className="text-slate-500">{declaredOrigin ? "referencia / tap" : "antes / despues; sin ruta"}</span>
-                <span className="rounded bg-cyan-500/20 px-2 py-1 text-[11px]">Ultimo tap: {item.current.city}, {item.current.country}</span>
-                <span className="ml-auto text-slate-400">{item.lastDevice}</span>
-              </div>
-            </div>;
-          })}
-          {!tagJourney.length ? <p className="text-sm text-slate-400">Sin journeys para construir lane visual.</p> : null}
-        </div>
-      </OpsPanel>
+          </> },
+      ]} />
     </div>
   );
 }

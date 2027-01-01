@@ -3218,3 +3218,24 @@ html[data-theme="dark"] .recharts-cartesian-axis-tick-value { fill: #a8b7cc; }
   .data-table-shell tbody tr:hover { background: rgb(34 211 238 / 8%); }
   .data-table-shell:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
 }
+/* Tarjetas de indicadores: un brillo suave sigue al cursor. Solo con mouse y si la persona no pidió menos movimiento. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-glow] > * { position: relative; transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1); }
+  [data-glow] > *::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(16rem circle at var(--gx, 50%) var(--gy, 50%), rgb(34 211 238 / 20%), transparent 65%); transition: opacity 0.25s ease-out; }
+  [data-glow] > *:hover { transform: translateY(-3px); }
+  [data-glow] > *:hover::after { opacity: 1; }
+}
+/* Catálogo de la marca: en pantallas anchas la lista, el editor y la vista previa van lado a lado, sin bajar. */
+@media screen and (min-width: 1280px) {
+  [data-testid="tenant-marketplace-workspace"]:has(> [data-testid="tenant-catalog-editor"]) { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 24fr) minmax(0, 15fr); column-gap: 16px; align-items: start; }
+  [data-testid="tenant-marketplace-workspace"]:has(> [data-testid="tenant-catalog-editor"]) > * { grid-column: 1 / -1; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"]:has(~ [data-testid="tenant-catalog-editor"]) { grid-column: 1; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] ~ [data-testid="tenant-catalog-editor"] { grid-column: 2; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] ~ [data-testid="tenant-catalog-preview"] { grid-column: 3; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"]:has(~ [data-testid="tenant-catalog-editor"]) > div:last-child { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"]:has(~ [data-testid="tenant-catalog-editor"]),
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] ~ :is([data-testid="tenant-catalog-editor"], [data-testid="tenant-catalog-preview"]) { max-height: clamp(26rem, calc(100dvh - 11rem), 52rem); margin-top: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+/* Indicadores compactos: dejan el gráfico principal a la vista sin bajar. */
+[data-glow="compact"] > * { padding: 0.8rem 1rem; }
+@media (max-width: 640px) { [data-glow="compact"] > * { min-width: 0; padding: 0.7rem 0.8rem; } [data-glow="compact"] .text-3xl { font-size: 1.35rem; } [data-glow="compact"] svg { max-width: 42%; } }

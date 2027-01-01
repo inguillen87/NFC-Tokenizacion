@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionTabs } from "./section-tabs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Card } from "@product/ui";
 import {
@@ -590,6 +591,20 @@ export function SdkAdminConsole({
         {copyStatus ? `${copyStatus === "secret" ? "Secreto" : "Snippet"} copiado al portapapeles.` : ""}
       </span>
 
+      {webhookOneTimeSecret ? (
+        <Card className="border-amber-300/30 bg-amber-500/10 p-5" role="alert" aria-live="assertive">
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-200">Secreto webhook · única visualización</p>
+          <p className="mt-2 text-sm text-slate-200">Copialo ahora al secret manager del receptor. Al ocultarlo no podrá recuperarse: deberás rotarlo.</p>
+          <code className="mt-3 block overflow-x-auto rounded-lg border border-white/10 bg-slate-950 p-3 font-mono text-xs text-white">{webhookOneTimeSecret}</code>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button type="button" onClick={() => void copyValue(webhookOneTimeSecret, "webhook-secret")}>{copyStatus === "webhook-secret" ? "Copiado" : "Copiar secreto"}</Button>
+            <Button type="button" variant="ghost" onClick={() => { setWebhookOneTimeSecret(""); setCopyStatus(null); }}>Ya lo guardé, ocultar</Button>
+          </div>
+        </Card>
+      ) : null}
+
+      <SectionTabs label="Secciones de integración" tabs={[
+        { id: "empezar", label: "Empezar", count: `${readiness.requiredComplete}/${readiness.requiredTotal}`, content: <>
       <div className="grid gap-6 xl:grid-cols-[0.86fr_1.14fr]">
         <Card className="p-5" role="region" aria-labelledby="integration-readiness-title">
           <div className="flex items-start justify-between gap-4">
@@ -658,6 +673,8 @@ export function SdkAdminConsole({
         </Card>
       </div>
 
+        </> },
+        { id: "credenciales", label: "Credenciales", count: loading ? undefined : activeKeys, content: <>
       <Card id="create-sdk-key" className="p-5" role="region" aria-labelledby="api-key-title">
         <div className="grid gap-4 lg:grid-cols-[1fr_minmax(280px,0.65fr)] lg:items-end">
           <div>
@@ -768,84 +785,8 @@ export function SdkAdminConsole({
         </div>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-        {canManageClaimPolicy ? <Card className="p-5" role="region" aria-labelledby="claim-policy-title">
-          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Titularidad · opcional</p>
-          <h2 id="claim-policy-title" className="mt-2 text-xl font-semibold text-white">Primero la compra, después el reclamo</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">Para retail, exigí una compra validada en caja (POS) y sumá un PIN sólo cuando caja u operación lo necesiten. Un tap de góndola no transfiere propiedad.</p>
-          <div className="mt-5 space-y-3">
-            <label className="block text-sm text-slate-300" htmlFor="claim-bid">Lote / BID</label>
-            <input id="claim-bid" className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={bid} onChange={(event) => setBid(event.target.value)} autoComplete="off" />
-            <label className="block text-sm text-slate-300" htmlFor="claim-pin">PIN opcional</label>
-            <input id="claim-pin" className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={claimPin} onChange={(event) => setClaimPin(event.target.value)} placeholder="Ej: 4921" autoComplete="off" inputMode="numeric" />
-            <Button type="button" onClick={saveClaimPolicy} disabled={!claimPolicyMutationsAllowed || !tenant || !bid.trim() || pendingAction !== null} aria-busy={pendingAction === "save-policy"} aria-describedby={isDemoData ? "developer-mutation-gate" : undefined} title={!claimPolicyMutationsAllowed ? claimPolicyMutationDisabledHelp : undefined}>{pendingAction === "save-policy" ? "Guardando…" : "Guardar política"}</Button>
-          </div>
-        </Card> : null}
-
-        <Card className="p-5" role="region" aria-labelledby="webhook-create-title">
-          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Webhooks salientes</p>
-          <h2 id="webhook-create-title" className="mt-2 text-xl font-semibold text-white">Eventos firmados hacia tus sistemas</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">El receptor debe verificar la firma sobre el body crudo antes de parsear JSON y responder 2xx rápido. Sólo se aceptan destinos HTTPS públicos.</p>
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
-            <label className="text-sm text-slate-300" htmlFor="webhook-name">Nombre
-              <input id="webhook-name" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={webhookName} onChange={(event) => setWebhookName(event.target.value)} autoComplete="off" />
-            </label>
-            <label className="text-sm text-slate-300" htmlFor="webhook-url">Endpoint HTTPS
-              <input id="webhook-url" type="url" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} placeholder="https://example.com/webhooks/nexid" autoComplete="url" />
-            </label>
-          </div>
-          <p className="mt-3 rounded-lg border border-cyan-300/20 bg-cyan-500/5 p-3 text-xs leading-5 text-slate-300">nexID genera el secreto con entropía criptográfica, lo cifra para custodia y lo muestra una sola vez. Nunca envíes un secreto elegido por una persona ni lo pegues en esta pantalla.</p>
-          <fieldset className="mt-4">
-            <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Eventos suscritos</legend>
-            <div className="mt-3 grid gap-2 md:grid-cols-2">
-              {WEBHOOK_EVENT_OPTIONS.map((eventOption) => (
-                <label key={eventOption.value} className="flex cursor-pointer gap-3 rounded-lg border border-white/10 bg-slate-950/65 p-3">
-                  <input type="checkbox" className="mt-1 h-4 w-4 accent-cyan-400" checked={selectedWebhookEvents.includes(eventOption.value)} onChange={(event) => toggleWebhookEvent(eventOption.value, event.target.checked)} />
-                  <span><span className="block text-sm font-medium text-white">{eventOption.label}</span><span className="mt-1 block text-xs leading-5 text-slate-400">{eventOption.description}</span><span className="mt-1 block font-mono text-[11px] text-cyan-200">{eventOption.value}</span></span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button type="button" onClick={createWebhook} disabled={!mutationsAllowed || !tenant || !webhookUrl.trim() || !selectedWebhookEvents.length || pendingAction !== null} aria-busy={pendingAction === "create-webhook"} aria-describedby={isDemoData ? "developer-mutation-gate" : undefined} title={!mutationsAllowed ? mutationDisabledHelp : undefined}>{pendingAction === "create-webhook" ? "Validando…" : "Crear webhook y generar secreto"}</Button>
-            <span className="text-xs text-slate-500">La URL se valida antes de activarse; redirects y redes privadas se rechazan.</span>
-          </div>
-          <details className="mt-5 rounded-xl border border-cyan-300/20 bg-slate-950/55 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-cyan-100">Implementar verificación de firma v2</summary>
-            <div className="mt-4 space-y-4">
-              <p className="text-xs leading-5 text-slate-400">
-                Verificá los bytes exactos antes de parsear JSON, aceptá timestamps con hasta {NEXID_WEBHOOK_SIGNATURE_CONTRACT.toleranceSeconds} segundos de diferencia y compará el HMAC en tiempo constante. v2 autentica también el key ID; v1 queda sólo para endpoints legacy y su key ID no debe usarse para seleccionar secretos. El secreto se lee de <code className="font-mono text-slate-200">NEXID_WEBHOOK_SECRET</code>; nunca se copia dentro del snippet.
-              </p>
-              <div className="flex flex-wrap gap-1.5" aria-label="Headers obligatorios de firma webhook">
-                {Object.values(NEXID_WEBHOOK_SIGNATURE_CONTRACT.headers).map((header) => (
-                  <code key={header} className="rounded bg-slate-800 px-2 py-1 text-[11px] text-cyan-100">{header}</code>
-                ))}
-              </div>
-              <p className="break-words font-mono text-[11px] leading-5 text-slate-500">
-                envelope v2: version.timestamp.keyBytes.keyId.deliveryBytes.deliveryId.eventBytes.eventId.bodyBytes.rawBody · {NEXID_WEBHOOK_SIGNATURE_CONTRACT.algorithm}
-              </p>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-slate-300">Node.js / Next.js route handler</span>
-                <Button type="button" variant="ghost" onClick={() => void copyValue(webhookVerifier, "webhook")}>{copyStatus === "webhook" ? "Copiado" : "Copiar verificador"}</Button>
-              </div>
-              <pre tabIndex={0} aria-label="Verificador webhook v2 compatible con v1 para Node.js" className="max-h-[360px] overflow-auto rounded-xl border border-white/10 bg-slate-950 p-4 text-xs leading-6 text-slate-200"><code>{webhookVerifier}</code></pre>
-            </div>
-          </details>
-        </Card>
-      </div>
-
-      {webhookOneTimeSecret ? (
-        <Card className="border-amber-300/30 bg-amber-500/10 p-5" role="alert" aria-live="assertive">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-200">Secreto webhook · única visualización</p>
-          <p className="mt-2 text-sm text-slate-200">Copialo ahora al secret manager del receptor. Al ocultarlo no podrá recuperarse: deberás rotarlo.</p>
-          <code className="mt-3 block overflow-x-auto rounded-lg border border-white/10 bg-slate-950 p-3 font-mono text-xs text-white">{webhookOneTimeSecret}</code>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button type="button" onClick={() => void copyValue(webhookOneTimeSecret, "webhook-secret")}>{copyStatus === "webhook-secret" ? "Copiado" : "Copiar secreto"}</Button>
-            <Button type="button" variant="ghost" onClick={() => { setWebhookOneTimeSecret(""); setCopyStatus(null); }}>Ya lo guardé, ocultar</Button>
-          </div>
-        </Card>
-      ) : null}
-
+        </> },
+        { id: "webhooks", label: "Webhooks", count: loading ? undefined : enabledWebhooks, content: <>
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="p-5" role="region" aria-labelledby="webhook-list-title">
           <div className="flex items-start justify-between gap-4">
@@ -906,6 +847,73 @@ export function SdkAdminConsole({
           </div>
         </Card>
       </div>
+      <div className="grid gap-6">
+        <Card className="p-5" role="region" aria-labelledby="webhook-create-title">
+          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Webhooks salientes</p>
+          <h2 id="webhook-create-title" className="mt-2 text-xl font-semibold text-white">Eventos firmados hacia tus sistemas</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-400">El receptor debe verificar la firma sobre el body crudo antes de parsear JSON y responder 2xx rápido. Sólo se aceptan destinos HTTPS públicos.</p>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <label className="text-sm text-slate-300" htmlFor="webhook-name">Nombre
+              <input id="webhook-name" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={webhookName} onChange={(event) => setWebhookName(event.target.value)} autoComplete="off" />
+            </label>
+            <label className="text-sm text-slate-300" htmlFor="webhook-url">Endpoint HTTPS
+              <input id="webhook-url" type="url" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} placeholder="https://example.com/webhooks/nexid" autoComplete="url" />
+            </label>
+          </div>
+          <p className="mt-3 rounded-lg border border-cyan-300/20 bg-cyan-500/5 p-3 text-xs leading-5 text-slate-300">nexID genera el secreto con entropía criptográfica, lo cifra para custodia y lo muestra una sola vez. Nunca envíes un secreto elegido por una persona ni lo pegues en esta pantalla.</p>
+          <fieldset className="mt-4">
+            <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Eventos suscritos</legend>
+            <div className="mt-3 grid gap-2 md:grid-cols-2">
+              {WEBHOOK_EVENT_OPTIONS.map((eventOption) => (
+                <label key={eventOption.value} className="flex cursor-pointer gap-3 rounded-lg border border-white/10 bg-slate-950/65 p-3">
+                  <input type="checkbox" className="mt-1 h-4 w-4 accent-cyan-400" checked={selectedWebhookEvents.includes(eventOption.value)} onChange={(event) => toggleWebhookEvent(eventOption.value, event.target.checked)} />
+                  <span><span className="block text-sm font-medium text-white">{eventOption.label}</span><span className="mt-1 block text-xs leading-5 text-slate-400">{eventOption.description}</span><span className="mt-1 block font-mono text-[11px] text-cyan-200">{eventOption.value}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button type="button" onClick={createWebhook} disabled={!mutationsAllowed || !tenant || !webhookUrl.trim() || !selectedWebhookEvents.length || pendingAction !== null} aria-busy={pendingAction === "create-webhook"} aria-describedby={isDemoData ? "developer-mutation-gate" : undefined} title={!mutationsAllowed ? mutationDisabledHelp : undefined}>{pendingAction === "create-webhook" ? "Validando…" : "Crear webhook y generar secreto"}</Button>
+            <span className="text-xs text-slate-500">La URL se valida antes de activarse; redirects y redes privadas se rechazan.</span>
+          </div>
+          <details className="mt-5 rounded-xl border border-cyan-300/20 bg-slate-950/55 p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-cyan-100">Implementar verificación de firma v2</summary>
+            <div className="mt-4 space-y-4">
+              <p className="text-xs leading-5 text-slate-400">
+                Verificá los bytes exactos antes de parsear JSON, aceptá timestamps con hasta {NEXID_WEBHOOK_SIGNATURE_CONTRACT.toleranceSeconds} segundos de diferencia y compará el HMAC en tiempo constante. v2 autentica también el key ID; v1 queda sólo para endpoints legacy y su key ID no debe usarse para seleccionar secretos. El secreto se lee de <code className="font-mono text-slate-200">NEXID_WEBHOOK_SECRET</code>; nunca se copia dentro del snippet.
+              </p>
+              <div className="flex flex-wrap gap-1.5" aria-label="Headers obligatorios de firma webhook">
+                {Object.values(NEXID_WEBHOOK_SIGNATURE_CONTRACT.headers).map((header) => (
+                  <code key={header} className="rounded bg-slate-800 px-2 py-1 text-[11px] text-cyan-100">{header}</code>
+                ))}
+              </div>
+              <p className="break-words font-mono text-[11px] leading-5 text-slate-500">
+                envelope v2: version.timestamp.keyBytes.keyId.deliveryBytes.deliveryId.eventBytes.eventId.bodyBytes.rawBody · {NEXID_WEBHOOK_SIGNATURE_CONTRACT.algorithm}
+              </p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-slate-300">Node.js / Next.js route handler</span>
+                <Button type="button" variant="ghost" onClick={() => void copyValue(webhookVerifier, "webhook")}>{copyStatus === "webhook" ? "Copiado" : "Copiar verificador"}</Button>
+              </div>
+              <pre tabIndex={0} aria-label="Verificador webhook v2 compatible con v1 para Node.js" className="max-h-[360px] overflow-auto rounded-xl border border-white/10 bg-slate-950 p-4 text-xs leading-6 text-slate-200"><code>{webhookVerifier}</code></pre>
+            </div>
+          </details>
+        </Card>
+      </div>
+
+        </> },
+        ...(canManageClaimPolicy ? [{ id: "titularidad", label: "Titularidad", content: <Card className="p-5" role="region" aria-labelledby="claim-policy-title">
+          <p className="text-xs uppercase tracking-[0.18em] text-cyan-300">Titularidad · opcional</p>
+          <h2 id="claim-policy-title" className="mt-2 text-xl font-semibold text-white">Primero la compra, después el reclamo</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-400">Para retail, exigí una compra validada en caja (POS) y sumá un PIN sólo cuando caja u operación lo necesiten. Un tap de góndola no transfiere propiedad.</p>
+          <div className="mt-5 space-y-3">
+            <label className="block text-sm text-slate-300" htmlFor="claim-bid">Lote / BID</label>
+            <input id="claim-bid" className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={bid} onChange={(event) => setBid(event.target.value)} autoComplete="off" />
+            <label className="block text-sm text-slate-300" htmlFor="claim-pin">PIN opcional</label>
+            <input id="claim-pin" className="w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-300" value={claimPin} onChange={(event) => setClaimPin(event.target.value)} placeholder="Ej: 4921" autoComplete="off" inputMode="numeric" />
+            <Button type="button" onClick={saveClaimPolicy} disabled={!claimPolicyMutationsAllowed || !tenant || !bid.trim() || pendingAction !== null} aria-busy={pendingAction === "save-policy"} aria-describedby={isDemoData ? "developer-mutation-gate" : undefined} title={!claimPolicyMutationsAllowed ? claimPolicyMutationDisabledHelp : undefined}>{pendingAction === "save-policy" ? "Guardando…" : "Guardar política"}</Button>
+          </div>
+        </Card> }] : []),
+      ]} />
     </div>
   );
 }

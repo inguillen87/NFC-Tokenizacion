@@ -17,8 +17,8 @@ const ORDER: readonly CommandKind[] = ["tag", "task", "page", "section"];
 export function readPageSections(root: HTMLElement | null, limit = 14): PageSection[] {
   const seen = new Set<string>();
   const sections: PageSection[] = [];
-  for (const element of root?.querySelectorAll<HTMLElement>("h2") ?? []) {
-    const title = element.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  for (const element of root?.querySelectorAll<HTMLElement>('h2, [data-testid="section-tabs"] > [role="tab"]') ?? []) {
+    const title = (element.getAttribute("role") === "tab" ? element.firstChild : element)?.textContent?.replace(/\s+/g, " ").trim() ?? "";
     if (title.length < 3 || title.length > 70 || seen.has(title)) continue;
     if (!element.getClientRects().length || element.getBoundingClientRect().width < 8 || element.closest("dialog, [role='dialog'], nav")) continue;
     seen.add(title);
@@ -29,6 +29,7 @@ export function readPageSections(root: HTMLElement | null, limit = 14): PageSect
 }
 
 export function goToSection(element: HTMLElement) {
+  if (element.getAttribute("role") === "tab") { element.click(); element.focus(); return; }
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   element.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   // El foco acompaña: quien usa teclado o lector sigue desde ahí.
@@ -194,6 +195,23 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
   );
 }
 
+/** Brillo que sigue al cursor sobre las tarjetas de [data-glow]. Un solo oyente para todo el panel. */
+export function PointerGlow() {
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const onMove = (event: PointerEvent) => {
+      const card = (event.target as Element | null)?.closest?.<HTMLElement>("[data-glow] > *");
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--gx", `${event.clientX - box.left}px`);
+      card.style.setProperty("--gy", `${event.clientY - box.top}px`);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+  return null;
+}
+
 /** Índice lateral de las pantallas largas: muestra dónde estás y salta a cada parte sin bajar a mano. */
 export function PageIndex({ locale, getRoot, pathname }: { locale: string; getRoot: () => HTMLElement | null; pathname: string }) {
   const copy = COMMAND_COPY[commandLocale(locale)];
@@ -206,7 +224,7 @@ export function PageIndex({ locale, getRoot, pathname }: { locale: string; getRo
     if (!root) return;
     let timer = 0;
     const read = () => {
-      const next = root.scrollHeight > window.innerHeight * 1.8 ? readPageSections(root) : [];
+      const next = root.scrollHeight > window.innerHeight * 1.8 ? readPageSections(root).filter((item) => item.element.tagName === "H2") : [];
       setSections((before) => (before.length === next.length && before.every((item, i) => item.element === next[i].element) ? before : next));
     };
     // El contenido llega por partes: se relee cuando cambia el alto, con una pausa para no hacerlo en cada cuadro.

@@ -19,7 +19,7 @@ import { TenantAccountMenu } from "./tenant-account-menu";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
 import headerStyles from "./dashboard-shell-header.module.css";
 import { dashboardTaskCopy, groupTaskNavigation, pickFrequentDestinations, readNavUsage, recordNavUsage, taskDestinationLabel } from "../lib/dashboard-task-navigation";
-import { CommandCenter, PageIndex } from "./command-center";
+import { CommandCenter, PageIndex, PointerGlow } from "./command-center";
 import { useMobileNavigation } from "./use-mobile-navigation";
 import { ReleaseNotesLink } from "./release-notes-link";
 import { SupplierOperatorShell } from "./supplier-operator-shell";
@@ -786,6 +786,7 @@ export function DashboardShellInner({
           ) : children}
         </div>
 
+        <PointerGlow />
         <PageIndex locale={locale} getRoot={getMainRegion} pathname={pathname} />
 
         <nav aria-label="Navegación rápida" className="dashboard-mobile-dock fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-slate-950/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
