@@ -137,3 +137,18 @@ html[data-theme="dark"] .pricing-cta-hint.text-slate-500 { color: #8693a8; }
 
 /* Presentación para inversores (siempre sobre fondo oscuro): el texto terciario chico quedaba en 4,1–4,2. */
 .investor-snapshot-page .text-slate-500 { color: #8693a8; }
+
+/* Presentación para inversores: el recuadro conservaba la proporción 16:9 del mapa que ya no está y cortaba
+   el diagrama de señales (408 px de contenido en 248 px). Ahora toma el alto de su contenido. En la tarjeta
+   angosta del celular, la etiqueta «Server-side» baja de renglón en vez de quedar cortada. */
+.investor-proof-atlas-map:has(> .hero-trust-network) { aspect-ratio: auto !important; }
+.investor-proof-mobile-card .investor-proof-mobile-status { flex-wrap: wrap; row-gap: 0.35rem; }
+/* Dentro de la presentación el diagrama mide ~410 px aunque la pantalla sea ancha: cuatro columnas cortaban los
+   textos («Entr…», «distribuci…»). Ahí usa dos, como ya hace en tablet, y sin las flechas entre columnas. */
+@media (min-width: 521px) {
+  .investor-proof-atlas-map .hero-trust-network__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .investor-proof-atlas-map .hero-trust-network__stage::after { display: none; }
+  .investor-proof-atlas-map .hero-trust-network__stage { min-height: 0; }
+}
+/* Nota al pie de cada etapa del diagrama: en oscuro quedaba en 3,9 de contraste. */
+html[data-theme="dark"] .hero-trust-network__stage > em { color: #8b98ad; }

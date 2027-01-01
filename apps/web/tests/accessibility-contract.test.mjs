@@ -123,3 +123,16 @@ test("contrastes que quedaban bajos en tema oscuro: miga de pan, precios y texto
   assert.match(knowledge, /html\[data-theme="dark"\] \.knowledge-page-surface \.text-slate-500:not\(\.docs-code-pane \*, \.docs-code-tabs \*\) \{\s*color: #8693a8;/);
   assert.match(chainCss, /:global\(html\.theme-light\) \.environmentBadge span \{\s*color: #ffffff;/);
 });
+
+test("en la presentación para inversores el diagrama de señales se ve entero", async () => {
+  const [polish, investor] = await Promise.all([read("app/interaction-polish.css"), read("app/investor-snapshot/investor-snapshot-client.tsx")]);
+  const css = polish.replace(/\/\*[\s\S]*?\*\//g, "");
+  // El recuadro heredaba la proporción del mapa anterior y cortaba 160 px del diagrama.
+  assert.match(css, /\.investor-proof-atlas-map:has\(> \.hero-trust-network\) \{ aspect-ratio: auto !important; \}/);
+  assert.match(css, /@media \(min-width: 521px\) \{\s*\.investor-proof-atlas-map \.hero-trust-network__stages \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.investor-proof-mobile-card \.investor-proof-mobile-status \{ flex-wrap: wrap;/);
+  assert.match(css, /html\[data-theme="dark"\] \.hero-trust-network__stage > em \{ color: #8b98ad; \}/);
+  assert.match(investor, /evidence: "QR\/NFC según caso"/);
+  assert.match(investor, /Sin conexión, el consumidor ve datos públicos o guardados/);
+  assert.doesNotMatch(investor, /Sin conexion|QR\/NFC segun|Retail \/ distribucion"/);
+});

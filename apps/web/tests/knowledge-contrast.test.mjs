@@ -42,7 +42,8 @@ test("la barra de /sdk no parte sus rótulos y el diagrama de señales se lee en
   const css = await read("app/interaction-polish.css");
   assert.match(css, /@media \(min-width: 1101px\) \{\n  \.sdk-top-nav-inner :is\(\.sdk-brand-badge, \.sdk-desktop-nav a, \.sdk-api-status, \.sdk-nav-actions a\) \{ white-space: nowrap; \}/);
   assert.match(css, /@media \(min-width: 1101px\) and \(max-width: 1560px\)/);
-  assert.doesNotMatch(css.slice(css.indexOf("Barra superior de /sdk")), /display: none/, "no se oculta ningún elemento de la barra");
+  // Solo la sección de /sdk: más abajo hay reglas de otras pantallas.
+  assert.doesNotMatch(css.slice(css.indexOf("Barra superior de /sdk"), css.indexOf("Aviso para instalar la app")), /display: none/, "no se oculta ningún elemento de la barra");
   for (const part of ["__header > span", "__stage > span", "__stage > small", "__stage > em"]) {
     assert.ok(css.includes(`html.theme-light .hero-trust-network${part}`), part);
     assert.ok(css.includes(`html[data-theme="light"] .hero-trust-network${part}`), part);

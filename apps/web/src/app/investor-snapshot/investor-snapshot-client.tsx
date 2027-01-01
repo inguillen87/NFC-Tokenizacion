@@ -242,14 +242,14 @@ const slides = [
 ];
 
 const investorAtlasPoints: VectorMapPoint[] = [
-  { id: "origin", label: "LATAM", sublabel: "Piloto comercial", lat: -34.6037, lng: -58.3816, scans: 1, risk: 0, tone: "origin", stageLabel: "Entrada", evidence: "QR/NFC segun caso" },
-  { id: "custody-miami", label: "Miami", sublabel: "Canal export", lat: 25.7617, lng: -80.1918, scans: 1, risk: 0, tone: "hub", stageLabel: "Canal", evidence: "Retail / distribucion" },
+  { id: "origin", label: "LATAM", sublabel: "Piloto comercial", lat: -34.6037, lng: -58.3816, scans: 1, risk: 0, tone: "origin", stageLabel: "Entrada", evidence: "QR/NFC según caso" },
+  { id: "custody-miami", label: "Miami", sublabel: "Canal export", lat: 25.7617, lng: -80.1918, scans: 1, risk: 0, tone: "hub", stageLabel: "Canal", evidence: "Retail / distribución" },
   { id: "custody-madrid", label: "Madrid", sublabel: "DPP / compliance", lat: 40.4168, lng: -3.7038, scans: 1, risk: 0, tone: "hub", stageLabel: "Europa", evidence: "Passport opcional" },
   { id: "tap", label: "Zurich", sublabel: "Producto premium", lat: 47.3769, lng: 8.5417, scans: 1, risk: 0, tone: "tap", stageLabel: "Tap final", evidence: "Claim controlado" },
 ];
 
 const investorAtlasRoutes: VectorMapRoute[] = [
-  { id: "investor-route-latam-miami", fromLat: -34.6037, fromLng: -58.3816, toLat: 25.7617, toLng: -80.1918, label: "LATAM -> Miami", tone: "info", evidence: "Expansion demo" },
+  { id: "investor-route-latam-miami", fromLat: -34.6037, fromLng: -58.3816, toLat: 25.7617, toLng: -80.1918, label: "LATAM -> Miami", tone: "info", evidence: "Expansión demo" },
   { id: "investor-route-miami-madrid", fromLat: 25.7617, fromLng: -80.1918, toLat: 40.4168, toLng: -3.7038, label: "Miami -> Madrid", tone: "info", evidence: "DPP / SDK" },
   { id: "investor-route-madrid-zurich", fromLat: 40.4168, fromLng: -3.7038, toLat: 47.3769, toLng: 8.5417, label: "Madrid -> Zurich", tone: "success", evidence: "Tap demo reportado" },
 ];
@@ -293,7 +293,7 @@ function InvestorMobileOutput() {
           ))}
         </div>
         <p className="investor-proof-mobile-note">
-          Sin conexion, el consumidor ve datos publicos/cacheados y la validacion fuerte del mensaje queda pendiente hasta backend o verificador autorizado.
+          Sin conexión, el consumidor ve datos públicos o guardados, y la validación fuerte del mensaje queda pendiente hasta el backend o un verificador autorizado.
         </p>
       </div>
       <div className="investor-proof-mobile-footer">
