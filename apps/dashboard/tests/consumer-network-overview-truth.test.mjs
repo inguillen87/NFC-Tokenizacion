@@ -3,15 +3,15 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 
 import {
-  buildUtcHourlyHeatmap,
+  buildHourlyReadings,
   describeProductActivity,
-  formatUtcTimestamp,
   parseConsumerNetworkMembers,
   parseConsumerNetworkOverview,
   parseConsumerNetworkProducts,
   parseConsumerNetworkTaps,
   withTenantScope,
 } from "../src/lib/consumer-network-overview-truth.ts";
+import { formatPanelTimestamp } from "../src/lib/panel-time.ts";
 
 const overviewPage = await readFile(new URL("../src/app/(app)/consumer-network/overview/page.tsx", import.meta.url), "utf8");
 const loadingPage = await readFile(new URL("../src/app/(app)/consumer-network/overview/loading.tsx", import.meta.url), "utf8");
@@ -246,7 +246,7 @@ test("product state is derived only from validated counts and never labels zero 
   assert.equal(parseConsumerNetworkProducts(impossibleProduct(0, 2), "bodega-a"), null);
 });
 
-test("tap freshness and heatmap use explicit UTC semantics", () => {
+test("tap freshness and hours are shown in Argentine time, whatever the server zone", () => {
   const parsed = parseConsumerNetworkTaps({
     ok: true,
     tenant: "bodega-a",
@@ -263,10 +263,11 @@ test("tap freshness and heatmap use explicit UTC semantics", () => {
 
   assert.ok(parsed);
   assert.equal(parsed.latestRecordedAt, "2026-09-03T03:45:00.000Z");
-  const heatmap = buildUtcHourlyHeatmap(parsed.data);
-  assert.equal(heatmap[3].count, 2);
-  assert.equal(heatmap[4].count, 0);
-  assert.equal(formatUtcTimestamp(parsed.latestRecordedAt), "03/09/2026, 03:45:00 UTC");
+  const hours = buildHourlyReadings(parsed.data);
+  assert.equal(hours[0].count, 2, "00:15 y 00:45 en Argentina");
+  assert.equal(hours[3].count, 0);
+  assert.equal(hours[1].count, 0, "el ejemplo no suma");
+  assert.equal(formatPanelTimestamp(parsed.latestRecordedAt), "03/09/2026, 00:45 h");
 });
 
 test("retry and in-page navigation retain the validated tenant scope", () => {
@@ -290,7 +291,7 @@ test("page exposes loading, empty, unavailable, error, provenance and freshness 
   assert.match(overviewPage, /declaredTransport !== "demo" && declaredTransport !== "production"/);
   assert.match(overviewPage, /meta\.demoMode && parsed\.provenance\.counts\.operationalTap > 0/);
   assert.match(overviewPage, /presencia física no afirmada/);
-  assert.match(overviewPage, /Zona horaria visible: UTC/);
+  assert.match(overviewPage, /Las horas son de Argentina/);
   assert.match(overviewPage, /withTenantScope\("\/consumer-network\/overview/);
   assert.doesNotMatch(overviewPage, /Number\([^\n]+\|\|\s*0/);
   assert.doesNotMatch(overviewPage, /item\.status\s*\|\|\s*"active"/);

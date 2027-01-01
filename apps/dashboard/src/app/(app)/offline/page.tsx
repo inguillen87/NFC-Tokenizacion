@@ -42,6 +42,7 @@ type OfflineHistoryResult =
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
   timeStyle: "short", hour12: false,
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 function formatDate(value: string) {

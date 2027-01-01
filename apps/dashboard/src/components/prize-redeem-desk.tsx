@@ -13,7 +13,7 @@ const VOUCHER_ERRORS: Record<string, string> = {
 };
 /** Los vouchers de beneficios por puntos empiezan con NXR; los cupones de premio, con NX. */
 export const isVoucherCode = (value: string) => /^NXR[-\s]?[A-Z0-9]/i.test(value.trim());
-const when = (iso: unknown) => { const t = Date.parse(String(iso || "")); return Number.isFinite(t) ? new Date(t).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false }) : "sin fecha"; };
+const when = (iso: unknown) => { const t = Date.parse(String(iso || "")); return Number.isFinite(t) ? new Date(t).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }) : "sin fecha"; };
 const ERRORS: Record<string, string> = {
   redemption_code_invalid: "El código no tiene el formato de nexID (NX-XXXXX-XXXXX).",
   redemption_code_not_found: "No encontramos ese cupón en tu empresa.",

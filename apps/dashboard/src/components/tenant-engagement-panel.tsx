@@ -105,6 +105,7 @@ function formatTimestamp(value: string) {
     month: "short",
     hour: "2-digit", hour12: false,
     minute: "2-digit",
+    timeZone: "America/Argentina/Buenos_Aires",
   }).format(parsed);
 }
 

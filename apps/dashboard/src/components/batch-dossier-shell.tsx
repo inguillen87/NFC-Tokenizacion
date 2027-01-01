@@ -12,7 +12,7 @@ const TABS = [
   {id:"operations",label:"Operación y calidad",icon:Settings2},
 ] as const;
 export function dossierNumber(value:number|null) { return value===null?"—":value.toLocaleString("es-AR"); }
-export function dossierDate(value:string|null) { return value?new Intl.DateTimeFormat("es-AR",{dateStyle:"medium",timeStyle:"short", hour12: false,timeZone:"UTC"}).format(new Date(value))+" UTC":"No informado"; }
+export function dossierDate(value:string|null) { return value?new Intl.DateTimeFormat("es-AR",{dateStyle:"medium",timeStyle:"short", hour12: false,timeZone:"America/Argentina/Buenos_Aires"}).format(new Date(value))+" h":"No informado"; }
 type Props = {navigation?:ReactNode;model:BatchDossier;access:DossierAccess;product:ReactNode;units:ReactNode;readings:ReactNode;operations:ReactNode};
 export function BatchDossierShell({model,access,product,units,readings,operations,navigation}:Props) {
   const [active,setActive]=useState<DossierTab>("overview");

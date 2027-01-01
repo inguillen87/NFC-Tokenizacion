@@ -33,7 +33,7 @@ export default async function ShipmentsPage() {
     sender: row.sender_name || "Unknown",
     recipient: row.recipient_name || "Unknown",
     status: row.status,
-    dates: row.created_at ? new Date(row.created_at).toLocaleDateString() : "-",
+    dates: row.created_at ? new Date(row.created_at).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) : "-",
   }));
 
   const statusMap: Record<string, string> = {

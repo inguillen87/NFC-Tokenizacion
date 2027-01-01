@@ -12,7 +12,7 @@ import { UsageHealthMap } from "./usage-health-map";
 import styles from "./usage-health.module.css";
 const number = (value:number|null|undefined) => value==null ? "—" : value.toLocaleString("es-AR");
 const percent = (value:number|null) => value===null ? "—" : `${(value*100).toLocaleString("es-AR",{maximumFractionDigits:3})}%`;
-const time = (value:string) => new Intl.DateTimeFormat("es-AR",{dateStyle:"short",timeStyle:"medium", hour12: false,timeZone:"UTC"}).format(new Date(value));
+const time = (value:string) => new Intl.DateTimeFormat("es-AR",{dateStyle:"short",timeStyle:"medium", hour12: false,timeZone:"America/Argentina/Buenos_Aires"}).format(new Date(value));
 
 export function UsageHealthCenter({health,sdk,canExport,loadSdkHref,links}:{health:Reading<HealthSnapshot>;sdk:Reading<SdkUsage>;canExport:boolean;loadSdkHref:string|null;links:Partial<Record<ServiceId,string>>}) {
   const router=useRouter();const [pending,startTransition]=useTransition();const [cooldown,setCooldown]=useState(false);
@@ -34,7 +34,7 @@ export function UsageHealthCenter({health,sdk,canExport,loadSdkHref,links}:{heal
   return <div data-testid="usage-health-center" data-source-state={health.state}>
     <div className={styles.verdict} data-tone={verdict?.tone||"off"}>
       <span className={styles.verdictIcon} aria-hidden="true">{verdict?.tone==="ok"?<ShieldCheck size={24}/>:<AlertTriangle size={24}/>}</span>
-      <div><h2>{verdict?.title||"No pudimos evaluar el estado"}</h2><p>{verdict?.text||"Más abajo está el motivo. Probá actualizar en unos minutos."}</p><div className={styles.timestamp}><Clock3 size={14}/><span>Consultado: <strong>{time(health.checkedAt)} UTC</strong></span>{snapshot&&<span>Datos hasta: <strong>{time(snapshot.observedAt)} UTC</strong></span>}<span>No se actualiza sola</span></div></div>
+      <div><h2>{verdict?.title||"No pudimos evaluar el estado"}</h2><p>{verdict?.text||"Más abajo está el motivo. Probá actualizar en unos minutos."}</p><div className={styles.timestamp}><Clock3 size={14}/><span>Consultado: <strong>{time(health.checkedAt)} (hora de Argentina)</strong></span>{snapshot&&<span>Datos hasta: <strong>{time(snapshot.observedAt)} UTC</strong></span>}<span>No se actualiza sola</span></div></div>
     <div className={styles.actions}>
       <button type="button" className={`${styles.button} ${styles.primary}`} onClick={refresh} disabled={pending||cooldown} aria-busy={pending}><RefreshCw size={15}/>{pending?"Consultando…":cooldown?"Consulta solicitada · pausa 30 s":"Actualizar"}</button>
       <button type="button" className={styles.button} onClick={()=>void copy()} disabled={!canExport||!snapshot} title={!canExport?"Requiere permiso reports.export":undefined}><Copy size={15}/>Copiar resumen para soporte</button>
@@ -85,7 +85,7 @@ export function UsageHealthCenter({health,sdk,canExport,loadSdkHref,links}:{heal
     </section>},
       {id:"uso",label:"Uso y costos",content:<div className={styles.useGrid}>
       <section className={styles.panel}><h2>Pedidos de tus sistemas este mes</h2><p>Lo que tu tienda, ERP o aplicación le pidió a nexID por la API. Cuenta el mes completo, no el período elegido arriba.</p>
-        {sdk.state==="ready"?<dl><dt>Pedidos registrados</dt><dd>{number(sdk.data.monthRequests)}</dd><dt>Demora promedio</dt><dd>{sdk.data.avgLatencyMs===null?"Sin muestra":`${number(sdk.data.avgLatencyMs)} ms`}</dd><dt>Consultado</dt><dd>{time(sdk.checkedAt)} UTC</dd></dl>:<p>{sdk.state==="not_requested"?"Todavía no consultado. Se carga únicamente al pedirlo.":sdk.state==="forbidden"?"Tu rol no tiene permiso para consultar esta fuente.":sdk.state==="demo"?"No se usan datos demo como consumo productivo.":"No se pudo confirmar el uso. No significa que sea cero."}</p>}
+        {sdk.state==="ready"?<dl><dt>Pedidos registrados</dt><dd>{number(sdk.data.monthRequests)}</dd><dt>Demora promedio</dt><dd>{sdk.data.avgLatencyMs===null?"Sin muestra":`${number(sdk.data.avgLatencyMs)} ms`}</dd><dt>Consultado</dt><dd>{time(sdk.checkedAt)} (hora de Argentina)</dd></dl>:<p>{sdk.state==="not_requested"?"Todavía no consultado. Se carga únicamente al pedirlo.":sdk.state==="forbidden"?"Tu rol no tiene permiso para consultar esta fuente.":sdk.state==="demo"?"No se usan datos demo como consumo productivo.":"No se pudo confirmar el uso. No significa que sea cero."}</p>}
         {loadSdkHref&&sdk.state!=="ready"&&<Link prefetch={false} href={loadSdkHref} className={styles.button}>Consultar el uso<ArrowUpRight size={14}/></Link>}
         <p>No incluye las lecturas con el teléfono ni los pedidos que no llegaron a registrarse.</p>
       </section>

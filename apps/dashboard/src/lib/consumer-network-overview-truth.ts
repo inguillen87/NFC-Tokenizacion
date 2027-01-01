@@ -1,3 +1,4 @@
+import { panelHour } from "./panel-time";
 export type ConsumerNetworkDataSource = "production" | "demo" | "unavailable";
 export type ConsumerNetworkRecordProvenance = "operational_tap" | "declared_demo" | "imported" | "legacy_unclassified" | "mixed";
 
@@ -533,28 +534,21 @@ export function parseConsumerNetworkTaps(
   };
 }
 
-export function buildUtcHourlyHeatmap(taps: ConsumerNetworkTap[]) {
+/** Lecturas reales por hora del día, en hora de Argentina. */
+export function buildHourlyReadings(taps: ConsumerNetworkTap[]) {
   const counts = Array.from({ length: 24 }, () => 0);
   for (const tap of taps) {
     if (tap.dataProvenance !== "operational_tap") continue;
-    counts[new Date(tap.createdAt).getUTCHours()] += 1;
+    const hour = panelHour(tap.createdAt);
+    if (hour !== null) counts[hour] += 1;
   }
-  const max = Math.max(1, ...counts);
-  return counts.map((count, hour) => ({ hour, count, intensity: count / max }));
+  return counts.map((count, hour) => ({ hour, count }));
 }
 
 export function describeProductActivity(product: ConsumerNetworkProduct) {
   if (product.claimedCount > 0) return "Reclamos registrados";
   if (product.savedCount > 0) return "Guardado sin reclamar";
   return "Sin actividad registrada";
-}
-
-export function formatUtcTimestamp(value: string | null) {
-  if (!value) return "No informado por la fuente";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "No informado por la fuente";
-  const pad = (part: number) => String(part).padStart(2, "0");
-  return `${pad(date.getUTCDate())}/${pad(date.getUTCMonth() + 1)}/${date.getUTCFullYear()}, ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} UTC`;
 }
 
 export function withTenantScope(path: string, tenantSlug: string) {

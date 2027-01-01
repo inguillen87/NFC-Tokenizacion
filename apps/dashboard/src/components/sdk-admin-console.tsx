@@ -104,7 +104,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 function displayDate(value?: string | null) {
   if (!value) return "Sin uso registrado";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Fecha no disponible" : date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false });
+  return Number.isNaN(date.getTime()) ? "Fecha no disponible" : date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 export function SdkAdminConsole({

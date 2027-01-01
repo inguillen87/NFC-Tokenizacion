@@ -1,3 +1,4 @@
+import { panelHour } from "./panel-time";
 import type { ConsumerNetworkTap } from "./consumer-network-overview-truth";
 
 /** A separate illustrative series: never reclassifies fixtures as operational taps. */
@@ -10,6 +11,6 @@ export function buildDemoTapTimeline(taps: ConsumerNetworkTap[], tenantSlug: str
   }
   const records = [...unique.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, count: 0 }));
-  for (const tap of records) hours[new Date(tap.createdAt).getUTCHours()].count += 1;
+  for (const tap of records) hours[panelHour(tap.createdAt)!].count += 1;
   return { records, hours, maxCount: Math.max(1, ...hours.map(({ count }) => count)) };
 }

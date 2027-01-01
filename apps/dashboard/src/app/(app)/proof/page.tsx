@@ -154,7 +154,7 @@ type StatusTone = "success" | "pending" | "danger" | "neutral";
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
   timeStyle: "short", hour12: false,
-  timeZone: "UTC",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 function unavailable<T>(value: T): FetchResult<T> {
@@ -246,7 +246,7 @@ function formatTimestamp(value: unknown) {
   if (!raw) return "-";
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return "-";
-  return `${dateFormatter.format(date)} UTC`;
+  return `${dateFormatter.format(date)} h`;
 }
 
 function shortHash(value: unknown, start = 14, end = 10) {

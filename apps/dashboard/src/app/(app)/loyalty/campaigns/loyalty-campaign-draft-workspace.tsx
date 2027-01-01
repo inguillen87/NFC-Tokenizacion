@@ -245,7 +245,7 @@ export function CampaignDraftListPanel({ workspace, canWrite, onEdit, onNew }: {
           <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">{draft.status === "archived" ? "Archivado" : "Borrador"} · v{draft.revision}</span>
         </div>
         <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600 dark:text-slate-300">{draft.message}</p>
-        <p className="text-xs text-slate-600 dark:text-slate-300">{channelLabels[draft.channel]} · Marketing · actualizado {new Date(draft.updatedAt).toLocaleString("es-AR", { timeZone: "UTC" })} UTC{draft.updatedBy.label ? ` · ${draft.updatedBy.label}` : ""}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-300">{channelLabels[draft.channel]} · Marketing · actualizado {new Date(draft.updatedAt).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })} h{draft.updatedBy.label ? ` · ${draft.updatedBy.label}` : ""}</p>
         <div className="flex flex-wrap gap-2">
           <Link prefetch={false} href={"/campaigns/review?"+new URLSearchParams({tenant:draft.tenant,draft:draft.id})} className={buttonClass}>Revisar y simular</Link>
           <button type="button" className={buttonClass} disabled={write.pending || workspace.reading || workspace.hasUnresolved} onClick={() => onEdit(draft)}>{draft.status === "archived" || !canWrite ? "Consultar texto" : "Editar borrador"}</button>

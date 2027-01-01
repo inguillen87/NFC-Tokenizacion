@@ -150,8 +150,8 @@ export function CampaignConsentAudiencePanel({ audience, request, loading, error
         {confirmed.items.slice(0, visibleCount).map((member) => <li key={member.actorRef} className="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
           <p className="break-all text-sm font-semibold">{member.contactMasked || "Contacto no disponible"}</p>
           <dl className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
-            <div><dt className="inline">Consentimiento: </dt><dd className="inline">{new Date(member.consentedAt).toLocaleDateString("es-AR", { timeZone: "UTC" })}</dd></div>
-            <div><dt className="inline">Última actividad: </dt><dd className="inline">{member.lastActivityAt ? new Date(member.lastActivityAt).toLocaleDateString("es-AR", { timeZone: "UTC" }) : "No informada"}</dd></div>
+            <div><dt className="inline">Consentimiento: </dt><dd className="inline">{new Date(member.consentedAt).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}</dd></div>
+            <div><dt className="inline">Última actividad: </dt><dd className="inline">{member.lastActivityAt ? new Date(member.lastActivityAt).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) : "No informada"}</dd></div>
           </dl>
         </li>)}
       </ul>

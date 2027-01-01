@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { demoConsumerNetworkResource } from "../src/lib/demo-consumer-network.ts";
 import {
   parseConsumerNetworkOverview, parseConsumerNetworkMembers,
-  parseConsumerNetworkProducts, parseConsumerNetworkTaps, buildUtcHourlyHeatmap,
+  parseConsumerNetworkProducts, parseConsumerNetworkTaps, buildHourlyReadings,
 } from "../src/lib/consumer-network-overview-truth.ts";
 
 const now = new Date("2026-09-04T20:00:00.000Z");
@@ -35,7 +35,7 @@ test("synthetic examples cannot populate operational activity, consent or heatma
   const taps = parseConsumerNetworkTaps(read("taps").body, "demobodega").data;
   assert.equal(taps.length, 10);
   assert.ok(taps.every(tap => tap.dataProvenance === "declared_demo" && tap.verdict === null && tap.riskLevel === null));
-  assert.equal(buildUtcHourlyHeatmap(taps).reduce((sum, cell) => sum + cell.count, 0), 0);
+  assert.equal(buildHourlyReadings(taps).reduce((sum, cell) => sum + cell.count, 0), 0);
   const members = parseConsumerNetworkMembers(read("members").body, "demobodega").data;
   assert.equal(members.length, 3);
   assert.ok(members.every(member => member.label.startsWith("Perfil ficticio") && member.pointsBalance === null));

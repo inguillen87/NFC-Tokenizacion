@@ -60,7 +60,7 @@ const signalKey = (signal: CustomerSignal) => `${signal.kind}-${signal.id}`;
 function formatShort(value: string | null) {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.valueOf())) return "Sin fecha";
-  return new Intl.DateTimeFormat("es-AR", date.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "2-digit" }).format(date);
+  return new Intl.DateTimeFormat("es-AR", date.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" } : { day: "numeric", month: "short", year: "2-digit", timeZone: "America/Argentina/Buenos_Aires" }).format(date);
 }
 
 function formatMoment(value: string | null) {
@@ -70,6 +70,7 @@ function formatMoment(value: string | null) {
   return new Intl.DateTimeFormat("es-AR", {
     dateStyle: "medium",
     timeStyle: "short", hour12: false,
+    timeZone: "America/Argentina/Buenos_Aires",
   }).format(date);
 }
 

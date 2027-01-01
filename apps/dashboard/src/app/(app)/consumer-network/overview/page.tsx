@@ -12,9 +12,8 @@ import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from ".
 import { readDemoDataMetaFromResponse } from "../../../../lib/demo-data-mode";
 import { dashboardHighImpactPermissionMatches } from "../../../../lib/permission-policy";
 import {
-  buildUtcHourlyHeatmap,
+  buildHourlyReadings,
   describeProductActivity,
-  formatUtcTimestamp,
   parseConsumerNetworkMembers,
   parseConsumerNetworkOverview,
   parseConsumerNetworkProducts,
@@ -25,6 +24,8 @@ import {
   type ConsumerNetworkRecordProvenance,
   type ParsedConsumerNetworkPayload,
 } from "../../../../lib/consumer-network-overview-truth";
+import { formatPanelTimestamp } from "../../../../lib/panel-time";
+import { ReadingHoursChart } from "../../../../components/reading-hours-chart";
 
 type SourceAvailability = "ready" | "empty" | "unavailable" | "error";
 type SourceReason = "ready" | "empty" | "forbidden" | "demo_rejected" | "invalid_payload" | "session_unavailable" | "upstream_error" | "unreachable";
@@ -135,7 +136,7 @@ function SourceEvidenceCard({ label, result }: { label: string; result: AdminGet
     ? `${recordProvenance.primaryScope}; presencia física no afirmada`
     : "No confirmado";
   const latest = result.latestRecordedAt
-    ? formatUtcTimestamp(result.latestRecordedAt)
+    ? formatPanelTimestamp(result.latestRecordedAt)
     : result.availability === "empty"
       ? "Sin registros en la respuesta válida"
       : recordProvenance?.counts.operationalTap === 0
@@ -160,7 +161,7 @@ function SourceEvidenceCard({ label, result }: { label: string; result: AdminGet
         ) : null}
         <div><dt className="inline text-slate-500">Endpoint: </dt><dd className="inline font-mono">{result.endpoint}</dd></div>
         <div><dt className="inline text-slate-500">Último registro: </dt><dd className="inline">{latest}</dd></div>
-        <div><dt className="inline text-slate-500">Consulta observada: </dt><dd className="inline">{formatUtcTimestamp(result.observedAt)}</dd></div>
+        <div><dt className="inline text-slate-500">Consulta observada: </dt><dd className="inline">{formatPanelTimestamp(result.observedAt)}</dd></div>
       </dl>
     </article>
   );
@@ -233,7 +234,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
   const products = productsResult.data || [];
   const taps = tapsResult.data || [];
   const operationalTaps = taps.filter((tap) => tap.dataProvenance === "operational_tap");
-  const heatmapCells = tapsReady && operationalTaps.length > 0 ? buildUtcHourlyHeatmap(operationalTaps) : [];
+  const heatmapCells = tapsReady && operationalTaps.length > 0 ? buildHourlyReadings(operationalTaps) : [];
   const showDemoSummary = allowDemoData && dataSource === "demo" && overviewReady && membersReady && productsReady && tapsReady;
 
   const description = dataSource === "demo"
@@ -355,23 +356,9 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           </div>
         </div>
         <div className="mt-5" id="taps-operativos">
-          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">A qué hora leen tus productos · hora UTC (Argentina es 3 horas menos)</p>
+          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">A qué hora leen tus productos · hora de Argentina</p>
           {tapsResult.availability === "ready" && operationalTaps.length > 0 ? (
-            <>
-              <div className="mt-2 grid grid-cols-12 gap-1">
-                {heatmapCells.map((cell) => (
-                  <div
-                    key={cell.hour}
-                    title={`${String(cell.hour).padStart(2, "0")}:00 UTC · ${cell.count} taps`}
-                    className="h-9 rounded-md border border-white/10"
-                    style={{ backgroundColor: `rgba(34, 211, 238, ${0.08 + cell.intensity * 0.62})` }}
-                  >
-                    <span className="sr-only">{String(cell.hour).padStart(2, "0")}:00 UTC {cell.count} taps</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex justify-between text-[11px] text-slate-500"><span>00h UTC</span><span>12h UTC</span><span>23h UTC</span></div>
-            </>
+            <ReadingHoursChart hours={heatmapCells} />
           ) : tapsResult.availability === "empty" || (tapsResult.availability === "ready" && operationalTaps.length === 0) ? (
             <EnterpriseOpsState compact variant="empty" title="Sin taps operativos clasificados en el scope" description="Demo, importados y legado permanecen visibles en la tabla, pero no se dibujan como observaciones operativas." testId="consumer-taps-empty" />
           ) : (
@@ -430,7 +417,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               { key: "status", label: "Estado reportado" },
               { key: "points", label: "Puntos reportados" },
               { key: "provenance", label: "Procedencia" },
-              { key: "last", label: "Última actividad (UTC)" },
+              { key: "last", label: "Última actividad" },
             ]}
             rows={members.map((item) => ({
               actor: item.label,
@@ -438,7 +425,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               status: item.status,
               points: item.pointsBalance === null ? "—" : String(item.pointsBalance),
               provenance: provenanceLabel(item.dataProvenance),
-              last: formatUtcTimestamp(item.lastActivityAt),
+              last: formatPanelTimestamp(item.lastActivityAt),
             }))}
             filterKey="status"
             loadingLabel="Actualizando miembros"
@@ -467,7 +454,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               { key: "saved", label: "Guardados" },
               { key: "status", label: "Lectura derivada" },
               { key: "provenance", label: "Procedencia" },
-              { key: "last", label: "Última actividad (UTC)" },
+              { key: "last", label: "Última actividad" },
             ]}
             rows={products.map((item) => ({
               product: item.productName,
@@ -476,7 +463,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               saved: String(item.savedCount),
               status: describeProductActivity(item),
               provenance: provenanceLabel(item.dataProvenance),
-              last: formatUtcTimestamp(item.latestActivityAt),
+              last: formatPanelTimestamp(item.latestActivityAt),
             }))}
             filterKey="status"
             loadingLabel="Actualizando conversión por producto"
@@ -503,7 +490,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               { key: "verdict", label: "Veredicto reportado" },
               { key: "risk", label: "Riesgo reportado" },
               { key: "provenance", label: "Procedencia" },
-              { key: "at", label: "Creado (UTC)" },
+              { key: "at", label: "Creado" },
             ]}
             rows={taps.map((item) => ({
               event: item.eventId,
@@ -511,7 +498,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
               verdict: item.verdict || "No informado por la fuente",
               risk: item.riskLevel || "No informado por la fuente",
               provenance: provenanceLabel(item.dataProvenance),
-              at: formatUtcTimestamp(item.createdAt),
+              at: formatPanelTimestamp(item.createdAt),
             }))}
             filterKey="verdict"
             loadingLabel="Actualizando actividad de taps"
@@ -535,7 +522,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Procedencia y vigencia</p>
             <h2 className="mt-1 text-lg font-semibold text-white">Cada fuente conserva su propio estado</h2>
           </div>
-          <p className="max-w-xl text-xs leading-5 text-slate-400">Zona horaria visible: UTC. “Consulta observada” es la hora en que el dashboard recibió la respuesta; no equivale al corte del dataset. Cuando la API no informa ese corte, se declara expresamente.</p>
+          <p className="max-w-xl text-xs leading-5 text-slate-400">Las horas son de Argentina. “Consulta observada” es cuándo el panel recibió la respuesta, no hasta qué momento llegan los datos. Si la fuente no informa ese momento, lo aclaramos.</p>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {sourceEntries.map(([label, result]) => <SourceEvidenceCard key={label} label={label} result={result} />)}

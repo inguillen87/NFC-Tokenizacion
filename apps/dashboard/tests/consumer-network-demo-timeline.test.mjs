@@ -15,15 +15,15 @@ test("illustrative timeline never combines operational records, other tenants, o
   assert.equal(result.hours.reduce((sum, hour) => sum + hour.count, 0), 1);
 });
 
-test("illustrative timeline deduplicates events and reconciles all 24 UTC hour bins", () => {
+test("illustrative timeline deduplicates events and reconciles all 24 Argentine hour bins", () => {
   const result = buildDemoTapTimeline([
     tap("repeat"), tap("repeat"), tap("same-hour"),
     tap("offset", "declared_demo", "demobodega", "2026-09-03T06:00:00-03:00"),
   ], "demobodega");
   assert.equal(result.records.length, 3);
   assert.equal(result.hours.length, 24);
-  assert.equal(result.hours[9].count, 1);
-  assert.equal(result.hours[12].count, 2);
+  assert.equal(result.hours[6].count, 1);
+  assert.equal(result.hours[9].count, 2);
   assert.equal(result.hours.reduce((sum, hour) => sum + hour.count, 0), 3);
   assert.equal(result.maxCount, 2);
   assert.equal(buildDemoTapTimeline([], "demobodega").records.length, 0);
