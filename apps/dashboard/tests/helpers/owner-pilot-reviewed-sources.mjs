@@ -202,7 +202,7 @@ export const OWNER_PILOT_CHANGED=Object.freeze({
  "apps/dashboard/src/components/ticket-reference-lookup.tsx":Object.freeze({before:'c543a7348f1d323ca20f9f73c01a72fd933990acd06d3335cbac200316d583d9',after:'15acf037ddf95a2d3862e0384584d7262bdac9dafcd44c315d14f3c14d0c5497'}),
  "apps/dashboard/src/components/ticket-workflow.tsx":Object.freeze({before:'cda3995fb866566fdae58d424f9b2800b18113ac9932becadbf8f5cf2555cc77',after:'04a76c1e89a0bc1f6a7761235375cb7acd8fd4ae5574ade3c40ce1f1619a0a98'}),
  "apps/dashboard/src/components/tokenization-queue-panel.tsx":Object.freeze({before:'80d72470864b70445713dc98d696ef945ec93d47c54e0e67ecb066bbaadd937c',after:'7f2e13747b446392837d9b32dd97972dd13d4b02cc5f54a07045264817321ef0'}),
- "apps/dashboard/src/components/usage-health-center.tsx":Object.freeze({before:'f04bb25b5ad2faea76ca9d762fdb0a08c86793db2ddea59eb58f9c3b80efb056',after:'bf85aa7cdceaca0845efa66311e86e68fab2d8a38b02ad57b92e0a62f00b6f66'}),
+ "apps/dashboard/src/components/usage-health-center.tsx":Object.freeze({before:'f04bb25b5ad2faea76ca9d762fdb0a08c86793db2ddea59eb58f9c3b80efb056',after:'76f297e7aaf4e161829762680986309fb4788b1e8a06e3bea7a025f4d34ac290'}),
  "apps/dashboard/src/components/usage-health.module.css":Object.freeze({before:'cde272037d231c19d39d31270b89baf0e50d816fc29e671bc32823acc266beb5',after:'4d708ade53a6fb8292a843fae006dc59160b8aeb2844a345cdc79a2e0a774399'}),
  "apps/dashboard/src/components/user-management-panel.tsx":Object.freeze({before:'df522a08dba0cbfeb7fb32d60e1eaf2ae364aadf343ac4abf096503f4aa50f53',after:'23315a01756986e5dfd67075fb855a29646f2c627e2ce48945c06891b2573255'}),
  "apps/dashboard/src/components/verified-experiences-panel.tsx":Object.freeze({before:'6ddffe7a524047c97de9c8c71f564bd1f28e32cf5e9e5c397d4eb27f3a01c2a9',after:'0c9f24a599f718e24a76432bcd7965a1541ac688ae47d5cd403a98c68b931adf'}),
@@ -283,6 +283,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/lib/signal-attention.ts":'4d093dd5dceeef2ec1408ad132f2c8d83fd77257d13ab0918c66894a868ddf62',
  "apps/dashboard/src/lib/status-label.ts":'66f101a7b207d751343a11beb35badd2b45a9c18c1172179016c5f6c0a7c04dd',
  "apps/dashboard/src/lib/tenant-display-name.ts":'7da486c440bca8ddf221450da6145831b112076415f01729d781f22d376424c7',
+ "apps/dashboard/src/lib/usage-health-units.ts":'9dad3b62e32acb389daf7fdf41830cad1fd26908f3cd6497826db4ba3c57ea49',
 });
 const repoRoot=new URL('../../../../',import.meta.url);
 const sourceHash=name=>createHash('sha256').update(readFileSync(new URL(name,repoRoot),'utf8').replaceAll('\r\n','\n')).digest('hex');

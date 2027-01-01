@@ -38,3 +38,8 @@ test("whoever runs the business reads what to do first; engineering notes stay f
   assert.match(center, /Mirarlo acá no abre un caso ni manda avisos/);
   if (healthLink) { assert.equal(healthLink([50, 50]), "M500 170 Q 500 170 500 170"); assert.notEqual(healthLink([16, 25], .5, .5), healthLink([16, 25])); }
 });
+
+test("waiting times read like a person would say them", async () => {
+  const { signalValue } = await import("../src/lib/usage-health-units.ts");
+  assert.deepEqual([signalValue(3, "count"), signalValue(45, "seconds"), signalValue(600, "seconds"), signalValue(5400, "seconds"), signalValue(16713360, "seconds")], ["3", "45 s", "10 min", "1,5 h", "193 días"]);
+});
