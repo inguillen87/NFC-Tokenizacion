@@ -205,6 +205,13 @@ async function getTokenizationRequests(context: AdminPageContext) {
   );
 }
 
+/** Certificados que se leyeron recién en Polygon y coinciden con su etiqueta. Si la red no responde, no se afirma nada. */
+async function getCertificatesProvenNow(context: AdminPageContext) {
+  const result = await fetchDashboardPayload(context, "tokenization/chain-check", { ok: false, checks: [] as Array<{ state?: string; receipt?: string | null }> });
+  if (!result.ok || result.mode === "demo" || !Array.isArray(result.value.checks)) return 0;
+  return result.value.checks.filter((check) => check.state === "linked" && check.receipt === "confirmed").length;
+}
+
 async function getPublicProofCases(): Promise<FetchResult<PublicProofPayload>> {
   const apiOrigin = String(productUrls.api || "").replace(/\/$/, "");
   const fallback: PublicProofPayload = { ok: false, cases: [], testnet: {} };
@@ -425,6 +432,7 @@ export default async function ProofPage() {
   const eventsPromise = getEvents(adminContext);
   const tokenizationPromise = getTokenizationRequests(adminContext);
   const publicProofPromise = getPublicProofCases();
+  const provenNowPromise = getCertificatesProvenNow(adminContext);
   const anchorsResult = await getAnchors(adminContext);
   const [eventsResult, tokenizationResult, publicProofResult] = await Promise.all([
     eventsPromise,
@@ -449,6 +457,7 @@ export default async function ProofPage() {
   const confirmedAnchors = anchors.filter((anchor) => normalize(anchor.status) === "confirmed").length;
   const includedEventCount = anchors.reduce((total, anchor) => total + (readCount(anchor.event_count) || 0), 0);
   const ownershipTxCount = tokenizationRows.filter(isOwnershipTransaction).length;
+  const provenNow = await provenNowPromise;
   const privateResults: Array<FetchResult<unknown>> = [anchorsResult, eventsResult, tokenizationResult];
   const tenantState = privateDataState(privateResults);
 
@@ -479,8 +488,8 @@ export default async function ProofPage() {
     },
     {
       label: "Transacciones de titularidad",
-      value: tokenizationResult.ok ? ownershipTxCount : null,
-      detail: tokenizationResult.ok ? "Solo con evidencia verificada y transacción en Polygon" : "No disponible",
+      value: tokenizationResult.ok ? Math.max(ownershipTxCount, provenNow) : null,
+      detail: !tokenizationResult.ok ? "No disponible" : provenNow ? "Comprobadas recién en Polygon, una por una" : "Solo con evidencia verificada y transacción en Polygon",
       icon: Fingerprint,
     },
   ];
@@ -586,7 +595,7 @@ export default async function ProofPage() {
             {!anchorsResult.ok ? (
               <EmptyState>Anclajes no disponibles.</EmptyState>
             ) : anchorsToDisplay.length === 0 ? (
-              <EmptyState>Todavía no hay anclajes de tu empresa.</EmptyState>
+              <EmptyState>{provenNow ? `Todavía no hay paquetes de evidencia en IOTA. Tus ${provenNow} certificados en Polygon están en Registro digital.` : "Todavía no hay paquetes de evidencia de tu empresa. Se crean al registrar un hito, como un embotellado o un despacho."}</EmptyState>
             ) : (
               <div className={styles.anchorList}>
                 {anchorsToDisplay.map((anchor, index) => {

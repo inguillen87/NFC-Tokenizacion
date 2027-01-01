@@ -13,6 +13,7 @@ import {
   tokenizationExecutionGovernanceError,
   tokenizationFailurePolicy,
 } from "./tokenization-execution-policy";
+import { polygonIssuerPaused } from "./polygon-executor-readiness";
 import { buildPolygonMintIntentDigest, POLYGON_MINT_INTENT_VERSION } from "./polygon-mint-intent";
 import { readCurrentTapCommercialRights } from "./tap-commercial-rights";
 
@@ -941,6 +942,18 @@ export async function anchorTokenizationRequest(input: AnchorInput) {
       throw new Error("missing_POLYGON_RPC_URL_for_local_minter");
     }
     assertPolygonExecutionConfiguration(network);
+
+    // Con el emisor caído, enviar igual dejaría el pedido «en conciliación» para siempre (no se reintenta solo).
+    // Se pregunta antes de tomarlo: si no responde, sigue en espera, intacto, y se puede emitir después.
+    if (await polygonIssuerPaused(network)) {
+      return {
+        ok: false,
+        reason: "tokenization_issuer_paused",
+        request_id: existing.id,
+        status: "pending",
+        retryable: true,
+      } as const;
+    }
 
     const leaseId = createTokenizationExecutionLeaseId();
     let prepared;

@@ -116,6 +116,7 @@ const PUBLIC_TOKENIZATION_ERROR_REASONS = new Set([
   "tokenization_execution_governance_migration_required",
   "tokenization_execution_governance_unavailable",
   "tokenization_execution_unavailable",
+  "tokenization_issuer_paused",
   "tokenization_runtime_execution_class_mismatch",
   "tokenization_request_network_class_mismatch",
   "tokenization_request_recipient_mismatch",

@@ -157,3 +157,14 @@ export async function probePolygonExecutorReadiness(options: {
     clearTimeout(timeout);
   }
 }
+
+/** true sólo cuando hay un emisor externo para Amoy y no se pudo comprobar que esté en condiciones de emitir. */
+export async function polygonIssuerPaused(network: string, options: {
+  source?: ReadinessSource;
+  fetchImpl?: typeof fetch;
+} = {}) {
+  const source = options.source || process.env;
+  if (network !== "polygon-amoy" || !String(source.TOKENIZATION_EXECUTOR_URL || "").trim()) return false;
+  const readiness = await probePolygonExecutorReadiness({ source, fetchImpl: options.fetchImpl, timeoutMs: 4_000 });
+  return !readiness.liveVerified;
+}

@@ -23,7 +23,7 @@ export type CertificateRequest = {
 export type IssuanceState = "live" | "simulation" | "paused" | "off" | "checking";
 
 const ICONS: Record<CertificateGroup, typeof Check> = { issued: BadgeCheck, waiting: Hourglass, review: AlertTriangle, simulated: FlaskConical, blocked: CircleOff };
-const tail = (value?: string | null) => `…${String(value || "").slice(-5) || "sin dato"}`;
+const shortTag = (value?: string | null) => { const tag = String(value || ""); return tag.length > 9 ? `${tag.slice(0, 4)}…${tag.slice(-4)}` : tag || "sin dato"; };
 const wallet = (value: string) => `${value.slice(0, 6)}…${value.slice(-4)}`;
 
 export function CertificatesBoard({ rows, checks, checking, issuance, loading, error, busyId, canWrite, formatDate, networkLabel, explorerUrl, errorLabel, onRefresh, onIssue }: {
@@ -104,7 +104,7 @@ export function CertificatesBoard({ rows, checks, checking, issuance, loading, e
                     <button type="button" className={styles.block} data-group={view.group} data-checking={(checking && Boolean(row.token_id)) || undefined} aria-pressed={selected?.row.id === row.id} onClick={() => setSelectedId(row.id)}>
                       <Icon aria-hidden="true" />
                       <strong>{row.token_id ? `N.º ${row.token_id}` : view.group === "simulated" ? "Ensayo" : "Sin número"}</strong>
-                      <small>Etiqueta {tail(row.uid_hex)}</small>
+                      <small>{shortTag(row.uid_hex)}</small>
                       <span className="sr-only">{view.label}</span>
                     </button>
                   </li>
@@ -137,7 +137,7 @@ function CertificateDetail({ item, checking, issuance, canWrite, busy, formatDat
   const onChain = Boolean(row.token_id && row.tx_hash);
   const canIssueNow = view.canIssue && canWrite && (issuance === "live" || issuance === "simulation");
   const steps: Array<[string, string, "ok" | "wait" | "bad"]> = [
-    ["Etiqueta del producto", `Termina en ${String(row.uid_hex || "").slice(-5)} · lote ${row.bid || "sin informar"}`, "ok"],
+    ["Etiqueta del producto", `${shortTag(row.uid_hex)} · lote ${row.bid || "sin informar"}`, "ok"],
     ["Huella digital de la etiqueta", check?.state === "linked" ? "La calculamos y es la misma que está escrita en la red" : check?.state === "unlinked" ? "La que está escrita en la red es otra" : checking && onChain ? "Comparando con la red…" : "Todavía sin comparar con la red", check?.state === "linked" ? "ok" : check?.state === "unlinked" ? "bad" : "wait"],
     ["Certificado en Polygon", !onChain ? "Todavía no se emitió" : check?.state === "missing" ? "No aparece en la red" : `N.º ${row.token_id} · ${check?.receipt === "confirmed" ? "recibo confirmado" : "recibo guardado"} · ${formatDate(row.processed_at)}`, !onChain ? "wait" : check?.state === "missing" || check?.receipt === "failed" ? "bad" : check?.receipt === "confirmed" || view.group === "issued" ? "ok" : "wait"],
   ];

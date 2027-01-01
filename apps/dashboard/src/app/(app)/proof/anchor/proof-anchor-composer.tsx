@@ -128,7 +128,8 @@ function errorMessage(payload: Record<string, unknown>, fallback: string) {
 function providerStatus(provider: ProviderReadiness | undefined) {
   if (!provider) return { label: "Consultando", tone: "neutral" };
   if (provider.write_enabled) return { label: "Listo para emitir", tone: "success" };
-  if (provider.runtime_status === "policy_disabled") return { label: "Deshabilitado por politica", tone: "warning" };
+  if (provider.runtime_status === "policy_disabled") return { label: "Deshabilitado por política", tone: "warning" };
+  if (provider.runtime_status === "paused") return { label: "En pausa: el emisor no responde", tone: "warning" };
   if (provider.runtime_status === "read_only") return { label: "Solo lectura", tone: "neutral" };
   if (provider.runtime_status === "misconfigured") return { label: "Configuración incompleta", tone: "danger" };
   return { label: "No disponible", tone: "neutral" };

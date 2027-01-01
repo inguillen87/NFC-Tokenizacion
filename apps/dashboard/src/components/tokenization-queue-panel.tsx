@@ -60,6 +60,7 @@ const TOKENIZATION_ERROR_LABEL: Record<string, string> = {
   tokenization_event_time_identity_missing: "La lectura no tiene fecha verificable.",
   tokenization_execution_simulation_only: "Este entorno solo permite simular la emisión.",
   tokenization_execution_reconciliation_required: "Hay que conciliar el estado con la red antes de reintentar.",
+  tokenization_issuer_paused: "La emisión está en pausa. El pedido sigue guardado y se puede emitir más adelante.",
   tokenization_execution_unavailable: "El emisor no está disponible en este momento.",
   tokenization_request_recipient_mismatch: "El destinatario del certificado no coincide.",
   tokenization_request_network_class_mismatch: "La red solicitada no coincide con la configurada.",

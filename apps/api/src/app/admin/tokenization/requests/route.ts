@@ -154,6 +154,7 @@ export async function POST(req: Request): Promise<Response> {
     });
     if (!result.ok && result.reason === "request_not_found") return json({ ok: false, reason: "request not found" }, 404);
     if (!result.ok && result.status === "reconciling") return json(result, 202);
+    if (!result.ok && result.reason === "tokenization_issuer_paused") return json(result, 202);
     if (!result.ok && ["processing", "blocked"].includes(String(result.status || ""))) return json(result, 409);
     if (!result.ok) return json(result, 503);
     return json(result);

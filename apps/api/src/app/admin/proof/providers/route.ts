@@ -6,6 +6,7 @@ import { sql } from "../../../../lib/db";
 import { json } from "../../../../lib/http";
 import { ensureSupplierOpsSchema } from "../../../../lib/supplier-ops-schema";
 import { resolveIotaEvidenceRuntimeConfig } from "../../../../lib/iota-evidence-writer";
+import { probeIotaExecutorReadiness } from "../../../../lib/iota-executor-readiness";
 
 function clean(value: unknown) {
   return String(value || "").trim();
@@ -103,6 +104,16 @@ function runtimeReadiness(code: string) {
   };
 }
 
+/** Tener las claves cargadas no alcanza: si el emisor no responde, registrar fallaría. */
+async function iotaIssuerPaused() {
+  try {
+    const { executorUrl, executorSecret } = resolveIotaEvidenceRuntimeConfig();
+    return Boolean(executorUrl && executorSecret) && !(await probeIotaExecutorReadiness({ executorUrl, executorSecret })).live;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(req: Request) {
   const auth = await checkAdminWithPermission(req, "proof:read");
   if (auth) return auth;
@@ -113,10 +124,14 @@ export async function GET(req: Request) {
     FROM ledger_providers
     ORDER BY CASE code WHEN 'none' THEN 0 WHEN 'iota' THEN 1 WHEN 'polygon' THEN 2 ELSE 3 END, network
   `;
+  const iotaPaused = await iotaIssuerPaused();
   const providers = rows.map((row: Record<string, unknown>) => {
     const code = clean(row.code);
     const policyEnabled = Boolean(row.enabled);
-    const readiness = runtimeReadiness(code);
+    const configured = runtimeReadiness(code);
+    const readiness = code === "iota" && iotaPaused && configured.write_enabled
+      ? { ...configured, runtime_status: "paused", write_enabled: false }
+      : configured;
     return {
       id: code,
       name: clean(row.name),
