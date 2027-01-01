@@ -38,3 +38,9 @@ test("offer states and kinds are read in Spanish", async () => {
   const { statusLabelEs, offerTypeLabelEs } = await import("../src/lib/status-label.ts");
   assert.equal(statusLabelEs("completed"), "Completado"); assert.equal(offerTypeLabelEs("p2p_resale"), "Reventa entre personas");
 });
+
+test("a swipeable row cannot widen the card around it", async () => {
+  // Una fila con elementos que no se achican, dentro de una grilla, empujaba la tarjeta fuera de la pantalla.
+  const source = await read("../src/app/phone.css");
+  assert.match(source, /\.dashboard-main \.grid > \*,\s*\.dashboard-main \.grid > \* > ul \{ min-width: 0; \}/);
+});

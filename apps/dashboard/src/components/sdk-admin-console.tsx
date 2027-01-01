@@ -621,13 +621,13 @@ export function SdkAdminConsole({
           <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Progreso de integración" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readiness.percentage}>
             <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width]" style={{ width: `${readiness.percentage}%` }} />
           </div>
-          <ol className="mt-5 space-y-3">
+          <ol className="mt-4 space-y-2 sm:mt-5 sm:space-y-3">
             {readiness.steps.map((step) => (
               <li key={step.id} className="flex gap-3 rounded-lg border border-white/10 bg-slate-950/65 p-3">
                 <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${step.complete ? "bg-emerald-400 text-slate-950" : "border border-slate-600 text-slate-400"}`} aria-hidden="true">{step.complete ? "✓" : "·"}</span>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white">{step.label} {step.optional ? <span className="font-normal text-slate-500">· opcional</span> : null}</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-400">{step.detail}</p>
+                  <p className={`mt-1 text-xs leading-5 text-slate-400 ${step.complete ? "max-sm:hidden" : ""}`}>{step.detail}</p>
                 </div>
               </li>
             ))}

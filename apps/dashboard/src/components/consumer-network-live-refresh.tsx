@@ -148,7 +148,7 @@ export function ConsumerNetworkLiveRefresh({
       data-testid="consumer-network-live-refresh"
       data-sync-mode={mode}
       data-stream-enabled={streamEnabled ? "true" : "false"}
-      className={`flex flex-col gap-3 rounded-2xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+      className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
         live
           ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-50"
           : "border-cyan-300/20 bg-cyan-400/10 text-cyan-50"
@@ -170,7 +170,7 @@ export function ConsumerNetworkLiveRefresh({
         type="button"
         onClick={refresh}
         disabled={isPending}
-        className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-slate-950/30 px-4 py-2 text-xs font-black text-white transition hover:bg-slate-950/50 disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-slate-950/30 px-4 py-2 text-xs font-black text-white transition hover:bg-slate-950/50 disabled:cursor-wait disabled:opacity-60 sm:w-auto"
       >
         <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} aria-hidden="true" />
         {isPending ? "Actualizando…" : "Actualizar ahora"}

@@ -330,7 +330,7 @@ export function DashboardShellInner({
     { destination: "campaigns", href: DASHBOARD_DESTINATIONS.campaigns.href, label: "Campañas por señal" },
     { destination: "investorSnapshot", href: DASHBOARD_DESTINATIONS.investorSnapshot.href, label: "Investor Presentation" },
     { destination: "salesPlaybook", href: DASHBOARD_DESTINATIONS.salesPlaybook.href, label: "Sales Playbook & FAQs" },
-    { destination: "marketplace", href: DASHBOARD_DESTINATIONS.marketplace.href, label: "Marketplace con opt-in" },
+    { destination: "marketplace", href: DASHBOARD_DESTINATIONS.marketplace.href, label: "Marketplace" },
     { destination: "offers", href: DASHBOARD_DESTINATIONS.offers.href, label: "Ofertas & Drops" },
     { destination: "orderRequests", href: DASHBOARD_DESTINATIONS.orderRequests.href, label: "Order Requests" },
     { destination: "users", href: DASHBOARD_DESTINATIONS.users.href, label: "IAM Users" },
@@ -422,7 +422,7 @@ export function DashboardShellInner({
     { destination: "campaigns", href: DASHBOARD_DESTINATIONS.campaigns.href, label: "Campañas por señal", icon: Bot },
     { destination: "investorSnapshot", href: DASHBOARD_DESTINATIONS.investorSnapshot.href, label: "Investor Presentation", icon: Presentation, badge: "PDF" },
     { destination: "salesPlaybook", href: DASHBOARD_DESTINATIONS.salesPlaybook.href, label: "Sales Playbook & FAQs", icon: BookOpen, badge: "PDF" },
-    { destination: "marketplace", href: DASHBOARD_DESTINATIONS.marketplace.href, label: "Marketplace con opt-in", icon: ShoppingBag, badge: "Web3" },
+    { destination: "marketplace", href: DASHBOARD_DESTINATIONS.marketplace.href, label: "Marketplace", icon: ShoppingBag, badge: "Web3" },
     { destination: "offers", href: DASHBOARD_DESTINATIONS.offers.href, label: "Ofertas & Drops", icon: Flame },
     { destination: "orderRequests", href: DASHBOARD_DESTINATIONS.orderRequests.href, label: "Order Requests", icon: FileCheck2 },
   ];

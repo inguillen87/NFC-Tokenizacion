@@ -18,6 +18,10 @@
   [data-phone-rail].grid > * { flex: 0 0 76%; }
   [data-phone-rail] > input[type="search"] { flex: 0 0 15rem; }
 
+  /* Una fila deslizable nunca puede ensanchar la tarjeta que la contiene. */
+  .dashboard-main .grid > *,
+  .dashboard-main .grid > * > ul { min-width: 0; }
+
   /* El encabezado ya dice dónde estás: el título de la página acompaña, no repite a gritos. */
   .dashboard-main main { --phone-gap: 1rem; }
   .dashboard-main :is(h1, h2):is(.text-3xl, .text-2xl) { margin-top: .25rem; font-size: 1.3rem; line-height: 1.25; }
@@ -64,8 +68,17 @@
   [data-phone="rewards"] > header > div:last-child > * { justify-content: center; min-height: 2.75rem; padding-inline: .5rem; text-align: center; }
   [data-phone="rewards"] > p { padding: .75rem .9rem; font-size: .8rem; line-height: 1.5; }
 
-  /* Bandeja de señales. */
+  /* Actividad post-tap. */
+  [data-phone="overview"] > header > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; width: 100%; }
+  [data-phone="overview"] > header > div:last-child > a { display: grid; place-items: center; text-align: center; }
+
+  /* Bandeja de señales: lo que hay para responder, apenas debajo del buscador. */
+  [data-testid="customer-activity-summary"] > div:has(> article) { display: flex; gap: .6rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  [data-testid="customer-activity-summary"] > div > article { flex: 0 0 80%; scroll-snap-align: start; }
   [data-testid="customer-signal-timeline"] > header { padding: .8rem 1rem; }
+
+  /* Integraciones: el código de ejemplo se recorre adentro, no estira la página. */
+  #quickstart-code-panel { max-height: 11rem; }
 }
 
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {

@@ -175,6 +175,17 @@
     display: none;
   }
 
+  /* Un nombre largo baja a una segunda línea en vez de cortarse con puntos suspensivos. */
+  .title {
+    display: -webkit-box;
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   .header .controls :global(.dashboard-shell-account-menu) {
     flex: 0 0 auto;
   }

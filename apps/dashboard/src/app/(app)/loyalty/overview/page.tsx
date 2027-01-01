@@ -63,7 +63,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
   const rewards = rewardsReady ? rewardsRaw.rewards : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-phone="overview">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Actividad post-tap</h1>
