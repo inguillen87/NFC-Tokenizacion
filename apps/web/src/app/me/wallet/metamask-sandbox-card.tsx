@@ -13,6 +13,7 @@ import {
   Shield,
   Wallet,
 } from "lucide-react";
+import styles from "./external-wallet.module.css";
 
 type EthereumProvider = {
   isMetaMask?: boolean;
@@ -74,7 +75,7 @@ function walletErrorMessage(error: unknown, fallback: string) {
 
   const normalized = message.toLowerCase();
   if (normalized.includes("already processing") || normalized.includes("request already pending") || normalized.includes("already pending")) {
-    return "Tu wallet ya tiene una solicitud pendiente. Abrila, confirmá o cancelá y volvé a intentar.";
+    return "Tu billetera ya tiene una solicitud pendiente. Abrila, confirmá o cancelá y volvé a intentar.";
   }
   if (normalized.includes("failed to connect to metamask")) {
     return "No pudimos abrir MetaMask. Desbloqueá la extensión o abrí esta pantalla desde MetaMask Mobile.";
@@ -87,14 +88,14 @@ function walletErrorMessage(error: unknown, fallback: string) {
 
 function walletApiErrorMessage(code: string | undefined, fallback: string) {
   const messages: Record<string, string> = {
-    invalid_chain_id: "La wallet no informó una red EVM válida.",
+    invalid_chain_id: "La billetera no informó una red válida.",
     invalid_wallet_address: "La cuenta seleccionada no tiene una dirección EVM válida.",
     wallet_challenge_rate_limited: "Se hicieron demasiados intentos. Esperá unos minutos y probá de nuevo.",
     wallet_challenge_expired: "La solicitud de firma venció. Generá una nueva para continuar.",
     wallet_challenge_already_used: "Esta solicitud ya fue utilizada. Generá una firma nueva.",
     wallet_challenge_locked: "La solicitud se bloqueó por varios intentos fallidos. Generá una nueva.",
     wallet_signature_does_not_match: "La firma no corresponde a la cuenta seleccionada.",
-    wallet_already_linked_to_another_account: "Esta wallet ya está vinculada a otro Passport.",
+    wallet_already_linked_to_another_account: "Esta billetera ya está vinculada a otra cuenta.",
   };
   return code ? messages[code] || fallback : fallback;
 }
@@ -119,13 +120,13 @@ function findWalletProvider() {
 }
 
 function walletProviderName(provider: EthereumProvider | null) {
-  if (!provider) return "Sin provider";
-  if (provider.isPhantom) return "Phantom EVM";
+  if (!provider) return "Ninguna";
+  if (provider.isPhantom) return "Phantom";
   if (provider.isMetaMask) return "MetaMask";
-  if (provider.isCoinbaseWallet) return "Coinbase Wallet";
+  if (provider.isCoinbaseWallet) return "Coinbase";
   if (provider.isRabby) return "Rabby";
-  if (provider.isOKXWallet) return "OKX Wallet";
-  return "Wallet Ethereum";
+  if (provider.isOKXWallet) return "OKX";
+  return "Otra billetera";
 }
 
 function walletProviderCode(provider: EthereumProvider) {
@@ -173,13 +174,13 @@ export function MetamaskSandboxCard({
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState(
     initialWallet?.address && initialWallet.controlVerified
-      ? "Control de wallet verificado. Los registros de ownership digital, transferencias y marketplace pueden usar esta dirección."
+      ? "Listo: esta billetera es tuya y puede recibir registros digitales."
       : initialWallet?.address
-        ? "La wallet guardada necesita una firma nueva para volver a probar control."
-      : "Web3 es opcional: conectalo solo para ownership, NFT, marketplace o transferencias."
+        ? "La billetera guardada necesita una firma nueva para confirmar que es tuya."
+      : "Es opcional. Tus productos, puntos y beneficios funcionan igual sin esto."
   );
   const [hasWalletProvider, setHasWalletProvider] = useState(false);
-  const [walletProviderLabel, setWalletProviderLabel] = useState("Sin provider");
+  const [walletProviderLabel, setWalletProviderLabel] = useState("Ninguna");
   const [autoConnectAttempted, setAutoConnectAttempted] = useState(false);
 
   const isAmoy = chainId.toLowerCase() === POLYGON_AMOY.chainId.toLowerCase();
@@ -188,7 +189,7 @@ export function MetamaskSandboxCard({
   const networkLabel = useMemo(() => {
     if (!chainId) return "Sin red";
     if (isAmoy) return "Polygon Amoy";
-    return `Chain ${chainId}`;
+    return `Red ${chainId}`;
   }, [chainId, isAmoy]);
 
   useEffect(() => {
@@ -205,12 +206,12 @@ export function MetamaskSandboxCard({
         const nextAddress = typeof accounts[0] === "string" ? accounts[0] : "";
         setAddress(nextAddress);
         setVerifiedAddress("");
-        setMessage(nextAddress ? "La cuenta cambió. Firmá de nuevo para probar que controlás esta wallet." : "La wallet se desconectó del navegador.");
+        setMessage(nextAddress ? "La cuenta cambió. Firmá de nuevo para confirmar que esta billetera es tuya." : "La billetera se desconectó del navegador.");
       };
       const onChainChanged = (...args: unknown[]) => {
         setChainId(typeof args[0] === "string" ? args[0] : "");
         setVerifiedAddress("");
-        setMessage("La red cambió. Volvé a firmar para vincular la wallet en este contexto.");
+        setMessage("La red cambió. Volvé a firmar para usar esta billetera acá.");
       };
 
       provider.on?.("accountsChanged", onAccountsChanged);
@@ -243,8 +244,8 @@ export function MetamaskSandboxCard({
     if (!provider) {
       setMessage(
         isMobileRuntime()
-          ? "En mobile, abrí esta pantalla desde el navegador interno de Phantom o MetaMask para firmar."
-          : "No detectamos una wallet EVM. Instalá o desbloqueá Phantom, MetaMask, Rabby, Coinbase u OKX."
+          ? "En el celular, abrí esta pantalla desde el navegador de Phantom o MetaMask para firmar."
+          : "No encontramos una billetera en este navegador. Instalá o desbloqueá Phantom, MetaMask, Rabby, Coinbase u OKX."
       );
       return;
     }
@@ -257,7 +258,7 @@ export function MetamaskSandboxCard({
       const normalizedChain = typeof nextChain === "string" ? nextChain : "";
       setAddress(nextAddress);
       setChainId(normalizedChain);
-      if (!nextAddress) throw new Error("La wallet no devolvió una cuenta autorizada.");
+      if (!nextAddress) throw new Error("La billetera no devolvió una cuenta autorizada.");
 
       setMessage("Preparando una prueba de control sin gas ni transacción...");
       const challengeResponse = await fetch("/api/consumer/wallet/challenge", {
@@ -268,7 +269,7 @@ export function MetamaskSandboxCard({
       });
       const challengePayload = (await challengeResponse.json().catch(() => null)) as WalletChallengePayload | null;
       if (challengeResponse.status === 401) {
-        setMessage("Iniciá sesión en tu Passport para vincular una wallet real. El modo presentación nunca guarda direcciones.");
+        setMessage("Iniciá sesión en tu cuenta para vincular una billetera real. El modo presentación nunca guarda direcciones.");
         return;
       }
       const challengeId = challengePayload?.challenge?.id;
@@ -277,7 +278,7 @@ export function MetamaskSandboxCard({
         throw new Error(walletApiErrorMessage(challengePayload?.error, "No se pudo crear la solicitud de firma."));
       }
 
-      setMessage("Revisá y firmá el mensaje en tu wallet. Es gratis y no mueve fondos.");
+      setMessage("Revisá y firmá el mensaje en tu billetera. Es gratis y no mueve fondos.");
       const signature = await requestWallet(provider, {
         method: "personal_sign",
         params: [personalSignHex(challengeMessage), nextAddress],
@@ -298,10 +299,10 @@ export function MetamaskSandboxCard({
       const confirmedAddress = connectPayload.wallet.address || nextAddress;
       setAddress(confirmedAddress);
       setVerifiedAddress(confirmedAddress);
-      setMessage(`Control verificado para ${connectPayload.wallet.addressMasked || shortAddress(confirmedAddress)}. Ya puede recibir registros de ownership digital y transferencias.`);
+      setMessage(`Control verificado para ${connectPayload.wallet.addressMasked || shortAddress(confirmedAddress)}. Ya puede recibir registros digitales.`);
     } catch (error) {
       setVerifiedAddress("");
-      setMessage(walletErrorMessage(error, "No se pudo verificar el control de la wallet."));
+      setMessage(walletErrorMessage(error, "No se pudo confirmar que la billetera es tuya."));
     } finally {
       setPending(false);
     }
@@ -310,7 +311,7 @@ export function MetamaskSandboxCard({
   async function addAmoy() {
     const provider = findWalletProvider();
     if (!provider) {
-      setMessage("No hay una wallet Ethereum disponible en este navegador.");
+      setMessage("No hay una billetera compatible en este navegador.");
       return;
     }
     setPending(true);
@@ -341,7 +342,7 @@ export function MetamaskSandboxCard({
     setAddress(sandboxAddress);
     setChainId(POLYGON_AMOY.chainId);
     setVerifiedAddress("");
-    setMessage("Presentación local activa. Esta dirección no se guarda, no prueba control y no puede recibir ownership digital persistido.");
+    setMessage("Billetera de prueba activa. Esta dirección no se guarda, no prueba control y no puede recibir registros digitales.");
   }
 
   useEffect(() => {
@@ -351,154 +352,74 @@ export function MetamaskSandboxCard({
   }, [autoConnect, autoConnectAttempted, isControlVerified, pending, verifyWalletControl]);
 
   return (
-    <section className="consumer-wallet-control overflow-hidden rounded-3xl border border-cyan-300/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(15,23,42,0.92))] shadow-[0_28px_90px_rgba(0,0,0,0.42)]">
-      <div className="border-b border-white/10 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-cyan-200">
-              <Shield className="h-4 w-4" aria-hidden="true" />
-              Web3 opcional
-            </p>
-            <h3 className="mt-2 text-lg font-black text-white">Wallet y ownership digital</h3>
-            <p className="mt-2 max-w-xl text-xs leading-5 text-slate-300">
-              Email y WhatsApp siguen siendo el alta liviana post-tap. Una wallet EVM se firma solo cuando querés solicitar
-              ownership digital, crear su representación digital, publicarla o transferir ese registro. La firma no prueba el objeto físico.
-            </p>
-          </div>
-          <span className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] ${
-            isControlVerified
-              ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-200"
-              : address
-                ? "border-amber-300/30 bg-amber-400/10 text-amber-100"
-              : "border-white/10 bg-slate-950/60 text-slate-400"
-          }`}>
-            {isControlVerified ? "Control verificado" : isSandbox ? "Solo presentación" : address ? "Firma pendiente" : "Sin wallet"}
-          </span>
-        </div>
+    <section aria-labelledby="external-wallet-title" className={`consumer-wallet-control ${styles.card} overflow-hidden rounded-3xl border border-cyan-300/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(15,23,42,0.92))] p-4 sm:p-6`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h3 id="external-wallet-title" className="flex items-center gap-2 text-lg font-extrabold text-white">
+          <Shield className="h-5 w-5 text-cyan-200" aria-hidden="true" />
+          Tu billetera externa
+        </h3>
+        <span className={`rounded-full border px-3 py-1 text-xs font-bold ${
+          isControlVerified
+            ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-200"
+            : address
+              ? "border-amber-300/30 bg-amber-400/10 text-amber-100"
+              : "border-white/10 bg-slate-950/60 text-slate-300"
+        }`}>
+          {isControlVerified ? "Control verificado" : isSandbox ? "Solo presentación" : address ? "Firma pendiente" : "Sin conectar"}
+        </span>
+      </div>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+        Sirve si querés que un registro digital quede a tu nombre o pasarlo a otra persona. Firmar es gratis y no mueve fondos. La firma no prueba el objeto físico.
+      </p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-            <Wallet className="h-5 w-5 text-cyan-200" aria-hidden="true" />
-            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Wallet</p>
-            <p className="mt-1 truncate font-mono text-sm font-black text-white">{address ? shortAddress(address) : "No conectada"}</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-            <Network className="h-5 w-5 text-violet-200" aria-hidden="true" />
-            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Red</p>
-            <p className="mt-1 text-sm font-black text-white">{networkLabel}</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-            <Activity className="h-5 w-5 text-emerald-200" aria-hidden="true" />
-            <p className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">Provider</p>
-            <p className="mt-1 text-sm font-black text-white">{walletProviderLabel}</p>
-          </div>
-        </div>
+      <dl className={styles.facts}>
+        <div className="border border-white/10 bg-slate-950/55"><Wallet className="text-cyan-200" aria-hidden="true" /><dt className="text-slate-400">Billetera</dt><dd className="text-white">{address ? shortAddress(address) : "Ninguna"}</dd></div>
+        <div className="border border-white/10 bg-slate-950/55"><Network className="text-violet-200" aria-hidden="true" /><dt className="text-slate-400">Red</dt><dd className="text-white">{networkLabel}</dd></div>
+        <div className="border border-white/10 bg-slate-950/55"><Activity className="text-emerald-200" aria-hidden="true" /><dt className="text-slate-400">Aplicación</dt><dd className="text-white">{walletProviderLabel}</dd></div>
+      </dl>
+
+      <button
+        type="button"
+        disabled={pending}
+        aria-busy={pending}
+        aria-describedby="external-wallet-status"
+        onClick={() => void verifyWalletControl()}
+        className={styles.main}
+      >
+        {isControlVerified ? <CheckCircle2 aria-hidden="true" /> : <Wallet aria-hidden="true" />}
+        <span><strong>{pending ? "Esperando tu firma…" : isControlVerified ? "Billetera verificada" : "Conectar y firmar"}</strong>
+          <small>{hasWalletProvider ? `${walletProviderLabel} detectada en este navegador.` : "Phantom, MetaMask, Rabby, Coinbase u OKX."}</small></span>
+        <ArrowRight className={styles.arrow} aria-hidden="true" />
+      </button>
+
+      <p id="external-wallet-status" role="status" aria-live="polite" className="mt-3 rounded-2xl border border-white/10 bg-slate-950/65 px-4 py-3 text-sm leading-6 text-slate-300">
+        {message}
+      </p>
+
+      <div className={styles.others}>
+        <button type="button" onClick={openMetaMaskMobile} className="border border-cyan-300/20 text-white">
+          <ExternalLink className="text-cyan-100" aria-hidden="true" />
+          <span><strong>Abrir en MetaMask</strong><small className="text-slate-300">En el celular la firma se hace desde su app.</small></span>
+        </button>
+        <Link href="/web3/sign-in?next=/me/wallet" prefetch={false} className="border border-cyan-300/20 text-white">
+          <KeyRound className="text-cyan-100" aria-hidden="true" />
+          <span><strong>Entrar con una billetera</strong><small className="text-slate-300">Iniciar sesión con MetaMask, Coinbase u OKX.</small></span>
+        </Link>
       </div>
 
-      <div className="grid gap-0 lg:grid-cols-[1fr_0.92fr]">
-        <div className="v3-space-y-3 p-5">
-          <Link
-            href="/web3/sign-in?next=/me/wallet"
-            prefetch={false}
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/10 p-4 text-left transition hover:border-cyan-200/60 hover:bg-cyan-300/15"
-          >
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-200/30 bg-cyan-300/10 text-cyan-100">
-                <KeyRound className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-black text-white">Acceso Web3 con Clerk</p>
-                <p className="mt-1 text-xs leading-5 text-slate-300">MetaMask, Coinbase u OKX verificada por Clerk para iniciar sesión.</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-cyan-100 transition group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
-
-          <button
-            type="button"
-            disabled={pending}
-            aria-busy={pending}
-            onClick={() => void verifyWalletControl()}
-            title="Conecta y firma un mensaje EIP-191 gratuito para probar control de la wallet."
-            className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-950/55 p-4 text-left transition hover:border-white/25 hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-slate-900 text-orange-200">
-                <Wallet className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-black text-white">{pending ? "Esperando firma..." : isControlVerified ? "Wallet verificada" : "Conectar y firmar control"}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">{hasWalletProvider ? `${walletProviderLabel} detectada. La firma no usa gas.` : "Compatible con Phantom, MetaMask, Rabby, Coinbase y OKX."}</p>
-              </div>
-            </div>
-            {isControlVerified ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" /> : <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />}
+      <details className={styles.trial}>
+        <summary className="text-cyan-100">Para pruebas y presentaciones</summary>
+        <div className={styles.others}>
+          <button type="button" disabled={pending || !hasWalletProvider || Boolean(address && isSandbox)} onClick={() => void addAmoy()} className="border border-white/10 text-white">
+            {isAmoy ? <CheckCircle2 className="text-emerald-200" aria-hidden="true" /> : <Network className="text-violet-200" aria-hidden="true" />}
+            <span><strong>{isAmoy ? "Red de prueba en uso" : "Usar la red de prueba"}</strong><small className="text-slate-300">Polygon Amoy: sus registros son de ensayo.</small></span>
           </button>
-
-          <button
-            type="button"
-            onClick={openMetaMaskMobile}
-            title="Abrir esta wallet dentro del navegador seguro de MetaMask Mobile."
-            className="flex w-full items-center justify-between gap-4 rounded-2xl border border-cyan-300/20 bg-cyan-300/10 p-4 text-left transition hover:border-cyan-200/50 hover:bg-cyan-300/15"
-          >
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-200/25 bg-cyan-300/10 text-cyan-100">
-                <ExternalLink className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-black text-white">Abrir en MetaMask Mobile</p>
-                <p className="mt-1 text-xs leading-5 text-slate-300">En iPhone/Android, MetaMask debe abrir la web para inyectar la wallet.</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-cyan-100" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            disabled={pending || !hasWalletProvider || Boolean(address && isSandbox)}
-            onClick={() => void addAmoy()}
-            title="Agrega o cambia la wallet a Polygon Amoy para pruebas de tokenización."
-            className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-950/55 p-4 text-left transition hover:border-violet-300/30 hover:bg-violet-400/[0.06] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-slate-900 text-violet-200">
-                <Network className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-black text-white">Usar Polygon Amoy</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">Red de prueba para firmas, certificados y NFT de presentación.</p>
-              </div>
-            </div>
-            {isAmoy ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" /> : <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />}
+          <button type="button" onClick={continueSandbox} className="border border-white/10 text-white">
+            <Info className="text-emerald-200" aria-hidden="true" />
+            <span><strong>Activar billetera de prueba</strong><small className="text-slate-300">Muestra el recorrido sin instalar nada. No se guarda y no puede recibir registros.</small></span>
           </button>
         </div>
-
-        <div className="border-t border-white/10 p-5 lg:border-l lg:border-t-0">
-          <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-4">
-            <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" aria-hidden="true" />
-              <div>
-                <p className="text-sm font-black text-white">Modo presentación sin fricción</p>
-                <p className="mt-1 text-xs leading-5 text-emerald-50/80">
-                  Para reuniones, la wallet de prueba muestra el flujo sin extensión. Vive solo en esta pantalla: nunca se
-                  guarda, no prueba control y no puede recibir un NFT o una transferencia persistida.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={continueSandbox}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/35 bg-emerald-300/10 px-4 py-2 text-xs font-black text-emerald-100 transition hover:bg-emerald-300/18"
-              title="Activa una dirección local de presentación sin guardarla ni asignarle ownership."
-            >
-              Activar wallet de prueba <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <p role="status" aria-live="polite" className="mt-4 rounded-2xl border border-white/10 bg-slate-950/65 p-4 text-xs leading-5 text-slate-300">
-            {message}
-          </p>
-        </div>
-      </div>
+      </details>
     </section>
   );
 }

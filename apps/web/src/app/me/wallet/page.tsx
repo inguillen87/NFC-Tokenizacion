@@ -138,16 +138,11 @@ export default async function WalletLedgerPage({ searchParams }: { searchParams?
         <WalletInteractiveClient initialProducts={products} selectedTenant={selectedTenant} />
         </div> },
         { id: "registro", label: "Registro digital", content: <div className="v3-space-y-4">
-        <details open className="rounded-3xl border border-[color:var(--portal-border)] bg-[var(--portal-surface)] p-5 text-[var(--portal-text)] sm:p-6">
-          <summary className="min-h-11 cursor-pointer text-base font-bold text-[var(--portal-accent)]">Conectar una billetera externa (opcional)</summary>
-          <div className="mt-4 v3-space-y-4">
-            <p className="text-sm leading-6 text-[var(--portal-muted)]">Podés consultar tus productos, puntos y beneficios sin conectar una billetera externa. Estas herramientas son opcionales para los registros digitales que habilite cada marca.</p>
-            <MetamaskSandboxCard initialWallet={wallet?.blockchainWallet} autoConnect={shouldAutoConnectMetaMask} />
-            <details className="rounded-2xl border border-[color:var(--portal-border)] bg-[var(--portal-subtle)] p-4">
-              <summary className="min-h-11 cursor-pointer text-sm font-semibold">Qué significa un registro en Polygon</summary>
-              <p className="mt-3 text-sm leading-6 text-[var(--portal-muted)]">Cuando la política lo habilita, nexID puede registrar una titularidad digital en Polygon. La transacción prueba ese registro y el control de la billetera; no prueba autenticidad física, procedencia ni custodia del producto.</p>
-            </details>
-          </div>
+        <p className="text-sm leading-6 text-[var(--portal-muted)]">Podés consultar tus productos, puntos y beneficios sin conectar una billetera externa. Es opcional, para los registros digitales que habilite cada marca.</p>
+        <MetamaskSandboxCard initialWallet={wallet?.blockchainWallet} autoConnect={shouldAutoConnectMetaMask} />
+        <details className="rounded-2xl border border-[color:var(--portal-border)] bg-[var(--portal-surface)] px-4 py-2 text-[var(--portal-text)] sm:px-5">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[var(--portal-accent)]">Qué significa un registro en Polygon</summary>
+          <p className="pb-3 text-sm leading-6 text-[var(--portal-muted)]">Cuando la política lo habilita, nexID puede registrar una titularidad digital en Polygon. La transacción prueba ese registro y el control de la billetera; no prueba autenticidad física, procedencia ni custodia del producto.</p>
         </details>
         </div> },
       ]} />

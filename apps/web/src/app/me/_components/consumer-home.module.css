@@ -65,12 +65,13 @@
 .metadata { font-size: 12px; color: var(--home-muted); line-height: 1.55; overflow-wrap: anywhere; }
 .productContent .metadata { margin-top: 5px; }
 .textAction { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-size: 12px; font-weight: 750; }
-.tapList li { display: flex; align-items: flex-start; gap: 14px; padding: 18px 0; border-top: 1px solid var(--home-line); }
+.tapList li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--home-line); }
 .tapList li:first-child { border-top: 0; padding-top: 2px; }
 .tapIcon { width: 40px; height: 40px; margin-top: 3px; }
-.tapContent { flex: 1; min-width: 0; }
+.tapContent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; flex: 1; min-width: 0; }
+.tapContent .itemEyebrow, .tapContent h3 { flex-basis: 100%; }
 .tapContent h3 { margin: 3px 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-.tapContent time { display: block; margin-top: 5px; font-size: 11px; line-height: 1.5; color: var(--home-muted); }
+.tapContent time { display: block; font-size: 11px; line-height: 1.5; color: var(--home-muted); }
 .readingAction { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; border: 1px solid var(--home-line); border-radius: 11px; padding: 8px 10px; }
 .readingAction:hover { background: var(--home-soft); }
 .footnote { padding-top: 14px; border-top: 1px solid var(--home-line); font-size: 11px; line-height: 1.6; color: var(--home-muted); }
@@ -152,7 +153,24 @@
   .quickLinks a > svg { display: none; }
   .quickLinks strong { font-size: 12px; }
   .tapList li { padding: 11px 0; }
-  .tapList li:nth-child(n + 4) { display: none; }
+  /* El saludo ya dice para qué es la pantalla: en el teléfono va directo a los accesos. */
+  .welcome { gap: 15px; padding: 17px 15px 15px; }
+  .welcomeCopy { gap: 11px; }
+  .welcomeCopy .eyebrow, .welcomeCopy p { display: none; }
+  .welcomeCopy h2 { font-size: 24px; }
+  .sectionHeading { margin-bottom: 9px; }
+  .benefitCard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 13px; padding: 16px 15px; }
+  .benefitIcon { grid-row: 1 / 3; }
+  .benefitCard h2 { font-size: 20px; }
+  .benefitCard p, .home .benefitCard .primaryAction, .benefitCard .textAction { grid-column: 1 / -1; }
+  .benefitCard p { margin-top: 7px; line-height: 1.5; }
+  .home .benefitCard .primaryAction { margin-top: 9px; }
+  .benefitCard .textAction { justify-content: center; }
+  .accountDetails { padding-bottom: 10px; }
+  .accountLinks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 12px; }
+  .accountLinks a { flex-direction: column; justify-content: center; gap: 6px; min-height: 76px; padding: 9px 5px; text-align: center; border: 1px solid var(--home-line); border-radius: 14px; line-height: 1.3; }
+  .accountLinks a span { flex: none; }
+  .accountLinks a > svg:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home :is(a, button) { transition: none; }

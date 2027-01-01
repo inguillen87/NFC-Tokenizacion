@@ -182,10 +182,10 @@ test("a display name equal to the account email is not duplicated as the welcome
   assert.match(html, /id="home-welcome-title">Tu cuenta/);
 });
 
-test("home shows only five recent real readings and three memberships without sum-of-points or a synthetic total", () => {
+test("home shows only three recent real readings and three memberships without sum-of-points or a synthetic total", () => {
   const html = render({ ...empty(), taps: list(Array.from({ length: 12 }, (_, index) => ({ tap_event_id: index + 1, verdict: index === 0 ? "VALID_OPENED" : null, city: "Mendoza", created_at: "2026-09-06T01:22:29Z" }))), brands: list([{ name: "Marca A", points_balance: 100 }, { name: "Marca B", points_balance: 90, status: "pending" }, { name: "Marca C", points_balance: null }, { name: "Marca D", points_balance: 20 }]) });
-  assert.equal((html.match(/aria-label="Abrir lectura /g) || []).length, 5);
-  assert.match(html, /Hasta 5 lecturas recientes/);
+  assert.equal((html.match(/aria-label="Abrir lectura /g) || []).length, 3);
+  assert.match(html, /Hasta 3 lecturas recientes/);
   assert.match(html, /Horarios en UTC/);
   assert.match(html, /Membresía pendiente/);
   assert.match(html, /Puntos no informados/);

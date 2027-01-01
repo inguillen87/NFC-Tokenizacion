@@ -76,14 +76,14 @@ export function MePortalInteractiveClient({ model }: { model: ConsumerHomeModel 
             <SectionHeading id="home-taps-title" title="Últimas lecturas" href="/me/taps" link="Ver historial" />
             {model.taps.status === "unavailable" ? <SectionState unavailable><strong>No se pudo cargar el historial.</strong><p>Esto no significa que no tengas lecturas guardadas.</p></SectionState>
               : model.taps.data.length === 0 ? <SectionState><span className={styles.emptyIcon}><ScanLine size={28} aria-hidden="true" /></span><strong>Aún no hay lecturas vinculadas.</strong><p>Las lecturas que asocies a esta cuenta aparecerán acá. Podrás volver a su información sin buscar de nuevo la etiqueta.</p></SectionState>
-              : <><ul className={styles.tapList}>{model.taps.data.slice(0, 5).map((tap, index) => <li key={`${tap.id || "reading"}-${index}`}>
+              : <><ul className={styles.tapList}>{model.taps.data.slice(0, 3).map((tap, index) => <li key={`${tap.id || "reading"}-${index}`}>
                 <span className={styles.tapIcon}><ScanLine size={20} aria-hidden="true" /></span><div className={styles.tapContent}>
                   <span className={styles.itemEyebrow}>{tap.brand || "Marca no informada"}</span><h3>{homeVerdictLabel(tap.verdict)}</h3>
                   <p className={styles.metadata}>{tap.location || "Zona no reportada"}</p>
                   {tap.dateTime ? <LocalMoment dateTime={tap.dateTime} fallback={tap.date} /> : <span className={styles.metadata}>{tap.date}</span>}
                 </div>
                 <Link prefetch={false} className={styles.readingAction} href={tap.href || "/me/taps"} aria-label={tap.id ? `Abrir lectura ${tap.id}` : "Consultar lectura en el historial"}><span>Ver lectura</span><ArrowUpRight size={18} aria-hidden="true" /></Link>
-              </li>)}</ul><p className={styles.footnote}>Hasta 5 lecturas recientes. {deviceClock ? "Horarios de tu teléfono." : "Horarios en UTC; no representan la zona horaria del teléfono."}</p></>}
+              </li>)}</ul><p className={styles.footnote}>Hasta 3 lecturas recientes. {deviceClock ? "Horarios de tu teléfono." : "Horarios en UTC; no representan la zona horaria del teléfono."}</p></>}
           </section>
         </div>
 
@@ -112,7 +112,7 @@ export function MePortalInteractiveClient({ model }: { model: ConsumerHomeModel 
             <nav className={styles.accountLinks} aria-label="Gestionar tu cuenta">
               <Link href="/me/privacy" prefetch={false}><ShieldCheck size={18} aria-hidden="true" /><span>Privacidad y permisos</span><ArrowRight size={16} aria-hidden="true" /></Link>
               <Link href="/me/security" prefetch={false}><UserRound size={18} aria-hidden="true" /><span>Seguridad de la cuenta</span><ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link href="/me/wallet" prefetch={false}><Wallet size={18} aria-hidden="true" /><span>Mi wallet</span><ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="/me/wallet" prefetch={false}><Wallet size={18} aria-hidden="true" /><span>Mi billetera</span><ArrowRight size={16} aria-hidden="true" /></Link>
             </nav>
           </section>
         </aside>

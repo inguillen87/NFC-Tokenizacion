@@ -184,6 +184,7 @@ test("wallet offers the same optional Web3 destination only on explicit navigati
   const { MetamaskSandboxCard } = load("app/me/wallet/metamask-sandbox-card.tsx", {
     "next/link": { __esModule: true, default: Link },
     "lucide-react": new Proxy({}, { get: (_, name) => name === "__esModule" ? true : Icon }),
+    "./external-wallet.module.css": { __esModule: true, default: {} },
   });
   renderToStaticMarkup(React.createElement(MetamaskSandboxCard, { initialWallet: null, autoConnect: false }));
   const web3 = links.filter(row => row.href === "/web3/sign-in?next=/me/wallet");
