@@ -35,6 +35,8 @@ type VerifiedExperiencesPanelProps = {
   };
   availability?: ExperienceAvailability;
   source?: ExperienceSource;
+  /** "list": todas las reseñas para moderar. "guide": reglas y ejemplos. "all": resumen con tres reseñas. */
+  part?: "all" | "list" | "guide";
 };
 
 const rules = [
@@ -188,11 +190,11 @@ function toneClass(tone: string) {
   return "border-cyan-300/25 bg-cyan-500/10 text-cyan-100";
 }
 
-export function VerifiedExperiencesPanel({ mode = "overview", items = [], moderation, availability = "fixture", source = "unavailable" }: VerifiedExperiencesPanelProps) {
+export function VerifiedExperiencesPanel({ mode = "overview", items = [], moderation, availability = "fixture", source = "unavailable", part = "all" }: VerifiedExperiencesPanelProps) {
   const compact = mode === "marketplace";
   const stats = buildStats(items, moderation, availability);
   const experiences = availability === "ready"
-    ? items.slice().sort((left, right) => moderationRank(left.moderation_status) - moderationRank(right.moderation_status)).slice(0, 3).map(normalizeExperience)
+    ? items.slice().sort((left, right) => moderationRank(left.moderation_status) - moderationRank(right.moderation_status)).slice(0, part === "list" ? 50 : 3).map(normalizeExperience)
     : availability === "fixture"
       ? exampleExperiences.map((example) => ({ ...example, id: null as string | null, rawStatus: "", brandResponse: "" }))
       : [];
@@ -215,7 +217,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="dashboard-hero-panel dashboard-hero-panel--cyan border-b border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] p-5 sm:p-6">
+      {part !== "guide" ? <div className="dashboard-hero-panel dashboard-hero-panel--cyan border-b border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">nexID Club · {sourceLabel}</p>
@@ -241,11 +243,11 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
             </div>
           ))}
         </div>
-      </div>
+      </div> : null}
 
-      <div className={`grid gap-5 p-5 sm:p-6 ${compact ? "xl:grid-cols-[1.1fr_0.9fr]" : "xl:grid-cols-[1.2fr_0.8fr]"}`}>
+      <div className={`grid gap-5 p-5 sm:p-6 ${part === "list" ? "" : compact ? "xl:grid-cols-[1.1fr_0.9fr]" : "xl:grid-cols-[1.2fr_0.8fr]"}`}>
         <section className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+          {part !== "list" ? <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Política de publicación</p>
@@ -264,9 +266,9 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
                 </div>
               ))}
             </div>
-          </div>
+          </div> : null}
 
-          <div className="grid gap-3 lg:grid-cols-3">
+          {part !== "guide" ? <div className={`grid gap-3 ${part === "list" ? "md:grid-cols-2 2xl:grid-cols-3" : "lg:grid-cols-3"}`} data-testid="experience-list">
             {experiences.map((experience, index) => (
               <article key={experience.id ?? `${experience.tenant}-${experience.product}-${index}`} className={`rounded-2xl border border-white/10 bg-slate-950/55 p-4 ${experience.rawStatus === "rejected" ? "border-dashed opacity-80" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
@@ -295,10 +297,10 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
                   : "No se muestran reviews de ejemplo como si fueran registros de tu empresa mientras la fuente no está disponible."}
               </div>
             ) : null}
-          </div>
+          </div> : null}
         </section>
 
-        <aside className="space-y-4">
+        {part !== "list" ? <aside className="space-y-4">
           <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Ejemplo de cola de moderación</p>
             <p className="mt-2 text-xs leading-5 text-slate-400">Ejemplo de diseño; no son casos abiertos.</p>
@@ -324,7 +326,7 @@ export function VerifiedExperiencesPanel({ mode = "overview", items = [], modera
               Contenido editable en base de datos. En blockchain puede registrarse titularidad digital, hash, estado y eventos relevantes, no el comentario completo ni propiedad física.
             </p>
           </div>
-        </aside>
+        </aside> : null}
       </div>
     </Card>
   );

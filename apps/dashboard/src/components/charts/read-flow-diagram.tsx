@@ -11,7 +11,14 @@ const W = 620;
 const ROW = 74;
 
 /** Cada lectura sale del total hacia sus resultados. El grosor es proporcional; las clases pueden superponerse. */
-export function ReadFlowDiagram({ total, branches, onOpen }: { total: number; branches: readonly ReadFlowBranch[]; onOpen?: (id: string) => void }) {
+export function ReadFlowDiagram({ total, branches, onOpen, unit = ["lectura", "lecturas"], action = "Ver estos eventos", hint = "Pasá el mouse para ver qué significa cada resultado, o tocá uno para abrir sus eventos." }: {
+  total: number;
+  branches: readonly ReadFlowBranch[];
+  onOpen?: (id: string) => void;
+  unit?: readonly [string, string];
+  action?: string;
+  hint?: string;
+}) {
   const reduced = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
   const [active, setActive] = useState<string | null>(null);
@@ -63,7 +70,7 @@ export function ReadFlowDiagram({ total, branches, onOpen }: { total: number; br
           <circle cx={74} cy={center} r={54} className={styles.core} />
           <circle cx={74} cy={center} r={62} className={styles.halo} />
           <text x={74} y={center + 4} textAnchor="middle" className={styles.total}>{total.toLocaleString("es-AR")}</text>
-          <text x={74} y={center + 24} textAnchor="middle" className={styles.totalLabel}>{total === 1 ? "lectura" : "lecturas"}</text>
+          <text x={74} y={center + 24} textAnchor="middle" className={styles.totalLabel}>{total === 1 ? unit[0] : unit[1]}</text>
         </svg>
         <ul className={styles.labels}>
           {branches.map((branch) => {
@@ -72,14 +79,14 @@ export function ReadFlowDiagram({ total, branches, onOpen }: { total: number; br
             return (
               <li key={branch.id}>
                 {onOpen && branch.value > 0
-                  ? <button type="button" {...hover} onFocus={() => setActive(branch.id)} onBlur={() => setActive(null)} onClick={() => onOpen(branch.id)} aria-label={`${branch.label}: ${branch.value} de ${total}, ${share(branch.value)}%. Ver estos eventos`}>{body}</button>
+                  ? <button type="button" {...hover} onFocus={() => setActive(branch.id)} onBlur={() => setActive(null)} onClick={() => onOpen(branch.id)} aria-label={`${branch.label}: ${branch.value} de ${total}, ${share(branch.value)}%. ${action}`}>{body}</button>
                   : <div {...hover}>{body}</div>}
               </li>
             );
           })}
         </ul>
       </div>
-      <p className={styles.hint}>{shown ? shown.detail : "Pasá el mouse para ver qué significa cada resultado, o tocá uno para abrir sus eventos."}</p>
+      <p className={styles.hint}>{shown ? shown.detail : hint}</p>
     </div>
   );
 }

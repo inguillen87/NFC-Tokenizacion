@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { getDashboardI18n } from "../../../lib/locale";
 import { dashboardContent } from "../../../lib/dashboard-content";
+import { SectionTabs } from "../../../components/section-tabs";
 import { InteractiveSdkGuide } from "./interactive-guide";
 import styles from "./sdk-vision.module.css";
 
@@ -92,8 +93,8 @@ export default async function SdkVisionPage() {
         description="Contrato técnico y operativo para conectar productos físicos con nexID sin exponer secretos ni confundir una simulación con producción."
       />
 
-      <IntegrationKitConsole canDownload={canDownloadIntegrationKit(session)} tenant={session.tenantSlug||null}/>
-
+      <SectionTabs label="Secciones de integración" tabs={[
+        { id: "empezar", label: "Empezar", content: <>
       <section className={styles.hero} aria-labelledby="sdk-contract-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Contrato actual</p>
@@ -124,7 +125,9 @@ export default async function SdkVisionPage() {
           <li><span>04</span><div><b>Resultado controlado</b><small>UX, CRM, webhook o auditoría</small></div></li>
         </ol>
       </section>
-
+      <IntegrationKitConsole canDownload={canDownloadIntegrationKit(session)} tenant={session.tenantSlug||null}/>
+        </> },
+        { id: "guia", label: "Guía interactiva", content: <>
       <section className={styles.section} aria-labelledby="guided-title">
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>Guía interactiva</p>
@@ -133,7 +136,26 @@ export default async function SdkVisionPage() {
         </div>
         <InteractiveSdkGuide />
       </section>
-
+        </> },
+        { id: "ejemplo", label: "Ejemplo de código", content: <>
+      <section className={styles.codeSection} aria-labelledby="server-example-title">
+        <div className={styles.codeIntro}>
+          <p className={styles.eyebrow}>Ejemplo mínimo</p>
+          <h2 id="server-example-title">Una llamada real a producción, desde servidor</h2>
+          <p>
+            Este ejemplo usa REST porque el paquete público todavía no fue publicado por nexID.
+            No instalamos ni recomendamos paquetes de terceros con un nombre parecido.
+          </p>
+          <div className={styles.codeFacts}>
+            <span><Code2 aria-hidden="true" /> Endpoint versionado</span>
+            <span><KeyRound aria-hidden="true" /> Secreto en variable de entorno</span>
+            <span><ShieldCheck aria-hidden="true" /> Tenant y scope validados</span>
+          </div>
+        </div>
+        <pre className={styles.code} tabIndex={0} aria-label="Ejemplo para tu servidor"><code>{serverExample}</code></pre>
+      </section>
+        </> },
+        { id: "evidencia", label: "Evidencia y control", content: <>
       <section className={styles.section} aria-labelledby="carrier-title">
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>Verdad del carrier</p>
@@ -154,24 +176,6 @@ export default async function SdkVisionPage() {
           ))}
         </div>
       </section>
-
-      <section className={styles.codeSection} aria-labelledby="server-example-title">
-        <div className={styles.codeIntro}>
-          <p className={styles.eyebrow}>Ejemplo mínimo</p>
-          <h2 id="server-example-title">Una llamada real a producción, desde servidor</h2>
-          <p>
-            Este ejemplo usa REST porque el paquete público todavía no fue publicado por nexID.
-            No instalamos ni recomendamos paquetes de terceros con un nombre parecido.
-          </p>
-          <div className={styles.codeFacts}>
-            <span><Code2 aria-hidden="true" /> Endpoint versionado</span>
-            <span><KeyRound aria-hidden="true" /> Secreto en variable de entorno</span>
-            <span><ShieldCheck aria-hidden="true" /> Tenant y scope validados</span>
-          </div>
-        </div>
-        <pre className={styles.code} tabIndex={0} aria-label="Ejemplo para tu servidor"><code>{serverExample}</code></pre>
-      </section>
-
       <section className={styles.section} aria-labelledby="governance-title">
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>Gobierno enterprise</p>
@@ -187,6 +191,8 @@ export default async function SdkVisionPage() {
           ))}
         </div>
       </section>
+        </> },
+      ]} />
     </main>
   );
 }

@@ -15,6 +15,53 @@ export default async function TokenizationPage() {
     : dashboardPermissionMatches(session.permissions, "batch.product.configure", session.deniedPermissions);
   const canWriteAssets = canWrite || session.role === "super-admin" || canEditProduct;
 
+  const guide = (
+    <section className="grid gap-3 lg:grid-cols-3" aria-label="Capas de confianza">
+      <LayerSummary
+        icon={Fingerprint}
+        eyebrow="1. Fuente de verdad"
+        title="nexID valida el mensaje NFC"
+        body="Se evalúan el UID, el lote declarado, la política, la frescura del tap, el canal y el TT reportado. El resultado valida el mensaje y la política aplicable; no prueba por sí solo el contenido, el origen ni la custodia física."
+        tone="cyan"
+      />
+      <LayerSummary
+        icon={ShieldCheck}
+        eyebrow="2. Evidencia sin datos sensibles"
+        title="IOTA guarda la huella de cada hito"
+        body="nexID publica la huella (hash) de cada hito y su recibo sin exponer clientes, rutas, documentos ni claves NFC."
+        tone="emerald"
+      />
+      <LayerSummary
+        icon={Boxes}
+        eyebrow="3. Certificado opcional"
+        title="Polygon registra el certificado"
+        body="El certificado (NFT) se emite solo si la política comercial lo pide y hay recibo confirmado en la red Amoy. Las transferencias quedan como solicitud hasta tener recibo final y dueño verificado. Una simulación no crea certificado."
+        tone="violet"
+      />
+    </section>
+  );
+  const photos = (
+    <section>
+      <div className="mb-4 flex items-start gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-300/20 bg-cyan-500/10 text-cyan-100">
+          <DatabaseZap className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Fotos y ficha del producto</p>
+          <h2 className="mt-1 text-xl font-black text-white">Imágenes y datos del certificado</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">La imagen, la etiqueta, el modelo 3D y la galería son de tu empresa y de cada tag. No son la prueba criptográfica, pero hacen legible el certificado, la billetera y el marketplace.</p>
+        </div>
+      </div>
+      <ProductPhotoUploader tenantSlug={session.tenantSlug || ""} canWrite={canWriteAssets} />
+      <details className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+        <summary className="cursor-pointer text-sm font-bold text-slate-200">Carga avanzada por enlace (un tag por vez, modelo 3D y galería)</summary>
+        <div className="mt-4">
+          <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
+        </div>
+      </details>
+    </section>
+  );
+
   return (
     <main className="space-y-6">
       <SectionHeading
@@ -23,51 +70,7 @@ export default async function TokenizationPage() {
         description="Del tap NFC validado al certificado digital. Mirá qué está en cola, qué quedó confirmado y qué es solo una simulación. Una transferencia no figura como hecha hasta tener recibo y dueño verificados en la red."
       />
 
-      <section className="grid gap-3 lg:grid-cols-3" aria-label="Capas de confianza">
-        <LayerSummary
-          icon={Fingerprint}
-          eyebrow="1. Fuente de verdad"
-          title="nexID valida el mensaje NFC"
-          body="Se evalúan el UID, el lote declarado, la política, la frescura del tap, el canal y el TT reportado. El resultado valida el mensaje y la política aplicable; no prueba por sí solo el contenido, el origen ni la custodia física."
-          tone="cyan"
-        />
-        <LayerSummary
-          icon={ShieldCheck}
-          eyebrow="2. Evidencia sin datos sensibles"
-          title="IOTA guarda la huella de cada hito"
-          body="nexID publica la huella (hash) de cada hito y su recibo sin exponer clientes, rutas, documentos ni claves NFC."
-          tone="emerald"
-        />
-        <LayerSummary
-          icon={Boxes}
-          eyebrow="3. Certificado opcional"
-          title="Polygon registra el certificado"
-          body="El certificado (NFT) se emite solo si la política comercial lo pide y hay recibo confirmado en la red Amoy. Las transferencias quedan como solicitud hasta tener recibo final y dueño verificado. Una simulación no crea certificado."
-          tone="violet"
-        />
-      </section>
-
-      <TokenizationQueuePanel canWrite={canWrite} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
-
-      <section className="border-t border-white/10 pt-6">
-        <div className="mb-4 flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-300/20 bg-cyan-500/10 text-cyan-100">
-            <DatabaseZap className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Fotos y ficha del producto</p>
-            <h2 className="mt-1 text-xl font-black text-white">Imágenes y datos del certificado</h2>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-400">La imagen, la etiqueta, el modelo 3D y la galería son de tu empresa y de cada tag. No son la prueba criptográfica, pero hacen legible el certificado, la billetera y el marketplace.</p>
-          </div>
-        </div>
-        <ProductPhotoUploader tenantSlug={session.tenantSlug || ""} canWrite={canWriteAssets} />
-        <details className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-          <summary className="cursor-pointer text-sm font-bold text-slate-200">Carga avanzada por enlace (un tag por vez, modelo 3D y galería)</summary>
-          <div className="mt-4">
-            <ProductAssetBankPanel canWrite={canWriteAssets} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} />
-          </div>
-        </details>
-      </section>
+      <TokenizationQueuePanel canWrite={canWrite} tenantSlug={session.tenantSlug || ""} technicalView={session.role === "super-admin"} guide={guide} photos={photos} />
     </main>
   );
 }

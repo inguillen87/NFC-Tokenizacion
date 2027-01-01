@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   Boxes,
@@ -17,6 +17,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Card } from "@product/ui";
+import { ReadFlowDiagram, type ReadFlowBranch } from "./charts/read-flow-diagram";
+import { SectionTabs } from "./section-tabs";
 
 type QueueStatus = "pending" | "processing" | "failed" | "anchored" | "simulated" | "blocked";
 type StatusFilter = "all" | QueueStatus;
@@ -184,8 +186,10 @@ function modeBadgeLabel(mode: string, polygonLive: boolean) {
   return "Sin habilitar";
 }
 
-export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", technicalView = false }: { canWrite?: boolean; tenantSlug?: string; technicalView?: boolean }) {
+export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", technicalView = false, guide = null, photos = null }: { canWrite?: boolean; tenantSlug?: string; technicalView?: boolean; guide?: ReactNode; photos?: ReactNode }) {
   const [rows, setRows] = useState<TokenizationRow[]>([]);
+  // Totales de toda la cola: no cambian al filtrar la lista.
+  const [allRows, setAllRows] = useState<TokenizationRow[]>([]);
   const [pending, setPending] = useState(false);
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -205,6 +209,13 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
       if (!response.ok || data?.ok === false) throw new Error(String(data?.reason || "No se pudo cargar la cola"));
       const nextRows = Array.isArray(data.rows) ? data.rows as TokenizationRow[] : [];
       setRows(nextRows);
+      if (statusFilter === "all") setAllRows(nextRows);
+      else {
+        query.delete("status");
+        const totals = await fetch(`/api/admin/tokenization/requests?${query.toString()}`, { cache: "no-store" });
+        const totalsData = await parseJsonSafe(totals);
+        if (totals.ok && Array.isArray(totalsData?.rows)) setAllRows(totalsData.rows as TokenizationRow[]);
+      }
       setMessage(`${nextRows.length} solicitudes visibles en el alcance actual.`);
     } catch (error) {
       setRows([]);
@@ -256,7 +267,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
 
   const counters = useMemo(() => {
     const counts: Record<QueueStatus | "total", number> = {
-      total: rows.length,
+      total: allRows.length,
       pending: 0,
       processing: 0,
       failed: 0,
@@ -264,9 +275,16 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
       simulated: 0,
       blocked: 0,
     };
-    rows.forEach((row) => { counts[normalizeStatus(row.status)] += 1; });
+    allRows.forEach((row) => { counts[normalizeStatus(row.status)] += 1; });
     return counts;
-  }, [rows]);
+  }, [allRows]);
+  const flowBranches: ReadFlowBranch[] = [
+    { id: counters.pending ? "pending" : "processing", label: "En cola", value: counters.pending + counters.processing, detail: "Solicitudes que esperan turno o se están procesando ahora.", color: "#06b6d4" },
+    { id: "anchored", label: "Confirmados", value: counters.anchored, detail: "Con recibo confirmado en la red. Es el único estado que equivale a un certificado emitido.", color: "#10b981" },
+    { id: "simulated", label: "Simulados", value: counters.simulated, detail: "Ensayos internos: no crearon transacción ni certificado.", color: "#8b5cf6" },
+    { id: "failed", label: "Con error", value: counters.failed, detail: "Necesitan que alguien las revise antes de reintentar.", color: "#ef4444" },
+    { id: "blocked", label: "Bloqueados", value: counters.blocked, detail: "La política de la empresa o de la red no permite emitirlas.", color: "#f59e0b" },
+  ];
 
   const mode = String(readiness?.mode || "unavailable").toLowerCase();
   const polygonLive = mode === "polygon"
@@ -286,7 +304,84 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
         : `Podés ver la cola; las acciones se habilitan cuando nexID verifique la red en vivo${technicalView && readiness?.executor?.reason ? ` (${readiness.executor.reason})` : ""}.`;
 
   return (
-    <div className="space-y-4">
+    <SectionTabs label="Secciones de certificados" tabs={[
+      { id: "solicitudes", label: "Solicitudes", count: counters.total || undefined, content: <>
+      <Card className="p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Cola de tu empresa</p>
+            <h2 className="mt-1 text-xl font-black text-white">Solicitudes y recibos</h2>
+            <p className="mt-1 text-sm text-slate-400">{message}</p>
+          </div>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => void Promise.all([load(), loadReadiness()])}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-black text-slate-100 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
+            Actualizar
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2 xl:grid-cols-6">
+          <QueueCounter label="Total" value={counters.total} />
+          <QueueCounter label="En cola" value={counters.pending + counters.processing} />
+          <QueueCounter label="Confirmados" value={counters.anchored} tone="emerald" />
+          <QueueCounter label="Simulados" value={counters.simulated} tone="violet" />
+          <QueueCounter label="Con error" value={counters.failed} tone="rose" />
+          <QueueCounter label="Bloqueados" value={counters.blocked} tone="amber" />
+        </div>
+
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar solicitudes">
+          {FILTERS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === item.key}
+              className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition ${statusFilter === item.key ? "border-cyan-300/35 bg-cyan-500/10 text-cyan-100" : "border-white/10 bg-transparent text-slate-400 hover:text-white"}`}
+              onClick={() => setStatusFilter(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <ReadFlowDiagram total={counters.total} branches={flowBranches} unit={["solicitud", "solicitudes"]} action="Ver estas solicitudes" hint="Pasá el mouse para ver qué significa cada estado, o tocá uno para filtrar la lista." onOpen={(id) => setStatusFilter(id as StatusFilter)} />
+        <div tabIndex={0} role="region" aria-label="Solicitudes de certificado" className="max-h-[min(36rem,70dvh)] divide-y divide-white/10 overflow-y-auto rounded-lg border border-white/10 bg-slate-950/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500">
+          {rows.map((row) => (
+            <QueueRow
+              key={row.id}
+              row={row}
+              canProcess={actionAllowed}
+              pending={pending && activeRequestId === row.id}
+              runtimeMode={mode}
+              onProcess={processRequest}
+            />
+          ))}
+          {!rows.length ? (
+            <div className="grid min-h-36 place-items-center p-6 text-center">
+              <div>
+                <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-200" aria-hidden="true" />
+                <p className="mt-3 text-sm font-black text-white">No hay solicitudes en este filtro</p>
+                <p className="mt-1 text-xs text-slate-400">Cambiá el filtro o generá una solicitud desde un tap elegible.</p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        </div>
+
+        {!canWrite ? (
+          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Tu perfil puede auditar la cola, pero no ejecutar mint ni simulaciones.</p>
+        ) : null}
+        {canWrite && !actionAllowed ? (
+          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Las acciones están cerradas hasta que nexID habilite el modo simulación o verifique Polygon Amoy por completo.</p>
+        ) : null}
+      </Card>
+      </> },
+      { id: "red", label: "Estado de la red", content: <>
       <Card className="overflow-hidden p-0">
         <div className="grid gap-0 xl:grid-cols-[1.1fr_.9fr]">
           <div className="border-b border-white/10 p-5 xl:border-b-0 xl:border-r">
@@ -322,78 +417,6 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
       </Card>
 
       <Card className="p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-cyan-200">Cola de tu empresa</p>
-            <h2 className="mt-1 text-xl font-black text-white">Solicitudes y recibos</h2>
-            <p className="mt-1 text-sm text-slate-400">{message}</p>
-          </div>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => void Promise.all([load(), loadReadiness()])}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-black text-slate-100 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
-            Actualizar
-          </button>
-        </div>
-
-        <div className="mt-4 grid gap-2 sm:grid-cols-3 xl:grid-cols-6">
-          <QueueCounter label="Total" value={counters.total} />
-          <QueueCounter label="En cola" value={counters.pending + counters.processing} />
-          <QueueCounter label="Confirmados" value={counters.anchored} tone="emerald" />
-          <QueueCounter label="Simulados" value={counters.simulated} tone="violet" />
-          <QueueCounter label="Con error" value={counters.failed} tone="rose" />
-          <QueueCounter label="Bloqueados" value={counters.blocked} tone="amber" />
-        </div>
-
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar solicitudes">
-          {FILTERS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={statusFilter === item.key}
-              className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition ${statusFilter === item.key ? "border-cyan-300/35 bg-cyan-500/10 text-cyan-100" : "border-white/10 bg-transparent text-slate-400 hover:text-white"}`}
-              onClick={() => setStatusFilter(item.key)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div tabIndex={0} role="region" aria-label="Solicitudes de certificado" className="mt-4 max-h-[min(36rem,70dvh)] divide-y divide-white/10 overflow-y-auto rounded-lg border border-white/10 bg-slate-950/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500">
-          {rows.map((row) => (
-            <QueueRow
-              key={row.id}
-              row={row}
-              canProcess={actionAllowed}
-              pending={pending && activeRequestId === row.id}
-              runtimeMode={mode}
-              onProcess={processRequest}
-            />
-          ))}
-          {!rows.length ? (
-            <div className="grid min-h-36 place-items-center p-6 text-center">
-              <div>
-                <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-200" aria-hidden="true" />
-                <p className="mt-3 text-sm font-black text-white">No hay solicitudes en este filtro</p>
-                <p className="mt-1 text-xs text-slate-400">Cambiá el filtro o generá una solicitud desde un tap elegible.</p>
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        {!canWrite ? (
-          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Tu perfil puede auditar la cola, pero no ejecutar mint ni simulaciones.</p>
-        ) : null}
-        {canWrite && !actionAllowed ? (
-          <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Las acciones están cerradas hasta que nexID habilite el modo simulación o verifique Polygon Amoy por completo.</p>
-        ) : null}
-      </Card>
-
-      <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Chequeo técnico</p>
@@ -413,7 +436,10 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
           </details>
         ) : null}
       </Card>
-    </div>
+      </> },
+      ...(photos ? [{ id: "fotos", label: "Fotos y ficha", content: photos }] : []),
+      ...(guide ? [{ id: "como-funciona", label: "Cómo funciona", content: guide }] : []),
+    ]} />
   );
 }
 
@@ -469,7 +495,7 @@ function QueueRow({
   const actionLabel = status === "failed" ? "Reintentar" : status === "simulated" && runtimeMode === "polygon" ? "Promover a Polygon" : runtimeMode === "simulated" ? "Simular" : "Emitir en Polygon";
 
   return (
-    <article className="grid min-w-0 gap-4 p-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.8fr)_auto] lg:items-center">
+    <article className="grid min-w-0 gap-4 p-4 md:grid-cols-2 md:items-start 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] 2xl:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-black uppercase tracking-[0.11em] ${statusClass(descriptor.tone)}`}>
@@ -501,7 +527,7 @@ function QueueRow({
         </div>
       </dl>
 
-      <div className="flex flex-wrap gap-2 lg:justify-end">
+      <div className="flex flex-wrap gap-2 empty:hidden md:col-span-2 2xl:col-span-1 2xl:justify-end">
         {explorerUrl ? (
           <a href={explorerUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-emerald-300/25 bg-emerald-500/10 px-3 text-xs font-black text-emerald-100">
             Explorer <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

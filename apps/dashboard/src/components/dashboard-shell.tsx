@@ -561,7 +561,7 @@ export function DashboardShellInner({
                 </h3>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-300/90">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-200">
                     {sessionScopeLabel}
                   </span>
                 </div>

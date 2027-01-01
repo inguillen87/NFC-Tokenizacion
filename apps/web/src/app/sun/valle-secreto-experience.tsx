@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Check, Compass, Leaf, MapPin, Wine } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Compass, Leaf, MapPin, Wine } from "lucide-react";
 import type { SunLocale } from "./sun-locale";
 import { VALLE_SECRETO_DEMO as wine } from "./valle-secreto-demo";
 import styles from "./valle-secreto-experience.module.css";
@@ -102,14 +102,18 @@ export function ValleSecretoExperience({ locale }: { locale: SunLocale }) {
       <p className={styles.note}>{copy.gameNote}</p>
     </section>
     <section id="valle-secreto-place" className={styles.place} aria-labelledby="valle-place-title">
-      <MapPin size={24} aria-hidden="true" /><h3 id="valle-place-title">{copy.visit}</h3><p>{copy.visitText}</p><address>{wine.address}</address>
+      <details className={styles.fold}><summary><MapPin size={22} aria-hidden="true" /><h3 id="valle-place-title">{copy.visit}</h3><ChevronDown className={styles.chevron} size={18} aria-hidden="true" /></summary>
+      <p>{copy.visitText}</p><address>{wine.address}</address>
       <ExternalLink href={wine.mapUrl}>{copy.map}</ExternalLink><p className={styles.note}>{copy.mapNote}</p><ExternalLink href={wine.experiences}>{copy.experiences}</ExternalLink>
+      </details>
     </section>
     <section className={styles.sustainability} aria-labelledby="valle-sustainability-title">
-      <Leaf size={24} aria-hidden="true" /><h3 id="valle-sustainability-title">{copy.sustainability}</h3><p>{copy.sustainabilityIntro}</p>
+      <details className={styles.fold}><summary><Leaf size={22} aria-hidden="true" /><h3 id="valle-sustainability-title">{copy.sustainability}</h3><ChevronDown className={styles.chevron} size={18} aria-hidden="true" /></summary>
+      <p>{copy.sustainabilityIntro}</p>
       <ul><li><strong>{copy.solar}</strong><p>{copy.solarText}</p></li><li><strong>{copy.water}</strong><p>{copy.waterText}</p></li><li><strong>{copy.reuse}</strong><p>{copy.reuseText}</p></li></ul>
       <ExternalLink href={wine.practices}>{copy.practices}</ExternalLink>
       <details className={styles.details}><summary>{copy.certificate}</summary><p className={styles.note}>{copy.certNote}</p><ExternalLink href={wine.certificate}>{copy.certificate}</ExternalLink></details>
+      </details>
     </section>
   </div>;
 }

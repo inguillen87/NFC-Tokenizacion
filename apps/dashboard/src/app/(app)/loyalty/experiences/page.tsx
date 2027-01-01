@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Card, SectionHeading } from "@product/ui";
 import { EnterpriseOpsState } from "../../../../components/enterprise-ops-state";
+import { SectionTabs } from "../../../../components/section-tabs";
 import { VerifiedExperiencesPanel } from "../../../../components/verified-experiences-panel";
 import { requireDashboardSession } from "../../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
@@ -163,6 +164,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
   const experiencesRaw = experiencesResult.payload;
   const experiences = Array.isArray(experiencesRaw?.items) ? experiencesRaw.items : [];
   const topReviewers = experiencesResult.availability === "ready" && Array.isArray(experiencesRaw?.topReviewers) ? experiencesRaw.topReviewers.slice(0, 5) : null;
+  const pendingCount = experiences.filter((review) => review.moderation_status === "pending").length;
   const pendingReviews = experiencesResult.availability === "ready" && experiences.length
     ? experiences.slice(0, 8).map((review) => ({
         product: String(review.product_name || review.product || "Producto sin nombre reportado"),
@@ -184,16 +186,40 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
           : "La fuente no está disponible; esta vista no reemplaza la falla con reviews ni métricas ficticias."}
       />
 
+      <SectionTabs label="Secciones de experiencias" tabs={[
+        { id: "resenas", label: "Reseñas", count: pendingCount || undefined, content: <>
       <VerifiedExperiencesPanel
         mode="loyalty"
+        part="list"
         items={experiences}
         moderation={experiencesRaw?.moderation}
         availability={experiencesResult.availability}
         source={experiencesResult.source}
       />
-
-      {topReviewers ? (
-        <Card className="p-5 sm:p-6" data-testid="top-reviewers">
+        </> },
+        { id: "cola", label: "Cola operativa", content: <>
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-sm font-black uppercase tracking-[0.16em] text-cyan-200">Cola operativa</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-300">
+            Auditor, tenant admin o marca pueden aprobar, traducir, pedir evidencia o responder desde un mismo lugar.
+          </p>
+          <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {pendingReviews.map((review) => (
+              <div key={`${review.product}-${review.user}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-black text-white">{review.product}</p>
+                    <p className="mt-1 text-xs text-slate-400">{review.user}</p>
+                  </div>
+                  <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-3 py-1 text-xs font-black text-cyan-100">{review.score}</span>
+                </div>
+                <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200">{review.state}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+        </> },
+        ...(topReviewers ? [{ id: "opinan", label: "Quiénes opinan", content: <Card className="p-5 sm:p-6" data-testid="top-reviewers">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-black uppercase tracking-[0.16em] text-cyan-200">Quiénes más opinan</h2>
@@ -227,9 +253,8 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
               ))}
             </ol>
           )}
-        </Card>
-      ) : null}
-
+        </Card> }] : []),
+        { id: "politica", label: "Política y reglas", content: <>
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -252,28 +277,16 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
         </div>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-        <Card className="p-5 sm:p-6">
-          <h2 className="text-sm font-black uppercase tracking-[0.16em] text-cyan-200">Cola operativa</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-300">
-            Auditor, tenant admin o marca pueden aprobar, traducir, pedir evidencia o responder desde un mismo lugar.
-          </p>
-          <div className="mt-5 space-y-3">
-            {pendingReviews.map((review) => (
-              <div key={`${review.product}-${review.user}`} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-black text-white">{review.product}</p>
-                    <p className="mt-1 text-xs text-slate-400">{review.user}</p>
-                  </div>
-                  <span className="rounded-full border border-cyan-300/25 bg-cyan-500/10 px-3 py-1 text-xs font-black text-cyan-100">{review.score}</span>
-                </div>
-                <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200">{review.state}</p>
-              </div>
-            ))}
-          </div>
-        </Card>
-
+      <VerifiedExperiencesPanel
+        mode="loyalty"
+        part="guide"
+        items={experiences}
+        moderation={experiencesRaw?.moderation}
+        availability={experiencesResult.availability}
+        source={experiencesResult.source}
+      />
+        </> },
+        { id: "clubes", label: "Clubes de ejemplo", content: <>
         <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -286,7 +299,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
               Ver marketplace
             </Link>
           </div>
-          <div className="mt-5 grid gap-3">
+          <div className="mt-5 grid gap-3 lg:grid-cols-3">
             {eventClubExamples.map((club) => (
               <article key={club.name} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -304,7 +317,8 @@ export default async function ExperiencesPage({ searchParams }: { searchParams?:
             ))}
           </div>
         </Card>
-      </div>
+        </> },
+      ]} />
     </main>
   );
 }
