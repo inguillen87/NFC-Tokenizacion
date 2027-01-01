@@ -33,3 +33,8 @@
 .root .card > .action { grid-column: 2; margin: 4px 0 0; }
 .card > .details[open] + .action { grid-column: 1 / -1; }
 @media (max-width: 760px) { .card { padding: 12px 14px; } }
+.about { margin-top: 2px; }
+.about > summary { width: max-content; max-width: 100%; min-height: 36px; padding: 8px 2px; color: var(--ca-accent); font-size: 13px; font-weight: 650; cursor: pointer; }
+.root .about p { margin: 0 0 6px; max-width: 90ch; }
+.root h2 { font-size: 20px; }
+.card:hover { border-color: var(--ca-accent); }

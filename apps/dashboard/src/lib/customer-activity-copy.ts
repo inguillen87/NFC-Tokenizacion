@@ -1,6 +1,6 @@
 export const customerActivityCopy = {
   "es-AR": {
-    title: "Actividad recibida", workspace: "Bandeja de trabajo", scope: "Empresa", global: "Vista global autorizada", demo: "Datos ilustrativos",
+    title: "Actividad recibida", about: "Qué cuentan estos números", workspace: "Bandeja de trabajo", scope: "Empresa", global: "Vista global autorizada", demo: "Datos ilustrativos",
     hint: "Muestra cargada por cada fuente, no el historial completo. Prospectos, tickets y pedidos son registros distintos; no representan etapas de conversión.",
     limits: "No se infieren reuniones, ventas ganadas, ingresos ni personas únicas a partir del texto o del estado de un registro.",
     filterHint: "La búsqueda filtra las bandejas, no estos conteos. Abrir una bandeja desde aquí limpia la búsqueda local.",
@@ -12,7 +12,7 @@ export const customerActivityCopy = {
     openLeads: "Abrir prospectos", openTickets: "Abrir tickets", openOrders: "Abrir pedidos",
   },
   en: {
-    title: "Received activity", workspace: "Work inbox", scope: "Company", global: "Authorized global view", demo: "Illustrative data",
+    title: "Received activity", about: "What these numbers count", workspace: "Work inbox", scope: "Company", global: "Authorized global view", demo: "Illustrative data",
     hint: "The loaded sample from each source, not the complete history. Prospects, tickets and order requests are different records, not conversion stages.",
     limits: "Meetings, won sales, revenue and unique people are not inferred from a record's text or status.",
     filterHint: "Search filters the inboxes, not these counts. Opening an inbox here clears the local search.",
@@ -24,7 +24,7 @@ export const customerActivityCopy = {
     openLeads: "Open prospects", openTickets: "Open tickets", openOrders: "Open orders",
   },
   "pt-BR": {
-    title: "Atividade recebida", workspace: "Caixa de trabalho", scope: "Empresa", global: "Visão global autorizada", demo: "Dados ilustrativos",
+    title: "Atividade recebida", about: "O que estes números contam", workspace: "Caixa de trabalho", scope: "Empresa", global: "Visão global autorizada", demo: "Dados ilustrativos",
     hint: "Amostra carregada de cada fonte, não o histórico completo. Prospectos, tickets e pedidos são registros diferentes, não etapas de conversão.",
     limits: "Reuniões, vendas ganhas, receita e pessoas únicas não são inferidas do texto ou do estado de um registro.",
     filterHint: "A busca filtra as caixas, não estas contagens. Abrir uma caixa aqui limpa a busca local.",

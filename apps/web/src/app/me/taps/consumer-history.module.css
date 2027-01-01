@@ -26,3 +26,11 @@
 .queryFold .query{border:0;border-radius:0;background:transparent;padding-top:3px}
 @media(max-width:700px){.hero{display:none}.queryFold>summary{font-size:12px;min-height:62px}.status{margin:10px 0 17px}}
 @media(max-width:700px){.list{gap:9px}.note{margin:8px 0 12px}.reading{padding:11px 12px}.reading h4{font-size:16px;margin:6px 0 2px}.brand{margin:0 0 4px}.saved,.location{display:inline-flex;margin:0 10px 0 0;line-height:1.6}.actions{margin:8px 0 0;flex-wrap:nowrap}.actions button{flex-shrink:0}.record summary{min-height:32px;padding:7px 0 0}}
+/* Teléfono: cada lectura es una fila corta; la acción principal queda siempre a la derecha, al alcance del pulgar. */
+@media(max-width:700px){.top{margin-bottom:10px}.status{margin:6px 0 10px;min-height:0}.listTitle{margin-bottom:10px;gap:10px}.listTitle h3{margin-bottom:2px;font-size:20px}.navigation:has(button:disabled+button:disabled){display:none}
+.readingContent{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}.readingContent>*{grid-column:1/-1}.badges small{display:none}.reading .readingContent>:is(h4,.brand,.saved,.location){grid-column:1}.reading h4{margin:5px 0 0}
+.reading .actions{display:contents}.reading .actions .primary{grid-column:2;grid-row:2/span 3;width:96px;min-height:46px;padding:6px 8px;text-align:center;line-height:1.3;border-radius:12px}.reading .actions .primary svg{display:none}
+.reading .actions button{grid-column:2;grid-row:6;align-self:start;justify-self:end;z-index:1;min-height:32px;padding:4px 9px;margin-top:5px}.reading .record{grid-row:6}.record summary{width:max-content;max-width:60%}.readingContent>p[role=status]{grid-row:7}}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){.reading .actions .primary:active{transform:scale(.95)}}
+@media(max-width:700px){.note{display:none}.local{flex-wrap:nowrap;gap:8px;margin-bottom:10px}.local label{flex:1 1 auto;min-width:0}.local button{flex:0 0 auto;min-height:44px;padding:6px 10px}
+.reading .readingContent>:is(.saved,.location){display:block;margin:0;line-height:1.55}.reading .location svg,.reading .saved svg{display:none}.reading .brand{margin:0;line-height:1.5}.record summary{min-height:30px;padding:6px 0 0}}

@@ -19,7 +19,6 @@ export function CustomerActivitySummary({ summary, locale, onOpen, controls, dis
       <div><h2 id={`${id}-heading`}>{copy.title}</h2><p>{summary.scope ? `${copy.scope}: ${tenantDisplayName(summary.scope)}` : copy.global}</p></div>
       {summary.demo ? <strong className={styles.badge}>{copy.demo}</strong> : null}
     </header>
-    <p className={styles.hint}>{copy.hint}</p>
     <div className={styles.grid}>
       {summary.cards.map(card => <article className={styles.card} key={card.kind} data-activity-kind={card.kind} data-availability={card.availability} data-source={card.source} aria-labelledby={`${id}-${card.kind}`}>
         <h3 id={`${id}-${card.kind}`}>{copy[card.kind]}</h3>
@@ -37,6 +36,6 @@ export function CustomerActivitySummary({ summary, locale, onOpen, controls, dis
         </button>
       </article>)}
     </div>
-    <p className={styles.limit}>{copy.limits}</p><p className={styles.caption}>{copy.filterHint}</p>
+    <details className={styles.about}><summary>{copy.about}</summary><p className={styles.hint}>{copy.hint}</p><p className={styles.limit}>{copy.limits}</p><p className={styles.caption}>{copy.filterHint}</p></details>
   </section>;
 }

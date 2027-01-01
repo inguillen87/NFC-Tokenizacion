@@ -1,3 +1,6 @@
+import { RiskEventBoard } from "../../../components/risk-event-board";
+import { SectionTabs } from "../../../components/section-tabs";
+import { RISK_PERIODS, riskPeriodDays, riskPeriodHref } from "../../../lib/risk-period";
 import { SectionHeading } from "@product/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,6 +41,9 @@ const KPI_CARDS: Array<{
   { key: "webhook_delivery_rate_pct", label: "Entregas de webhooks", detail: "Entregas exitosas sobre intentos de la empresa en el período." },
   { key: "risk_coverage_pct", label: "Cobertura de riesgo", detail: "Porcentaje de eventos clasificados con el perfil nexID Risk v1." },
 ];
+
+/** Lo que se mira primero; el resto queda en su propia pestaña. */
+const MAIN_KPIS = new Set(["valid_taps", "replay_events", "invalid_auth_events", "tamper_events"]);
 
 const OPTIONAL_VERTICAL_KPIS = new Set(["content_adoption_events", "cropwise_cta_clicks", "training_completions"]);
 
@@ -101,7 +107,6 @@ const ACTION_LABEL: Readonly<Record<string, string>> = {
   BLOCK_AND_ESCALATE_TO_TENANT_SECURITY: "Bloquear y escalar a seguridad de la empresa",
 };
 const RISK_LABEL: Readonly<Record<string, string>> = { none: "Sin riesgo", low: "Bajo", medium: "Medio", high: "Alto", critical: "Crítico" };
-const RISK_TONE: Readonly<Record<string, string>> = { none: "text-emerald-300", low: "text-emerald-300", medium: "text-amber-300", high: "text-rose-300", critical: "text-rose-300" };
 const RESULT_LABEL: Readonly<Record<string, string>> = {
   VALID: "Válida", VALID_AUTHENTIC: "Válida", VALID_CLOSED: "Válida · sello cerrado", VALID_OPENED: "Válida · sello abierto",
   VALID_OPENED_PREVIOUSLY: "Válida · abierto antes", VALID_MANUAL_OPENED: "Válida · apertura declarada", VALID_UNKNOWN_TAMPER: "Válida · sello sin dato",
@@ -124,6 +129,9 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
   const { payload, status, reason } = await loadRiskAnalytics(context, query);
   const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, safeFilter(query[key])])) as Record<(typeof FILTER_KEYS)[number], string>;
   const confirmedPayload = payload || undefined;
+  const now = new Date();
+  const period = filters.from && filters.to ? riskPeriodDays(filters.from, filters.to) : null;
+  const activeFilters = FILTER_KEYS.filter((key) => key !== "limit" && key !== "to" && filters[key]).length + (filters.to && !filters.from ? 1 : 0);
   const iotTrackerEvidenceSelected = isIotTrackerEvidenceCarrier(filters.carrier);
 
   return (
@@ -134,9 +142,18 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
         description="Qué lecturas encendieron alertas, por qué regla y qué conviene hacer. Un tap válido prueba el mensaje NFC; no certifica por sí solo el producto físico."
       />
 
-      <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
-        <form aria-label="Filtros enterprise de riesgo" className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-          {context.canSelectTenant ? <Filter name="tenant" label="Tenant" value={safeFilter(query.tenant)} placeholder="slug o UUID" /> : null}
+      <div className="flex flex-wrap items-center gap-2" data-testid="risk-periods">
+        <span className="text-sm font-bold text-slate-300">Ver últimos</span>
+        {RISK_PERIODS.map(({ days, label }) => (
+          <Link key={days} href={riskPeriodHref({ ...filters, tenant: safeFilter(query.tenant) }, days, now)} prefetch={false} aria-current={period === days ? "true" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition active:scale-95 ${period === days ? "border-cyan-300/50 bg-cyan-500/20 text-cyan-100" : "border-white/10 bg-slate-900/60 text-slate-300 hover:border-cyan-300/40"}`}>{label}</Link>
+        ))}
+        {activeFilters ? <Link href="/risk-analytics" prefetch={false} className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-cyan-200 underline">Quitar filtros ({activeFilters})</Link> : null}
+      </div>
+
+      <details open={activeFilters > 0 && period === null} className="rounded-2xl border border-white/10 bg-slate-900/60 px-4">
+        <summary className="flex min-h-12 cursor-pointer items-center text-sm font-bold text-cyan-200">Buscar por producto, lote, región, nivel de riesgo o fecha</summary>
+        <form aria-label="Filtros enterprise de riesgo" className="grid gap-3 pb-4 pt-2 md:grid-cols-2 xl:grid-cols-5">
+          {context.canSelectTenant ? <Filter name="tenant" label="Empresa" value={safeFilter(query.tenant)} placeholder="slug o UUID" /> : null}
           <Filter name="sku" label="SKU" value={filters.sku} />
           <Filter name="product" label="Producto" value={filters.product} />
           <Filter name="batch" label="Lote (BID)" value={filters.batch} />
@@ -147,11 +164,11 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
             Nivel de riesgo
             <select name="riskLevel" defaultValue={filters.riskLevel} className="min-h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm text-white">
               <option value="">Todos</option>
-              <option value="none">None</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
+              <option value="none">Sin riesgo</option>
+              <option value="low">Bajo</option>
+              <option value="medium">Medio</option>
+              <option value="high">Alto</option>
+              <option value="critical">Crítico</option>
             </select>
           </label>
           <Filter name="from" label="Desde (UTC)" value={filters.from} type="datetime-local" />
@@ -186,7 +203,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
             <Link href="/risk-analytics" className="grid min-h-11 place-items-center rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200">Limpiar</Link>
           </div>
         </form>
-      </section>
+      </details>
 
       {iotTrackerEvidenceSelected ? (
         <section
@@ -209,18 +226,13 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
         />
       ) : (
         <>
-          <section aria-label="KPIs enterprise de riesgo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {KPI_CARDS.filter((card) => !OPTIONAL_VERTICAL_KPIS.has(card.key) || Number(confirmedPayload.kpis[card.key] || 0) > 0).map((card) => (
-              <article key={card.key} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{card.label}</p>
-                <p className="mt-2 text-3xl font-black text-white">{displayKpi(card.key, confirmedPayload.kpis[card.key])}</p>
-                <p className="mt-2 text-xs leading-5 text-slate-400">{card.detail}</p>
+          <section aria-label="Indicadores principales de riesgo" className="grid grid-cols-2 gap-3 xl:grid-cols-4" data-glow="compact">
+            {KPI_CARDS.filter((card) => MAIN_KPIS.has(card.key)).map((card) => (
+              <article key={card.key} title={card.detail} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
+                <p className="text-xs font-bold text-slate-300">{card.label}</p>
+                <p className="mt-1 text-3xl font-black text-white">{displayKpi(card.key, confirmedPayload.kpis[card.key])}</p>
               </article>
             ))}
-          </section>
-
-          <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs leading-5 text-slate-400">
-            <strong className="text-white">Cómo se calcula:</strong> los eventos respetan los filtros y el período elegidos (hora UTC); "nunca escaneadas" cuenta todo el inventario que coincide con los filtros de producto, lote y región; las entregas de webhooks usan el período elegido; el riesgo sólo considera eventos clasificados con nexID Risk v1. Los clicks de CTA no se presentan como conversiones.
           </section>
 
           {confirmedPayload.kpis.risk_unscored_events > 0 ? (
@@ -232,53 +244,55 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
             />
           ) : null}
 
-          <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60">
-              <div className="border-b border-white/10 p-4">
-                <h2 className="font-black text-white">Eventos explicables</h2>
-                <p className="mt-1 text-xs text-slate-400">Referencia local por evento, ubicación aproximada y reglas persistidas; no se entrega UID ni un hash global correlacionable.</p>
-              </div>
-              {!confirmedPayload.events?.length ? (
-                <EnterpriseOpsState
+          <SectionTabs label="Secciones de riesgo" tabs={[
+            { id: "alertas", label: "Alertas y lecturas", content: <>
+          <RiskEventBoard
+            note="Referencia local por evento, ubicación aproximada y reglas persistidas; no se entrega UID ni un hash global correlacionable."
+            rules={(confirmedPayload.triggered_rules ?? []).map((item) => ({ rule: item.rule, label: RULE_LABEL[item.rule] ?? item.rule, events: item.events }))}
+            events={(confirmedPayload.events ?? []).map((event) => {
+              const level = String(event.risk_level || "").toLowerCase();
+              return {
+                key: `${event.id}-${event.created_at}`,
+                date: new Date(event.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }),
+                place: context.canSelectTenant ? `${event.tenant_slug} · ${event.bid}` : String(event.bid ?? ""),
+                unit: String(event.unit_reference ?? ""),
+                result: RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado"),
+                detail: [EVENT_TYPE_LABEL[event.event_type] ?? event.event_type, event.carrier_profile_code ? (CARRIER_LABEL[event.carrier_profile_code] ?? event.carrier_profile_code) : "etiqueta no informada"].filter(Boolean).join(" · "),
+                level: event.risk_classified ? level : "unclassified",
+                levelLabel: event.risk_classified ? (RISK_LABEL[level] ?? String(event.risk_level)) : "Sin clasificar",
+                score: event.risk_classified ? `${event.risk_score} puntos` : "",
+                rules: event.triggered_rules ?? [],
+                ruleLabels: event.triggered_rules?.length ? event.triggered_rules.map((rule) => RULE_LABEL[rule] ?? rule).join(" · ") : "Sin alertas",
+                action: event.recommended_action ? (ACTION_LABEL[event.recommended_action] ?? event.recommended_action) : "Sin acción sugerida",
+              };
+            })}
+            empty={
+              <EnterpriseOpsState
                   variant="empty"
                   compact
                   title={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_TITLE : "Sin eventos confirmados"}
                   description={iotTrackerEvidenceSelected ? IOT_TRACKER_EMPTY_DESCRIPTION : "No hubo lecturas con estos filtros en el período. Ampliá el período o tocá una etiqueta para registrar una."}
                 />
-              ) : (
-                <div className="overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Eventos explicables">
-                  <table className="min-w-full text-left text-xs">
-                    <thead className="bg-slate-950/70 text-slate-400">
-                      <tr><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">{context.canSelectTenant ? "Empresa / lote" : "Lote"}</th><th className="px-4 py-3">Resultado</th><th className="px-4 py-3">Riesgo</th><th className="px-4 py-3">Reglas / acción</th></tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {confirmedPayload.events.map((event) => (
-                        <tr key={`${event.id}-${event.created_at}`} className="align-top text-slate-300">
-                          <td className="whitespace-nowrap px-4 py-3">{new Date(event.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })}</td>
-                          <td className="px-4 py-3">{context.canSelectTenant ? <><b className="text-white">{event.tenant_slug}</b><br /></> : null}<b className="text-white">{event.bid}</b><br /><span className="font-mono text-[11px] text-slate-500">{event.unit_reference}</span></td>
-                          <td className="px-4 py-3"><b className="text-white">{RESULT_LABEL[String(event.result || "").toUpperCase()] ?? (event.result || "Sin resultado")}</b><br />{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}<br /><span className="text-slate-400">{event.carrier_profile_code ? (CARRIER_LABEL[event.carrier_profile_code] ?? event.carrier_profile_code) : "etiqueta no informada"}</span></td>
-                          <td className="px-4 py-3">{event.risk_classified ? <><b className={RISK_TONE[String(event.risk_level || "").toLowerCase()] || "text-white"}>{RISK_LABEL[String(event.risk_level || "").toLowerCase()] ?? event.risk_level}</b> · {event.risk_score}</> : <b className="text-amber-200">Sin clasificar</b>}</td>
-                          <td className="max-w-md px-4 py-3">{event.triggered_rules?.length ? event.triggered_rules.map((rule) => RULE_LABEL[rule] ?? rule).join(" · ") : "Sin alertas"}<br /><span className="text-slate-400">{event.recommended_action ? (ACTION_LABEL[event.recommended_action] ?? event.recommended_action) : "Sin acción sugerida"}</span></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            <aside className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
-              <h2 className="font-black text-white">Reglas disparadas</h2>
-              <div className="mt-3 grid gap-2">
-                {confirmedPayload.triggered_rules?.length ? confirmedPayload.triggered_rules.map((item) => (
-                  <div key={item.rule} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                    <p className="break-words text-xs font-bold text-amber-100">{RULE_LABEL[item.rule] ?? item.rule}</p>{RULE_LABEL[item.rule] ? <p className="break-words font-mono text-[11px] text-slate-500">{item.rule}</p> : null}
-                    <p className="mt-1 text-xs text-slate-400">{item.events.toLocaleString("es-AR")} eventos</p>
-                  </div>
-                )) : <p className="text-sm text-slate-400">Ninguna regla de riesgo se activó con estos filtros.</p>}
-              </div>
-            </aside>
+            }
+          />
+            </> },
+            { id: "indicadores", label: "Todos los indicadores", content: <>
+          <section aria-label="Todos los indicadores de riesgo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {KPI_CARDS.filter((card) => !OPTIONAL_VERTICAL_KPIS.has(card.key) || Number(confirmedPayload.kpis[card.key] || 0) > 0).map((card) => (
+              <article key={card.key} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{card.label}</p>
+                <p className="mt-2 text-3xl font-black text-white">{displayKpi(card.key, confirmedPayload.kpis[card.key])}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-400">{card.detail}</p>
+              </article>
+            ))}
           </section>
+            </> },
+            { id: "calculo", label: "Cómo se calcula", content: <>
+          <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs leading-5 text-slate-400">
+            <strong className="text-white">Cómo se calcula:</strong> los eventos respetan los filtros y el período elegidos (hora UTC); "nunca escaneadas" cuenta todo el inventario que coincide con los filtros de producto, lote y región; las entregas de webhooks usan el período elegido; el riesgo sólo considera eventos clasificados con nexID Risk v1. Los clicks de CTA no se presentan como conversiones.
+          </section>
+            </> },
+          ]} />
         </>
       )}
     </main>
