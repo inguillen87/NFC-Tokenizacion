@@ -35,6 +35,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
   const [products] = useState<Product[]>(initialProducts);
   const [filter, setFilter] = useState<"all" | "claimed" | "blockchain">("all");
   const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const [transferringUid, setTransferringUid] = useState<string | null>(null);
   const [recipientAddress, setRecipientAddress] = useState("");
   const [recentTransfers, setRecentTransfers] = useState<Array<{ id: string; name: string; to: string; time: string }>>([]);
@@ -91,18 +92,18 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
 
   return (
     <div className="v3-space-y-6">
-      <div className="rounded-3xl border border-[color:var(--portal-border)] bg-[var(--portal-surface)] p-5 shadow-lg">
+      <div className="rounded-3xl border border-[color:var(--portal-border)] bg-[var(--portal-surface)] p-4 shadow-lg sm:p-5">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[var(--portal-accent)]">
               {selectedTenant ? `${selectedTenant}` : "Tu colección nexID"}
             </p>
             <h3 className="mt-1 text-sm font-black text-[var(--portal-text)]">Productos guardados</h3>
-            <p className="text-xs text-[var(--portal-muted)]">Buscá un producto y volvé a su lectura o a su registro digital.</p>
+            <p className="text-xs text-[var(--portal-muted)] max-sm:hidden">Buscá un producto y volvé a su lectura o a su registro digital.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+            <div className="relative max-sm:w-full">
               <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--portal-muted)]" aria-hidden="true" />
               <input
                 type="text"
@@ -127,7 +128,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
                   aria-pressed={filter === button.id}
                   onClick={() => setFilter(button.id as "all" | "claimed" | "blockchain")}
                   className={`min-h-11 rounded-lg px-3 py-2 text-xs font-black uppercase tracking-wider transition ${
-                    filter === button.id ? "bg-amber-500 text-slate-950" : "text-[var(--portal-muted)] hover:text-[var(--portal-text)]"
+                    filter === button.id ? "bg-[var(--portal-accent)] text-[var(--portal-base)]" : "text-[var(--portal-muted)] hover:text-[var(--portal-text)]"
                   }`}
                 >
                   {button.label}
@@ -158,7 +159,7 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
             <p className="text-xs">No encontramos productos con estos filtros. Probá con otro nombre o elegí Todos.</p>
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:mt-6 sm:gap-4 md:grid-cols-2">
             {filteredProducts.map((product, index) => {
               const bid = product.bid || product.batch || "";
               const isClaimed = String(product.ownership_record_status || product.ownership_status || "").toLowerCase() === "claimed";
@@ -172,18 +173,18 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
               return (
                 <div
                   key={`${bid}-${index}`}
-                  className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[var(--portal-surface)] p-4 transition-all duration-300 ${
+                  className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[var(--portal-surface)] p-3 transition-all duration-300 sm:p-4 ${!showAll && !search && filter === "all" && index >= 4 ? "max-sm:hidden " : ""}${
                     isTransferred
                       ? "border-[color:var(--portal-border)]"
                       : "border-[color:var(--portal-border)] hover:border-amber-500/20 hover:shadow-[0_8px_24px_rgba(245,158,11,0.05)]"
                   }`}
                 >
                   <div className="flex gap-4">
-                    <div className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[color:var(--portal-border)] bg-[var(--portal-subtle)] p-1">
+                    <div className="flex h-16 w-12 shrink-0 sm:h-20 sm:w-16 items-center justify-center overflow-hidden rounded-xl border border-[color:var(--portal-border)] bg-[var(--portal-subtle)] p-1">
                       {thumbnailImg ? <img
                         src={thumbnailImg}
                         alt={product.product_name || "Producto asociado"}
-                        className="h-16 w-auto object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]"
+                        className="h-14 w-auto object-contain sm:h-16 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]"
                       /> : <span className="text-xs text-[var(--portal-muted)]">Imagen no reportada</span>}
                     </div>
 
@@ -212,8 +213,8 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--portal-border)] pt-3">
-                    <div className="flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--portal-border)] pt-1 sm:mt-4 sm:pt-3">
+                    <div className="flex flex-wrap gap-x-5 gap-y-1">
                       {readingUrl ? (
                         <Link href={readingUrl} prefetch={false} className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--portal-accent)] transition hover:text-[var(--portal-text)]">
                           Ver lectura <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -285,6 +286,11 @@ export function WalletInteractiveClient({ initialProducts, selectedTenant }: Wal
             })}
           </div>
         )}
+        {!showAll && !search && filter === "all" && filteredProducts.length > 4 ? (
+          <button type="button" onClick={() => setShowAll(true)} className="mt-3 min-h-11 w-full rounded-xl border border-[color:var(--portal-border)] text-sm font-bold text-[var(--portal-accent)] transition active:scale-[.98] sm:hidden">
+            Ver {filteredProducts.length - 4} más
+          </button>
+        ) : null}
       </div>
 
       {recentTransfers.length > 0 ? (

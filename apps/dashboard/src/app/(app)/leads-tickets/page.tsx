@@ -250,11 +250,12 @@ export default async function LeadsTicketsPage({
 
   return (
     <main className="space-y-5">
-      <SectionHeading eyebrow={locale === "en" ? copy.nav.leadsTickets : locale === "pt-BR" ? "Comercial" : "Comercial"} title={locale === "en" ? copy.pages.leadsTickets.title : locale === "pt-BR" ? "Oportunidades e suporte" : "Oportunidades y soporte"} description={locale === "en" ? copy.pages.leadsTickets.description : locale === "pt-BR" ? "Pedidos comerciais e suporte recebidos pelo assistente e formulários." : "Consultas comerciales y de soporte que llegan por el asistente y los formularios."} />
-
-      <section className="rounded-2xl border border-white/10 bg-slate-900/60 px-4 py-2 text-sm text-slate-300">
-        {labels.scope}: <b className="text-cyan-300">{tenantDisplayName(tenantScope, labels.global)}</b>.
-      </section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <SectionHeading eyebrow={locale === "en" ? copy.nav.leadsTickets : locale === "pt-BR" ? "Comercial" : "Comercial"} title={locale === "en" ? copy.pages.leadsTickets.title : locale === "pt-BR" ? "Oportunidades e suporte" : "Oportunidades y soporte"} description={locale === "en" ? copy.pages.leadsTickets.description : locale === "pt-BR" ? "Pedidos comerciais e suporte recebidos pelo assistente e formulários." : "Consultas comerciales y de soporte que llegan por el asistente y los formularios."} />
+        <p className="rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm text-slate-300">
+          {labels.scope}: <b className="text-cyan-300">{tenantDisplayName(tenantScope, labels.global)}</b>.
+        </p>
+      </div>
 
       {!canManageLeads ? (
         <EnterpriseOpsState

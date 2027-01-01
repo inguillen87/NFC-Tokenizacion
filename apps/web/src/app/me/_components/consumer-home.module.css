@@ -152,6 +152,7 @@
   .quickLinks a > svg { display: none; }
   .quickLinks strong { font-size: 12px; }
   .tapList li { padding: 11px 0; }
+  .tapList li:nth-child(n + 4) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home :is(a, button) { transition: none; }

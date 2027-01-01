@@ -6,6 +6,7 @@ import { ConsumerPortalUnavailable } from "../../_components/consumer-portal-rec
 import { homeReadingHref } from "../../_components/consumer-home-model";
 import { parseConsumerTap } from "../../_components/consumer-taps-model";
 import { ConsumerDataRetryButton } from "../../_components/me-portal-interactive-client";
+import { LocalMoment } from "../../_components/local-moment";
 import { PortalShell } from "../../_components/portal-shell";
 import styles from "./reading.module.css";
 import { CurrentEditorialResourcesView } from "../../../sun/current-editorial-resources-view";
@@ -41,7 +42,7 @@ export default async function ConsumerReadingPage({ params, searchParams }: { pa
           <section className={styles.result} data-state={reading.status} aria-label="Resultado de la lectura"><p className={styles.eyebrow}>Resultado reportado</p><h3>{reading.statusLabel}</h3><p className={styles.risk} data-risk={reading.risk.kind === "category" ? reading.risk.category : "unreported"}>{reading.risk.label}</p></section>
           <ReadingCurrentNotices tenant={reading.tenantSlug} bid={batch}/>
           <CurrentEditorialResourcesView currentEditorial={payload?.currentEditorial ?? item?.currentEditorial} />
-          <dl className={styles.facts}><div><dt><Clock3 size={18} aria-hidden="true" />Fecha y hora</dt><dd>{reading.dateTime ? <time dateTime={reading.dateTime}>{reading.date}</time> : reading.date}</dd></div><div><dt><MapPin size={18} aria-hidden="true" />Zona reportada</dt><dd>{reading.location || "No informada"}</dd></div></dl>
+          <dl className={styles.facts}><div><dt><Clock3 size={18} aria-hidden="true" />Fecha y hora</dt><dd>{reading.dateTime ? <LocalMoment dateTime={reading.dateTime} fallback={reading.date} /> : reading.date}</dd></div><div><dt><MapPin size={18} aria-hidden="true" />Zona reportada</dt><dd>{reading.location || "No informada"}</dd></div></dl>
           <nav className={styles.actions} aria-label="Continuar desde esta lectura"><Link className={styles.primary} href="/me/products"><Package size={18} aria-hidden="true" />Ver mis productos<ArrowRight size={18} aria-hidden="true" /></Link>{reading.tenantSlug && contextualActions.marketplace && <Link className={styles.secondary} href={`/me/marketplace?tenant=${encodeURIComponent(reading.tenantSlug)}`}>Ver catálogo de la marca<ArrowRight size={18} aria-hidden="true" /></Link>}</nav>
           {reading.tenantSlug && contextualActions.state !== "published" ? <p role="status" className={styles.muted}>{TENANT_ACTION_COPY["es-AR"][contextualActions.state === "unavailable" ? "unavailable" : "unpublished"]}</p> : null}
           <details className={styles.details}><summary>Ver datos y alcance del registro</summary><dl><div><dt>Resultado original</dt><dd>{reading.verdict || "No informado"}</dd></div><div><dt>Empresa del registro</dt><dd>{reading.tenantSlug || "No informada"}</dd></div><div><dt>Referencia</dt><dd>#{reading.id}</dd></div></dl><p>Esta es una lectura guardada, no un tap nuevo. La ubicación y el resultado corresponden al evento reportado; no certifican por sí solos el contenido o la custodia física del producto. Los horarios se muestran en UTC.</p></details>

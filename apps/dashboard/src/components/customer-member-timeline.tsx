@@ -218,12 +218,11 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
   return (
     <section className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950/70 shadow-[0_26px_80px_rgba(15,23,42,0.14)]" data-testid="customer-member-timeline">
       <header className="border-b border-white/10 bg-slate-900/70 px-5 py-3 sm:px-6">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.55fr)] lg:items-end">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.55fr)] lg:items-center">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">Historial por cliente</p>
-            <h2 className="mt-1 text-xl font-black tracking-tight text-white">Del tap a la relación con el cliente.</h2>
-            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">
-              Elegí un cliente y mirá sus lecturas, incidentes, puntos y pedidos en orden.
+            <h2 className="text-base font-black tracking-tight text-white">Historial por cliente</h2>
+            <p className="max-w-2xl text-xs leading-5 text-slate-400">
+              Del tap a la relación con el cliente. Elegí uno y mirá sus lecturas, incidentes, puntos y pedidos en orden.
             </p>
           </div>
           <div>
@@ -249,7 +248,7 @@ export function CustomerMemberTimeline({ tenantScope, members, directory, select
         </div>
       </header>
 
-      <div className={visibleTimeline.availability === "not_selected" ? "px-5 py-3 sm:px-6" : "px-5 py-5 sm:px-6"}>
+      <div className={visibleTimeline.availability === "not_selected" ? "sr-only" : "px-5 py-5 sm:px-6"}>
         {mayRefreshHistory ? <div className="mb-5 flex flex-wrap items-center gap-3" data-testid="member-history-recovery">
           <button type="button" onClick={refreshHistory} disabled={isNavigating} aria-busy={isNavigating}
             className="min-h-11 rounded-xl border border-cyan-300/30 px-4 py-2 text-sm font-bold text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">

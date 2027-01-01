@@ -5,6 +5,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import * as localMoment from "../src/app/me/_components/local-moment.tsx";
 import * as availability from "../src/app/sun/tenant-action-availability.ts";
 
 const require = createRequire(import.meta.url);
@@ -42,6 +43,7 @@ function page(payload, denied = false, configuration = publishedConfiguration) {
     "../../_components/consumer-home-model": home,
     "../../_components/consumer-taps-model": taps,
     "../../_components/me-portal-interactive-client": { ConsumerDataRetryButton: () => React.createElement("button", null, "Reintentar carga") },
+    "../../_components/local-moment": localMoment,
     "../../_components/portal-shell": { PortalShell: ({title, children}) => React.createElement("main", null, React.createElement("h1", null, title), children) },
     "./reading.module.css": {__esModule:true,default:styles},
   }).default;

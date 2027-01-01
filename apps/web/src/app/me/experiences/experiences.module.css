@@ -84,3 +84,17 @@
 .levelTrack > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0d9488, #14b8a6); transition: width .4s ease; }
 .levelNext { margin: .5rem 0 0; color: var(--experiences-muted, inherit); font-size: .85rem; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .levelTrack > span { transition: none; } }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.explainer > summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--experiences-accent); font-size: .9rem; font-weight: 750; cursor: pointer; }
+.explainer > summary:focus-visible { outline: 3px solid var(--experiences-accent); outline-offset: 3px; }
+.page .explainer { padding-block: .35rem; }
+.page .explainer[open] { padding-bottom: 1rem; }
+@media (max-width: 639px) {
+  .page { gap: 1rem; }
+  .startCard { gap: .75rem; }
+  .startCard > div { flex: 1 1 12rem; }
+  .levelCard { flex-wrap: nowrap; gap: .8rem; }
+  .quickLinks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page .quickLink { padding: .85rem; }
+  .page .quickLink .description { font-size: .8rem; line-height: 1.5; }
+}

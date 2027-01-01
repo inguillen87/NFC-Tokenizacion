@@ -4,6 +4,7 @@ import { buildConsumerNextPath, fetchConsumerPath, readConsumerSession } from ".
 import { ConsumerPortalUnavailable } from "../_components/consumer-portal-recovery";
 import { ConsumerDataRetryButton } from "../_components/me-portal-interactive-client";
 import { PortalShell } from "../_components/portal-shell";
+import { PortalTabs } from "../_components/portal-tabs";
 import { VerifiedExperienceForm } from "./verified-experience-form";
 import { buildExperienceModel, experienceBrandName, experienceReviewer, experienceEventId, experienceReadingContext, experienceTenant } from "./experience-model";
 import styles from "./experiences.module.css";
@@ -27,6 +28,8 @@ export default async function ConsumerExperiencesPage({ searchParams }: { search
   const productName = context ? context.productName || "Producto no informado en esta lectura" : "";
   return <PortalShell title="Tus experiencias" subtitle="Compartí tu opinión, leé la respuesta de la marca y descubrí sus propuestas.">
     <div className={styles.page} data-testid="consumer-experiences">
+      <PortalTabs label="Secciones de tus experiencias" tabs={[
+        { id: "opinar", label: "Opinar", content: <div className={styles.stack}>
       {eventId ? <>
         {!context ? <p className={styles.description} role="status">No pudimos consultar esta lectura en tu cuenta. La marca y el producto están por confirmar.</p> : null}
         <VerifiedExperienceForm initialEventId={eventId} initialProductName={productName} tenant={tenant || ""} brandName={companyName || undefined} />
@@ -50,6 +53,9 @@ export default async function ConsumerExperiencesPage({ searchParams }: { search
         </div>
       </section> : null}
 
+      <details data-testid="experience-explainer" className={styles.explainer}><summary>Qué pasa con tu opinión después de enviarla</summary><p className={styles.description}>El comentario se asocia a tu cuenta y a un registro del producto. La marca lo revisa antes de publicarlo. Esos registros no demuestran uso, procedencia ni condición física del producto.</p></details>
+        </div> },
+        { id: "opiniones", label: "Mis opiniones", count: model.reviews.items?.length, alert: model.reviews.status === "unavailable" ? "No se pudieron cargar" : undefined, content: <div className={styles.stack}>
       <section aria-labelledby="experience-reviews-title">
         <div className={styles.sectionHeader}><div><h2 id="experience-reviews-title" className={styles.sectionTitle}>Tus opiniones y respuestas</h2><p className={styles.description}>El estado de cada comentario, sin perder de vista el producto.</p></div></div>
         {model.reviews.status === "unavailable" ? <section className={styles.unavailable} role="status"><h3>No pudimos cargar tus comentarios</h3><p className={styles.description}>Reintentá para consultar sus estados y las respuestas de la marca.</p><ConsumerDataRetryButton /></section>
@@ -63,15 +69,17 @@ export default async function ConsumerExperiencesPage({ searchParams }: { search
               {(review.badges.length > 0 || review.trust !== null) && <details className={styles.recordDetails}><summary>Ver registros asociados</summary><div className={styles.badges}>{review.badges.map((badge, index) => <span key={`${badge}-${index}`} className={styles.badge}>{badge}</span>)}{review.trust !== null && <span className={styles.badge}>Puntaje de confianza reportado: {review.trust}/100</span>}</div></details>}
             </article>)}</div>}
       </section>
-
+        </div> },
+        { id: "propuestas", label: "Propuestas", count: model.offers.items?.length, alert: model.offers.status === "unavailable" ? "No se pudieron cargar" : undefined, content: <div className={styles.stack}>
       <section aria-labelledby="experience-offers-title">
         <div className={styles.sectionHeader}><div><h2 id="experience-offers-title" className={styles.sectionTitle}>Propuestas de tus marcas</h2><p className={styles.description}>Revisá sus condiciones en Beneficios antes de planificar una visita o un canje.</p></div></div>
         {model.offers.status === "unavailable" ? <section className={styles.unavailable} role="status"><h3>No pudimos consultar las propuestas</h3><p className={styles.description}>La disponibilidad está pendiente de consulta.</p><ConsumerDataRetryButton /></section>
           : model.offers.items.length === 0 ? <div className={styles.empty}><Sparkles className={styles.emptyIcon} aria-hidden="true" /><p className={styles.cardTitle}>No hay propuestas para mostrar en esta cuenta</p><p className={styles.description}>Las experiencias que publiquen tus marcas aparecerán acá.</p></div>
             : <div className={styles.reviewGrid}>{model.offers.items.map(offer => <article className={styles.infoCard} key={offer.id}><span className={styles.brand}>{brandName(offer.tenant) || "Marca no informada"}</span><h3 className={styles.productTitle}>{offer.title}</h3>{offer.href && <Link className={styles.actionLink} href={offer.href} prefetch={false}>Consultar beneficios<ArrowRight className={styles.icon} aria-hidden="true" /></Link>}</article>)}</div>}
       </section>
+        </div> },
+      ]} />
 
-      <section data-testid="experience-explainer" className={styles.explainer}><h2 className={styles.heading}>Tu opinión, con contexto</h2><p className={styles.description}>El comentario se asocia a tu cuenta y a un registro del producto. La marca lo revisa antes de publicarlo. Esos registros no demuestran uso, procedencia ni condición física del producto.</p></section>
       <nav className={styles.quickLinks} aria-label="Seguir explorando">
         {[{ title: "Catálogo", detail: "Productos y propuestas de la marca.", href: tenant ? `/me/marketplace?tenant=${encodeURIComponent(tenant)}` : "/me/marketplace", Icon: Store }, { title: "Beneficios", detail: "Condiciones, puntos y vouchers de tus marcas.", href: tenant ? `/me/rewards?tenant=${encodeURIComponent(tenant)}` : "/me/rewards", Icon: TicketCheck }].map(({ title, detail, href, Icon }) => <Link key={title} href={href} className={styles.quickLink}><div className={styles.quickLinkHeader}><span className={styles.cardTitle}>{title}</span><Icon className={styles.icon} aria-hidden="true" /></div><p className={styles.description}>{detail}</p></Link>)}
       </nav>

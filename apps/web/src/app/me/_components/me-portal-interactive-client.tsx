@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Building2, CircleAlert, Gift, History, Mail, Package, Phone, ScanLine, ShieldCheck, ShoppingBag, UserRound, Wallet } from "lucide-react";
 import { consumerAccountContact, homeAccountStatusLabel, homeMembershipLabel, homeVerdictLabel, type ConsumerHomeModel, type HomeProduct } from "./consumer-home-model";
+import { LocalMoment, useDeviceClock } from "./local-moment";
 import styles from "./consumer-home.module.css";
 
 export function ConsumerProductImage({ product, className = "" }: { product: HomeProduct; className?: string }) {
@@ -31,6 +32,7 @@ function SectionState({ unavailable, children }: { unavailable?: boolean; childr
 }
 
 export function MePortalInteractiveClient({ model }: { model: ConsumerHomeModel }) {
+  const deviceClock = useDeviceClock();
   const account = model.account.status === "ready" ? model.account.data : null;
   const contact = account?.contact || consumerAccountContact(null, null);
   const hasUnavailable = Object.values(model).some((source) => source.status === "unavailable");
@@ -78,10 +80,10 @@ export function MePortalInteractiveClient({ model }: { model: ConsumerHomeModel 
                 <span className={styles.tapIcon}><ScanLine size={20} aria-hidden="true" /></span><div className={styles.tapContent}>
                   <span className={styles.itemEyebrow}>{tap.brand || "Marca no informada"}</span><h3>{homeVerdictLabel(tap.verdict)}</h3>
                   <p className={styles.metadata}>{tap.location || "Zona no reportada"}</p>
-                  {tap.dateTime ? <time dateTime={tap.dateTime}>{tap.date}</time> : <span className={styles.metadata}>{tap.date}</span>}
+                  {tap.dateTime ? <LocalMoment dateTime={tap.dateTime} fallback={tap.date} /> : <span className={styles.metadata}>{tap.date}</span>}
                 </div>
                 <Link prefetch={false} className={styles.readingAction} href={tap.href || "/me/taps"} aria-label={tap.id ? `Abrir lectura ${tap.id}` : "Consultar lectura en el historial"}><span>Ver lectura</span><ArrowUpRight size={18} aria-hidden="true" /></Link>
-              </li>)}</ul><p className={styles.footnote}>Hasta 5 lecturas recientes. Horarios en UTC; no representan la zona horaria del teléfono.</p></>}
+              </li>)}</ul><p className={styles.footnote}>Hasta 5 lecturas recientes. {deviceClock ? "Horarios de tu teléfono." : "Horarios en UTC; no representan la zona horaria del teléfono."}</p></>}
           </section>
         </div>
 

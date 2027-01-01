@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
+  Clock3,
   Inbox,
   Mail,
   MessageCircle,
@@ -22,6 +23,7 @@ import type {
 } from "../lib/customer-signal-timeline";
 import { customerSignalMatchesQuery } from "../lib/customer-signal-timeline";
 import { readContactActions } from "../lib/contact-actions";
+import { signalIsReachable, signalIsWaiting } from "../lib/signal-attention";
 import { SupportTicketDetails } from "./support-ticket-details";
 import styles from "./customer-signal-timeline.module.css";
 
@@ -109,14 +111,18 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
   const [kindFilter, setKindFilter] = useState<"all" | CustomerSignalKind>("all");
+  const [onlyWaiting, setOnlyWaiting] = useState(false);
+  const [onlyReachable, setOnlyReachable] = useState(false);
   const [selectedKey, setSelectedKey] = useState(CLOSED);
   const [limit, setLimit] = useState(PAGE);
   const normalizedQuery = query.trim().toLocaleLowerCase("es");
 
   const filteredSignals = useMemo(() => signals.filter((signal) => {
     if (kindFilter !== "all" && signal.kind !== kindFilter) return false;
+    if (onlyWaiting && !signalIsWaiting(signal)) return false;
+    if (onlyReachable && !signalIsReachable(signal)) return false;
     return customerSignalMatchesQuery(signal, normalizedQuery);
-  }), [kindFilter, normalizedQuery, signals]);
+  }), [kindFilter, normalizedQuery, onlyReachable, onlyWaiting, signals]);
 
   const wide = useSyncExternalStore(subscribeWide, readWide, () => true);
   const visibleSignals = wide ? filteredSignals : filteredSignals.slice(0, limit);
@@ -140,6 +146,8 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
     return result;
   }, { lead: 0, ticket: 0, order: 0 }), [signals]);
 
+  const waitingCount = useMemo(() => signals.filter(signalIsWaiting).length, [signals]);
+  const reachableCount = useMemo(() => signals.filter(signalIsReachable).length, [signals]);
   const sourceEntries = Object.entries(SOURCE_COPY) as Array<[keyof CustomerSignalCollections, typeof SOURCE_COPY[keyof typeof SOURCE_COPY]]>;
   const unavailableCount = sourceEntries.filter(([key]) => collections[key].availability !== "ready").length;
   const demoCount = sourceEntries.filter(([key]) => collections[key].source === "demo").length;
@@ -288,6 +296,10 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
               {KIND_COPY[kind].plural} · {counts[kind]}
             </button>
           ))}
+          <span className={styles.quick} role="group" aria-label="Filtros rápidos">
+            <button type="button" aria-pressed={onlyWaiting} disabled={!waitingCount && !onlyWaiting} onClick={() => setOnlyWaiting(!onlyWaiting)}><Clock3 aria-hidden="true" />Por atender <b>{waitingCount}</b></button>
+            <button type="button" aria-pressed={onlyReachable} disabled={!reachableCount && !onlyReachable} onClick={() => setOnlyReachable(!onlyReachable)}><MessageCircle aria-hidden="true" />Con contacto directo <b>{reachableCount}</b></button>
+          </span>
         </div>
 
         {filteredSignals.length ? (
@@ -335,7 +347,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
             </p>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-400">
               {signals.length
-                ? "Cambiá el tipo de señal o la búsqueda para ampliar el resultado."
+                ? "Cambiá los filtros o la búsqueda para ampliar el resultado."
                 : readyCount
                   ? "Este es un vacío confirmado para el alcance actual, no datos de ejemplo."
                   : "Reintentá las fuentes o solicitá el permiso correspondiente; nexID no reemplaza datos faltantes con registros sintéticos."}

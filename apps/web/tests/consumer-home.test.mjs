@@ -1,3 +1,4 @@
+import * as localMoment from "../src/app/me/_components/local-moment.tsx";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -26,7 +27,8 @@ const model = compile(modelSource);
 const styles = new Proxy({}, { get: (_, name) => String(name) });
 const client = compile(clientSource, {
   "./consumer-home-model": model,
-  "./consumer-home.module.css": { __esModule: true, default: styles },
+  "./local-moment": localMoment,
+    "./consumer-home.module.css": { __esModule: true, default: styles },
   "next/link": { __esModule: true, default: ({ children, ...props }) => React.createElement("a", props, children) },
   "next/image": { __esModule: true, default: ({ unoptimized, sizes, onError, ...props }) => React.createElement("img", props) },
   "next/navigation": { useRouter: () => ({ refresh: () => {} }) },
@@ -203,6 +205,7 @@ test("home cards preserve their reported destinations and load only when selecte
   const observed = [];
   const { MePortalInteractiveClient: Home } = compile(clientSource, {
     "./consumer-home-model": model,
+    "./local-moment": localMoment,
     "./consumer-home.module.css": { __esModule: true, default: styles },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => {
       observed.push({ href: props.href, prefetch });
@@ -299,6 +302,7 @@ const currentNotices = compile(readFileSync(new URL('reading-current-notices.tsx
 });
 const library = compile(readFileSync(new URL('../products/product-library.tsx',dir),'utf8'),{
  '../_components/consumer-home-model':model,
+ '../_components/local-moment':localMoment,
  '../_components/me-portal-interactive-client':client,
  '../../sun/product-notices':{ProductNoticePanel:()=>null},
  '../_components/reading-current-notices':currentNotices,

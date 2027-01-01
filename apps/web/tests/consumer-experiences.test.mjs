@@ -43,6 +43,7 @@ function loadPage(payload,denied=false,brandsPayload={ok:true,items:[]},sessionS
  const overrides={
   '../_components/consumer-api':{buildConsumerNextPath:(path,params)=>path+'?'+new URLSearchParams(params),readConsumerSession:async next=>{calls.push(['session',next]);if(denied)throw Error('denied');return {status:sessionStatus};},fetchConsumerPath:async path=>{calls.push(['read',path]);return path==='brands'?brandsPayload:path.startsWith('taps/')?readingPayload:payload;}},
   '../_components/consumer-portal-recovery':{ConsumerPortalUnavailable:()=>React.createElement('section',{role:'status'},'Cuenta no disponible')},
+  '../_components/portal-tabs':{ PortalTabs: ({ tabs }) => React.createElement(React.Fragment, null, tabs.map((tab) => React.createElement('div', { key: tab.id, 'data-portal-panel': tab.id }, tab.content))) },
   '../_components/portal-shell':{PortalShell:({children})=>React.createElement('main',null,children)},
   '../_components/me-portal-interactive-client':{ConsumerDataRetryButton:()=>React.createElement('button',null,'Reintentar carga')},
   './verified-experience-form':{VerifiedExperienceForm:props=>React.createElement('form',{'data-event':props.initialEventId},props.initialProductName||'Producto por confirmar',React.createElement('span',null,props.brandName?'Marca: '+props.brandName:'Marca por confirmar'))},
