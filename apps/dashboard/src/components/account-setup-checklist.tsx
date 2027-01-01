@@ -126,7 +126,7 @@ export function AccountSetupChecklist({ tenantSlug }: { tenantSlug: string }) {
           </div>
         ) : null}
       </div>
-      <ol className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+      <ol className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
         {(steps ?? []).map((step) => {
           const Icon = step.state === "done" ? CheckCircle2 : step.state === "pending" ? Circle : CircleDashed;
           const isNext = next?.id === step.id;
@@ -139,7 +139,7 @@ export function AccountSetupChecklist({ tenantSlug }: { tenantSlug: string }) {
                     {step.title}
                     {step.optional ? <span className="ml-1 text-xs font-normal text-slate-400">· opcional</span> : null}
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-400">{step.detail}</p>
+                  <p className={`mt-1 text-xs leading-5 text-slate-400 ${step.state === "done" ? "max-sm:line-clamp-2" : ""}`}>{step.detail}</p>
                 </div>
               </div>
               <span className="sr-only">{step.state === "done" ? "Completo" : step.state === "pending" ? "Pendiente" : "Sin dato"}</span>

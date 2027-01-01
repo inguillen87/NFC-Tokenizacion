@@ -220,17 +220,17 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
       data-testid="customer-signal-timeline"
     >
       <header className="border-b border-white/10 bg-slate-900/70 px-5 py-3 sm:px-6">
-        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-start">
+        <div className="flex justify-between gap-3 lg:items-start">
           <div className="max-w-3xl">
             <p className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-300">Señales de cliente</p>
             <h2 className="mt-1 text-xl font-black tracking-tight text-white">
               Qué hay para responder
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400 max-sm:hidden">
               Prospectos, consultas y pedidos en orden. Elegí uno para ver el detalle y responder.
             </p>
           </div>
-          <div className="flex flex-col items-start gap-2 lg:items-end">
+          <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
             <button
               type="button"
               onClick={() => startRefresh(() => router.refresh())}
@@ -238,12 +238,12 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/70 px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-200 transition hover:border-cyan-300/30 hover:text-cyan-200 disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-              {isRefreshing ? "Actualizando" : "Actualizar"}
+              <span className="max-sm:sr-only">{isRefreshing ? "Actualizando" : "Actualizar"}</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-2" aria-label="Estado de fuentes">
+        <div className="mt-2 flex flex-wrap items-center gap-2" data-phone-rail aria-label="Estado de fuentes">
           {sourceEntries.map(([key, copy]) => {
             const state = collections[key];
             const stateCopy = availabilityCopy(state.availability, state.source, counts[copy.kind]);
@@ -287,7 +287,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
       </header>
 
       <div className="px-4 py-4 sm:px-6">
-        <div className="mb-3 flex flex-wrap gap-2" aria-label="Filtrar señales por tipo">
+        <div className="mb-3 flex flex-wrap gap-2" data-phone-rail aria-label="Filtrar señales por tipo">
           <button type="button" aria-pressed={kindFilter === "all"} onClick={() => setKindFilter("all")} className={kindFilter === "all" ? "rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-xs font-black text-cyan-200" : "rounded-full border border-white/10 bg-slate-900/70 px-4 py-2 text-xs font-bold text-slate-400"}>
             Todas · {signals.length}
           </button>

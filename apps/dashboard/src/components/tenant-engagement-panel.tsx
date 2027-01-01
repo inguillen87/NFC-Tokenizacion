@@ -34,6 +34,7 @@ import {
 } from "../lib/tenant-engagement-view";
 import { dashboardRealtimeConsumerFellBehind, unreadDashboardRealtimeFrames } from "../lib/dashboard-realtime-buffer";
 import { useDashboardRealtime } from "./dashboard-realtime-provider";
+import { MobileCollapsible } from "./mobile-collapsible";
 import styles from "./tenant-engagement-panel.module.css";
 
 type FilterDomain = TenantEngagementDomain | "all";
@@ -410,6 +411,7 @@ export function TenantEngagementPanel({
         </div>
       </header>
 
+      <MobileCollapsible id="engagement-filters" label="Filtros" summary={RANGE_OPTIONS.find((option) => option.value === range)?.label}>
       <div className={styles.filters} aria-label="Filtros de actividad post-tap">
         <fieldset>
           <legend>Período</legend>
@@ -434,6 +436,7 @@ export function TenantEngagementPanel({
           </select>
         </label>
       </div>
+      </MobileCollapsible>
 
       {phase === "loading" && !data ? <LoadingState /> : null}
 
@@ -492,6 +495,7 @@ export function TenantEngagementPanel({
             })}
           </div>
 
+          <MobileCollapsible id="engagement-insights" label="Cómo se reparte y de dónde sale">
           <div className={styles.insightGrid}>
             <article className={styles.stagePanel}>
               <div className={styles.panelHeading}>
@@ -529,6 +533,7 @@ export function TenantEngagementPanel({
               </div>
             </article>
           </div>
+          </MobileCollapsible>
 
           <article className={styles.timelinePanel}>
             <div className={styles.panelHeading}>

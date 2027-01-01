@@ -159,6 +159,38 @@
   }
 }
 
+/* Teléfono: una sola fila. Idioma y tema están en el menú lateral, a un toque. */
+@media (max-width: 639px) {
+  .header {
+    padding-block: 0.375rem;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem;
+  }
+
+  .header .controls :global(.locale-switcher),
+  .header .controls :global(.theme-toggle) {
+    display: none;
+  }
+
+  .header .controls :global(.dashboard-shell-account-menu) {
+    flex: 0 0 auto;
+  }
+
+  .header .controls :global(.dashboard-shell-account-menu) :global([data-testid="tenant-account-menu-trigger"]) {
+    width: 2.75rem !important;
+    min-width: 2.75rem !important;
+    justify-content: center !important;
+    padding: 0.25rem !important;
+  }
+
+  .header .controls :global(.dashboard-shell-account-menu) :global([data-testid="tenant-account-menu-trigger"]) > :not(:first-child) {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .header :is(a, button, select, span) {
     animation: none !important;

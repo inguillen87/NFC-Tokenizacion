@@ -16,6 +16,10 @@ const STATUS_ES: Record<string, string> = {
   redeemed: "Canjeado",
   blocked: "Bloqueado",
   retired: "Retirado",
+  completed: "Completado",
+  scheduled: "Programado",
+  rejected: "Rechazado",
+  approved: "Aprobado",
   unknown: "Sin dato",
 };
 
@@ -47,6 +51,8 @@ const OFFER_TYPE_ES: Record<string, string> = {
   vip_access: "Acceso VIP",
   assisted_checkout: "Compra asistida",
   discount: "Descuento",
+  p2p_resale: "Reventa entre personas",
+  resale: "Reventa",
 };
 
 /** A quién se le muestra una oferta del marketplace. */

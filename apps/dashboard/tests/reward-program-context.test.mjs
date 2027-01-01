@@ -1,3 +1,4 @@
+import * as phoneFold from "../src/components/phone-fold.tsx";
 import * as rewardFilters from "../src/lib/reward-filters.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -150,6 +151,7 @@ test("edit dialog exposes saved restrictions and opens its program in a separate
       react: reactShim, "next/navigation": { useRouter: () => ({ refresh: () => {} }) }, "@product/ui": {},
       "../../../../components/reward-reservation-notice": { default: Notice, __esModule: true },
       "../../../../lib/reward-filters": rewardFilters,
+      "../../../../components/phone-fold": phoneFold,
       "../../../../lib/reward-reservation-notices": notices, "lucide-react": new Proxy({}, { get: () => Icon }),
     });
     const render = () => { cursor = 0; return Rewards(props); };

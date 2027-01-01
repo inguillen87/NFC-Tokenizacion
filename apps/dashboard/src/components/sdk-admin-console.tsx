@@ -550,8 +550,8 @@ export function SdkAdminConsole({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <Card className="p-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3 xl:grid-cols-5">
+        <Card className="p-4 max-sm:col-span-2">
           <label className="text-xs uppercase tracking-[0.16em] text-slate-500" htmlFor="developer-tenant">Empresa</label>
           <div className="mt-2 flex gap-2">
             <input

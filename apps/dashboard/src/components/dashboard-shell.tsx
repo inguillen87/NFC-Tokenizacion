@@ -569,6 +569,12 @@ export function DashboardShellInner({
             </div>
           </div>
 
+          {/* En el teléfono el encabezado queda en una sola fila: idioma y tema se cambian desde acá. */}
+          <div className="grid grid-cols-2 items-center gap-2 sm:hidden" role="group" aria-label="Idioma y tema" data-testid="dashboard-drawer-preferences">
+            <LocaleSwitcher value={locale} options={[...locales]} />
+            <SharedThemeToggle locale={locale} />
+          </div>
+
           <div className="relative">
             <input suppressHydrationWarning
               ref={searchRef}

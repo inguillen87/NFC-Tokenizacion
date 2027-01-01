@@ -28,7 +28,22 @@ function property(rule, name) {
   return declaration(rule, name)?.value;
 }
 
-test("compact header gives identity and controls two mobile rows with no clipped action group", () => {
+test("on phones the header is one row, and language and theme stay one tap away in the menu", () => {
+  const phone = css.nodes.find((node) => node.type === "atrule" && node.params === "(max-width: 639px)");
+  const rules = phone.nodes.filter((node) => node.type === "rule");
+  assert.equal(property(rules.find((rule) => rule.selector === ".layout"), "grid-template-columns"), "minmax(0, 1fr) auto");
+  const hidden = rules.find((rule) => rule.selectors.includes(".header .controls :global(.locale-switcher)"));
+  assert.deepEqual(hidden.selectors, [".header .controls :global(.locale-switcher)", ".header .controls :global(.theme-toggle)"]);
+  assert.equal(property(hidden, "display"), "none");
+  const account = rules.find((rule) => /tenant-account-menu-trigger"\]\)$/.test(rule.selector));
+  assert.equal(property(account, "width"), "2.75rem", "la cuenta conserva un blanco de 44 px");
+  // Lo que sale del encabezado tiene que estar en el menú, en los mismos anchos y antes del buscador.
+  const menu = shell.slice(shell.indexOf('data-testid="dashboard-drawer-preferences"') - 220, shell.indexOf("ref={searchRef}"));
+  assert.match(menu, /sm:hidden" role="group" aria-label="Idioma y tema"/);
+  assert.match(menu, /<LocaleSwitcher value=\{locale\} options=\{\[\.\.\.locales\]\} \/>\s*<SharedThemeToggle locale=\{locale\} \/>/);
+});
+
+test("compact header keeps identity and controls apart with no clipped action group", () => {
   assert.ok(headerStart >= 0 && headerEnd > headerStart);
   assert.match(header, /className=\{headerStyles\.identity\}/);
   assert.match(header, /className=\{headerStyles\.controls\}/);

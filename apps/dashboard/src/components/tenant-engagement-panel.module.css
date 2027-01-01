@@ -868,15 +868,15 @@
 @media (max-width: 640px) {
   .root { border-radius: 20px; }
   .header { padding: 1.15rem; }
-  .heading h2 { font-size: 1.78rem; line-height: 1.08; }
-  .heading p { font-size: 0.94rem; line-height: 1.58; }
+  .heading h2 { font-size: 1.2rem; line-height: 1.25; }
+  .heading p { font-size: 0.84rem; line-height: 1.5; }
   .syncStatus { width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .syncStatus button { min-height: 2.75rem; padding-inline: 1rem; }
   .filters { grid-template-columns: 1fr; padding: 0.9rem 1.15rem; }
   .filters fieldset { grid-column: auto; }
   .content { padding: 0.85rem; }
   .kpiGrid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  .kpiGrid article { min-height: 8.2rem; padding: 0.9rem; }
+  .kpiGrid article { min-height: 0; padding: 0.75rem; }
   .kpiGrid article > span { align-items: flex-start; font-size: 0.72rem; line-height: 1.35; }
   .kpiGrid article > p { font-size: 0.69rem; }
   .domainGrid { display: flex; overflow-x: auto; padding-bottom: 0.3rem; scroll-snap-type: x mandatory; }

@@ -44,6 +44,8 @@
 .empty p { margin: 0; }
 .board :is(button, a):focus-visible { outline: 2px solid var(--ob-on); outline-offset: 2px; }
 @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .preview { position: static; order: -1; } .list { max-height: none; padding: 0; overflow: visible; } .search { max-width: none; } }
+.results { display: grid; gap: .6rem; min-width: 0; }
+@media (max-width: 639px) { .board { gap: .7rem; } .preview { gap: .6rem; padding: .8rem; scroll-margin-top: 4.5rem; } .phone { gap: .45rem; padding: .95rem; } .phone h2 { font-size: 1.1rem; } .caption { display: none; } .item { grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .6rem; padding: .7rem .85rem; } .item strong, .item small, .item em { grid-column: 1; } .state { grid-column: 2; grid-row: 1 / span 2; align-self: center; } }
 @media (prefers-reduced-motion: no-preference) { .phone { animation: ob-in .3s cubic-bezier(.2, .9, .3, 1); } }
 @media (prefers-reduced-motion: reduce) { .board * { transition: none !important; } .item:hover { transform: none; } }
 @keyframes ob-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }

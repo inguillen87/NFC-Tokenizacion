@@ -315,7 +315,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       <details open className="rounded-2xl border border-white/10 p-4">
       <summary className="cursor-pointer text-sm font-bold text-slate-200">Indicadores operativos · excluyen los ejemplos de la demo</summary>
       <div className="mt-4 space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Lecturas de chip reales</p>
           <p className="mt-2 text-3xl font-bold text-white">{overviewReady ? Number(overview.totalTaps) : "—"}</p>
@@ -380,7 +380,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Miembros activos de la empresa</p>
           <p className="mt-2 text-2xl font-bold text-white">{overviewReady ? Number(overview.activeTenantMembers) : "—"}</p>

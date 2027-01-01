@@ -99,7 +99,7 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
       />
         </> },
         { id: "programa", label: "Club, beneficios y permisos", content: <>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Total Miembros</p>
           <p className="mt-2 text-3xl font-bold text-white">{metricText(overview.total_members, loyaltyReady)}</p>

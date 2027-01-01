@@ -53,7 +53,7 @@ export default async function ApiKeysPage({searchParams}:{searchParams?:Promise<
       />
       <Card className="p-5 text-sm text-slate-300">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200">Elegí la complejidad que tu operación necesita</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="mt-3 grid gap-3 md:grid-cols-3" data-phone-rail>
           <div className="rounded-lg border border-white/10 bg-slate-900/70 p-4"><strong className="block text-white">Piloto / pyme</strong><span className="mt-1 block text-xs leading-5 text-slate-400">Una credencial en tu servidor para verificar tags y consultar productos. Webhook opcional.</span></div>
           <div className="rounded-lg border border-white/10 bg-slate-900/70 p-4"><strong className="block text-white">Comercio</strong><span className="mt-1 block text-xs leading-5 text-slate-400">Caja (POS) y reclamos para separar lectura, compra y titularidad sin rehacer tus sistemas.</span></div>
           <div className="rounded-lg border border-white/10 bg-slate-900/70 p-4"><strong className="block text-white">Enterprise</strong><span className="mt-1 block text-xs leading-5 text-slate-400">Credenciales por servicio, logística, eventos firmados y auditoría de entregas.</span></div>

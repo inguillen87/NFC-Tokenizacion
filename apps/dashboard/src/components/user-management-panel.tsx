@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileCollapsible } from "./mobile-collapsible";
 import { useEffect, useState } from "react";
 import { Button, Card } from "@product/ui";
 import { KeyRound, ShieldCheck, UserPlus, Users } from "lucide-react";
@@ -167,14 +168,14 @@ export function UserManagementPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-3" data-testid="team-summary">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="team-summary">
         {[
           { label: "Personas con acceso", value: users.length, icon: Users, tone: "text-cyan-300" },
           { label: "Administradores", value: adminCount, icon: ShieldCheck, tone: "text-violet-300" },
           { label: "Roles en uso", value: Object.keys(roleCounts).length, icon: KeyRound, tone: "text-emerald-300" },
         ].map((tile) => (
-          <Card key={tile.label} className="flex items-center gap-3 p-4">
-            <span className={`grid h-10 w-10 place-items-center rounded-xl bg-white/5 ${tile.tone}`}><tile.icon className="h-5 w-5" aria-hidden /></span>
+          <Card key={tile.label} className="flex items-center gap-3 p-3 sm:p-4">
+            <span className={`grid h-10 w-10 max-sm:hidden place-items-center rounded-xl bg-white/5 ${tile.tone}`}><tile.icon className="h-5 w-5" aria-hidden /></span>
             <div>
               <p className="text-2xl font-black tabular-nums text-white">{tile.value}</p>
               <p className="text-xs text-slate-400">{tile.label}</p>
@@ -216,7 +217,7 @@ export function UserManagementPanel() {
                     </div>
                   </div>
                   {areas.length ? (
-                    <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Áreas habilitadas por su rol">
+                    <div className="mt-3 flex flex-wrap gap-1.5" data-phone-rail aria-label="Áreas habilitadas por su rol">
                       {areas.map((area) => <span key={area.key} className="rounded-md bg-white/5 px-2 py-1 text-[11px] text-slate-300">{area.label}</span>)}
                     </div>
                   ) : null}
@@ -267,6 +268,7 @@ export function UserManagementPanel() {
             <h2 className="text-lg font-semibold text-white">Sumar una persona</h2>
           </div>
           <p className="mt-2 text-sm text-slate-400">Elegí su rol: los permisos salen del rol, no se escriben a mano.</p>
+          <MobileCollapsible id="team-add-person" label="Cargar sus datos">
           <div className="mt-4 grid gap-3">
             <label htmlFor="managed-user-email" className="grid gap-1.5 text-xs font-bold text-slate-300">
               Correo electrónico
@@ -305,6 +307,7 @@ export function UserManagementPanel() {
             <Button disabled={catalog.status !== "ready" || !selectedFormRole} className="w-full" onClick={createUser}>Guardar usuario</Button>
             {status ? <p className="text-xs text-cyan-200" aria-live="polite">{status}</p> : null}
           </div>
+          </MobileCollapsible>
         </Card>
       </div>
     </div>

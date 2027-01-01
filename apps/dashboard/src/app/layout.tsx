@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import "./globals.css";
 import "./polish.css";
+import "./phone.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { resolveLocale } from "@product/config";

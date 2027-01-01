@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneFold } from "../../../../components/phone-fold";
 import React, { useEffect, useRef, useState } from "react";
 import { Badge, Card, StatusChip } from "@product/ui";
 import { filterRewards, REWARD_FILTERS, type RewardFilter } from "../../../../lib/reward-filters";
@@ -373,7 +374,8 @@ export default function RewardsClient({
 
   return (
     <div
-      className="space-y-6"
+      className="space-y-4 sm:space-y-6"
+      data-phone="rewards"
       data-rewards-availability={availability}
       data-rewards-source={dataSource}
       data-rewards-source-reason={sourceReason || undefined}
@@ -454,7 +456,7 @@ export default function RewardsClient({
         </p>
       ) : null}
 
-      {availability === "ready" ? <div className="flex flex-wrap items-center gap-2" data-testid="reward-filters">
+      {availability === "ready" ? <div className="flex flex-wrap items-center gap-2" data-phone-rail data-testid="reward-filters">
         {REWARD_FILTERS.map(({ id, label }) => (
           <button key={id} type="button" aria-pressed={rewardFilter === id} onClick={() => setRewardFilter(id)} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold transition active:scale-95 ${rewardFilter === id ? "border-cyan-300/50 bg-cyan-500/20 text-cyan-100" : "border-white/10 bg-slate-900/60 text-slate-300 hover:border-cyan-300/40"}`}>
             {label} <span className="tabular-nums">{filterRewards(initialRewards, id, "").length}</span>
@@ -464,7 +466,7 @@ export default function RewardsClient({
       </div> : null}
       {availability === "ready" && !shownRewards.length ? <p role="status" className="rounded-2xl border border-white/10 p-5 text-sm text-slate-300">Ningún beneficio coincide. <button type="button" className="font-bold text-cyan-200 underline" onClick={() => { setRewardFilter("all"); setRewardQuery(""); }}>Ver todos</button></p> : null}
 
-      {availability === "ready" ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {availability === "ready" ? <PhoneFold key={`${rewardFilter}:${rewardQuery}`} count={shownRewards.length} limit={5} noun="beneficios" className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {shownRewards.map((item, idx) => {
           const isPaused = item.status === "paused" || item.status === "draft";
           const displayImage = item.image_url || "/images/wine_tasting.png";
@@ -472,16 +474,16 @@ export default function RewardsClient({
           return (
             <div
               key={`${item.code}-${idx}`}
-              className={`rounded-2xl border border-white/10 bg-slate-950/40 overflow-hidden flex flex-col group transition-all duration-300 hover:border-cyan-500/50 hover:bg-slate-900/40 shadow-lg ${
+              className={`rounded-2xl border border-white/10 bg-slate-950/40 overflow-hidden flex flex-row sm:flex-col group transition-all duration-300 hover:border-cyan-500/50 hover:bg-slate-900/40 shadow-lg ${
                 isPaused ? "opacity-60 grayscale-[40%]" : ""
               }`}
             >
               {/* Card Header Image */}
-              <div className="h-28 bg-slate-900 relative overflow-hidden flex items-center justify-center">
+              <div className="w-24 shrink-0 self-stretch sm:h-28 sm:w-auto sm:self-auto bg-slate-900 relative overflow-hidden flex items-center justify-center">
                 <img
                   src={displayImage}
                   alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover sm:static transition-transform duration-500 group-hover:scale-105"
                   onError={(e) => {
                     // Fallback to Wine Icon if image fails to load
                     e.currentTarget.style.display = 'none';
@@ -493,7 +495,7 @@ export default function RewardsClient({
                   <Wine className="h-12 w-12 text-slate-600 group-hover:text-cyan-500 transition-colors" />
                 </div>
 
-                <div className="absolute top-3 right-3 flex gap-1.5">
+                <div className="absolute left-1.5 top-1.5 flex flex-wrap gap-1 sm:left-auto sm:right-3 sm:top-3 sm:flex-nowrap sm:gap-1.5">
                   {item.requires_age_gate && (
                     <span className="px-2 py-0.5 bg-slate-950/90 border border-rose-300/50 text-rose-200 text-[11px] font-black rounded-lg uppercase tracking-wider backdrop-blur-md">
                       +18
@@ -511,7 +513,7 @@ export default function RewardsClient({
                 </div>
                 
                 {/* Type Tag */}
-                <div className="absolute bottom-3 left-3">
+                <div className="absolute bottom-3 left-3 max-sm:hidden">
                   <span className="px-2 py-0.5 bg-slate-950/80 border border-white/10 text-white text-[11px] font-medium rounded-md uppercase tracking-wider backdrop-blur-md">
                     {({ TASTING: "Degustación", TOUR: "Visita", WINE_BOX: "Caja de vinos", EXPERIENCE: "Experiencia", DISCOUNT: "Descuento", VOUCHER: "Voucher", MERCH: "Producto", VIP_ACCESS: "Acceso VIP", MEMBERSHIP: "Membresía", EVENT: "Evento", GIFT: "Regalo", SHIPPING: "Envío" } as Record<string, string>)[String(item.type || "EXPERIENCE").toUpperCase()] ?? item.type}
                   </span>
@@ -519,8 +521,8 @@ export default function RewardsClient({
               </div>
 
               {/* Card Body */}
-              <div className="p-4 flex-1 flex flex-col">
-                <div className="flex items-center justify-between mb-1">
+              <div className="min-w-0 p-3 sm:p-4 flex-1 flex flex-col">
+                <div className="flex items-center justify-between mb-1 max-sm:hidden">
                   <p className="text-[11px] font-black text-cyan-400 uppercase tracking-widest">
                     {item.points >= 1000 ? "PREMIO MAYOR" : "BENEFICIO"}
                   </p>
@@ -529,13 +531,13 @@ export default function RewardsClient({
                 <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-1">
                   {item.title}
                 </h3>
-                <p title={item.description || undefined} className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed flex-1">
+                <p title={item.description || undefined} className="text-xs text-slate-400 mt-1 sm:mt-2 line-clamp-1 sm:line-clamp-2 leading-relaxed flex-1">
                   {item.description || "Sin descripción disponible."}
                 </p>
 
                 <RewardReservationNotice reward={item} tenantScope={tenantScope} dataSource={dataSource} />
 
-                <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-between">
+                <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-white/5 flex items-center justify-between">
                   <div>
                     <p className="text-lg font-black text-white">{item.points} <span className="text-xs font-normal text-slate-400">pts</span></p>
                     <p className="text-[11px] text-slate-500">
@@ -547,7 +549,7 @@ export default function RewardsClient({
                       type="button"
                       onClick={() => openEditModal(item)}
                       aria-disabled={reviewBlocked || readingCurrentCatalog}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-white/10 hover:border-cyan-500/30 text-xs text-slate-300 hover:text-cyan-400 font-semibold transition-all"
+                      className="flex min-h-11 sm:min-h-0 items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-white/10 hover:border-cyan-500/30 text-xs text-slate-300 hover:text-cyan-400 font-semibold transition-all"
                     >
                       <Edit2 className="h-3 w-3" />
                       Editar
@@ -560,7 +562,7 @@ export default function RewardsClient({
             </div>
           );
         })}
-      </div> : null}
+      </PhoneFold> : null}
 
       {/* MODAL */}
       {isModalOpen && canWrite && currentOwner && (

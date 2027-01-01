@@ -85,7 +85,7 @@ export default async function TenantOffersPage({ searchParams }: { searchParams?
           catalogHref={`https://nexid.lat/me/marketplace${tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`}
           offers={offers.map((offer, index) => ({
             id: `${offer.id}-${index}`,
-            title: offer.title,
+            title: offer.title.replace(/\(resale\)/gi, "(reventa)"),
             description: offer.description || "",
             product: offer.product_title || "Sin producto asociado",
             audience: offerVisibilityLabelEs(offer.visibility),

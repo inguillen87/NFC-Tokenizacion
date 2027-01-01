@@ -1,0 +1,73 @@
+/* El panel en el teléfono. Sólo actúa por debajo de 640 px: en computadora no cambia nada.
+   Ideas: una fila de encabezado, títulos que no repiten, números de a dos, filtros que se
+   deslizan en una línea y listas compactas. Nada se quita: lo que se pliega tiene su botón. */
+@media (max-width: 639px) {
+  /* Listas que muestran las primeras (phone-fold.tsx pone el botón para ver el resto). */
+  [data-phone-fold="4"] > :nth-child(n + 5),
+  [data-phone-fold="5"] > :nth-child(n + 6),
+  [data-phone-fold="6"] > :nth-child(n + 7) { display: none !important; }
+
+  /* Filtros, estados y opciones en una sola línea que se desliza con el dedo. */
+  [data-phone-rail],
+  .dashboard-main [role="tablist"] { display: flex !important; flex-wrap: nowrap !important; gap: .5rem; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  [data-phone-rail]::-webkit-scrollbar,
+  .dashboard-main [role="tablist"]::-webkit-scrollbar { display: none; }
+  [data-phone-rail] > *,
+  .dashboard-main [role="tablist"] > * { flex: none; max-width: 86%; scroll-snap-align: start; }
+  [data-phone-rail] > span:not([class*="rounded"]) { display: flex; flex-wrap: nowrap; max-width: none; }
+  [data-phone-rail].grid > * { flex: 0 0 76%; }
+  [data-phone-rail] > input[type="search"] { flex: 0 0 15rem; }
+
+  /* El encabezado ya dice dónde estás: el título de la página acompaña, no repite a gritos. */
+  .dashboard-main main { --phone-gap: 1rem; }
+  .dashboard-main :is(h1, h2):is(.text-3xl, .text-2xl) { margin-top: .25rem; font-size: 1.3rem; line-height: 1.25; }
+  .dashboard-main :is(h1, h2):is(.text-3xl, .text-2xl) + p { margin-top: .3rem; font-size: .84rem; line-height: 1.5; }
+  .dashboard-main :is(.space-y-8, .space-y-6) > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+  /* Números en parejas: etiqueta corta y cifra grande, sin tarjetas altas vacías. */
+  .dashboard-main .grid-cols-2 > article { min-width: 0; padding: .8rem; }
+  .dashboard-main .grid-cols-2 > article > p:first-child { letter-spacing: .03em; font-size: .7rem; line-height: 1.35; }
+  .dashboard-main .grid-cols-2 > article > .text-3xl { margin-top: .25rem; font-size: 1.55rem; }
+  .dashboard-main .grid-cols-2 > article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* Marketplace: los productos en filas de cuatro que se deslizan; tocar cualquiera abre su contenido. */
+  [data-testid="tenant-marketplace-workspace"] > header { padding-bottom: 0; }
+  [data-testid="tenant-marketplace-workspace"] > header p { margin-block: .3rem; font-size: .84rem; line-height: 1.5; }
+  [data-testid="tenant-catalog-brand-dependency"] { padding: .85rem !important; font-size: .84rem; line-height: 1.5; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] > div:last-child { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; grid-template-columns: none; grid-template-rows: repeat(4, minmax(0, auto)); gap: .5rem; padding-bottom: .4rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; min-height: 4.4rem; padding: .6rem 2.4rem .6rem .9rem; scroll-snap-align: start; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > h3 { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: .95rem; line-height: 1.3; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > p { grid-column: 1; grid-row: 2; margin: 0; font-size: .78rem; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > span { grid-column: 2; grid-row: 2; margin: 0; font-size: .7rem; line-height: 1.3; padding: .15rem .55rem; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > img { display: none; }
+  /* El botón ocupa toda la tarjeta; su nombre completo sigue disponible para lectores de pantalla. */
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > button { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; border: 0; border-radius: inherit; background: transparent; color: transparent; font-size: 0; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article > button::after { content: "›"; position: absolute; right: .9rem; top: 50%; color: var(--catalog-accent); font-size: 1.6rem; line-height: 1; transform: translateY(-54%); }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] article:has(> button[aria-pressed="true"]) { border-color: var(--catalog-accent); box-shadow: inset 0 0 0 1px var(--catalog-accent); }
+  [data-testid="tenant-catalog-editor"], [data-testid="tenant-catalog-preview"] { padding: 1rem !important; }
+  [data-testid="tenant-catalog-editor"] textarea { min-height: 5.5rem; }
+
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] > div:first-child { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+  [data-testid="tenant-marketplace-workspace"] > section[aria-label="Productos guardados"] h2 { margin: 0; font-size: 1.05rem; }
+  [data-testid="tenant-marketplace-workspace"] > header + div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-block: .7rem; }
+  [data-testid="tenant-marketplace-workspace"] > header + div > * { width: 100%; max-width: none; margin: 0; padding-inline: .5rem; text-align: center; }
+  [data-testid="tenant-marketplace-workspace"] > [aria-label="Sección del catálogo"] { margin-block: .8rem; }
+
+  /* Beneficios: las condiciones son una línea hasta que se abren. */
+  [data-phone="rewards"] [data-reservation-notice] { margin-top: .45rem; padding: 0; }
+  [data-phone="rewards"] [data-reservation-notice] > summary { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 .45rem; min-height: 2.75rem; padding: .3rem .7rem; font-size: .76rem; line-height: 1.35; }
+  [data-phone="rewards"] [data-reservation-notice] > summary > span { margin: 0; padding: 0; font-size: inherit; line-height: inherit; }
+  [data-phone="rewards"] [data-reservation-notice] > summary::after { content: "▾"; margin-left: auto; transition: transform .2s ease; }
+  [data-phone="rewards"] [data-reservation-notice][open] > summary::after { transform: rotate(180deg); }
+  [data-phone="rewards"] > header { padding: .8rem; border-radius: 1rem; }
+  [data-phone="rewards"] > header > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  [data-phone="rewards"] > header > div:last-child > * { justify-content: center; min-height: 2.75rem; padding-inline: .5rem; text-align: center; }
+  [data-phone="rewards"] > p { padding: .75rem .9rem; font-size: .8rem; line-height: 1.5; }
+
+  /* Bandeja de señales. */
+  [data-testid="customer-signal-timeline"] > header { padding: .8rem 1rem; }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  [data-phone-rail], .dashboard-main [role="tablist"] { scroll-behavior: smooth; }
+}
