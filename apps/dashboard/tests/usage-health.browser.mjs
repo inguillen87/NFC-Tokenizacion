@@ -24,7 +24,9 @@ try{
     assert.equal((await state()).sdkReads,before.sdkReads,'No SDK request without user action');
     assert.equal(await center.locator('details[id^="health-"]').count(),6);
     const readCount=(await state()).serviceReads;
-    await center.getByRole('button',{name:'Requieren revisión',exact:true}).click();assert.equal(await center.locator('details[id^="health-"]').count(),2);
+    assert.equal(await center.getByTestId('usage-health-focus').getByText('Qué hacer ahora').count(),1);
+    await center.getByRole('tab',{name:/Servicio por servicio/}).click();
+    await center.getByRole('button',{name:'Para mirar',exact:true}).click();assert.equal(await center.locator('details[id^="health-"]').count(),2);
     await center.getByRole('button',{name:'Todos',exact:true}).click();
     await center.getByTestId('health-service-sun').locator('summary').first().click();
     await page.waitForTimeout(300);assert.equal((await state()).serviceReads,readCount,'Filters and details do not query the service');
@@ -33,9 +35,10 @@ try{
     assert.deepEqual(violations.filter(v=>['serious','critical'].includes(v.impact)),[]);
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:join(out,`usage-${width}-${theme}.png`),fullPage:true});
-    const downloadReady=page.waitForEvent('download');await center.getByRole('button',{name:'Descargar evidencia',exact:true}).click();const download=await downloadReady;
+    const downloadReady=page.waitForEvent('download');await center.getByRole('button',{name:'Descargar',exact:true}).click();const download=await downloadReady;
     const exported=JSON.parse(await readFile(await download.path(),'utf8'));assert.equal(exported.format,'nexid.operational-support.v1');assert.equal(exported.limits.costMeasured,false);
-    await center.getByRole('link',{name:'Consultar uso SDK'}).click();
+    await center.getByRole('tab',{name:'Uso y costos'}).click();
+    await center.getByRole('link',{name:'Consultar el uso'}).click();
     await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="health-sdk-count"]')].some(e=>e.getClientRects().length&&e.textContent==='7'));
     assert.equal((await state()).sdkReads,before.sdkReads+1);
     assert.doesNotMatch(await page.content(),/LOCAL_QA_DO_NOT_FORWARD|key_prefix/);
@@ -49,7 +52,7 @@ try{
     const page=await context.newPage();await page.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
     await page.goto(base+'/service-levels',{waitUntil:'load',timeout:60000});const center=page.locator('[data-testid="usage-health-center"]:visible');await center.waitFor();
     assert.equal(await center.getAttribute('data-source-state'),expected);assert.equal(await center.getByTestId('health-sun-count').textContent(),mode==='empty'?'0':'—');
-    if(mode==='empty')assert.equal(await center.getByText('Dentro del objetivo',{exact:true}).count(),0);
+    if(mode==='empty')assert.equal(await center.getByText('En orden',{exact:true}).count(),0);
     await page.screenshot({path:join(out,`source-${mode}.png`),fullPage:false});report.failures.push({scenario:mode,state:expected,zeroOnlyForConfirmedEmpty:true});await context.close();
   }
   report.status='passed';

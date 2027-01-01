@@ -26,3 +26,15 @@ test("page, navigation and BFF enforce analytics read without adding polling",()
   assert.match(permissions,/normalizedPath === "observability\/service-levels"/);assert.match(permissions,/return "analytics:read"/);
   assert.doesNotMatch(center,/setInterval|EventSource|localStorage/);assert.match(center,/if\(!canExport\|\|!snapshot\)return/);
 });
+
+test("whoever runs the business reads what to do first; engineering notes stay folded for support", async () => {
+  const { SERVICE_CATALOG, STATE_LABEL } = await import("../src/lib/usage-health-catalog.ts");
+  const { healthLink } = await import("../src/components/usage-health-map.tsx").catch(() => ({ healthLink: null }));
+  const jargon = /\b(?:SUN|SLO|snapshot|webhook|endpoint|backlog|outbox|watermark|SDK|runbook|nonce|lease|persisti|persisten)\w*/i;
+  for (const [id, entry] of Object.entries(SERVICE_CATALOG)) for (const key of ["title", "caption", "next", "action"]) { assert.ok(entry[key].length > 5, `${id}.${key}`); assert.doesNotMatch(entry[key], jargon, `${id}.${key}`); }
+  for (const label of Object.values(STATE_LABEL)) assert.doesNotMatch(label, jargon);
+  assert.match(SERVICE_CATALOG.polygon_queue.next, /No pidas de nuevo uno que ya salió/, "la precaución contra duplicados también está en castellano");
+  assert.match(center, /<summary>Guía para soporte técnico<\/summary><p>\{guide\.firstResponse\}<\/p><p>\{guide\.escalation\}<\/p>/);
+  assert.match(center, /Mirarlo acá no abre un caso ni manda avisos/);
+  if (healthLink) { assert.equal(healthLink([50, 50]), "M500 170 Q 500 170 500 170"); assert.notEqual(healthLink([16, 25], .5, .5), healthLink([16, 25])); }
+});
