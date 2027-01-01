@@ -85,6 +85,7 @@
       "zod": "file:vendor/zod3-security"
     },
     "qs": "6.16.0",
+    "ws": "8.23.4",
     "braces": "$braces",
     "hardhat": {
       "zod": "file:vendor/zod3-security"

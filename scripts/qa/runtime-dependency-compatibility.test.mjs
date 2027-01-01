@@ -33,7 +33,7 @@ async function localSmtp(rejectAuth=false,tlsOptions){const messages=[],commands
 async function withEnv(patch,fn){const before=Object.fromEntries(Object.keys(patch).map(k=>[k,process.env[k]]));try{Object.assign(process.env,patch);return await fn();}finally{for(const[k,v]of Object.entries(before))if(v===undefined)delete process.env[k];else process.env[k]=v;}}
 test('installed packages match the repaired lock entries and compatible parent ranges',async()=>{
  const lock=JSON.parse(await readFile(new URL('package-lock.json',root),'utf8'));
- for(const[name,version]of [['nodemailer','10.0.13'],['axios','1.20.0'],['@grpc/grpc-js','1.14.5']]){const installed=JSON.parse(await readFile(new URL('node_modules/'+name+'/package.json',root),'utf8'));assert.equal(installed.version,version);assert.equal(lock.packages['node_modules/'+name].version,version);assert.notEqual(lock.packages['node_modules/'+name].dev,true);}
+ for(const[name,version]of [['nodemailer','10.0.13'],['axios','1.23.0'],['@grpc/grpc-js','1.14.5']]){const installed=JSON.parse(await readFile(new URL('node_modules/'+name+'/package.json',root),'utf8'));assert.equal(installed.version,version);assert.equal(lock.packages['node_modules/'+name].version,version);assert.notEqual(lock.packages['node_modules/'+name].dev,true);}
  const manifest=JSON.parse(await readFile(new URL('apps/api/package.json',root),'utf8'));assert.equal(manifest.dependencies.nodemailer,'10.0.13');assert.equal(lock.packages['node_modules/twilio'].dependencies.axios,'^1.13.5');assert.equal(lock.packages['node_modules/google-gax'].dependencies['@grpc/grpc-js'],'^1.12.6');
 });
 test('real OTP provider authenticates to local SMTP and retains multipart content',{timeout:10000},async()=>{
