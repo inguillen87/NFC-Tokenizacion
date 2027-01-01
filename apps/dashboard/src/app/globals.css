@@ -3239,3 +3239,11 @@ html[data-theme="dark"] .recharts-cartesian-axis-tick-value { fill: #a8b7cc; }
 /* Indicadores compactos: dejan el gráfico principal a la vista sin bajar. */
 [data-glow="compact"] > * { padding: 0.8rem 1rem; }
 @media (max-width: 640px) { [data-glow="compact"] > * { min-width: 0; padding: 0.7rem 0.8rem; } [data-glow="compact"] .text-3xl { font-size: 1.35rem; } [data-glow="compact"] svg { max-width: 42%; } }
+
+/* Bandeja: primero lo que hay que responder; el resumen y el historial por cliente van después.
+   reading-flow hace que el teclado y los lectores de pantalla sigan el mismo orden que se ve. */
+div:has(> [data-testid="customer-activity-summary"]),
+div:has(> [data-testid="customer-member-timeline"]) { display: flex; flex-direction: column; gap: 1.25rem; reading-flow: flex-visual; }
+div:has(> [data-testid="customer-activity-summary"]) > *,
+div:has(> [data-testid="customer-member-timeline"]) > * { margin-block: 0; min-width: 0; }
+[data-testid="customer-activity-summary"], [data-testid="customer-member-timeline"] { order: 2; }

@@ -224,7 +224,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
           <div className="max-w-3xl">
             <p className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-300">Señales de cliente</p>
             <h2 className="mt-1 text-xl font-black tracking-tight text-white">
-              Qué pasó, con qué contexto y qué falta decidir.
+              Qué hay para responder
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">
               Prospectos, consultas y pedidos en orden. Elegí uno para ver el detalle y responder.
@@ -240,11 +240,10 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
               {isRefreshing ? "Actualizando" : "Actualizar"}
             </button>
-            <p className="text-[11px] text-slate-500">Snapshot confirmado al cargar. Esta vista no afirma tiempo real.</p>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2" aria-label="Estado de fuentes">
+        <div className="mt-2 flex flex-wrap items-center gap-2" aria-label="Estado de fuentes">
           {sourceEntries.map(([key, copy]) => {
             const state = collections[key];
             const stateCopy = availabilityCopy(state.availability, state.source, counts[copy.kind]);
@@ -267,6 +266,7 @@ export function CustomerSignalTimeline({ signals, collections, query = "", ticke
               </div>
             );
           })}
+          <p className="text-[11px] text-slate-500 lg:ml-auto">Datos al momento de cargar. Esta vista no afirma tiempo real.</p>
         </div>
 
         {unavailableCount ? (

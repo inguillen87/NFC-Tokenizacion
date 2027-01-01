@@ -117,7 +117,7 @@ test("dashboard wiring accepts the order-request items envelope and labels snaps
   assert.match(page, /consumer-portal\/members", allowDemoData\)/);
   assert.match(page, /consumer-network\/member\/\$\{encodeURIComponent\(consumerId\)\}\/timeline/);
   assert.match(page, /signalCollections=/);
-  assert.match(component, /Snapshot confirmado al cargar\. Esta vista no afirma tiempo real\./);
+  assert.match(component, /Datos al momento de cargar\. Esta vista no afirma tiempo real\./);
   assert.match(component, /no representa(?:n)? clientes ni actividad productiva/);
   assert.match(component, /Próxima acción no informada por la fuente/);
 });
