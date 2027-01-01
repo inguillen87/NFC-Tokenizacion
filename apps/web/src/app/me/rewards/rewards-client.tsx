@@ -33,9 +33,9 @@ const sameSource = (a: RewardSourceIdentity, b: RewardSourceIdentity) => a.items
 /** Primero lo que se puede usar hoy; lo canjeado o vencido queda al final, sin ocultarse. */
 function usefulnessRank(item: ConsumerReward): number {
   if (item.state === "claimed") return 0;
-  if (item.state === "redeemed" || item.state === "cancelled" || item.state === "expired") return 4;
+  if (item.state === "redeemed" || item.state === "cancelled" || item.state === "expired") return 5;
   if (rewardReservationQuote(item)) return 1;
-  return item.state === "out_of_stock" || item.state === "inactive" || item.state === "upcoming" ? 3 : 2;
+  return item.state === "out_of_stock" || item.state === "inactive" || item.state === "upcoming" ? 4 : item.state === "locked" ? 3 : 2;
 }
 
 export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }: RewardSourceIdentity) {

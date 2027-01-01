@@ -30,6 +30,7 @@ import { SunPassportHeader } from "./sun-passport-header";
 import { SunLocaleProvider } from "./sun-locale-provider";
 import { formatSunDateTime, translateSunUiText, type SunLocale } from "./sun-locale";
 import { PostTapNextStep } from "./post-tap-next-step";
+import { SunPassportDeck } from "./sun-passport-deck";
 import { SunSectionNav } from "./sun-section-nav";
 import { SunServicesHub, type SunPublishedPromotion } from "./sun-services-hub";
 import { SunLocationExperience } from "./sun-location-experience";
@@ -2032,7 +2033,8 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           <SunDemoScenarioSelector profile={valleDemo ? "valle-secreto" : syngentaDemo ? "syngenta" : readParam(params, "profile") as "agrochem" | "fragrance" | "perfume"} scenario={demoScenario} />
         ) : null}
 
-        {!isAgroDpp ? <>
+        {!isAgroDpp ? <SunPassportDeck /> : null}
+        {!isAgroDpp ? <div data-passport-panel="producto" className="v3-space-y-5">
         {/* 2. Product photo and producer content, followed by optional reading data. */}
         <section id="product-info" aria-labelledby="sun-product-title" className={`${passportStyles.productProfile} rounded-3xl border border-white/5 bg-slate-950 p-5 shadow-xl relative overflow-hidden`}>
           <div className="flex flex-col items-center">
@@ -2228,15 +2230,16 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </details> : null}
         </section>
 
-        <SunSectionNav variant="default" />
+        <div data-passport-jumps><SunSectionNav variant="default" /></div>
 
         {evidenceResources}
 
-        </> : null}
+        </div> : null}
 
         {/* 3. A real geographic map: declared origin and this tap, without inferred routes. */}
         <section
           id="sun-origin"
+          data-passport-panel="origen"
           className={syngentaDemo ? "scroll-mt-24" : "scroll-mt-24 v3-space-y-4 rounded-3xl border border-white/5 bg-slate-900/30 p-4 shadow-lg backdrop-blur-md sm:p-5 md:relative md:left-1/2 md:w-[min(1100px,calc(100vw-3rem))] md:-translate-x-1/2 md:p-6"}
           aria-labelledby={syngentaDemo ? undefined : "sun-origin-title"}
           aria-label={syngentaCopy?.originLabel}
@@ -2306,6 +2309,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
           </>}
         </section>
 
+        <div data-passport-panel="estado" className="v3-space-y-5">
           {syngentaCopy ? <section id="sun-condition" aria-labelledby="syngenta-demo-condition-title" className={`${passportStyles.productProfile} scroll-mt-24 rounded-2xl p-4`}>
             <h2 id="syngenta-demo-condition-title" className="text-lg font-bold text-white">{syngentaCopy.conditionTitle}</h2>
             <p className="mt-2 text-sm font-semibold text-slate-200">{syngentaCopy.state}</p>
@@ -2442,6 +2446,9 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             </div>
           </details>
 
+        </div>
+
+        <div data-passport-panel="servicios" className="v3-space-y-5">
         {/* 4. Services: one clear menu, with protected flows disclosed on demand. */}
         {valleDemo ? <ValleSecretoExperience key={locale} locale={locale} /> : null}
         {syngentaDemo ? <SyngentaDemoExperience key={locale} locale={locale} scenario={demoScenario} /> : null}
@@ -2584,8 +2591,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
             ) : null}
         </section>
 
+        </div>
+
         {/* 5. Technical Specifications (Accordion) */}
-        {hasSourceResult ? <section>
+        {hasSourceResult ? <section data-passport-panel="estado">
           <details className="group border border-white/5 rounded-3xl bg-slate-900/20 backdrop-blur-md overflow-hidden transition-all duration-300">
             <summary className="flex items-center justify-between p-5 cursor-pointer font-bold text-xs text-slate-400 uppercase tracking-widest hover:text-slate-200 select-none">
               <span>Información técnica de la etiqueta</span>

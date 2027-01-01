@@ -1,0 +1,100 @@
+.deck {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0.35rem;
+  border: 1px solid rgb(148 190 205 / 0.28);
+  border-radius: 1.1rem;
+  background: rgb(10 26 34 / 0.94);
+  box-shadow: 0 14px 34px rgb(2 12 18 / 0.34);
+}
+
+.pill {
+  position: absolute;
+  inset: 0.35rem auto 0.35rem 0.35rem;
+  width: calc((100% - 0.7rem) / 4);
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, #0f766e, #0e7490);
+  transition: transform 0.34s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.deck button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 3.1rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #c3dae3;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s ease;
+}
+
+.deck button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.deck button[aria-pressed="true"] {
+  color: #fff;
+}
+
+.deck button[aria-pressed="true"] svg {
+  transform: translateY(-1px) scale(1.14);
+}
+
+.deck button:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+:global(html[data-theme="light"]) .deck {
+  border-color: #c3dcd9;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 12px 28px rgb(20 56 60 / 0.13);
+}
+
+:global(html[data-theme="light"]) .deck button {
+  color: #35525f;
+}
+
+:global(html[data-theme="light"]) .deck button[aria-pressed="true"] {
+  color: #fff;
+}
+
+:global(html[data-theme="light"]) .deck button:focus-visible {
+  outline-color: #0e7490;
+}
+
+@media (hover: hover) {
+  .deck button:hover svg {
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .deck button,
+  .deck button svg {
+    transition: none;
+  }
+}
+
+@media print {
+  .deck {
+    display: none;
+  }
+}

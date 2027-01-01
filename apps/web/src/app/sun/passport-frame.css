@@ -19,3 +19,27 @@
     background-attachment: fixed !important;
   }
 }
+
+/* Una sección del pasaporte por vez. El atributo sólo existe con la barra activa: sin JavaScript
+   y al imprimir se ven todas. El resultado de la lectura no forma parte de estas vistas. */
+@media not print {
+  [data-passport-tab="producto"] > [data-passport-panel]:not([data-passport-panel="producto"]),
+  [data-passport-tab="origen"] > [data-passport-panel]:not([data-passport-panel="origen"]),
+  [data-passport-tab="estado"] > [data-passport-panel]:not([data-passport-panel="estado"]),
+  [data-passport-tab="servicios"] > [data-passport-panel]:not([data-passport-panel="servicios"]),
+  [data-passport-tab] [data-passport-jumps] {
+    display: none !important;
+  }
+  [data-passport-tab] > [data-passport-panel] [id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-passport-tab] > [data-passport-panel] {
+    animation: passport-panel-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes passport-panel-in {
+    from { opacity: 0; translate: 0 10px; }
+  }
+}
+[data-passport-tab] > [data-passport-panel="servicios"] { padding-top: 0.9rem; }
