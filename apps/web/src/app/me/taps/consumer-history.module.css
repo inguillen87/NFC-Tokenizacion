@@ -25,3 +25,4 @@
 .queryFold>summary small{display:block;font-size:11px;font-weight:500;color:var(--ch-muted);margin-top:3px}
 .queryFold .query{border:0;border-radius:0;background:transparent;padding-top:3px}
 @media(max-width:700px){.hero{display:none}.queryFold>summary{font-size:12px;min-height:62px}.status{margin:10px 0 17px}}
+@media(max-width:700px){.list{gap:9px}.note{margin:8px 0 12px}.reading{padding:11px 12px}.reading h4{font-size:16px;margin:6px 0 2px}.brand{margin:0 0 4px}.saved,.location{display:inline-flex;margin:0 10px 0 0;line-height:1.6}.actions{margin:8px 0 0;flex-wrap:nowrap}.actions button{flex-shrink:0}.record summary{min-height:32px;padding:7px 0 0}}

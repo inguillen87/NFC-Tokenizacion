@@ -80,3 +80,26 @@
 .rewards :is(button,input,select,summary,a):focus-visible { outline: 3px solid var(--portal-accent); outline-offset: 3px; }
 @media (max-width: 35rem) { .filters > * { width: 100%; flex-basis: 100%; } .pointsSection { padding: 1rem; } .sectionHeading { align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .rewards *, .rewards *::before, .rewards *::after { transition: none !important; animation: none !important; } }
+/* Vouchers usados o vencidos: se conservan, pero no compiten con los que sirven hoy. */
+.rewardCard:is([data-reward-state="redeemed"], [data-reward-state="expired"], [data-reward-state="cancelled"]) { box-shadow: none; background: var(--portal-subtle); }
+.rewardCard[data-reward-state="claimed"] { border-color: var(--portal-accent); }
+@media (max-width: 35rem) {
+  .rewards { gap: 1rem; }
+  .sectionHeading { gap: .3rem; margin-bottom: .7rem; }
+  .headingIcon p { font-size: .82rem; line-height: 1.5; }
+  .pointsSection { padding: .85rem; }
+  .brandCard { padding: .65rem .8rem; }
+  .cards { gap: .7rem; }
+  .rewardCard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .75rem; padding: .85rem; }
+  .rewardCard > * { grid-column: 1 / -1; }
+  .rewardCard > .cardTop { display: contents; }
+  .cardIcon { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+  .badge { grid-column: 3; grid-row: 1; align-self: start; }
+  .rewardCard > .brandLabel { grid-column: 2; grid-row: 1; margin: .3rem 0 .2rem; }
+  .rewardCard > h3 { grid-column: 2 / -1; grid-row: 2; font-size: 1.02rem; }
+  .rewardCard > .program { grid-column: 2 / -1; grid-row: 3; margin: .15rem 0 0; font-size: .8rem; }
+  .rewardCard > .cost { margin: .45rem 0 0; }
+  .rewardCard > .cost + .cost { margin: .1rem 0 .45rem; }
+  .rewardCard > .availabilityNotice { padding: .6rem .75rem; margin-bottom: .5rem; line-height: 1.5; font-size: .8rem; }
+  .rewardCard > .primaryLink { margin-bottom: .5rem; }
+}

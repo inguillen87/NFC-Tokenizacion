@@ -365,3 +365,137 @@
     text-align: left;
   }
 }
+
+/* La lista elegida queda a mano mientras se recorre el catálogo. */
+.selectionBar:has(button:not(:disabled)) {
+  position: sticky;
+  top: calc(var(--portal-header-block-size, 6rem) + 0.5rem);
+  z-index: 20;
+  border-color: var(--portal-accent, #08755d);
+  box-shadow: var(--portal-shadow, 0 12px 34px rgba(20, 56, 50, 0.08));
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product {
+    transition: transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  }
+
+  .photo {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .product:hover {
+    transform: translateY(-3px);
+    border-color: var(--portal-accent, #08755d);
+    box-shadow: var(--portal-shadow, 0 12px 34px rgba(20, 56, 50, 0.08));
+  }
+
+  .product:hover .photo {
+    transform: scale(1.06) rotate(-1deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .catalog {
+    gap: 0.75rem;
+  }
+
+  .intro,
+  .selectionBar,
+  .panel {
+    padding: 0.8rem 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .intro h2 {
+    font-size: 1.1rem;
+  }
+
+  .intro p {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .selectionBar {
+    flex-wrap: nowrap;
+  }
+
+  .selectionBar button {
+    flex-shrink: 0;
+  }
+
+  .filterList {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -0.9rem;
+    padding: 0.25rem 0.9rem;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .filterButton {
+    flex-shrink: 0;
+    border-radius: 999px;
+    padding-inline: 1rem;
+    scroll-snap-align: center;
+  }
+
+  .products {
+    gap: 0.7rem;
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+  }
+
+  .media {
+    height: auto;
+    min-height: 100%;
+    padding: 0.5rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--portal-border, #c8dcd7);
+  }
+
+  .photo {
+    height: 7.5rem;
+  }
+
+  .noPhoto {
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .productBody {
+    gap: 0.25rem;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .productBody h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .productBody :is(.brand, .muted, .availability, .note, .feedback) {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .price {
+    font-size: 1rem;
+  }
+
+  .productBody > .actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: 0.35rem;
+  }
+
+  .productBody > .actions .button {
+    padding: 0.4rem;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    overflow-wrap: normal;
+  }
+}

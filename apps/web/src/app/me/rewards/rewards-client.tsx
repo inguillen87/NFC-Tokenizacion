@@ -30,6 +30,14 @@ type ReservationFlow = {
 };
 const sameSource = (a: RewardSourceIdentity, b: RewardSourceIdentity) => a.items === b.items && a.initialTenant === b.initialTenant && a.selectedVoucher === b.selectedVoucher;
 
+/** Primero lo que se puede usar hoy; lo canjeado o vencido queda al final, sin ocultarse. */
+function usefulnessRank(item: ConsumerReward): number {
+  if (item.state === "claimed") return 0;
+  if (item.state === "redeemed" || item.state === "cancelled" || item.state === "expired") return 4;
+  if (rewardReservationQuote(item)) return 1;
+  return item.state === "out_of_stock" || item.state === "inactive" || item.state === "upcoming" ? 3 : 2;
+}
+
 export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }: RewardSourceIdentity) {
   const identity = { items, initialTenant, selectedVoucher };
   const [filters, setFilters] = useState({ source: identity, tenant: initialTenant, query: "", view: "all" as "all" | "vouchers" | "catalog" });
@@ -60,7 +68,8 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
   const catalogTenant = rewardTenant(tenant);
   const catalogHref = catalogTenant ? "/me/marketplace?tenant=" + encodeURIComponent(catalogTenant) : "/me/marketplace";
   const visible = displayedItems.filter(item => (!tenant || item.tenant === tenant) && (view === "all" || (view === "vouchers" ? item.hasClaim : !item.hasClaim))
-    && (item.title + " " + item.brand + " " + (item.program || "")).toLocaleLowerCase("es-AR").includes(query.trim().toLocaleLowerCase("es-AR")));
+    && (item.title + " " + item.brand + " " + (item.program || "")).toLocaleLowerCase("es-AR").includes(query.trim().toLocaleLowerCase("es-AR")))
+    .sort((a, b) => usefulnessRank(a) - usefulnessRank(b));
   const filtered = Boolean(tenant || query || view !== "all");
   function changeFilters(patch: Partial<Pick<typeof filters, "tenant" | "query" | "view">>) { setFilters({ ...currentFilters, ...patch, source: identity }); }
   function reset() { changeFilters({ tenant: "", query: "", view: "all" }); }
