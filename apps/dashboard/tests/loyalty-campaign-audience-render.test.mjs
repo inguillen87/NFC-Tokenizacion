@@ -15,16 +15,15 @@ import {
   parseCampaignConsentAudience,
   parseCampaignAudienceRows,
 } from "../src/app/(app)/loyalty/campaigns/loyalty-campaign-audience.tsx";
-import { registerHooks } from "node:module";
+import { register } from "node:module";
 
 // Node no interpreta hojas de estilo: cada clase se reemplaza por su propio nombre.
-registerHooks({
-  load(url, context, nextLoad) {
-    return url.endsWith(".module.css")
-      ? { format: "module", shortCircuit: true, source: "export default new Proxy({}, { get: (_, name) => String(name) });" }
-      : nextLoad(url, context);
-  },
-});
+// Se usa register, disponible también en el Node 20 de integración continua.
+register(`data:text/javascript,${encodeURIComponent(`export async function load(url, context, nextLoad) {
+  return url.endsWith(".module.css")
+    ? { format: "module", shortCircuit: true, source: "export default new Proxy({}, { get: (_, name) => String(name) });" }
+    : nextLoad(url, context);
+}`)}`);
 const { default: LoyaltyCampaignsClient } = await import("../src/app/(app)/loyalty/campaigns/loyalty-campaigns-client.tsx");
 
 // Existing local demo adapter, not a replacement audience or a live API request.
