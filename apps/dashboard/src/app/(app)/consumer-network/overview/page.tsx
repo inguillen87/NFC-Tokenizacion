@@ -1,3 +1,4 @@
+import { STATUS_MAP_ES } from "../../../../lib/status-label";
 import { SectionHeading } from "@product/ui";
 import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { DataTable } from "../../../../components/data-table";
@@ -444,6 +445,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             }))}
             filterKey="status"
             loadingLabel="Actualizando miembros"
+            statusMap={STATUS_MAP_ES}
             emptyLabel="La fuente respondió correctamente y confirmó que no hay miembros para este scope."
           />
         ) : (

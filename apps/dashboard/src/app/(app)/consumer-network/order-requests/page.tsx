@@ -76,7 +76,7 @@ async function getOrderRequests(context: AdminPageContext, allowDemoData: boolea
 
 function formatDate(value: unknown) {
   const date = new Date(String(value || ""));
-  return Number.isNaN(date.getTime()) ? "No informada" : date.toISOString();
+  return Number.isNaN(date.getTime()) ? "No informada" : date.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function contactFor(item: OrderRequest) {
@@ -217,8 +217,8 @@ export default async function OrderRequestsPage({
                 { key: "product", label: "Producto" },
                 { key: "consumer", label: "Contacto" },
                 { key: "message", label: "Mensaje" },
-                { key: "tenant", label: "Tenant" },
-                { key: "createdAt", label: "Fecha (ISO)" },
+                { key: "tenant", label: "Empresa" },
+                { key: "createdAt", label: "Fecha" },
               ]}
               rows={rows}
               filterKey="status"

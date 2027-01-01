@@ -62,3 +62,8 @@ export function offerTypeLabelEs(value: unknown): string {
   if (!raw) return OFFER_TYPE_ES.discount;
   return OFFER_TYPE_ES[raw.toLowerCase()] ?? humanizeCode(raw);
 }
+
+/** Para `DataTable`: cada estado conocido en minúsculas y mayúsculas, como puede llegar de la API. */
+export const STATUS_MAP_ES: Record<string, string> = Object.fromEntries(
+  Object.entries(STATUS_ES).flatMap(([code, label]) => [[code, label], [code.toUpperCase(), label]]),
+);

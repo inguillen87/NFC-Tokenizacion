@@ -3207,3 +3207,14 @@ html[data-theme="dark"] .recharts-cartesian-axis-tick-value { fill: #a8b7cc; }
 [role="region"][tabindex="0"][class*="tableWrap"]:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
 /* Al saltar a una parte de la pantalla, el título queda debajo del encabezado fijo. */
 #panel-contenido h2 { scroll-margin-top: 6.5rem; }
+/* Tablas largas: se recorren dentro de su propio recuadro, con el encabezado siempre a la vista, en vez de estirar la
+   pantalla (35 filas ocupaban dos pantallas y media). Al imprimir salen completas. */
+@media screen {
+  .data-table-shell, #panel-contenido [role="region"][tabindex="0"]:has(> table) { max-height: min(30rem, 68dvh); overflow-y: auto; scrollbar-width: thin; }
+  :is(.data-table-shell, #panel-contenido [role="region"][tabindex="0"]) > table > thead { position: sticky; top: 0; z-index: 1; background: #0b1626; box-shadow: 0 1px 0 rgb(148 163 184 / 30%); }
+  html.theme-light :is(.data-table-shell, #panel-contenido [role="region"][tabindex="0"]) > table > thead { background: #f3f8fc; }
+  .data-table-shell tbody :is(td, th) { padding-block: 0.55rem; }
+  .data-table-shell tbody tr { transition: background-color 0.15s ease-out; }
+  .data-table-shell tbody tr:hover { background: rgb(34 211 238 / 8%); }
+  .data-table-shell:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
+}

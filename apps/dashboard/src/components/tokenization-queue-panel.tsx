@@ -363,7 +363,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
           ))}
         </div>
 
-        <div className="mt-4 divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-slate-950/35">
+        <div tabIndex={0} role="region" aria-label="Solicitudes de certificado" className="mt-4 max-h-[min(36rem,70dvh)] divide-y divide-white/10 overflow-y-auto rounded-lg border border-white/10 bg-slate-950/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-500">
           {rows.map((row) => (
             <QueueRow
               key={row.id}
