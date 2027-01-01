@@ -36,6 +36,6 @@ test("SDK theme changes swap source sets without hydrating duplicate images", as
   assert.match(source, /new MutationObserver\(syncThemeImages\)/);
   assert.match(source, /attributeFilter: \["class", "data-theme"\]/);
   assert.match(source, /<Script id="sdk-theme-media-sync" strategy="afterInteractive">/);
-  assert.match(source, /<ThemeToggle initialTheme=\{theme\} \/>/);
+  assert.match(source, /<ThemeToggle initialTheme=\{theme\} locale="es-AR" \/>/);
   assert.match(source, /suppressHydrationWarning/);
 });

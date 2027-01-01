@@ -354,6 +354,8 @@ function InvestorVerticalMoat() {
 
 export function ThreeDProduct({ active, tapping, labelImageUrl, industry, chipModel }: { active: boolean; tapping: boolean; labelImageUrl?: string | null; industry: string; chipModel: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  // Sin WebGL (equipo sin aceleración, GPU bloqueada o demasiados contextos abiertos) se muestra una silueta estática.
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   
   useEffect(() => {
     if (typeof window === "undefined" || !mountRef.current) return;
@@ -371,7 +373,14 @@ export function ThreeDProduct({ active, tapping, labelImageUrl, industry, chipMo
     camera.lookAt(0, 5.8, 0);
     
     // Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      // Antes este error tiraba abajo la página completa; ahora el resto de la presentación sigue funcionando.
+      setWebglUnavailable(true);
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -917,7 +926,26 @@ export function ThreeDProduct({ active, tapping, labelImageUrl, industry, chipMo
   }, [active, tapping, labelImageUrl, industry, chipModel]);
   
   return (
-    <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing" />
+    <div ref={mountRef} className={`w-full h-full relative ${webglUnavailable ? "" : "cursor-grab active:cursor-grabbing"}`}>
+      {webglUnavailable ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 text-center" role="img" aria-label="Vista estática del producto: la vista 3D no está disponible en este dispositivo">
+          <svg viewBox="0 0 80 200" className="h-[62%] w-auto" aria-hidden="true">
+            <defs>
+              <linearGradient id="three-d-fallback-body" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#0b3b2e" />
+                <stop offset="0.5" stopColor="#14684f" />
+                <stop offset="1" stopColor="#072a21" />
+              </linearGradient>
+            </defs>
+            <path d="M33 4h14v34c0 10 15 18 15 38v108a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12V76c0-20 15-28 15-38Z" fill="url(#three-d-fallback-body)" stroke="#67e8f9" strokeOpacity="0.45" strokeWidth="1.5" />
+            <rect x="22" y="96" width="36" height="46" rx="3" fill="#f8fafc" fillOpacity="0.92" />
+            <circle cx="40" cy="119" r="9" fill="none" stroke="#0e7490" strokeWidth="2" />
+            <path d="M36 119a4 4 0 0 1 8 0M33 119a7 7 0 0 1 14 0" fill="none" stroke="#0e7490" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <span className="text-[11px] font-semibold leading-4 text-slate-300">Vista 3D no disponible en este dispositivo</span>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -1037,7 +1065,7 @@ export const INDUSTRY_SIM_DETAILS: Record<string, {
     chatPrompts: [
       { label: "Retorno", q: "Como se valida el retorno de este envase?" },
       { label: "Refill", q: "Que puntos de recarga estan autorizados?" },
-      { label: "ESG", q: "Que evidencia queda para auditoria circular?" }
+      { label: "ESG", q: "¿Qué evidencia queda para auditoría circular?" }
     ]
   },
   cosmetica: {
@@ -1473,6 +1501,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
               <div className="v3-space-y-1">
                 <label className="text-[9px] font-mono text-slate-400 uppercase block">Modelo de Chip NFC:</label>
                 <select
+                  aria-label="Modelo de Chip NFC"
                   value={selectedChipModel}
                   onChange={(e) => handleChipModelChange(e.target.value as any)}
                   className="w-full bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white outline-hidden focus:border-cyan-500 transition-colors"
@@ -1487,6 +1516,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
               <div className="v3-space-y-1">
                 <label className="text-[9px] font-mono text-slate-400 uppercase block">Región de Exportación:</label>
                 <select
+                  aria-label="Región de Exportación"
                   value={exportRegion}
                   onChange={(e) => handleRegionChange(e.target.value as any)}
                   className="w-full bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white outline-hidden focus:border-cyan-500 transition-colors"
@@ -1505,6 +1535,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                   <div className="flex items-center gap-1">
                     <input
                       type="number"
+                      aria-label="Volumen Anual, valor exacto"
                       value={volume}
                       onChange={(e) => {
                         const val = Number(e.target.value);
@@ -1518,6 +1549,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                 </div>
                 <input
                   type="range"
+                  aria-label="Volumen Anual"
                   min="10000"
                   max="1500000"
                   step="10000"
@@ -1541,6 +1573,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                   <div className="flex items-center gap-1">
                     <input
                       type="number"
+                      aria-label="Tasa de Fraude / Pérdida, valor exacto"
                       step="0.1"
                       value={fraudRate}
                       onChange={(e) => {
@@ -1555,6 +1588,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                 </div>
                 <input
                   type="range"
+                  aria-label="Tasa de Fraude / Pérdida"
                   min="0.5"
                   max="20.0"
                   step="0.1"
@@ -1615,6 +1649,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                     <span className="text-cyan-400 font-mono text-[9px]">$</span>
                     <input
                       type="number"
+                      aria-label="Precio de Venta Producto, valor exacto"
                       value={retailPrice}
                       onChange={(e) => {
                         const val = Number(e.target.value);
@@ -1628,6 +1663,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                 </div>
                 <input
                   type="range"
+                  aria-label="Precio de Venta Producto"
                   min="15"
                   max="300"
                   step="5"
@@ -1652,6 +1688,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                     <span className="text-amber-400 font-mono text-[9px]">$</span>
                     <input
                       type="number"
+                      aria-label="Costo Base del Chip, valor exacto"
                       step="0.05"
                       value={chipCost}
                       onChange={(e) => {
@@ -1665,6 +1702,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                 </div>
                 <input
                   type="range"
+                  aria-label="Costo Base del Chip"
                   min="0.10"
                   max="2.00"
                   step="0.05"
@@ -1687,6 +1725,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                       <span className="text-purple-400 font-mono text-[9px]">$</span>
                       <input
                         type="number"
+                        aria-label="Precio Reventa del Chip, valor exacto"
                         step="0.05"
                         value={resellPrice}
                         onChange={(e) => setResellPrice(Number(e.target.value))}
@@ -1697,6 +1736,7 @@ El modelo supone una exposición de $${lossVal} USD por unidad y una pérdida po
                   </div>
                   <input
                     type="range"
+                    aria-label="Precio Reventa del Chip"
                     min={chipCost + 0.05}
                     max="3.00"
                     step="0.05"
@@ -3121,7 +3161,7 @@ export function InvestorSnapshotClient() {
                       <ChevronLeft className="w-4 h-4" /> Anterior
                     </button>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-0.5">
                       {slides.map((_, idx) => (
                         <button
                           key={idx}
@@ -3132,12 +3172,18 @@ export function InvestorSnapshotClient() {
                             setCurrentSlide(idx);
                             triggerNfcBeep();
                           }}
-                          className={`w-2.5 h-2.5 rounded-full transition-all ${
-                            currentSlide === idx 
-                              ? "bg-cyan-400 w-6 shadow-[0_0_10px_rgba(6,182,212,0.6)]" 
-                              : "bg-white/10 hover:bg-white/20"
-                          }`}
-                        />
+                          className="group grid h-6 min-w-6 place-items-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300"
+                        >
+                          {/* El punto conserva su tamaño; el botón que lo contiene mide 24 px para poder tocarlo. */}
+                          <span
+                            aria-hidden="true"
+                            className={`block h-2.5 rounded-full transition-all ${
+                              currentSlide === idx
+                                ? "w-6 bg-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.6)]"
+                                : "w-2.5 bg-white/40 group-hover:bg-white/60"
+                            }`}
+                          />
+                        </button>
                       ))}
                     </div>
 

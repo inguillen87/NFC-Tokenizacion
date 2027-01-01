@@ -257,6 +257,19 @@
   height: 0.95rem;
 }
 
+/* Título completo del paso: solo para lectores de pantalla. */
+.stepper button .stepFullTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  white-space: nowrap;
+}
+
 .stepper button strong {
   overflow: hidden;
   font-size: 0.82rem;

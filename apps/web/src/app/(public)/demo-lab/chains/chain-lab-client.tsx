@@ -350,7 +350,7 @@ export function ChainLabClient({ model, initialGoal }: ChainLabClientProps) {
               <span>IOTA + Polygon</span>
             </div>
           </div>
-          <ThemeToggle />
+          <ThemeToggle locale="es-AR" />
         </div>
       </header>
 

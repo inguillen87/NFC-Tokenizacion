@@ -1,0 +1,29 @@
+/* Complementa not-found.module.css en la pantalla de error: botón nativo con el mismo aspecto que los enlaces. */
+.button {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title:focus-visible {
+  outline: 3px solid var(--nf-accent);
+  outline-offset: 6px;
+  border-radius: 0.5rem;
+}
+
+.reference {
+  margin: 0.9rem 0 0;
+  color: var(--nf-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.reference code {
+  font-family: var(--nexid-font-data, monospace);
+  overflow-wrap: anywhere;
+}

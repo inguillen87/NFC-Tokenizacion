@@ -182,7 +182,7 @@ export default async function StackPage() {
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Card className="min-w-0 p-6">
           <h2 className="text-lg font-semibold text-white">{copy.compareTitle}</h2>
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-cyan-500/40" tabIndex={0} role="region" aria-label={copy.compareTitle}>
             <table className="min-w-full text-left text-sm">
               <thead>
                 <tr className="text-cyan-200">

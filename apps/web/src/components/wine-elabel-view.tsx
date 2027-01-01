@@ -88,7 +88,7 @@ export function WineElabelView({ label, locale, basePath, sample = false }: { la
         <footer className="mt-6 space-y-1 text-center text-xs text-[#6b625a]">
           <p>{copy.declared}</p>
           <p>{copy.privacy}</p>
-          <p className="pt-2 font-semibold tracking-wide text-[#8a8077]">nexID</p>
+          <p className="pt-2 font-semibold tracking-wide text-[#6b625a]">nexID</p>
         </footer>
       </div>
     </main>

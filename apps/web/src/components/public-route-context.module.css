@@ -75,6 +75,15 @@
   color: #e2e8f0;
 }
 
+/* El enlace de inicio de la miga quedaba en 3,98 de contraste sobre el fondo oscuro. */
+:global(html[data-theme="dark"]) .home {
+  color: #5eead4;
+}
+
+:global(html[data-theme="dark"]) .home:hover {
+  color: #99f6e4;
+}
+
 @media (max-width: 720px) {
   .inner {
     padding: 0.45rem 1rem;

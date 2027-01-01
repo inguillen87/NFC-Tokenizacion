@@ -641,13 +641,14 @@ export default async function InvestorOnePagerPage() {
       <header className="investor-brief-header">
         <div className="investor-brief-shell investor-brief-header__inner">
           <div className="investor-brief-header__meta">
-            <Link href="/" aria-label="Volver a nexID">
+            <Link href="/">
               <BrandLockup size={42} variant="ripple" theme="dark" />
+              <span className="sr-only">, volver al inicio</span>
             </Link>
             <span className="investor-brief-header__label">Brief ejecutivo<br />evidencia live</span>
           </div>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle locale="es-AR" />
             <Link href="/investor-snapshot" className="investor-brief-back">
               <span>Hub inversor</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

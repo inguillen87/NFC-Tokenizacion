@@ -130,3 +130,10 @@ html[data-theme="dark"] .pwa-install-card .text-slate-600 { color: #b4c2d3; }
 html[data-theme="dark"] .pwa-install-card button.bg-white { border-color: rgb(255 255 255 / 18%); background-color: rgb(255 255 255 / 6%); color: #dbe7f3; }
 html[data-theme="dark"] .pwa-install-card button.bg-white:hover { border-color: #67e8f9; color: #a5f3fc; }
 html[data-theme="dark"] .pwa-install-card .bg-cyan-50 { border-color: rgb(103 232 249 / 30%); background-color: rgb(34 211 238 / 12%); color: #cffafe; }
+
+/* Precios en tema oscuro: la píldora de recurrencia quedaba clara con texto gris (2,5) y la aclaración del botón en 4,2. */
+html[data-theme="dark"] .nexid-pricing-card > span.bg-cyan-50 { border-color: rgb(103 232 249 / 30%); background-color: rgb(34 211 238 / 12%); color: #a5f3fc; }
+html[data-theme="dark"] .pricing-cta-hint.text-slate-500 { color: #8693a8; }
+
+/* Presentación para inversores (siempre sobre fondo oscuro): el texto terciario chico quedaba en 4,1–4,2. */
+.investor-snapshot-page .text-slate-500 { color: #8693a8; }

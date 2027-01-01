@@ -32,3 +32,8 @@ html.theme-light .knowledge-page-surface :is(.text-indigo-100, .text-indigo-400)
 .knowledge-page-surface .docs-code-line-number.text-slate-600 {
   color: #94a3b8;
 }
+
+/* Tema oscuro: el texto terciario chico (text-slate-500) quedaba en 3,9 sobre los paneles de estas páginas. */
+html[data-theme="dark"] .knowledge-page-surface .text-slate-500:not(.docs-code-pane *, .docs-code-tabs *) {
+  color: #8693a8;
+}

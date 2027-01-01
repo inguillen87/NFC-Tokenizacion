@@ -158,12 +158,19 @@ export function HeroThreeStage({ active, product, className, state = "idle", onA
     camera.position.set(0, 0.62, 6.1);
     camera.lookAt(0, 0.02, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+        preserveDrawingBuffer: true,
+      });
+    } catch {
+      // Sin WebGL (equipo sin aceleración, GPU bloqueada o demasiados contextos) queda la imagen estática
+      // del producto: onReady no se dispara y quien lo monta conserva su alternativa.
+      return;
+    }
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
     renderer.outputColorSpace = THREE.SRGBColorSpace;

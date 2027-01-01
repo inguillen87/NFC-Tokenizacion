@@ -1834,7 +1834,7 @@ export default async function ProofVerifierPage({ searchParams }: { searchParams
         <div className="proof-topbar flex items-center justify-between gap-4">
           <BackLink href="/" label="Volver a nexID" />
           <div className="proof-top-actions flex flex-wrap items-center justify-end gap-2">
-            <ThemeToggle />
+            <ThemeToggle locale="es-AR" />
             <Link
               href={demoLabBackHref}
               className="proof-top-cta inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.12em] shadow-xs transition hover:border-cyan-300 hover:bg-cyan-50"

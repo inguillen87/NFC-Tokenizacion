@@ -200,7 +200,7 @@ export default async function PolygonOwnershipPage() {
             <span className={`${styles.brandEyebrow} block text-[10px] font-black uppercase`}>certificado público</span>
           </div>
           <div className={styles.themeControl}>
-            <ThemeToggle />
+            <ThemeToggle locale="es-AR" />
           </div>
         </div>
       </header>
@@ -253,7 +253,7 @@ export default async function PolygonOwnershipPage() {
             <div>
               <p className="text-[10px] font-black uppercase">Veredicto</p>
               <h2 className="mt-2 text-2xl font-black">{status.title}</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 opacity-80">{status.body}</p>
+              <p className="mt-2 max-w-3xl text-sm leading-6 opacity-90">{status.body}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="rounded-lg border border-current/20 bg-white/35 px-4 py-3 dark:bg-black/10">

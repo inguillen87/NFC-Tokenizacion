@@ -407,7 +407,7 @@ export function PricingQuoteConfigurator({ locale }: { locale: PricingLocale }) 
             <a href={leadHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 text-sm font-black text-slate-950 transition hover:bg-cyan-200 focus:outline-hidden focus:ring-4 focus:ring-cyan-200">
               {copy.cta}<ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <p className="-mt-3 text-center text-[0.68rem] text-slate-500">{copy.ctaHint}</p>
+            <p className="pricing-cta-hint -mt-3 text-center text-[0.68rem] text-slate-500">{copy.ctaHint}</p>
           </aside>
         </div>
       </div>

@@ -147,7 +147,7 @@ export function MobileNavSheet({
             <LocaleSwitcher value={locale} options={locales} />
           </div>
           <div className="mobile-menu-control">
-            <ThemeToggle initialTheme={initialTheme} />
+            <ThemeToggle initialTheme={initialTheme} locale={locale} />
           </div>
         </div>
 

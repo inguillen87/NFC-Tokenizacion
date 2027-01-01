@@ -182,6 +182,12 @@
   font-size: 0.6rem;
 }
 
+/* En tema claro el violeta es oscuro: el texto pasa a blanco (antes 2,6 de contraste). */
+:global(html[data-theme="light"]) .environmentBadge span,
+:global(html.theme-light) .environmentBadge span {
+  color: #ffffff;
+}
+
 .eyebrow,
 .subheading {
   display: block;

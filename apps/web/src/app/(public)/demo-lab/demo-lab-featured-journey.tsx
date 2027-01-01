@@ -584,12 +584,13 @@ export function DemoLabFeaturedJourney({
                 <button
                   type="button"
                   aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`${index + 1}. ${item.title}`}
                   disabled={!isAvailable}
                   onClick={() => moveToStep(stepIndex)}
                 >
-                  <span>{stepIndex < step ? <CheckCircle2 aria-hidden="true" /> : index + 1}</span>
+                  {/* El nombre accesible sale del contenido: empieza con el rótulo visible y suma el título completo. */}
+                  <span>{stepIndex < step ? <CheckCircle2 aria-hidden="true" /> : index + 1}</span>{" "}
                   <strong>{item.short}</strong>
+                  <em className={styles.stepFullTitle}>: {item.title}</em>
                 </button>
               </li>
             );

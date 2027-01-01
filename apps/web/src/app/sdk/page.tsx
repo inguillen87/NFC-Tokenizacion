@@ -267,9 +267,10 @@ function SdkTopNav({ theme }: { theme: SdkTheme }) {
   return (
     <header className="sdk-top-nav">
       <div className="sdk-top-nav-inner">
-        <Link href="/" aria-label="nexID home" className="sdk-brand-link">
+        <Link href="/" className="sdk-brand-link">
           <BrandLockup size={48} variant="ripple" theme="dark" className="sdk-brand-lockup" />
           <span className="sdk-brand-badge">SDK & APIs</span>
+          <span className="sr-only">, ir al inicio de nexID</span>
         </Link>
         <nav className="sdk-desktop-nav" aria-label="SDK navigation">
           <Link href="/docs">Docs</Link>
@@ -283,7 +284,7 @@ function SdkTopNav({ theme }: { theme: SdkTheme }) {
           Solicitar acceso <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <div className="sdk-theme-toggle">
-          <ThemeToggle initialTheme={theme} />
+          <ThemeToggle initialTheme={theme} locale="es-AR" />
         </div>
         <div className="sdk-nav-actions">
           <span className="sdk-api-status">API de producción</span>

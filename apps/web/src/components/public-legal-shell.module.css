@@ -43,7 +43,7 @@
 .quickSummary { padding: 1.25rem 1.4rem; margin-bottom: 2rem; border: 1px solid var(--legal-line); border-radius: 1rem; background: var(--legal-soft); }
 .quickSummary h2 { margin: 0 0 0.55rem; font-size: 1.05rem; line-height: 1.4; }
 .quickSummary p { margin: 0.5rem 0; font-size: 0.95rem; }
-.quickSummary a { color: var(--legal-accent); font-weight: 650; }
+.quickSummary a { color: var(--legal-accent); font-weight: 650; text-decoration: underline; }
 .bodyLayout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 3rem; }
 .contents { position: sticky; top: 1.5rem; padding-block: 0.7rem; }
 .contents p { margin: 0 0 0.65rem; color: var(--legal-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -60,12 +60,12 @@
 .section ol { padding-left: 1.25rem; margin-block: 0.75rem; color: var(--legal-muted); }
 .section li + li { margin-top: 0.65rem; }
 .section strong { color: var(--legal-ink); font-weight: 650; }
-.section a { color: var(--legal-accent); overflow-wrap: anywhere; }
+.section a { color: var(--legal-accent); overflow-wrap: anywhere; text-decoration: underline; }
 .contact { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; margin-top: 2rem; padding: 1.5rem; border: 1px solid var(--legal-line); border-radius: 1rem; background: var(--legal-soft); }
 .contact > svg { color: var(--legal-accent); }
 .contact h2 { margin: 0; font-size: 1.1rem; line-height: 1.4; }
 .contact p { margin: 0.5rem 0 0; color: var(--legal-muted); font-size: 0.875rem; }
-.contact a { color: var(--legal-accent); overflow-wrap: anywhere; }
+.contact a { color: var(--legal-accent); overflow-wrap: anywhere; text-decoration: underline; }
 .contactAction { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.55rem 0.85rem; border: 1px solid var(--legal-accent); border-radius: 0.65rem; font-size: 0.875rem; font-weight: 650; text-decoration: none; }
 .footer { width: min(68rem, calc(100% - 2rem)); margin-inline: auto; padding-block: 1.25rem 2rem; border-top: 1px solid var(--legal-line); color: var(--legal-muted); font-size: 0.8rem; }
 .footer p { margin: 0; }

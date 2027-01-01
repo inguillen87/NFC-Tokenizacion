@@ -28,7 +28,7 @@ const clientBytes = clientBundle.outputFiles[0].contents;
 const pending = new Map(), arrivals = new Map();
 const report = { schema: 'nexid.sun-theme-ready-browser/v1', actualNextServer: false, fixtureHtml: true, realProductionComponent: true, realSsrHydration: true, scriptResponseHeld: true, sourceHashesStart, checks: [], views: [], requests: [], errors: [], apiRequests: [], gpsCalls: 0, providerMutations: 0, customerWrites: 0, browserClosed: false, serverClosed: false };
 const check = (passed, name, detail) => { report.checks.push({ name, passed: Boolean(passed), ...(detail === undefined ? {} : { detail }) }); assert.ok(passed, name); };
-const copy = { 'es-AR': { dark: 'Cambiar a modo oscuro', light: 'Cambiar a modo claro' }, en: { dark: 'Switch to dark mode', light: 'Switch to light mode' }, 'pt-BR': { dark: 'Mudar para o modo escuro', light: 'Mudar para o modo claro' } };
+const copy = { 'es-AR': { dark: 'Claro. Cambiar a modo oscuro', light: 'Oscuro. Cambiar a modo claro' }, en: { dark: 'Light. Switch to dark mode', light: 'Dark. Switch to light mode' }, 'pt-BR': { dark: 'Claro. Mudar para o modo escuro', light: 'Escuro. Mudar para o modo claro' } };
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://fixture.invalid');
   if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
