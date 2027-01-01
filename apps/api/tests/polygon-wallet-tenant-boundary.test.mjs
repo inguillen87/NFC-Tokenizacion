@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { polygonWalletViewForViewer } = await import("../src/lib/polygon-wallet-view.ts");
+const { issuerIsStarting, polygonWalletViewForViewer } = await import("../src/lib/polygon-wallet-view.ts");
 
 const diagnostics = {
   ok: true,
@@ -44,4 +44,13 @@ test("a tenant capability never upgrades an unverified runtime", () => {
   assert.equal(view.ready, false);
   assert.equal(view.chainReady, false);
   assert.equal(view.verificationLevel, "tenant_capability_unavailable");
+});
+
+test("an issuer waking up is told apart from a stopped one, without naming the internal reason", () => {
+  const view = (reason) => polygonWalletViewForViewer({ ...diagnostics, ready: false, chainReady: false, executor: { configured: true, reason } }, { scope: "tenant_admin", tenantSlug: "tenant-a" });
+  for (const reason of ["executor_readiness_timeout", "executor_readiness_http_503"]) { assert.equal(view(reason).starting, true); assert.equal(view(reason).ready, false); }
+  for (const reason of ["executor_readiness_http_500", "executor_readiness_http_401", "executor_readiness_unverified", undefined]) assert.equal(view(reason).starting, false);
+  assert.doesNotMatch(JSON.stringify(view("executor_readiness_timeout")), /executor_readiness/);
+  assert.equal(polygonWalletViewForViewer(diagnostics, { scope: "tenant_admin", tenantSlug: "a" }).starting, false);
+  assert.equal(issuerIsStarting(null), false);
 });

@@ -16,6 +16,7 @@ type ReadinessCheck = {
 
 type PolygonReadiness = {
   scope?: "tenant" | string;
+  starting?: boolean;
   ready?: boolean;
   chainReady?: boolean;
   verificationLevel?: "live_verified" | "configured_unverified" | "not_live_verified" | string;
@@ -105,6 +106,8 @@ const CHECK_LABEL_ES: Record<string, string> = {
 
 const CHECK_STATUS_ES: Record<string, string> = { pass: "OK", fail: "Falla", warn: "Revisar" };
 
+const WAKE_LIMIT = 15;
+
 function modeBadgeLabel(mode: string, polygonLive: boolean) {
   if (polygonLive) return "En vivo";
   if (mode === "simulated") return "Simulación";
@@ -137,6 +140,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
   const [lastResponse, setLastResponse] = useState("{}");
   const [readiness, setReadiness] = useState<PolygonReadiness | null>(null);
   const [readinessChecked, setReadinessChecked] = useState(false);
+  const [wakeTries, setWakeTries] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -216,14 +220,23 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
     && (readiness?.executor?.configured !== true || readiness.executor.liveVerified === true);
   const simulationMode = mode === "simulated";
   const disabledMode = mode === "disabled" || mode === "off";
-  const issuance: IssuanceState = !readinessChecked ? "checking" : polygonLive ? "live" : simulationMode ? "simulation" : disabledMode ? "off" : "paused";
-  const modeLabel = polygonLive ? "Emisión activa en Polygon Amoy" : simulationMode ? "Simulación explícita" : disabledMode ? "Certificados desactivados" : mode === "polygon" ? "Emisión en pausa" : "Red todavía no habilitada";
+  // El emisor se apaga cuando nadie lo usa y tarda en arrancar: se vuelve a preguntar solo, hasta dos minutos.
+  const starting = mode === "polygon" && !polygonLive && wakeTries < WAKE_LIMIT && (readiness?.starting === true || /^executor_readiness_(?:timeout|http_503|http_429)$/.test(String(readiness?.executor?.reason || "")));
+  useEffect(() => {
+    if (!starting) return;
+    const timer = setTimeout(() => { setWakeTries((tries) => tries + 1); void loadReadiness(); }, 8_000);
+    return () => clearTimeout(timer);
+  }, [starting, wakeTries, loadReadiness]);
+  const issuance: IssuanceState = !readinessChecked ? "checking" : polygonLive ? "live" : starting ? "starting" : simulationMode ? "simulation" : disabledMode ? "off" : "paused";
+  const modeLabel = polygonLive ? "Emisión activa en Polygon Amoy" : simulationMode ? "Simulación explícita" : disabledMode ? "Certificados desactivados" : starting ? "Encendiendo la emisión" : mode === "polygon" ? "Emisión en pausa" : "Red todavía no habilitada";
   const modeBody = polygonLive
     ? "La última verificación confirmó la red de prueba Amoy, el contrato, la cuenta emisora y el saldo para comisiones. Cada emisión igual exige recibo y evidencia."
     : simulationMode
       ? "Sirve para ensayar la operación. Guarda una referencia interna, pero no crea transacción, certificado ni enlace al explorador."
       : disabledMode
         ? "Está apagado a propósito. Ninguna solicitud figura como registrada en blockchain hasta que nexID habilite un modo."
+        : starting
+          ? "El servicio descansa cuando nadie lo usa. Lo estamos despertando: puede tardar hasta un minuto y esta pantalla se actualiza sola."
         : `Los certificados que ya emitiste siguen en la red y se pueden comprobar. Los pedidos nuevos quedan guardados y se emiten cuando nexID reactive el servicio.${technicalView ? ` ${issuerReason(readiness?.executor?.reason)}` : ""}`;
 
   return (
@@ -243,7 +256,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
         networkLabel={networkLabel}
         explorerUrl={polygonExplorerUrl}
         errorLabel={tokenizationErrorLabel}
-        onRefresh={() => void Promise.all([load(), loadReadiness()])}
+        onRefresh={() => { setWakeTries(0); void Promise.all([load(), loadReadiness()]); }}
         onIssue={(id) => void processRequest(id)}
       />
       {!canWrite ? <p className="rounded-lg border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">Tu perfil puede ver y comprobar certificados, pero no emitirlos.</p> : null}
@@ -260,14 +273,14 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
               </div>
               <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${polygonLive ? "border-emerald-300/25 bg-emerald-500/10 text-emerald-100" : simulationMode ? "border-violet-300/25 bg-violet-500/10 text-violet-100" : "border-amber-300/25 bg-amber-500/10 text-amber-100"}`}>
                 <span className={`h-2 w-2 rounded-full ${polygonLive ? "bg-emerald-300" : simulationMode ? "bg-violet-300" : "bg-amber-300"}`} />
-                {modeBadgeLabel(mode, polygonLive)}
+                {starting ? "Encendiendo" : modeBadgeLabel(mode, polygonLive)}
               </span>
             </div>
 
             <div className="mt-5 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-4">
               <RuntimeMetric label="Red" value={simulationMode ? "Sin blockchain" : mode === "polygon" ? "Polygon Amoy (prueba)" : "No activa"} />
               <RuntimeMetric label="Contrato" value={managed ? "Lo administra nexID" : readiness?.contract?.deployed ? "Verificado" : readiness?.contract?.address ? "Sin verificar" : "No configurado"} />
-              <RuntimeMetric label="Emisor" value={managed ? (polygonLive ? "Activo" : "En pausa") : readiness?.executor?.liveVerified ? "Verificado" : readiness?.executor?.configured ? "No responde" : readiness?.useLocalMinter ? "Local" : "No configurado"} />
+              <RuntimeMetric label="Emisor" value={managed ? (polygonLive ? "Activo" : starting ? "Encendiendo" : "En pausa") : readiness?.executor?.liveVerified ? "Verificado" : readiness?.executor?.configured ? "No responde" : readiness?.useLocalMinter ? "Local" : "No configurado"} />
               <RuntimeMetric label="Comisiones" value={managed ? "Sin costo en la red de prueba" : typeof readiness?.minter?.balancePol === "number" ? `${readiness.minter.balancePol.toFixed(4)} POL` : "No informado"} />
             </div>
           </div>
@@ -292,7 +305,7 @@ export function TokenizationQueuePanel({ canWrite = true, tenantSlug = "", techn
           <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-slate-300">sin datos secretos</span>
         </div>
         <div className="mt-4 grid gap-2 md:grid-cols-2">
-          {(readiness?.checks || []).map((item) => <ReadinessRow key={item.key} item={item} showDetail={technicalView} />)}
+          {(readiness?.checks || []).map((item) => <ReadinessRow key={item.key} item={item} showDetail={technicalView} starting={starting} />)}
           {!readiness ? <p className="rounded-lg border border-rose-300/20 bg-rose-500/10 p-3 text-xs text-rose-100">No se pudo consultar el estado de la red. Las acciones siguen cerradas.</p> : null}
         </div>
 
@@ -331,7 +344,7 @@ function FlowRule({ icon: Icon, title, body }: { icon: typeof Fingerprint; title
   );
 }
 
-function ReadinessRow({ item, showDetail = false }: { item: ReadinessCheck; showDetail?: boolean }) {
+function ReadinessRow({ item, showDetail = false, starting = false }: { item: ReadinessCheck; showDetail?: boolean; starting?: boolean }) {
   const Icon = item.status === "pass" ? CheckCircle2 : item.status === "fail" ? AlertTriangle : Clock3;
   const classes = item.status === "pass"
     ? "border-emerald-300/20 bg-emerald-500/[0.07] text-emerald-100"
@@ -345,7 +358,7 @@ function ReadinessRow({ item, showDetail = false }: { item: ReadinessCheck; show
         <b className="block text-xs text-white">{CHECK_LABEL_ES[item.key] || item.label}</b>
         {showDetail && item.detail ? <p className="mt-1 break-words text-[11px] leading-5 opacity-75">{item.detail}</p> : null}
       </div>
-      <span className="text-[11px] font-black uppercase tracking-[0.12em]">{item.key === "tenant_capability" && item.status === "fail" ? "En pausa" : CHECK_STATUS_ES[item.status] || "Pendiente"}</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.12em]">{item.key === "tenant_capability" && item.status === "fail" ? (starting ? "Encendiendo" : "En pausa") : CHECK_STATUS_ES[item.status] || "Pendiente"}</span>
     </div>
   );
 }

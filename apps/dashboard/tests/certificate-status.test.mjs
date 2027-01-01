@@ -53,6 +53,8 @@ test("while issuing is paused the board says so and shows no dead button", async
   assert.doesNotMatch(html("paused"), /Emitir en Polygon/);
   assert.match(html("live"), /Emitir en Polygon/);
   assert.doesNotMatch(html("checking"), /está en pausa|Emitir en Polygon/);
+  assert.match(html("starting"), /Estamos encendiendo la emisión/);
+  assert.doesNotMatch(html("starting"), /está en pausa|Emitir en Polygon/);
 });
 
 test("a company can issue when nexID confirms its managed path", async () => {

@@ -20,7 +20,7 @@ export type CertificateRequest = {
   last_error?: string | null;
   tenant_slug?: string | null;
 };
-export type IssuanceState = "live" | "simulation" | "paused" | "off" | "checking";
+export type IssuanceState = "live" | "simulation" | "starting" | "paused" | "off" | "checking";
 
 const ICONS: Record<CertificateGroup, typeof Check> = { issued: BadgeCheck, waiting: Hourglass, review: AlertTriangle, simulated: FlaskConical, blocked: CircleOff };
 const shortTag = (value?: string | null) => { const tag = String(value || ""); return tag.length > 9 ? `${tag.slice(0, 4)}…${tag.slice(-4)}` : tag || "sin dato"; };
@@ -79,6 +79,9 @@ export function CertificatesBoard({ rows, checks, checking, issuance, loading, e
         <button type="button" className={styles.button} disabled={loading || checking} onClick={onRefresh}><RefreshCw className={loading || checking ? styles.spin : undefined} aria-hidden="true" /> Comprobar ahora</button>
       </div>
 
+      {issuance === "starting" ? (
+        <p className={styles.notice} role="status"><LoaderCircle className={styles.spin} aria-hidden="true" /><span><b>Estamos encendiendo la emisión.</b> Descansa cuando nadie la usa: puede tardar hasta un minuto. El botón para emitir aparece solo.</span></p>
+      ) : null}
       {issuance === "paused" || issuance === "off" ? (
         <p className={styles.notice}><Hourglass aria-hidden="true" /><span><b>La emisión de certificados nuevos está en pausa.</b> Los que ya emitiste siguen en la red. Los pedidos quedan guardados: no hace falta volver a pedirlos.</span></p>
       ) : null}

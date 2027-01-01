@@ -5,6 +5,11 @@ type PolygonWalletViewer = {
   tenantSlug: string | null;
 };
 
+/** Sin respuesta a tiempo o «todavía no disponible»: está arrancando. Un error propio del emisor no cuenta como arranque. */
+export function issuerIsStarting(reason: unknown) {
+  return ["executor_readiness_timeout", "executor_readiness_http_503", "executor_readiness_http_429"].includes(String(reason || ""));
+}
+
 /**
  * Platform wallet addresses, balances, RPC endpoints and executor diagnostics
  * belong to the operator control plane. Tenant users only receive the bounded
@@ -16,6 +21,7 @@ export function polygonWalletViewForViewer(
 ): PolygonWalletDiagnosticPayload {
   if (viewer.scope === "super_admin") return payload;
 
+  const executor = payload.executor && typeof payload.executor === "object" ? payload.executor as Record<string, unknown> : {};
   const ready = payload.ready === true && payload.chainReady === true;
   const mode = String(payload.mode || "disabled");
   const network = String(payload.network || "polygon-amoy");
@@ -30,6 +36,8 @@ export function polygonWalletViewForViewer(
     mode,
     network,
     autoTokenize: payload.autoTokenize === true,
+    // El emisor se apaga solo cuando nadie lo usa: la primera consulta lo despierta. No es una falla.
+    starting: !ready && mode === "polygon" && issuerIsStarting(executor.reason),
     checks: [{
       key: "tenant_capability",
       label: "Managed Polygon capability",
