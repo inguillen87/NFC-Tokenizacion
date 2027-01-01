@@ -131,17 +131,17 @@ export function ConsumerNetworkLiveRefresh({
   const label = live
     ? "Sincronización en vivo"
     : mode === "reconnecting"
-      ? "Canal en vivo reconectando"
+      ? "Recuperando la conexión"
       : mode === "manual"
-        ? "Actualización bajo demanda"
+        ? "Actualización manual"
       : "Conectando actividad en vivo";
   const description = live
-    ? "Los nuevos taps actualizan esta vista por SSE; PostgreSQL sigue siendo la fuente durable."
+    ? "Cada lectura nueva aparece acá sola, sin recargar la página."
     : streamEnabled
       ? mode === "reconnecting"
-        ? "EventSource intenta restablecer el canal automáticamente. Conservamos el último snapshot y no abrimos un ciclo de consultas periódicas."
-        : "Esperando el primer snapshot autorizado del canal tenant."
-      : "Tu rol puede consultar el CRM, pero no el stream de eventos sensibles. Actualizá manualmente o volvé a la pestaña para consultar la fuente durable una vez.";
+        ? "Se cortó la conexión y la estamos recuperando. Mientras tanto ves los últimos datos recibidos."
+        : "Conectando con las lecturas de tu empresa."
+      : "Con tu permiso podés ver los clientes, pero no las lecturas en vivo. Tocá «Actualizar ahora» para traer lo último.";
 
   return (
     <aside

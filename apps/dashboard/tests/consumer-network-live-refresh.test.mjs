@@ -16,7 +16,7 @@ test("consumer network refreshes from tenant-scoped SSE without periodic polling
   assert.match(component, /refreshOnVisibleRef\.current = true/);
   assert.match(component, /if \(refreshOnVisibleRef\.current\)[\s\S]*?queueRefresh\(\)/);
   assert.match(component, /pendingRef\.current[\s\S]*?trailingRefreshRef\.current/);
-  assert.match(component, /EventSource intenta restablecer el canal automáticamente/);
+  assert.match(component, /Se cortó la conexión y la estamos recuperando\. Mientras tanto ves los últimos datos recibidos/);
   assert.match(component, /router\.refresh\(\)/);
   assert.match(component, /document\.visibilityState === "visible"/);
   assert.match(component, /data-testid="consumer-network-live-refresh"/);
@@ -27,7 +27,7 @@ test("demo never refreshes production while non-sensitive roles retain explicit 
   assert.match(page, /refreshEnabled=\{!session\.isDemo\}/);
   assert.match(page, /streamEnabled=\{canReadSensitiveEvents\}/);
   assert.match(component, /if \(!refreshEnabled \|\| !streamEnabled\)[\s\S]*?setMode\("manual"\)/);
-  assert.match(component, /Actualización bajo demanda/);
+  assert.match(component, /Actualización manual/);
   assert.doesNotMatch(component, /Actualización periódica|cada 10 segundos|polling/);
   assert.doesNotMatch(component, /demoFallback|sandbox/);
 });
@@ -37,5 +37,5 @@ test("consumer network distinguishes session resolver outages from generic CRM f
   assert.match(page, /session_unavailable/);
   assert.match(page, /Sesión temporalmente no verificable/);
   assert.match(component, /Último intento de actualización/);
-  assert.match(page, /Taps SUN operativos/);
+  assert.match(page, /Lecturas de chip reales/);
 });

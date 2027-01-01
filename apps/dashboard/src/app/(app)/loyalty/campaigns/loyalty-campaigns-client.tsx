@@ -1,4 +1,5 @@
 "use client";
+import { SectionTabs } from "../../../../components/section-tabs";
 import Link from "next/link";
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
@@ -338,7 +339,10 @@ const VOUCHER_REASONS: Record<string, string> = {
 };
 
 export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, canWriteDrafts = false }: LoyaltyCampaignsClientProps) {
-  const [activeTab, setActiveTab] = useState<"campaigns" | "ai-optimizer">("campaigns");
+  const [activeTab, setEditorTab] = useState<"campaigns" | "ai-optimizer">("campaigns");
+  // Cualquier acción que abre el editor también muestra su sección.
+  const [zone, setZone] = useState("campanas");
+  const setActiveTab = (next: "campaigns" | "ai-optimizer") => { setEditorTab(next); setZone("campanas"); };
   const [campaigns, setCampaigns] = useState<Campaign[]>(() => allowDemoData ? INITIAL_CAMPAIGNS : []);
   
   // Draft / AI Optimizer states
@@ -1173,616 +1177,8 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
         title="Campañas por señal" 
         description="Fidelizá a tus consumidores con campañas asistidas, reglas comerciales y un optimizador cuya procedencia se informa en cada resultado."
       />
-      <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 shadow-[0_0_30px_rgba(6,182,212,0.06)]">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-cyan-300">
-              <MessageCircle className="h-4 w-4" />
-              {audienceDataIsDemo
-                ? "Audiencia demo modelada"
-                : audienceLoading
-                  ? "Consultando audiencia"
-                : audienceError
-                  ? "Audiencia no disponible"
-                  : "Consulta de audiencia autorizada"}
-            </div>
-            <h2 className="mt-1 text-xl font-black text-white">Audiencia y preparación de campañas</h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
-              Consultá consentimientos por canal y prepará el contenido. {allowDemoData ? "Los borradores demo son locales y no escriben en el servidor." : "Los borradores se guardan por tenant con control de versión."} Guardar no aprueba ni envía una campaña.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
-            <ShieldCheck className="h-4 w-4" />
-            {audienceLoading
-              ? "Cargando audiencia"
-              : audienceDataIsDemo
-                ? "Datos demo · no son audiencia real"
-                : audienceError
-                  ? "Fuente no disponible"
-                  : "Consulta protegida · sin envío"}
-          </div>
-        </div>
-
-        {!audienceDataIsDemo ? (
-          <CampaignConsentAudiencePanel
-            key={audienceKey}
-            audience={confirmedAudience}
-            request={audienceRequest}
-            loading={audienceLoading}
-            error={audienceError}
-            onChannelChange={setAudienceChannel}
-            onRefresh={() => setAudienceRefresh((value) => value + 1)}
-          />
-        ) : null}
-
-        {audienceDataIsDemo ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {[
-            { label: "Clientes registrados", value: audienceKpis.total, hint: "con perfil CRM", icon: Phone, color: "text-cyan-300" },
-            { label: "Con teléfono demo", value: audienceKpis.withPhone, hint: "no habilita envíos", icon: MessageCircle, color: "text-sky-300" },
-            { label: "WhatsApp opt-in", value: audienceKpis.whatsappOptIn, hint: "consentidos", icon: ShieldCheck, color: "text-emerald-300" },
-            { label: "Mendoza", value: audienceKpis.mendoza, hint: "cercanía bodega", icon: MapPin, color: "text-amber-300" },
-            { label: "Lecturas acumuladas", value: audienceKpis.taps, hint: "señal comercial", icon: Gauge, color: "text-purple-300" },
-          ].map((item) => (
-            <div key={item.label} className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">{item.label}</span>
-                <item.icon className={`h-4 w-4 ${item.color}`} />
-              </div>
-              <div className="mt-2 text-2xl font-black text-white">{item.value.toLocaleString("es-AR")}</div>
-              <div className="mt-1 text-[11px] text-slate-500">{item.hint}</div>
-            </div>
-          ))}
-        </div> : null}
-
-        <div className="loyalty-campaign-circuit-panel mt-4 overflow-hidden rounded-2xl border border-cyan-400/20 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200">
-                <Sparkles className="h-4 w-4" />
-                Estado del circuito
-              </div>
-              <h3 className="mt-1 text-sm font-black text-white">Qué podés hacer hoy</h3>
-              <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-400">
-                Guardamos sólo texto, canal y finalidad: ningún contacto ni conteo de audiencia. La audiencia consultada es una referencia actual, no un listado de envío guardado.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {[
-              { label: "Audiencia", value: audienceDataIsDemo ? "Ejemplos demo" : audienceLoading ? "Consultando" : audienceError ? "No disponible" : "Consulta protegida", detail: "Consentimiento por canal y finalidad. No crea destinatarios desde UIDs.", Icon: ShieldCheck },
-              { label: "Borrador", value: allowDemoData ? "Demo local" : "Guardado por versión", detail: allowDemoData ? "La simulación se pierde al recargar; nunca escribe borradores reales." : "Título, mensaje, canal y finalidad. Recuperá la versión guardada al volver a abrir la página.", Icon: FileText },
-              { label: "Aprobación y envío", value: "Pendiente de conexión", detail: "Todavía no hay revisión persistida ni envío de campañas desde esta lista.", Icon: MessageSquare },
-            ].map((step) => (
-              <div key={step.label} className="relative rounded-2xl border border-white/10 bg-slate-950/55 p-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200">
-                    <step.Icon className="h-4 w-4" />
-                </div>
-                <div className="mt-3 text-[11px] font-black uppercase tracking-[0.15em] text-slate-500">{step.label}</div>
-                <div className="mt-1 line-clamp-1 text-sm font-black text-white">{step.value}</div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.detail}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <details className="mt-4 rounded-2xl border border-white/10 p-3">
-          <summary className="min-h-11 cursor-pointer px-1 py-3 text-sm font-semibold text-slate-200">Herramientas de prueba y canje</summary>
-          <p className="px-1 text-xs leading-relaxed text-slate-400">Plantillas de ejemplo, trivia, prueba manual de WhatsApp y canjes. Son funciones separadas de los borradores guardados; no envían campañas a la audiencia consultada.</p>
-        <div className="loyalty-campaign-trivia-panel mt-4 overflow-hidden rounded-2xl border border-violet-400/20 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-violet-200">
-                <Sparkles className="h-4 w-4" />
-                Trivia & market research
-              </div>
-              <h3 className="mt-1 text-sm font-black text-white">Resultados de trivia asociados a lecturas NFC</h3>
-              <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-400">
-                Solo las respuestas confirmadas permiten medir conocimiento por ciudad reportada, producto asociado y pregunta. Una lectura NFC no verifica contenido físico ni origen.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-xs font-bold text-violet-100">
-              <Gauge className="h-4 w-4" />
-              {triviaLoading
-                ? "Cargando trivia"
-                : triviaError
-                  ? allowDemoData
-                    ? "Guia demo · sin medicion"
-                    : "Fuente no disponible"
-                  : triviaHasMeasurements
-                    ? "Intentos confirmados"
-                    : "Sin intentos confirmados"}
-            </div>
-          </div>
-
-          {triviaError && !allowDemoData ? (
-            <div
-              role="status"
-              data-testid="loyalty-trivia-unavailable"
-              className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[0.07] px-4 py-3 text-xs leading-5 text-amber-100"
-            >
-              La fuente de trivia no respondió para {tenantScope ? `tenant:${tenantScope}` : "una empresa autorizada"}.
-              Las métricas quedan no disponibles y no se reemplazan por una medición demo. Motivo: <span className="font-mono">{triviaError}</span>.
-            </div>
-          ) : null}
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {[
-              { label: "Intentos", value: triviaInsight.summary.attempts, hint: "trivias post-tap", color: "text-violet-200" },
-              { label: "Score medio", value: triviaMeasurement.avgScoreLabel, hint: triviaMeasurement.avgScoreHint, color: "text-cyan-200" },
-              { label: "Puntos emitidos", value: triviaInsight.summary.pointsIssued, hint: "gamificacion", color: "text-emerald-200" },
-              { label: "Ciudad lider", value: triviaMeasurement.topCityLabel, hint: triviaMeasurement.topCityHint, color: "text-amber-200" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
-                <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">{item.label}</div>
-                <div className={`mt-2 truncate text-2xl font-black ${item.color}`}>{triviaAvailable ? (typeof item.value === "number" ? item.value.toLocaleString("es-AR") : item.value) : "—"}</div>
-                <div className="mt-1 truncate text-[11px] text-slate-500">{item.hint}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
-            <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-sm font-black text-white">Preguntas con oportunidad comercial</h4>
-                  <p className="text-[11px] text-slate-400">Las tasas bajas marcan dónde educar mejor al cliente o crear una promo.</p>
-                </div>
-                <span className="rounded-full bg-violet-400/10 px-2 py-1 text-[11px] font-black uppercase text-violet-200">
-                  {triviaGuideEnabled ? `Guía demo · ${visibleTriviaQuestions.length}` : `${visibleTriviaQuestions.length} señales`}
-                </span>
-              </div>
-              <div className="space-y-2">
-                {visibleTriviaQuestions.slice(0, 4).map((question, index) => (
-                  <div key={`${question.prompt}-${index}`} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="line-clamp-2 text-xs font-bold text-white">{question.prompt}</div>
-                        <div className="mt-1 text-[11px] text-slate-500">{question.insightTag || "market-signal"} · {question.attempts} intentos</div>
-                      </div>
-                      <div className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black ${
-                        question.correctRatePct >= 70
-                          ? "bg-emerald-400/10 text-emerald-300"
-                          : question.correctRatePct > 0
-                            ? "bg-amber-400/10 text-amber-200"
-                            : "bg-slate-800 text-slate-400"
-                      }`}>
-                        {describeQuestionRate(question.attempts, question.correctRatePct)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {!visibleTriviaQuestions.length ? (
-                  <div className="rounded-xl border border-dashed border-violet-300/20 bg-slate-900/30 p-3 text-[11px] leading-relaxed text-slate-400">
-                    {triviaError ? "Preguntas no disponibles mientras la fuente está caída." : "La fuente confirmó que todavía no hay preguntas con respuestas para este tenant."}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-sm font-black text-white">Acciones recomendadas</h4>
-                  <p className="text-[11px] text-slate-400">Qué haría el equipo comercial con estos datos.</p>
-                </div>
-                <MapPin className="h-5 w-5 text-violet-200" />
-              </div>
-              <div className="space-y-2">
-                {measuredTriviaCities.slice(0, 4).map((city) => (
-                  <button
-                    key={city.city}
-                    type="button"
-                    title={`Preparar un borrador basado en el resumen de trivia de ${city.city}; no selecciona destinatarios`}
-                    onClick={() => {
-                      if (audienceDataIsDemo) setSelectedCity(city.city === "Sin ciudad" ? "all" : city.city);
-                      setDraftTitle(`Trivia ${city.city} - ${city.topProduct || "post tap"}`);
-                      setDraftText(`Hola {{name}}, vimos tu tap y tu avance en la trivia de ${city.topProduct || "tu producto"}. Te reservamos un beneficio por 48h para completar la experiencia en ${city.city}.`);
-                    }}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/45 p-3 text-left transition hover:border-violet-300/40 hover:bg-violet-400/10"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-bold text-white">{city.city}</div>
-                      <div className="text-[11px] font-black text-violet-200">{city.avgScorePct}% score</div>
-                    </div>
-                    <div className="mt-1 text-[11px] text-slate-400">
-                      {city.attempts} intentos · {city.pointsIssued} puntos · {city.topProduct || "producto pendiente"}
-                    </div>
-                  </button>
-                ))}
-                {!measuredTriviaCities.length ? (
-                  <div className="rounded-xl border border-dashed border-violet-300/20 bg-slate-900/30 p-3 text-[11px] leading-relaxed text-slate-400">
-                    Sin ciudades con intentos confirmados. No se infiere una ciudad lider desde plantillas ni datos demo.
-                  </div>
-                ) : null}
-              </div>
-              <p className="mt-3 rounded-xl border border-violet-400/20 bg-violet-400/10 p-3 text-[11px] leading-relaxed text-violet-100">
-                {triviaInsightCopy}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/35 p-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-black text-white">Plantillas demo para configurar</h3>
-                <p className="text-[11px] text-slate-400">Ejemplos para configurar y revisar. No describen beneficios activos ni resultados medidos.</p>
-              </div>
-              <Gift className="h-5 w-5 text-amber-300" />
-            </div>
-            <div className="grid gap-2">
-              {CAMPAIGN_TEMPLATES.map((template) => {
-                const active = template.id === selectedTemplateId;
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    title={`Usar plantilla ${template.name}: ${template.segment}`}
-                    onClick={() => handleUseTemplate(template)}
-                    className={`rounded-xl border p-3 text-left transition ${
-                      active
-                        ? "border-cyan-400/70 bg-cyan-400/10 shadow-[0_0_18px_rgba(34,211,238,0.12)]"
-                        : "border-white/10 bg-slate-950/50 hover:border-cyan-400/40"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-black text-white">{template.name}</div>
-                        <div className="mt-1 text-[11px] text-slate-400">{template.segment}</div>
-                      </div>
-                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200">
-                        {template.channel} · {template.category}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
-                      <span className="rounded-full bg-amber-400/10 px-2 py-1 font-bold text-amber-200">{template.offer}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-slate-900/35 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-black text-white">Sandbox WhatsApp controlado</h3>
-                <p className="text-[11px] text-slate-400">Prueba manual con destinatario opt-in. Producción requiere sender aprobado y plantillas Meta.</p>
-              </div>
-              <AlertTriangle className="h-5 w-5 text-amber-300" />
-            </div>
-
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {audienceDataIsDemo ? <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Ciudad / ejemplo demo
-                <select
-                  title="Filtra sólo los perfiles ficticios de demostración por ciudad"
-                  value={selectedCity}
-                  onChange={(event) => setSelectedCity(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
-                >
-                  <option value="all">Todas las ciudades</option>
-                  {cityOptions.map((city) => (
-                    <option key={city} value={city}>{city}</option>
-                  ))}
-                </select>
-              </label> : null}
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Nombre preview
-                <input
-                  title="Nombre que se usa en el saludo del mensaje de prueba"
-                  value={sandboxRecipientName}
-                  onChange={(event) => setSandboxRecipientName(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
-                />
-              </label>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Número receptor
-                <input
-                  title="Número WhatsApp de prueba con opt-in confirmado"
-                  value={twilioRecipient}
-                  onChange={(event) => setTwilioRecipient(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
-                />
-              </label>
-            </div>
-
-            <div className="mt-3 rounded-xl border border-cyan-400/20 bg-slate-950/70 p-3">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-200">Preview del mensaje</span>
-                <span className="text-[11px] text-slate-500">{messagePreview.length} caracteres · botones Quiero/No gracias</span>
-              </div>
-              <div className="mb-3 flex items-center gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/30 bg-slate-950 text-cyan-200">
-                  <Bot className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="text-xs font-black text-cyan-100">nexID Verified CRM</div>
-                  <div className="text-[11px] text-slate-400">WhatsApp no permite un logo chico inline con botones. La marca y el QR aparecen después, en el pase de canje PNG.</div>
-                </div>
-              </div>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white">{messagePreview}</p>
-            </div>
-
-            <div className="mt-3">
-              <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/60 p-3 text-xs text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={twilioOptInConfirmed}
-                  onChange={(event) => setTwilioOptInConfirmed(event.target.checked)}
-                  className="mt-0.5"
-                />
-                Confirmo que este número ya hizo opt-in en WhatsApp y acepta recibir esta prueba.
-              </label>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                title={tenantScope ? "Enviar el preview al WhatsApp configurado" : "Seleccioná una empresa autorizada para enviar una prueba"}
-                onClick={handleSendSandboxWhatsApp}
-                disabled={twilioSending || !twilioOptInConfirmed || !tenantScope}
-                className="gap-2 bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40"
-              >
-                {twilioSending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" /> : <Send className="h-4 w-4" />}
-                Enviar prueba
-              </Button>
-              <button
-                type="button"
-                title="Copiar esta plantilla al editor IA para ajustarla antes de lanzar"
-                onClick={() => handleUseTemplate(selectedTemplate)}
-                className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:border-cyan-400/50"
-              >
-                Llevar al editor
-              </button>
-            </div>
-            {twilioStatus && (
-              <div className={`mt-3 rounded-xl border p-3 text-xs ${
-                twilioStatus.ok
-                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                  : "border-rose-400/30 bg-rose-400/10 text-rose-200"
-              }`}>
-                {twilioStatus.message}
-                {twilioStatus.mediaSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media SID: {twilioStatus.mediaSid}</span> : null}
-                {twilioStatus.sid ? <span className="block pt-1 font-mono text-[11px] opacity-80">SID: {twilioStatus.sid}</span> : null}
-                {twilioStatus.contentSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Content: {twilioStatus.contentSid}</span> : null}
-                {twilioStatus.mediaUrl ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media: {twilioStatus.mediaUrl}</span> : null}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">
-                <BookmarkCheck className="h-4 w-4" />
-                Voucher desk
-              </div>
-              <h3 className="mt-1 text-sm font-black text-white">Validar código de canje en bodega / comercio</h3>
-              <p className="mt-1 text-[11px] text-slate-400">
-                Pegá el código que muestra el cliente. El sello y últimos 4 dígitos son control extra cuando el staff necesita más seguridad. Para el día a día en el local, usá el <a href="/prizes/redeem" className="font-bold text-cyan-200 underline">mostrador de canje</a>.
-              </p>
-            </div>
-            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-200">
-              staff-ready
-            </span>
-          </div>
-
-          <div className="mt-3 grid gap-2 md:grid-cols-[1.2fr_.9fr_.7fr_auto]">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Código
-              <input
-                title="Código de canje recibido por WhatsApp o email"
-                placeholder="12345678"
-                value={voucherCode}
-                onChange={(event) => setVoucherCode(event.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
-              />
-            </label>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Sello
-              <input
-                title="Sello nexID opcional para evitar canjes copiados"
-                placeholder="opcional"
-                value={voucherSeal}
-                onChange={(event) => setVoucherSeal(event.target.value.toUpperCase())}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
-              />
-            </label>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Tel. últimos 4
-              <input
-                title="Últimos cuatro dígitos del teléfono para control del staff"
-                placeholder="1234"
-                value={voucherPhoneLast4}
-                onChange={(event) => setVoucherPhoneLast4(event.target.value.replace(/[^\d]/g, "").slice(0, 4))}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
-              />
-            </label>
-            <div className="flex items-end gap-2">
-              <button
-                type="button"
-                title="Consultar estado, beneficio, consumidor y vencimiento sin marcarlo como usado"
-                disabled={voucherChecking || !voucherCode.trim() || !tenantScope}
-                onClick={() => handleValidateVoucher("lookup")}
-                className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs font-black text-emerald-200 hover:bg-emerald-400/10 disabled:opacity-40"
-              >
-                Consultar
-              </button>
-              <button
-                type="button"
-                title="Marcar el voucher como canjeado después de entregar premio, cena, experiencia o descuento"
-                disabled={voucherChecking || !voucherCode.trim() || !tenantScope}
-                onClick={() => handleValidateVoucher("redeem")}
-                className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:opacity-40"
-              >
-                Canjear
-              </button>
-            </div>
-          </div>
-
-          {voucherResult && (
-            <div className={`mt-3 rounded-xl border p-3 text-xs ${
-              voucherResult.ok
-                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
-                : "border-rose-400/30 bg-rose-400/10 text-rose-100"
-            }`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-black">
-                  {voucherResult.ok
-                    ? voucherResult.redemption?.status === "redeemed" ? "Canje registrado: ya podés entregar el beneficio" : "Voucher válido: todavía sin usar"
-                    : `No validado: ${VOUCHER_REASONS[String(voucherResult.reason || "")] || voucherResult.reason || "error"}`}
-                </div>
-                {voucherResult.redemption?.status ? (
-                  <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[11px] font-black uppercase">
-                    {VOUCHER_STATUS[String(voucherResult.redemption.status)] || voucherResult.redemption.status}
-                  </span>
-                ) : null}
-              </div>
-              {voucherResult.redemption ? (
-                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider opacity-60">Beneficio</div>
-                    <div className="font-bold">{voucherResult.redemption.reward?.title || "Voucher nexID"}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider opacity-60">Consumidor</div>
-                    <div className="font-bold">{voucherResult.redemption.consumer?.name || "Usuario nexID"}</div>
-                    <div className="text-[11px] opacity-75">{voucherResult.redemption.consumer?.phone_masked || voucherResult.redemption.consumer?.email_masked || "contacto protegido"}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider opacity-60">Sello</div>
-                    <div className="font-mono font-bold">{voucherResult.redemption.seal || "n/a"}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider opacity-60">Vence</div>
-                    <div className="font-bold">{voucherResult.redemption.expires_at ? new Date(voucherResult.redemption.expires_at).toLocaleString("es-AR", { hour12: false }) : "sin vencimiento"}</div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          )}
-        </div>
-
-        {audienceDataIsDemo ? <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
-            <div>
-              <h3 className="text-sm font-black text-white">Perfiles ficticios de demostración</h3>
-              <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, opt-in y segmento.</p>
-            </div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-slate-300">
-              {filteredAudience.length} perfiles
-            </span>
-          </div>
-          <div className="grid gap-2 p-3 md:hidden">
-            {filteredAudience.slice(0, 8).map((member, index) => (
-              <div key={campaignAudienceRowKey(member, index)} className="rounded-2xl border border-white/10 bg-slate-900/45 p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <CampaignAudienceIdentity member={member} />
-                  </div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black uppercase ${
-                    member.whatsapp_opt_in
-                      ? "bg-emerald-400/10 text-emerald-300"
-                      : member.marketing_opt_in
-                        ? "bg-amber-400/10 text-amber-200"
-                        : "bg-slate-800 text-slate-400"
-                  }`}>
-                    {member.whatsapp_opt_in ? "wa" : member.marketing_opt_in ? "mkt" : "pendiente"}
-                  </span>
-                </div>
-                <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-slate-400">
-                  <div className="rounded-xl bg-slate-950/55 p-2">
-                    <div className="uppercase tracking-wider text-slate-600">Ciudad</div>
-                    <div className="truncate font-bold text-slate-200">{member.city || "Sin ciudad"}</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-950/55 p-2">
-                    <div className="uppercase tracking-wider text-slate-600">Lecturas</div>
-                    <div className="font-bold text-cyan-200">{asNumber(member.tap_count)}</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-950/55 p-2">
-                    <div className="uppercase tracking-wider text-slate-600">Puntos</div>
-                    <div className="font-bold text-emerald-200">{asNumber(member.points_balance)}</div>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-[11px] text-cyan-200">{member.phone_masked || "sin teléfono"}</span>
-                  <button
-                    type="button"
-                    title="Usar este usuario como ejemplo de personalización del mensaje"
-                    onClick={() => {
-                      setSelectedCity(member.city || "all");
-                      setDraftText(renderTemplateBody(selectedTemplate, member));
-                      setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
-                    }}
-                    className="shrink-0 rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
-                  >
-                    Personalizar
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="hidden overflow-x-auto md:block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Clientes y sus lecturas">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-4 py-2">Usuario</th>
-                  <th className="px-4 py-2">Ciudad</th>
-                  <th className="px-4 py-2">Teléfono</th>
-                  <th className="px-4 py-2">Lecturas</th>
-                  <th className="px-4 py-2">Puntos</th>
-                  <th className="px-4 py-2">Consentimiento</th>
-                  <th className="px-4 py-2">Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredAudience.slice(0, 8).map((member, index) => (
-                  <tr key={campaignAudienceRowKey(member, index)} className="border-t border-white/5 text-slate-300">
-                    <td className="px-4 py-3">
-                      <CampaignAudienceIdentity member={member} />
-                    </td>
-                    <td className="px-4 py-3">{member.city || "Sin ciudad"}{member.country ? `, ${member.country}` : ""}</td>
-                    <td className="px-4 py-3 font-mono text-cyan-200">{member.phone_masked || "no phone"}</td>
-                    <td className="px-4 py-3">{asNumber(member.tap_count)}</td>
-                    <td className="px-4 py-3">{asNumber(member.points_balance)}</td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-1 text-[11px] font-black uppercase ${
-                        member.whatsapp_opt_in
-                          ? "bg-emerald-400/10 text-emerald-300"
-                          : member.marketing_opt_in
-                            ? "bg-amber-400/10 text-amber-200"
-                            : "bg-slate-800 text-slate-400"
-                      }`}>
-                        {member.whatsapp_opt_in ? "whatsapp" : member.marketing_opt_in ? "marketing" : "pendiente"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        title="Usar este usuario como ejemplo de personalización del mensaje"
-                        onClick={() => {
-                          setSelectedCity(member.city || "all");
-                          setDraftText(renderTemplateBody(selectedTemplate, member));
-                          setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
-                        }}
-                        className="rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
-                      >
-                        Personalizar
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div> : null}
-        </details>
-      </section>
-
-      {/* Tabs Menu */}
+      <SectionTabs label="Secciones de campañas" value={zone} onValueChange={setZone} tabs={[
+        { id: "campanas", label: "Preparar campaña", content: <>
       <div className="flex flex-wrap gap-2 border-b border-white/10 mb-6">
         <button
           type="button"
@@ -2379,6 +1775,620 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           </form>
         </div>
       </div>
+        </> },
+        { id: "audiencia", label: "A quién le llega", content: <>
+      <section className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 shadow-[0_0_30px_rgba(6,182,212,0.06)]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-cyan-300">
+              <MessageCircle className="h-4 w-4" />
+              {audienceDataIsDemo
+                ? "Audiencia demo modelada"
+                : audienceLoading
+                  ? "Consultando audiencia"
+                : audienceError
+                  ? "Audiencia no disponible"
+                  : "Consulta de audiencia autorizada"}
+            </div>
+            <h2 className="mt-1 text-xl font-black text-white">Audiencia y preparación de campañas</h2>
+            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
+              Consultá consentimientos por canal y prepará el contenido. {allowDemoData ? "Los borradores demo son locales y no escriben en el servidor." : "Los borradores quedan guardados en tu empresa, con su historial de versiones."} Guardar no aprueba ni envía una campaña.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
+            <ShieldCheck className="h-4 w-4" />
+            {audienceLoading
+              ? "Cargando audiencia"
+              : audienceDataIsDemo
+                ? "Datos demo · no son audiencia real"
+                : audienceError
+                  ? "Fuente no disponible"
+                  : "Consulta protegida · sin envío"}
+          </div>
+        </div>
+
+        {!audienceDataIsDemo ? (
+          <CampaignConsentAudiencePanel
+            key={audienceKey}
+            audience={confirmedAudience}
+            request={audienceRequest}
+            loading={audienceLoading}
+            error={audienceError}
+            onChannelChange={setAudienceChannel}
+            onRefresh={() => setAudienceRefresh((value) => value + 1)}
+          />
+        ) : null}
+
+        {audienceDataIsDemo ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {[
+            { label: "Clientes registrados", value: audienceKpis.total, hint: "con perfil CRM", icon: Phone, color: "text-cyan-300" },
+            { label: "Con teléfono demo", value: audienceKpis.withPhone, hint: "no habilita envíos", icon: MessageCircle, color: "text-sky-300" },
+            { label: "WhatsApp opt-in", value: audienceKpis.whatsappOptIn, hint: "consentidos", icon: ShieldCheck, color: "text-emerald-300" },
+            { label: "Mendoza", value: audienceKpis.mendoza, hint: "cercanía bodega", icon: MapPin, color: "text-amber-300" },
+            { label: "Lecturas acumuladas", value: audienceKpis.taps, hint: "señal comercial", icon: Gauge, color: "text-purple-300" },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">{item.label}</span>
+                <item.icon className={`h-4 w-4 ${item.color}`} />
+              </div>
+              <div className="mt-2 text-2xl font-black text-white">{item.value.toLocaleString("es-AR")}</div>
+              <div className="mt-1 text-[11px] text-slate-500">{item.hint}</div>
+            </div>
+          ))}
+        </div> : null}
+      </section>
+        </> },
+        { id: "herramientas", label: "Trivia, WhatsApp y canjes", content: <>
+        <details open className="rounded-2xl border border-white/10 p-3">
+          <summary className="min-h-11 cursor-pointer px-1 py-3 text-sm font-semibold text-slate-200">Herramientas de prueba y canje</summary>
+          <p className="px-1 text-xs leading-relaxed text-slate-400">Plantillas de ejemplo, trivia, prueba manual de WhatsApp y canjes. Son funciones separadas de los borradores guardados; no envían campañas a la audiencia consultada.</p>
+        <div className="loyalty-campaign-trivia-panel mt-4 overflow-hidden rounded-2xl border border-violet-400/20 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-violet-200">
+                <Sparkles className="h-4 w-4" />
+                Trivia & market research
+              </div>
+              <h3 className="mt-1 text-sm font-black text-white">Resultados de trivia asociados a lecturas NFC</h3>
+              <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-400">
+                Solo las respuestas confirmadas permiten medir conocimiento por ciudad reportada, producto asociado y pregunta. Una lectura NFC no verifica contenido físico ni origen.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-xs font-bold text-violet-100">
+              <Gauge className="h-4 w-4" />
+              {triviaLoading
+                ? "Cargando trivia"
+                : triviaError
+                  ? allowDemoData
+                    ? "Guia demo · sin medicion"
+                    : "Fuente no disponible"
+                  : triviaHasMeasurements
+                    ? "Intentos confirmados"
+                    : "Sin intentos confirmados"}
+            </div>
+          </div>
+
+          {triviaError && !allowDemoData ? (
+            <div
+              role="status"
+              data-testid="loyalty-trivia-unavailable"
+              className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/[0.07] px-4 py-3 text-xs leading-5 text-amber-100"
+            >
+              La fuente de trivia no respondió para {tenantScope ? `tenant:${tenantScope}` : "una empresa autorizada"}.
+              Las métricas quedan no disponibles y no se reemplazan por una medición demo. Motivo: <span className="font-mono">{triviaError}</span>.
+            </div>
+          ) : null}
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { label: "Intentos", value: triviaInsight.summary.attempts, hint: "trivias post-tap", color: "text-violet-200" },
+              { label: "Score medio", value: triviaMeasurement.avgScoreLabel, hint: triviaMeasurement.avgScoreHint, color: "text-cyan-200" },
+              { label: "Puntos emitidos", value: triviaInsight.summary.pointsIssued, hint: "gamificacion", color: "text-emerald-200" },
+              { label: "Ciudad lider", value: triviaMeasurement.topCityLabel, hint: triviaMeasurement.topCityHint, color: "text-amber-200" },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">{item.label}</div>
+                <div className={`mt-2 truncate text-2xl font-black ${item.color}`}>{triviaAvailable ? (typeof item.value === "number" ? item.value.toLocaleString("es-AR") : item.value) : "—"}</div>
+                <div className="mt-1 truncate text-[11px] text-slate-500">{item.hint}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
+            <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-black text-white">Preguntas con oportunidad comercial</h4>
+                  <p className="text-[11px] text-slate-400">Las tasas bajas marcan dónde educar mejor al cliente o crear una promo.</p>
+                </div>
+                <span className="rounded-full bg-violet-400/10 px-2 py-1 text-[11px] font-black uppercase text-violet-200">
+                  {triviaGuideEnabled ? `Guía demo · ${visibleTriviaQuestions.length}` : `${visibleTriviaQuestions.length} señales`}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {visibleTriviaQuestions.slice(0, 4).map((question, index) => (
+                  <div key={`${question.prompt}-${index}`} className="rounded-xl border border-white/10 bg-slate-900/45 p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="line-clamp-2 text-xs font-bold text-white">{question.prompt}</div>
+                        <div className="mt-1 text-[11px] text-slate-500">{question.insightTag || "market-signal"} · {question.attempts} intentos</div>
+                      </div>
+                      <div className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black ${
+                        question.correctRatePct >= 70
+                          ? "bg-emerald-400/10 text-emerald-300"
+                          : question.correctRatePct > 0
+                            ? "bg-amber-400/10 text-amber-200"
+                            : "bg-slate-800 text-slate-400"
+                      }`}>
+                        {describeQuestionRate(question.attempts, question.correctRatePct)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {!visibleTriviaQuestions.length ? (
+                  <div className="rounded-xl border border-dashed border-violet-300/20 bg-slate-900/30 p-3 text-[11px] leading-relaxed text-slate-400">
+                    {triviaError ? "Preguntas no disponibles mientras la fuente está caída." : "La fuente confirmó que todavía no hay preguntas con respuestas para este tenant."}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-black text-white">Acciones recomendadas</h4>
+                  <p className="text-[11px] text-slate-400">Qué haría el equipo comercial con estos datos.</p>
+                </div>
+                <MapPin className="h-5 w-5 text-violet-200" />
+              </div>
+              <div className="space-y-2">
+                {measuredTriviaCities.slice(0, 4).map((city) => (
+                  <button
+                    key={city.city}
+                    type="button"
+                    title={`Preparar un borrador basado en el resumen de trivia de ${city.city}; no selecciona destinatarios`}
+                    onClick={() => {
+                      if (audienceDataIsDemo) setSelectedCity(city.city === "Sin ciudad" ? "all" : city.city);
+                      setDraftTitle(`Trivia ${city.city} - ${city.topProduct || "post tap"}`);
+                      setDraftText(`Hola {{name}}, vimos tu tap y tu avance en la trivia de ${city.topProduct || "tu producto"}. Te reservamos un beneficio por 48h para completar la experiencia en ${city.city}.`);
+                    }}
+                    className="w-full rounded-xl border border-white/10 bg-slate-900/45 p-3 text-left transition hover:border-violet-300/40 hover:bg-violet-400/10"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-white">{city.city}</div>
+                      <div className="text-[11px] font-black text-violet-200">{city.avgScorePct}% score</div>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-400">
+                      {city.attempts} intentos · {city.pointsIssued} puntos · {city.topProduct || "producto pendiente"}
+                    </div>
+                  </button>
+                ))}
+                {!measuredTriviaCities.length ? (
+                  <div className="rounded-xl border border-dashed border-violet-300/20 bg-slate-900/30 p-3 text-[11px] leading-relaxed text-slate-400">
+                    Sin ciudades con intentos confirmados. No se infiere una ciudad lider desde plantillas ni datos demo.
+                  </div>
+                ) : null}
+              </div>
+              <p className="mt-3 rounded-xl border border-violet-400/20 bg-violet-400/10 p-3 text-[11px] leading-relaxed text-violet-100">
+                {triviaInsightCopy}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+          <div className="rounded-2xl border border-white/10 bg-slate-900/35 p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-black text-white">Plantillas demo para configurar</h3>
+                <p className="text-[11px] text-slate-400">Ejemplos para configurar y revisar. No describen beneficios activos ni resultados medidos.</p>
+              </div>
+              <Gift className="h-5 w-5 text-amber-300" />
+            </div>
+            <div className="grid gap-2">
+              {CAMPAIGN_TEMPLATES.map((template) => {
+                const active = template.id === selectedTemplateId;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    title={`Usar plantilla ${template.name}: ${template.segment}`}
+                    onClick={() => handleUseTemplate(template)}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      active
+                        ? "border-cyan-400/70 bg-cyan-400/10 shadow-[0_0_18px_rgba(34,211,238,0.12)]"
+                        : "border-white/10 bg-slate-950/50 hover:border-cyan-400/40"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-black text-white">{template.name}</div>
+                        <div className="mt-1 text-[11px] text-slate-400">{template.segment}</div>
+                      </div>
+                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200">
+                        {template.channel} · {template.category}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
+                      <span className="rounded-full bg-amber-400/10 px-2 py-1 font-bold text-amber-200">{template.offer}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-slate-900/35 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-black text-white">Sandbox WhatsApp controlado</h3>
+                <p className="text-[11px] text-slate-400">Prueba manual con destinatario opt-in. Producción requiere sender aprobado y plantillas Meta.</p>
+              </div>
+              <AlertTriangle className="h-5 w-5 text-amber-300" />
+            </div>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {audienceDataIsDemo ? <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Ciudad / ejemplo demo
+                <select
+                  title="Filtra sólo los perfiles ficticios de demostración por ciudad"
+                  value={selectedCity}
+                  onChange={(event) => setSelectedCity(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
+                >
+                  <option value="all">Todas las ciudades</option>
+                  {cityOptions.map((city) => (
+                    <option key={city} value={city}>{city}</option>
+                  ))}
+                </select>
+              </label> : null}
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Nombre preview
+                <input
+                  title="Nombre que se usa en el saludo del mensaje de prueba"
+                  value={sandboxRecipientName}
+                  onChange={(event) => setSandboxRecipientName(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
+                />
+              </label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Número receptor
+                <input
+                  title="Número WhatsApp de prueba con opt-in confirmado"
+                  value={twilioRecipient}
+                  onChange={(event) => setTwilioRecipient(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
+                />
+              </label>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-cyan-400/20 bg-slate-950/70 p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-200">Preview del mensaje</span>
+                <span className="text-[11px] text-slate-500">{messagePreview.length} caracteres · botones Quiero/No gracias</span>
+              </div>
+              <div className="mb-3 flex items-center gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/30 bg-slate-950 text-cyan-200">
+                  <Bot className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-black text-cyan-100">nexID Verified CRM</div>
+                  <div className="text-[11px] text-slate-400">WhatsApp no permite un logo chico inline con botones. La marca y el QR aparecen después, en el pase de canje PNG.</div>
+                </div>
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white">{messagePreview}</p>
+            </div>
+
+            <div className="mt-3">
+              <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/60 p-3 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={twilioOptInConfirmed}
+                  onChange={(event) => setTwilioOptInConfirmed(event.target.checked)}
+                  className="mt-0.5"
+                />
+                Confirmo que este número ya hizo opt-in en WhatsApp y acepta recibir esta prueba.
+              </label>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                title={tenantScope ? "Enviar el preview al WhatsApp configurado" : "Seleccioná una empresa autorizada para enviar una prueba"}
+                onClick={handleSendSandboxWhatsApp}
+                disabled={twilioSending || !twilioOptInConfirmed || !tenantScope}
+                className="gap-2 bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40"
+              >
+                {twilioSending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" /> : <Send className="h-4 w-4" />}
+                Enviar prueba
+              </Button>
+              <button
+                type="button"
+                title="Copiar esta plantilla al editor IA para ajustarla antes de lanzar"
+                onClick={() => handleUseTemplate(selectedTemplate)}
+                className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:border-cyan-400/50"
+              >
+                Llevar al editor
+              </button>
+            </div>
+            {twilioStatus && (
+              <div className={`mt-3 rounded-xl border p-3 text-xs ${
+                twilioStatus.ok
+                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                  : "border-rose-400/30 bg-rose-400/10 text-rose-200"
+              }`}>
+                {twilioStatus.message}
+                {twilioStatus.mediaSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media SID: {twilioStatus.mediaSid}</span> : null}
+                {twilioStatus.sid ? <span className="block pt-1 font-mono text-[11px] opacity-80">SID: {twilioStatus.sid}</span> : null}
+                {twilioStatus.contentSid ? <span className="block pt-1 font-mono text-[11px] opacity-80">Content: {twilioStatus.contentSid}</span> : null}
+                {twilioStatus.mediaUrl ? <span className="block pt-1 font-mono text-[11px] opacity-80">Media: {twilioStatus.mediaUrl}</span> : null}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                <BookmarkCheck className="h-4 w-4" />
+                Voucher desk
+              </div>
+              <h3 className="mt-1 text-sm font-black text-white">Validar código de canje en bodega / comercio</h3>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Pegá el código que muestra el cliente. El sello y últimos 4 dígitos son control extra cuando el staff necesita más seguridad. Para el día a día en el local, usá el <a href="/prizes/redeem" className="font-bold text-cyan-200 underline">mostrador de canje</a>.
+              </p>
+            </div>
+            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-200">
+              staff-ready
+            </span>
+          </div>
+
+          <div className="mt-3 grid gap-2 md:grid-cols-[1.2fr_.9fr_.7fr_auto]">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Código
+              <input
+                title="Código de canje recibido por WhatsApp o email"
+                placeholder="12345678"
+                value={voucherCode}
+                onChange={(event) => setVoucherCode(event.target.value.toUpperCase())}
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
+              />
+            </label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Sello
+              <input
+                title="Sello nexID opcional para evitar canjes copiados"
+                placeholder="opcional"
+                value={voucherSeal}
+                onChange={(event) => setVoucherSeal(event.target.value.toUpperCase())}
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
+              />
+            </label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Tel. últimos 4
+              <input
+                title="Últimos cuatro dígitos del teléfono para control del staff"
+                placeholder="1234"
+                value={voucherPhoneLast4}
+                onChange={(event) => setVoucherPhoneLast4(event.target.value.replace(/[^\d]/g, "").slice(0, 4))}
+                className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-emerald-400"
+              />
+            </label>
+            <div className="flex items-end gap-2">
+              <button
+                type="button"
+                title="Consultar estado, beneficio, consumidor y vencimiento sin marcarlo como usado"
+                disabled={voucherChecking || !voucherCode.trim() || !tenantScope}
+                onClick={() => handleValidateVoucher("lookup")}
+                className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs font-black text-emerald-200 hover:bg-emerald-400/10 disabled:opacity-40"
+              >
+                Consultar
+              </button>
+              <button
+                type="button"
+                title="Marcar el voucher como canjeado después de entregar premio, cena, experiencia o descuento"
+                disabled={voucherChecking || !voucherCode.trim() || !tenantScope}
+                onClick={() => handleValidateVoucher("redeem")}
+                className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:opacity-40"
+              >
+                Canjear
+              </button>
+            </div>
+          </div>
+
+          {voucherResult && (
+            <div className={`mt-3 rounded-xl border p-3 text-xs ${
+              voucherResult.ok
+                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+                : "border-rose-400/30 bg-rose-400/10 text-rose-100"
+            }`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-black">
+                  {voucherResult.ok
+                    ? voucherResult.redemption?.status === "redeemed" ? "Canje registrado: ya podés entregar el beneficio" : "Voucher válido: todavía sin usar"
+                    : `No validado: ${VOUCHER_REASONS[String(voucherResult.reason || "")] || voucherResult.reason || "error"}`}
+                </div>
+                {voucherResult.redemption?.status ? (
+                  <span className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[11px] font-black uppercase">
+                    {VOUCHER_STATUS[String(voucherResult.redemption.status)] || voucherResult.redemption.status}
+                  </span>
+                ) : null}
+              </div>
+              {voucherResult.redemption ? (
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Beneficio</div>
+                    <div className="font-bold">{voucherResult.redemption.reward?.title || "Voucher nexID"}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Consumidor</div>
+                    <div className="font-bold">{voucherResult.redemption.consumer?.name || "Usuario nexID"}</div>
+                    <div className="text-[11px] opacity-75">{voucherResult.redemption.consumer?.phone_masked || voucherResult.redemption.consumer?.email_masked || "contacto protegido"}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Sello</div>
+                    <div className="font-mono font-bold">{voucherResult.redemption.seal || "n/a"}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider opacity-60">Vence</div>
+                    <div className="font-bold">{voucherResult.redemption.expires_at ? new Date(voucherResult.redemption.expires_at).toLocaleString("es-AR", { hour12: false }) : "sin vencimiento"}</div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+
+        {audienceDataIsDemo ? <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+            <div>
+              <h3 className="text-sm font-black text-white">Perfiles ficticios de demostración</h3>
+              <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, opt-in y segmento.</p>
+            </div>
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-slate-300">
+              {filteredAudience.length} perfiles
+            </span>
+          </div>
+          <div className="grid gap-2 p-3 md:hidden">
+            {filteredAudience.slice(0, 8).map((member, index) => (
+              <div key={campaignAudienceRowKey(member, index)} className="rounded-2xl border border-white/10 bg-slate-900/45 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CampaignAudienceIdentity member={member} />
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black uppercase ${
+                    member.whatsapp_opt_in
+                      ? "bg-emerald-400/10 text-emerald-300"
+                      : member.marketing_opt_in
+                        ? "bg-amber-400/10 text-amber-200"
+                        : "bg-slate-800 text-slate-400"
+                  }`}>
+                    {member.whatsapp_opt_in ? "wa" : member.marketing_opt_in ? "mkt" : "pendiente"}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-slate-400">
+                  <div className="rounded-xl bg-slate-950/55 p-2">
+                    <div className="uppercase tracking-wider text-slate-600">Ciudad</div>
+                    <div className="truncate font-bold text-slate-200">{member.city || "Sin ciudad"}</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-950/55 p-2">
+                    <div className="uppercase tracking-wider text-slate-600">Lecturas</div>
+                    <div className="font-bold text-cyan-200">{asNumber(member.tap_count)}</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-950/55 p-2">
+                    <div className="uppercase tracking-wider text-slate-600">Puntos</div>
+                    <div className="font-bold text-emerald-200">{asNumber(member.points_balance)}</div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="truncate font-mono text-[11px] text-cyan-200">{member.phone_masked || "sin teléfono"}</span>
+                  <button
+                    type="button"
+                    title="Usar este usuario como ejemplo de personalización del mensaje"
+                    onClick={() => {
+                      setSelectedCity(member.city || "all");
+                      setDraftText(renderTemplateBody(selectedTemplate, member));
+                      setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
+                    }}
+                    className="shrink-0 rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
+                  >
+                    Personalizar
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto md:block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/70" tabIndex={0} role="region" aria-label="Clientes y sus lecturas">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Usuario</th>
+                  <th className="px-4 py-2">Ciudad</th>
+                  <th className="px-4 py-2">Teléfono</th>
+                  <th className="px-4 py-2">Lecturas</th>
+                  <th className="px-4 py-2">Puntos</th>
+                  <th className="px-4 py-2">Consentimiento</th>
+                  <th className="px-4 py-2">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAudience.slice(0, 8).map((member, index) => (
+                  <tr key={campaignAudienceRowKey(member, index)} className="border-t border-white/5 text-slate-300">
+                    <td className="px-4 py-3">
+                      <CampaignAudienceIdentity member={member} />
+                    </td>
+                    <td className="px-4 py-3">{member.city || "Sin ciudad"}{member.country ? `, ${member.country}` : ""}</td>
+                    <td className="px-4 py-3 font-mono text-cyan-200">{member.phone_masked || "no phone"}</td>
+                    <td className="px-4 py-3">{asNumber(member.tap_count)}</td>
+                    <td className="px-4 py-3">{asNumber(member.points_balance)}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-1 text-[11px] font-black uppercase ${
+                        member.whatsapp_opt_in
+                          ? "bg-emerald-400/10 text-emerald-300"
+                          : member.marketing_opt_in
+                            ? "bg-amber-400/10 text-amber-200"
+                            : "bg-slate-800 text-slate-400"
+                      }`}>
+                        {member.whatsapp_opt_in ? "whatsapp" : member.marketing_opt_in ? "marketing" : "pendiente"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        title="Usar este usuario como ejemplo de personalización del mensaje"
+                        onClick={() => {
+                          setSelectedCity(member.city || "all");
+                          setDraftText(renderTemplateBody(selectedTemplate, member));
+                          setDraftTitle(`${selectedTemplate.name} - ${member.city || "usuario"}`);
+                        }}
+                        className="rounded-lg border border-cyan-400/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/10"
+                      >
+                        Personalizar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div> : null}
+        </details>
+        </> },
+        { id: "circuito", label: "Cómo funciona", content: <>
+        <div className="loyalty-campaign-circuit-panel overflow-hidden rounded-2xl border border-cyan-400/20 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200">
+                <Sparkles className="h-4 w-4" />
+                Estado del circuito
+              </div>
+              <h3 className="mt-1 text-sm font-black text-white">Qué podés hacer hoy</h3>
+              <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-400">
+                Guardamos sólo texto, canal y finalidad: ningún contacto ni conteo de audiencia. La audiencia consultada es una referencia actual, no un listado de envío guardado.
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {[
+              { label: "Audiencia", value: audienceDataIsDemo ? "Ejemplos demo" : audienceLoading ? "Consultando" : audienceError ? "No disponible" : "Consulta protegida", detail: "Consentimiento por canal y finalidad. No crea destinatarios desde UIDs.", Icon: ShieldCheck },
+              { label: "Borrador", value: allowDemoData ? "Demo local" : "Guardado por versión", detail: allowDemoData ? "La simulación se pierde al recargar; nunca escribe borradores reales." : "Título, mensaje, canal y finalidad. Recuperá la versión guardada al volver a abrir la página.", Icon: FileText },
+              { label: "Aprobación y envío", value: "Pendiente de conexión", detail: "Todavía no hay revisión persistida ni envío de campañas desde esta lista.", Icon: MessageSquare },
+            ].map((step) => (
+              <div key={step.label} className="relative rounded-2xl border border-white/10 bg-slate-950/55 p-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200">
+                    <step.Icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 text-[11px] font-black uppercase tracking-[0.15em] text-slate-500">{step.label}</div>
+                <div className="mt-1 line-clamp-1 text-sm font-black text-white">{step.value}</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">{step.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        </> },
+      ]} />
     </div>
   );
 }

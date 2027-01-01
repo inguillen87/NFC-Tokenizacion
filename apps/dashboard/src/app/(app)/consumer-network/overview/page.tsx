@@ -167,11 +167,11 @@ function SourceEvidenceCard({ label, result }: { label: string; result: AdminGet
 }
 
 function provenanceLabel(value: ConsumerNetworkRecordProvenance) {
-  if (value === "operational_tap") return "Tap operativo clasificado";
-  if (value === "declared_demo") return "Demo declarado";
+  if (value === "operational_tap") return "Lectura real";
+  if (value === "declared_demo") return "Ejemplo";
   if (value === "imported") return "Importado";
   if (value === "mixed") return "Fuentes mixtas";
-  return "Legado sin clasificar";
+  return "Registro anterior";
 }
 
 function pct(value: number | undefined, available = true) {
@@ -239,9 +239,9 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
   const description = dataSource === "demo"
     ? "Escenario demo aislado: separa lecturas, acciones, unidades y actores sin afirmar personas ni conversiones reales."
     : dataSource === "production"
-      ? "Actividad agregada y relaciones de actores devueltas por fuentes operativas dentro del alcance autorizado."
+      ? "Quiénes son tus clientes, qué permiso te dieron y qué hicieron con tus productos."
       : dataSource === "mixed"
-        ? "La vista conserva registros operativos, demo, importados, mixtos y legado en grupos explícitos; el resumen agrega sólo taps operativos clasificados."
+        ? "Quiénes son tus clientes, qué permiso te dieron y qué hicieron con tus productos. Los totales cuentan sólo lecturas reales."
         : "No hay una fuente confirmada para mostrar métricas; la vista conserva el estado de error o indisponibilidad sin fabricar ceros.";
 
   return (
@@ -255,10 +255,10 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       />
 
       <div data-testid="consumer-network-source" data-data-source={dataSource} className="rounded-xl border border-white/10 bg-slate-900/50 px-4 py-3 text-xs text-slate-300">
-        Fuente visible: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{dataSource === "production" ? "operational_classified" : dataSource}</b>
-        {dataSource === "demo" ? " · DEMO DATA; no se agrega como actividad productiva." : null}
-        {dataSource === "mixed" ? " · MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo." : null}
-        <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : tenantDisplayName(adminContext.tenantSlug)}</b>.</span>
+        Datos que estás viendo: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{({ production: "lecturas reales de tus productos", demo: "ejemplos de demostración", mixed: "lecturas reales y de ejemplo, por separado", unavailable: "sin confirmar" } as Record<string, string>)[dataSource] ?? dataSource}</b>
+        {dataSource === "demo" ? " · No se suman a la actividad real." : null}
+        {dataSource === "mixed" ? " · Los ejemplos, importados y registros viejos no se suman a los totales." : null}
+        <span className="ml-2">Empresa: <b>{adminContext.isGlobal ? "todos (acceso global)" : tenantDisplayName(adminContext.tenantSlug)}</b>.</span>
       </div>
 
       {errorSources.length ? (
@@ -286,7 +286,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       {overviewResult.availability === "empty" ? (
         <EnterpriseOpsState
           variant="empty"
-          title="Sin actividad confirmada en este scope"
+          title="Todavía no hay actividad"
           description="La fuente de resumen respondió con un contrato válido y métricas en cero. Este estado sí representa un vacío confirmado, no una falla encubierta."
           testId="consumer-network-overview-empty"
         />
@@ -317,45 +317,45 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       <div className="mt-4 space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400">Taps SUN operativos</p>
+          <p className="text-xs uppercase tracking-widest text-slate-400">Lecturas de chip reales</p>
           <p className="mt-2 text-3xl font-bold text-white">{overviewReady ? Number(overview.totalTaps) : "—"}</p>
-          <p className="mt-1 text-xs text-slate-400">Taps con vínculo tenant/lote/tag y evidencia del writer actual; no prueban presencia física por sí solos.</p>
+          <p className="mt-1 text-xs text-slate-400">Lecturas asociadas a tu empresa, lote y etiqueta. Por sí solas no prueban dónde está el producto.</p>
         </article>
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-          <p className="text-xs uppercase tracking-widest text-slate-400">Acciones post-tap</p>
+          <p className="text-xs uppercase tracking-widest text-slate-400">Acciones después de la lectura</p>
           <p className="mt-2 text-3xl font-bold text-white">{overviewReady ? Number(overview.customerActions) : "—"}</p>
-          <p className="mt-1 text-xs text-slate-400">Contenido, servicios y CTAs registrados.</p>
+          <p className="mt-1 text-xs text-slate-400">Contenido abierto, servicios usados y botones tocados.</p>
         </article>
         <article className="rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-4">
           <p className="text-xs uppercase tracking-widest text-cyan-300">Unidades reconocidas</p>
           <p className="mt-2 text-3xl font-bold text-cyan-100">{overviewReady ? Number(overview.recognizedUnits) : "—"}</p>
-          <p className="mt-1 text-xs text-cyan-200">Tags registrados distintos; no son personas.</p>
+          <p className="mt-1 text-xs text-cyan-200">Etiquetas distintas leídas; no son personas.</p>
         </article>
         <article className="rounded-xl border border-violet-500/20 bg-violet-950/20 p-4">
-          <p className="text-xs uppercase tracking-widest text-violet-300">Actividad sin actor</p>
+          <p className="text-xs uppercase tracking-widest text-violet-300">Actividad anónima</p>
           <p className="mt-2 text-3xl font-bold text-slate-100">{overviewReady ? Number(overview.activityWithoutActor) : "—"}</p>
-          <p className="mt-1 text-xs text-violet-200">Eventos aún no vinculados a un actor conocido.</p>
+          <p className="mt-1 text-xs text-violet-200">Todavía no sabemos de qué cliente es.</p>
         </article>
       </div>
 
       <section className="rounded-2xl border border-cyan-300/20 bg-slate-900/60 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Analytics command center</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Alcance y permisos</p>
             <h2 className="mt-1 text-lg font-semibold text-white">{overviewReady ? "Cobertura de actividad e identidad" : "Métricas sin fuente disponible"}</h2>
             <p className="mt-1 max-w-3xl text-sm text-slate-400">{overviewReady ? "Separamos actividad, unidades, actores y permisos de contacto; un UID nunca se interpreta como una persona." : "No mostramos métricas en cero cuando la fuente overview no respondió con un contrato válido."}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 lg:grid-cols-6">
             <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Actividad vinculada <b className="text-cyan-100">{pct(overview.actorLinkedActivityRate, overviewReady)}</b></span>
-            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Actores conocidos <b className="text-violet-100">{overviewReady ? Number(overview.knownActors) : "—"}</b></span>
+            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Clientes identificados <b className="text-violet-100">{overviewReady ? Number(overview.knownActors) : "—"}</b></span>
             <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Identidad verificada <b className="text-sky-100">{overviewReady ? Number(overview.verifiedIdentityActors) : "—"}</b></span>
-            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Email opt-in <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.email) : "—"}</b></span>
-            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">WhatsApp opt-in <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.whatsapp) : "—"}</b></span>
-            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Teléfono opt-in <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.phone) : "—"}</b></span>
+            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Permiso por email <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.email) : "—"}</b></span>
+            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Permiso por WhatsApp <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.whatsapp) : "—"}</b></span>
+            <span className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-slate-200">Permiso por teléfono <b className="text-emerald-100">{overviewReady ? Number(overview.consentedActorsByChannel?.phone) : "—"}</b></span>
           </div>
         </div>
         <div className="mt-5" id="taps-operativos">
-          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Heatmap horario de taps operativos clasificados · UTC</p>
+          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">A qué hora leen tus productos · hora UTC (Argentina es 3 horas menos)</p>
           {tapsResult.availability === "ready" && operationalTaps.length > 0 ? (
             <>
               <div className="mt-2 grid grid-cols-12 gap-1">
@@ -405,13 +405,13 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           </div>
         </section>
         <section className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-          <h3 className="text-sm font-semibold text-white">Productos con más claims</h3>
+          <h3 className="text-sm font-semibold text-white">Productos con más titulares</h3>
           <div className="mt-3 space-y-2">
             {topProductsByClaims.length ? topProductsByClaims.map((item) => (
               <div key={`${item.bid}-${item.productName}`} className="rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-200">
-                {item.productName} · BID {item.bid} · claims {item.claims}
+                {item.productName} · lote {item.bid} · {item.claims} {item.claims === 1 ? "titular" : "titulares"}
               </div>
-            )) : <p className="text-xs text-slate-400">{overviewReady ? "Respuesta válida sin claims para el scope actual." : "La fuente overview no está disponible."}</p>}
+            )) : <p className="text-xs text-slate-400">{overviewReady ? "Todavía nadie registró un producto a su nombre." : "No pudimos consultar este dato."}</p>}
           </div>
         </section>
       </div>
@@ -423,7 +423,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       <section id="miembros" className="scroll-mt-64 lg:scroll-mt-28">
         {membersReady ? (
           <DataTable
-            title="Actores conocidos"
+            title="Clientes identificados"
             columns={[
               { key: "actor", label: "Alias o contacto enmascarado" },
               ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
@@ -443,7 +443,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             filterKey="status"
             loadingLabel="Actualizando miembros"
             statusMap={STATUS_MAP_ES}
-            emptyLabel="La fuente respondió correctamente y confirmó que no hay miembros para este scope."
+            emptyLabel="La fuente respondió correctamente y confirmó que todavía no hay clientes."
           />
         ) : (
           <EnterpriseOpsState
@@ -480,7 +480,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             }))}
             filterKey="status"
             loadingLabel="Actualizando conversión por producto"
-            emptyLabel="La fuente respondió correctamente y confirmó que no hay conversión de productos para este scope."
+            emptyLabel="La fuente respondió correctamente y confirmó que todavía no hay productos vinculados."
           />
         ) : (
           <EnterpriseOpsState
@@ -496,7 +496,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
       <section id="taps" className="scroll-mt-64 lg:scroll-mt-28">
         {tapsReady ? (
           <DataTable
-            title="Actividad de taps"
+            title="Lecturas de tus productos"
             columns={[
               { key: "event", label: "ID de evento" },
               ...(adminContext.isGlobal ? [{ key: "tenant", label: "Cliente" }] : []),
@@ -515,7 +515,7 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
             }))}
             filterKey="verdict"
             loadingLabel="Actualizando actividad de taps"
-            emptyLabel="La fuente respondió correctamente y confirmó que no hay taps para este scope."
+            emptyLabel="La fuente respondió correctamente y confirmó que todavía no hay lecturas."
           />
         ) : (
           <EnterpriseOpsState

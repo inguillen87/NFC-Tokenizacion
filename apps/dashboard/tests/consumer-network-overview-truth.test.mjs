@@ -285,7 +285,7 @@ test("page exposes loading, empty, unavailable, error, provenance and freshness 
   assert.match(overviewPage, /consumer-network-source-errors/);
   assert.match(overviewPage, /consumer-network-partial-sources/);
   assert.match(overviewPage, /consumer-network-provenance/);
-  assert.match(overviewPage, /MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo/);
+  assert.match(overviewPage, /Los ejemplos, importados y registros viejos no se suman a los totales/);
   assert.match(overviewPage, /tap\.dataProvenance === "operational_tap"/);
   assert.match(overviewPage, /declaredTransport !== "demo" && declaredTransport !== "production"/);
   assert.match(overviewPage, /meta\.demoMode && parsed\.provenance\.counts\.operationalTap > 0/);

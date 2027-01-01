@@ -1,3 +1,4 @@
+import * as rewardFilters from "../src/lib/reward-filters.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -148,6 +149,7 @@ test("edit dialog exposes saved restrictions and opens its program in a separate
     const Rewards = loadComponent("../src/app/(app)/loyalty/rewards/rewards-client.tsx", {
       react: reactShim, "next/navigation": { useRouter: () => ({ refresh: () => {} }) }, "@product/ui": {},
       "../../../../components/reward-reservation-notice": { default: Notice, __esModule: true },
+      "../../../../lib/reward-filters": rewardFilters,
       "../../../../lib/reward-reservation-notices": notices, "lucide-react": new Proxy({}, { get: () => Icon }),
     });
     const render = () => { cursor = 0; return Rewards(props); };

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Badge, Card, StatusChip } from "@product/ui";
+import { filterRewards, REWARD_FILTERS, type RewardFilter } from "../../../../lib/reward-filters";
 import RewardReservationNotice from "../../../../components/reward-reservation-notice";
 import { rewardProgramConfigurationLink } from "../../../../lib/reward-reservation-notices";
 import {
@@ -151,6 +152,8 @@ export default function RewardsClient({
   sourceReason: serverSourceReason,
 }: RewardsClientProps) {
   const serverSource: RewardDialogSource = { initialRewards: serverRewards, tenantScope, canWrite, isDemo, dataSource: serverDataSource, availability: serverAvailability };
+  const [rewardFilter, setRewardFilter] = useState<RewardFilter>("all");
+  const [rewardQuery, setRewardQuery] = useState("");
   const [catalogSnapshot, setCatalogSnapshot] = useState<{ base: RewardDialogSource; rewards: Reward[]; held: boolean } | null>(null);
   const freshCatalog = catalogSnapshot && sameRewardDialogSource(catalogSnapshot.base, serverSource) ? catalogSnapshot : null;
   const initialRewards = freshCatalog?.rewards ?? serverRewards;
@@ -366,6 +369,8 @@ export default function RewardsClient({
     }
   };
 
+  const shownRewards = filterRewards(initialRewards, rewardFilter, rewardQuery);
+
   return (
     <div
       className="space-y-6"
@@ -406,7 +411,7 @@ export default function RewardsClient({
         ) : (
           <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/60 px-4 py-2 text-xs font-semibold text-slate-300">
             <Lock className="h-4 w-4 text-amber-300" />
-            {isDemo ? "Demo · solo lectura" : tenantScope ? "Solo lectura" : "Elegí un tenant para editar"}
+            {isDemo ? "Demo · solo lectura" : tenantScope ? "Solo lectura" : "Elegí una empresa para editar"}
           </span>
         )}
         </div>
@@ -430,7 +435,7 @@ export default function RewardsClient({
 
       {availability === "forbidden" ? (
         <div role="alert" className="rounded-2xl border border-amber-300/30 bg-amber-400/[0.07] p-5 text-sm text-amber-100">
-          Tu sesión no tiene permiso para consultar este catálogo. No se muestran fixtures ni ceros como si fueran datos reales.
+          Tu sesión no tiene permiso para consultar este catálogo. No mostramos ejemplos ni ceros como si fueran datos reales.
         </div>
       ) : availability === "upstream_error" ? (
         <div role="alert" className="rounded-2xl border border-rose-300/30 bg-rose-400/[0.07] p-5 text-sm text-rose-100">
@@ -438,7 +443,7 @@ export default function RewardsClient({
         </div>
       ) : availability === "ready_empty" ? (
         <div role="status" className="rounded-2xl border border-white/10 bg-slate-900/50 p-5 text-sm text-slate-300">
-          La fuente respondió correctamente y confirmó que todavía no hay beneficios configurados para este scope.
+          La fuente respondió correctamente y confirmó que todavía no hay beneficios cargados en esta empresa.
         </div>
       ) : null}
 
@@ -449,8 +454,18 @@ export default function RewardsClient({
         </p>
       ) : null}
 
-      {availability === "ready" ? <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {initialRewards.map((item, idx) => {
+      {availability === "ready" ? <div className="flex flex-wrap items-center gap-2" data-testid="reward-filters">
+        {REWARD_FILTERS.map(({ id, label }) => (
+          <button key={id} type="button" aria-pressed={rewardFilter === id} onClick={() => setRewardFilter(id)} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold transition active:scale-95 ${rewardFilter === id ? "border-cyan-300/50 bg-cyan-500/20 text-cyan-100" : "border-white/10 bg-slate-900/60 text-slate-300 hover:border-cyan-300/40"}`}>
+            {label} <span className="tabular-nums">{filterRewards(initialRewards, id, "").length}</span>
+          </button>
+        ))}
+        <input type="search" value={rewardQuery} onChange={(event) => setRewardQuery(event.target.value)} aria-label="Buscar beneficio" placeholder="Buscar beneficio o código" className="min-h-11 min-w-0 flex-1 basis-56 rounded-full border border-white/10 bg-slate-900/60 px-4 text-base text-white placeholder:text-slate-400 sm:max-w-sm" />
+      </div> : null}
+      {availability === "ready" && !shownRewards.length ? <p role="status" className="rounded-2xl border border-white/10 p-5 text-sm text-slate-300">Ningún beneficio coincide. <button type="button" className="font-bold text-cyan-200 underline" onClick={() => { setRewardFilter("all"); setRewardQuery(""); }}>Ver todos</button></p> : null}
+
+      {availability === "ready" ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shownRewards.map((item, idx) => {
           const isPaused = item.status === "paused" || item.status === "draft";
           const displayImage = item.image_url || "/images/wine_tasting.png";
           
@@ -462,7 +477,7 @@ export default function RewardsClient({
               }`}
             >
               {/* Card Header Image */}
-              <div className="h-44 bg-slate-900 relative overflow-hidden flex items-center justify-center">
+              <div className="h-28 bg-slate-900 relative overflow-hidden flex items-center justify-center">
                 <img
                   src={displayImage}
                   alt={item.title}
@@ -480,15 +495,15 @@ export default function RewardsClient({
 
                 <div className="absolute top-3 right-3 flex gap-1.5">
                   {item.requires_age_gate && (
-                    <span className="px-2 py-0.5 bg-red-500/20 border border-red-500/30 text-red-400 text-[11px] font-black rounded-lg uppercase tracking-wider backdrop-blur-md">
+                    <span className="px-2 py-0.5 bg-slate-950/90 border border-rose-300/50 text-rose-200 text-[11px] font-black rounded-lg uppercase tracking-wider backdrop-blur-md">
                       +18
                     </span>
                   )}
                   <span
                     className={`px-2 py-0.5 border text-[11px] font-bold rounded-lg uppercase tracking-wider backdrop-blur-md ${
                       isPaused
-                        ? "bg-slate-500/20 border-slate-500/30 text-slate-400"
-                        : "bg-cyan-500/20 border-cyan-500/30 text-cyan-400"
+                        ? "bg-slate-950/90 border-white/25 text-slate-200"
+                        : "bg-slate-950/90 border-cyan-300/50 text-cyan-200"
                     }`}
                   >
                     {({ active: "Activo", paused: "Pausado", draft: "Borrador", archived: "Archivado" } as Record<string, string>)[item.status || "active"] ?? item.status}
@@ -504,7 +519,7 @@ export default function RewardsClient({
               </div>
 
               {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col">
+              <div className="p-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-[11px] font-black text-cyan-400 uppercase tracking-widest">
                     {item.points >= 1000 ? "PREMIO MAYOR" : "BENEFICIO"}
@@ -514,13 +529,13 @@ export default function RewardsClient({
                 <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-1">
                   {item.title}
                 </h3>
-                <p className="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed flex-1">
+                <p title={item.description || undefined} className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed flex-1">
                   {item.description || "Sin descripción disponible."}
                 </p>
 
                 <RewardReservationNotice reward={item} tenantScope={tenantScope} dataSource={dataSource} />
 
-                <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between">
+                <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-between">
                   <div>
                     <p className="text-lg font-black text-white">{item.points} <span className="text-xs font-normal text-slate-400">pts</span></p>
                     <p className="text-[11px] text-slate-500">

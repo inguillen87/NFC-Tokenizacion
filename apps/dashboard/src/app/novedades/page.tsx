@@ -5,6 +5,7 @@ import { BrandLockup, ThemeToggle } from "@product/ui";
 import { getDashboardI18n } from "../../lib/locale";
 import releaseMarker from "../../../public/release.json";
 import { DASHBOARD_RELEASE_DATE, releaseCopy } from "../../lib/dashboard-release";
+import { SectionTabs } from "../../components/section-tabs";
 import styles from "../../components/release-notes.module.css";
 
 export const metadata: Metadata = { title: "Novedades y versión | nexID", robots: { index: false, follow: false } };
@@ -34,17 +35,21 @@ export default async function ReleaseNotesPage() {
           <time dateTime={DASHBOARD_RELEASE_DATE}>{new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${DASHBOARD_RELEASE_DATE}T12:00:00Z`))}</time>
         </aside>
       </div>
-      <section aria-labelledby="release-changes"><h2 id="release-changes" className={styles.heading}>{copy.changes}</h2>
+      <SectionTabs label={copy.link} tabs={[
+        { id: "cambios", label: copy.changes, content: <section aria-labelledby="release-changes"><h2 id="release-changes" className={styles.heading}>{copy.changes}</h2>
         <div className={styles.grid}>{copy.cards.map((card, index) => <article key={index} className={styles.card}>
           <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           <span className={styles.tag}>{card.tag}</span><h3>{card.title}</h3><p>{card.text}</p>
         </article>)}</div>
-      </section>
+      </section> },
+        { id: "recorrido", label: copy.guide, content: <>
       <section className={styles.guide} aria-labelledby="release-guide"><h2 id="release-guide" className={styles.heading}>{copy.guide}</h2>
         <ol className={styles.steps}>{copy.steps.map((step) => <li key={step}>{step}</li>)}</ol>
         <Link href={copy.href} prefetch={false} className={styles.cta}>{copy.back}<ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
       <p className={styles.boundary}>{copy.boundary}</p>
+        </> },
+      ]} />
     </div>
   </main>;
 }
