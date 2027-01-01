@@ -1,3 +1,5 @@
+import { ReadFlowDiagram } from "../../../../components/charts/read-flow-diagram";
+import { SectionTabs } from "../../../../components/section-tabs";
 import { STATUS_MAP_ES } from "../../../../lib/status-label";
 import { SectionHeading } from "@product/ui";
 import { tenantDisplayName } from "../../../../lib/tenant-display-name";
@@ -223,10 +225,6 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
   const errorSources = sourceEntries.filter(([, result]) => result.availability === "error");
   const sessionUnavailable = errorSources.some(([, result]) => result.reason === "session_unavailable");
   const retryHref = withTenantScope("/consumer-network/overview", adminContext.tenantSlug);
-  // Local fragments preserve the current tenant query without restarting the streamed page.
-  const membersHref = "#miembros";
-  const productsHref = "#productos";
-  const tapsHref = "#taps";
 
   const overviewPayload = overviewResult.data;
   const overview: Partial<ConsumerNetworkOverviewMetrics> = overviewPayload?.overview || {};
@@ -256,34 +254,12 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         tenantSlug={adminContext.tenantSlug}
       />
 
-      <nav aria-label="Secciones de clientes y campañas" className="flex flex-wrap gap-2 text-xs">
-        <a href={membersHref} className="rounded-lg border border-white/10 bg-slate-900/55 px-3 py-2 font-bold text-slate-200">Actores conocidos</a>
-        <a href={productsHref} className="rounded-lg border border-white/10 bg-slate-900/55 px-3 py-2 font-bold text-slate-200">Productos vinculados</a>
-        <a href={tapsHref} className="rounded-lg border border-white/10 bg-slate-900/55 px-3 py-2 font-bold text-slate-200">Taps registrados</a>
-      </nav>
-
       <div data-testid="consumer-network-source" data-data-source={dataSource} className="rounded-xl border border-white/10 bg-slate-900/50 px-4 py-3 text-xs text-slate-300">
         Fuente visible: <b className={dataSource === "production" ? "text-emerald-200" : dataSource === "unavailable" ? "text-slate-200" : "text-amber-200"}>{dataSource === "production" ? "operational_classified" : dataSource}</b>
         {dataSource === "demo" ? " · DEMO DATA; no se agrega como actividad productiva." : null}
         {dataSource === "mixed" ? " · MODOS AISLADOS; demo, importado, mixto y legado no integran el total operativo." : null}
         <span className="ml-2">Cliente: <b>{adminContext.isGlobal ? "todos (acceso global)" : tenantDisplayName(adminContext.tenantSlug)}</b>.</span>
       </div>
-
-      {showDemoSummary ? <ConsumerNetworkDemoSummary taps={taps} members={members} products={products} tenantSlug={adminContext.tenantSlug} /> : null}
-
-      <details data-testid="consumer-network-provenance" className="rounded-2xl border border-cyan-300/20 bg-slate-900/60 p-4">
-        <summary className="cursor-pointer text-sm font-bold text-slate-200">Fuentes y actualización · ver detalle</summary>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Procedencia y vigencia</p>
-            <h2 className="mt-1 text-lg font-semibold text-white">Cada fuente conserva su propio estado</h2>
-          </div>
-          <p className="max-w-xl text-xs leading-5 text-slate-400">Zona horaria visible: UTC. “Consulta observada” es la hora en que el dashboard recibió la respuesta; no equivale al corte del dataset. Cuando la API no informa ese corte, se declara expresamente.</p>
-        </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {sourceEntries.map(([label, result]) => <SourceEvidenceCard key={label} label={label} result={result} />)}
-        </div>
-      </details>
 
       {errorSources.length ? (
         <EnterpriseOpsState
@@ -316,7 +292,27 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
         />
       ) : null}
 
-      <details open={!showDemoSummary} className="rounded-2xl border border-white/10 p-4">
+      <SectionTabs label="Secciones de consumidores" tabs={[
+        ...(showDemoSummary || (overviewReady && Number(overview.knownActors) > 0) ? [{ id: "resumen", label: "Resumen", content: <>
+      {overviewReady && Number(overview.knownActors) > 0 ? (
+        <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4" data-testid="reachable-contacts">
+          <h2 className="text-lg font-semibold text-white">A quién le podés escribir</h2>
+          <p className="mt-1 text-sm text-slate-400">De tus contactos conocidos, cuántos dieron permiso por cada canal. Una misma persona puede estar en más de uno.</p>
+          <div className="mt-4 max-w-3xl">
+            <ReadFlowDiagram total={Number(overview.knownActors)} unit={["contacto", "contactos"]} hint="Pasá el mouse para ver qué habilita cada permiso." branches={[
+              { id: "whatsapp", label: "WhatsApp", value: Number(overview.consentedActorsByChannel?.whatsapp ?? 0), detail: "Aceptaron recibir mensajes de tu marca por WhatsApp.", color: "#10b981" },
+              { id: "email", label: "Email", value: Number(overview.consentedActorsByChannel?.email ?? 0), detail: "Aceptaron recibir correos de tu marca.", color: "#06b6d4" },
+              { id: "phone", label: "Teléfono", value: Number(overview.consentedActorsByChannel?.phone ?? 0), detail: "Aceptaron que los llames.", color: "#f59e0b" },
+              { id: "verified", label: "Identidad verificada", value: Number(overview.verifiedIdentityActors ?? 0), detail: "Confirmaron su identidad. Por sí solo no habilita a escribirles.", color: "#8b5cf6" },
+            ]} />
+          </div>
+        </section>
+      ) : null}
+
+      {showDemoSummary ? <ConsumerNetworkDemoSummary taps={taps} members={members} products={products} tenantSlug={adminContext.tenantSlug} /> : null}
+        </> }] : []),
+        { id: "indicadores", label: "Indicadores", content: <>
+      <details open className="rounded-2xl border border-white/10 p-4">
       <summary className="cursor-pointer text-sm font-bold text-slate-200">Indicadores operativos · excluyen los ejemplos de la demo</summary>
       <div className="mt-4 space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -422,7 +418,8 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
 
       </div>
       </details>
-
+        </> },
+        { id: "contactos", label: "Contactos", count: membersReady ? members.length : undefined, content: <>
       <section id="miembros" className="scroll-mt-64 lg:scroll-mt-28">
         {membersReady ? (
           <DataTable
@@ -457,7 +454,8 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           />
         )}
       </section>
-
+        </> },
+        { id: "productos-vinculados", label: "Productos", count: productsReady ? products.length : undefined, content: <>
       <section id="productos" className="scroll-mt-64 lg:scroll-mt-28">
         {productsReady ? (
           <DataTable
@@ -493,7 +491,8 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           />
         )}
       </section>
-
+        </> },
+        { id: "lecturas", label: "Lecturas", count: tapsReady ? taps.length : undefined, content: <>
       <section id="taps" className="scroll-mt-64 lg:scroll-mt-28">
         {tapsReady ? (
           <DataTable
@@ -527,6 +526,23 @@ export default async function PortalUsuariosOverviewPage({ searchParams }: { sea
           />
         )}
       </section>
+        </> },
+        { id: "fuentes", label: "Fuentes", content: <>
+      <details open data-testid="consumer-network-provenance" className="rounded-2xl border border-cyan-300/20 bg-slate-900/60 p-4">
+        <summary className="cursor-pointer text-sm font-bold text-slate-200">Fuentes y actualización · ver detalle</summary>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-[0.16em] text-cyan-300">Procedencia y vigencia</p>
+            <h2 className="mt-1 text-lg font-semibold text-white">Cada fuente conserva su propio estado</h2>
+          </div>
+          <p className="max-w-xl text-xs leading-5 text-slate-400">Zona horaria visible: UTC. “Consulta observada” es la hora en que el dashboard recibió la respuesta; no equivale al corte del dataset. Cuando la API no informa ese corte, se declara expresamente.</p>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {sourceEntries.map(([label, result]) => <SourceEvidenceCard key={label} label={label} result={result} />)}
+        </div>
+      </details>
+        </> },
+      ]} />
     </main>
   );
 }

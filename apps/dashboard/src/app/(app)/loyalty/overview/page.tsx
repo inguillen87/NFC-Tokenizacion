@@ -1,3 +1,4 @@
+import { SectionTabs } from "../../../../components/section-tabs";
 import { requireDashboardSession } from "../../../../lib/session";
 import { tenantDisplayName } from "../../../../lib/tenant-display-name";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../../lib/admin-page-access";
@@ -88,13 +89,16 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
         </div>
       ) : null}
 
+      <SectionTabs label="Secciones de actividad" tabs={[
+        { id: "actividad", label: "Qué hicieron", content: <>
       <TenantEngagementPanel
         tenantSlug={tenantScope}
         tenantName={tenantName}
         canRead={canReadEngagement}
         streamEnabled={canStreamEngagement}
       />
-
+        </> },
+        { id: "programa", label: "Club, beneficios y permisos", content: <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Total Miembros</p>
@@ -171,6 +175,8 @@ export default async function LoyaltyOverviewPage({ searchParams }: { searchPara
             </div>
          </div>
       </div>
+        </> },
+      ]} />
     </div>
   );
 }

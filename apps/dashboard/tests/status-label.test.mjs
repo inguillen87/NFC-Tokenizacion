@@ -63,11 +63,15 @@ test("ofertas del marketplace: segmento, tipo y estado en castellano, con el có
   assert.equal(offerTypeLabelEs("flash_sale_2027"), "Flash sale 2027");
   const { readFile } = await import("node:fs/promises");
   const page = await readFile(new URL("../src/app/(app)/consumer-network/offers/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /\{offerVisibilityLabelEs\(item\.visibility\)\}/);
-  assert.match(page, /\{offerTypeLabelEs\(item\.type\)\}/);
-  assert.match(page, /\{statusLabelEs\(item\.status \|\| "active"\)\}/);
-  assert.match(page, /title=\{item\.visibility \|\| "global_network"\}/);
-  assert.doesNotMatch(page, /\{item\.(visibility|type|status) \|\| "[a-z_]+"\}\s*<\//);
+  const board = await readFile(new URL("../src/components/offer-board.tsx", import.meta.url), "utf8");
+  assert.match(page, /audience: offerVisibilityLabelEs\(offer\.visibility\)/);
+  assert.match(page, /kind: offerTypeLabelEs\(offer\.type\)/);
+  assert.match(page, /statusLabel: statusLabelEs\(offer\.status \|\| "active"\)/);
+  assert.match(page, /audienceCode: offer\.visibility \|\| "global_network"/);
+  assert.match(board, /title=\{current\.audienceCode\}>\{current\.audience\}/);
+  assert.match(board, /title=\{offer\.kindCode\}>\{offer\.kind\}/);
+  // El código original sólo va en el título, nunca como texto visible.
+  assert.doesNotMatch(board, />\{(offer|current)\.(audienceCode|kindCode|status)\}/);
 });
 
 test("los ejes de los gráficos se leen en los dos temas y una reseña rechazada sigue siendo legible", async () => {

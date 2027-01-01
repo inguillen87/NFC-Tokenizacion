@@ -1,3 +1,4 @@
+import { SectionTabs } from "../../../components/section-tabs";
 import { productUrls, withPath } from "@product/config";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -539,6 +540,8 @@ export default async function ProofPage() {
         </nav>
       </header>
 
+      <SectionTabs label="Secciones de evidencia" tabs={[
+        { id: "empresa", label: "Tu empresa", content: <>
       <section className={styles.section} data-testid="proof-private-tenant" aria-labelledby="private-proof-title">
         <div className={styles.sectionHeader}>
           <div>
@@ -700,7 +703,8 @@ export default async function ProofPage() {
           </div>
         </div>
       </section>
-
+        </> },
+        { id: "publicos", label: "Casos públicos", content: <>
       <section className={styles.section} data-testid="proof-public-testnet" aria-labelledby="public-proof-title">
         <div className={styles.sectionHeader}>
           <div>
@@ -794,7 +798,8 @@ export default async function ProofPage() {
           </div>
         )}
       </section>
-
+        </> },
+        { id: "redes", label: "Qué prueba cada red", content: <>
       <section className={styles.section} data-testid="proof-trust-layers" aria-labelledby="trust-layers-title">
         <div className={styles.sectionHeader}>
           <div>
@@ -839,6 +844,8 @@ export default async function ProofPage() {
           <p>La evidencia pública se limita a referencias criptográficas y de red. La evidencia privada queda dentro de la cuenta de tu empresa; ninguna de las dos acredita por sí sola propiedad, ubicación o custodia física.</p>
         </div>
       </section>
+        </> },
+      ]} />
     </main>
   );
 }
