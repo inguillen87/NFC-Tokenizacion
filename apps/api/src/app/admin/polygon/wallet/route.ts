@@ -73,9 +73,10 @@ export async function GET(req: Request): Promise<Response> {
     mode === "polygon" || mode === "simulated" || mode === "disabled" || mode === "off"
       ? check("mode", "TOKENIZATION_MODE", "pass", mode)
       : check("mode", "TOKENIZATION_MODE", "fail", "Use disabled, simulated or polygon."),
+    // Emitir solo en cada lectura es una decisión aparte y viene apagada a propósito: no impide emitir a pedido.
     autoTokenize
       ? check("auto_tokenize", "SUN auto tokenization", "pass", "Valid taps can create tokenization requests.")
-      : check("auto_tokenize", "SUN auto tokenization", polygonMode ? "fail" : "warn", "Set SUN_AUTO_TOKENIZE_ON_VALID_TAP=true for pilot."),
+      : check("auto_tokenize", "SUN auto tokenization", "warn", "Off by design: taps do not mint by themselves; issuing on request is not affected."),
     uidSalt.length >= 32
       ? check("uid_salt", "UID privacy salt", "pass", `${uidSalt.length} chars`)
       : check("uid_salt", "UID privacy salt", polygonMode ? "fail" : "warn", "Use a long secret salt before Polygon."),

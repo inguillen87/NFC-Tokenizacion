@@ -78,7 +78,7 @@ async function main() {
 
   checks.push(autoTokenize
     ? makeCheck("auto_tokenize", "SUN_AUTO_TOKENIZE_ON_VALID_TAP", "pass", "valid SUN taps can enqueue/mint automatically")
-    : makeCheck("auto_tokenize", "SUN_AUTO_TOKENIZE_ON_VALID_TAP", polygonMode ? "fail" : "warn", "set true before the real pilot"));
+    : makeCheck("auto_tokenize", "SUN_AUTO_TOKENIZE_ON_VALID_TAP", "warn", "off by design: taps do not mint by themselves; issuing on request is not affected"));
 
   checks.push(uidSalt.length >= 32
     ? makeCheck("uid_salt", "TOKENIZATION_UID_SALT", "pass", `${uidSalt.length} chars`)

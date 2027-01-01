@@ -18,6 +18,7 @@ import {
   resolveIotaEvidenceRuntimeConfig,
 } from "../../../../lib/iota-evidence-writer";
 import { processIotaEvidenceAnchor } from "../../../../lib/iota-evidence-reconciler";
+import { scheduleIotaEvidenceReconciliation } from "../../../../lib/iota-evidence-drain";
 import {
   assertProofProviderEventPolicy,
   canonicalizeProofEventType,
@@ -146,6 +147,7 @@ export async function GET(req: Request) {
     return Object.fromEntries(ANCHOR_LIST_COLUMNS.map((column) => [column, row[column] ?? null]));
   });
 
+  await scheduleIotaEvidenceReconciliation(rows);
   return json({ ok: true, anchors: rows });
 }
 

@@ -134,6 +134,7 @@ Los comandos live deben fallar si RPC, chain, contrato, recibo, eventos, owner, 
 4. La API valida que todos los eventos pertenezcan al mismo tenant/recurso, ordena por `created_at,id`, calcula Merkle root, `memoHash` y `proofId`, y persiste el anchor antes de tocar la red.
 5. El executor valida chain, bytecode, version de contrato, publisher y `proofId`; devuelve `202 submitted` apenas obtiene `tx_hash`.
 6. El worker autenticado llama `POST /internal/proof/anchors/worker`, toma filas con `FOR UPDATE SKIP LOCKED` y reconcilia receipt, calldata exacto, evento, storage y confirmaciones.
+   Si no hay programador externo (hoy no lo hay en produccion), la lista `GET /admin/proof/anchors` del panel termina los sellos vencidos despues de responder, pocos por vez y como maximo una pasada por minuto (`iota-evidence-drain.ts`).
 7. Solo despues de esa reconciliacion el estado pasa a `confirmed`. Verificar luego por `POST /public/proof/verify` con `event_hash` y `anchor_id`.
 
 Estados esperados: `pending` (reservado), `reconciling` (lease de worker), `submitted` (tx conocida), `confirmed` (prueba RPC completa) y `failed` (error terminal o presupuesto de reintentos agotado). Una fila `confirmed` en base de datos nunca alcanza por si sola para mostrar evidencia publica validada.
@@ -187,3 +188,17 @@ Estados esperados: `pending` (reservado), `reconciling` (lease de worker), `subm
 ## Criterio para mainnet
 
 No promover por el solo hecho de que testnet responda. Se requiere contrato de produccion versionado y source verificado, roles separados, signer no exportable, RPC redundante, alertas de nonce/gas/reorg, reconciliacion, SLA, retencion, threat model, revision legal por jurisdiccion y piloto con rollback. La metadata contractual debe ser versionada y, cuando corresponda, content-addressed o ligada por digest on-chain.
+
+## Encender IOTA testnet en produccion
+
+Estado comprobado el 2027-01-01 (solo lectura): `schema_migrations` llega a 0128 pero no incluye 0050 a 0056. 0124 trajo columnas y tablas; faltaban el estado `reconciling` y los indices unicos de `evidence_anchors`. `ledger_providers` tiene `iota/testnet` con `enabled = false`.
+
+Orden, cada paso con aprobacion expresa del responsable:
+
+1. Aplicar sola `20270101210000_0129_iota_anchor_status_catch_up.sql` (`db:migrate -- --only <archivo>`): un valor nuevo de enum no se puede usar en la misma transaccion que lo agrega.
+2. Aplicar `20270101210500_0130_iota_anchor_identity_catch_up.sql`. Se niega sin cambiar nada si falta 0129 o si hay filas repetidas.
+3. Comprobar que el emisor responde (`/ready?capability=iota`).
+4. `UPDATE ledger_providers SET enabled = true WHERE code = 'iota' AND network = 'testnet';`
+5. Registrar una evidencia en la empresa de demostracion y verificarla por `/public/proof/verify`.
+
+Para apagarlo, volver `enabled` a `false`: los sellos ya registrados siguen siendo verificables.
