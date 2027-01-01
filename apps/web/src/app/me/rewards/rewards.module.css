@@ -103,3 +103,25 @@
   .rewardCard > .availabilityNotice { padding: .6rem .75rem; margin-bottom: .5rem; line-height: 1.5; font-size: .8rem; }
   .rewardCard > .primaryLink { margin-bottom: .5rem; }
 }
+.progress { display: grid; gap: .4rem; margin: 0 0 .8rem; }
+.progress > div { height: .55rem; border-radius: 99px; background: var(--portal-subtle); box-shadow: inset 0 0 0 1px var(--portal-border); overflow: hidden; }
+.progress > div > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0e7490, #10b981); transform-origin: left; }
+.progress p { margin: 0; color: var(--portal-muted); font-size: .8rem; font-weight: 650; }
+.progress[data-ready="true"] p { color: var(--portal-accent); }
+.history { margin-top: 1rem; border: 1px solid var(--portal-border); border-radius: 1.1rem; background: var(--portal-surface); }
+.history > summary { display: flex; align-items: center; gap: .7rem; min-height: 3.25rem; padding: 0 1rem; font-size: .9rem; font-weight: 700; cursor: pointer; list-style: none; }
+.history > summary::-webkit-details-marker { display: none; }
+.history > summary svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; color: var(--portal-accent); transition: transform .2s ease; }
+.history > summary span { flex: 1; }
+.history > summary b { color: var(--portal-accent); font-variant-numeric: tabular-nums; }
+.history[open] > summary svg:last-child { transform: rotate(180deg); }
+.history > .cards { padding: 0 1rem 1rem; }
+@media (prefers-reduced-motion: no-preference) { .progress > div > span { animation: reward-fill .9s cubic-bezier(.2, .8, .2, 1) backwards; } }
+@keyframes reward-fill { from { transform: scaleX(0); } }
+@media (max-width: 35rem) {
+  .history > .cards { padding: 0 .6rem .6rem; }
+  .headingIcon > div > p { display: none; }
+  .rewardCard > .progress { margin: .1rem 0 .5rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .7rem; }
+  .rewardCard > .availabilityNotice p:not(:first-child):not(.moreRequirements) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .rewardCard > .availabilityNotice .moreRequirements { display: none; }
+}

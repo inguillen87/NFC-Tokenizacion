@@ -499,3 +499,37 @@
     overflow-wrap: normal;
   }
 }
+
+/* En el teléfono se muestran los primeros seis; buscar, filtrar o tocar el botón muestra el resto. */
+.more {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .products[data-collapsed="true"] > article:nth-child(n + 7) {
+    display: none;
+  }
+
+  .more {
+    display: flex;
+    width: 100%;
+    margin-top: 0.75rem;
+    color: var(--portal-accent, #08755d);
+  }
+
+  .more svg {
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .more svg {
+    animation: marketplace-nudge 1.8s ease-in-out 3;
+  }
+
+  @keyframes marketplace-nudge {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+}

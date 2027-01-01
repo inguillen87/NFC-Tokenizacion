@@ -222,7 +222,7 @@ export function CampaignDraftListPanel({ workspace, canWrite, onEdit, onNew }: {
   const items = (list.result?.items || []).filter((item) => item.status === (showArchived ? "archived" : "draft"));
   return <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white" aria-label="Borradores guardados">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="text-lg font-bold">Borradores guardados</h2><p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Contenido persistido por tenant. Guardar no aprueba ni envía una campaña.</p></div>
+      <div><h2 className="text-lg font-bold">Borradores guardados</h2><p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Quedan guardados en tu empresa. Guardar no aprueba ni envía una campaña.</p></div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass} disabled={list.loading || write.pending} onClick={workspace.reload}>Actualizar lista</button>
         <button type="button" className={buttonClass} disabled={!canWrite || write.pending || workspace.reading || workspace.hasUnresolved} onClick={onNew}>Nuevo borrador</button>
@@ -236,7 +236,7 @@ export function CampaignDraftListPanel({ workspace, canWrite, onEdit, onNew }: {
     <div role="status" aria-live="polite">
       {list.loading ? <p className="text-sm">Consultando borradores del servidor…</p> : list.error
         ? <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">{campaignDraftErrorCopy(list.error)} No se interpreta el error como una lista vacía.</p>
-        : list.result && !items.length ? <p className="text-sm text-slate-600 dark:text-slate-300">No hay {showArchived ? "archivados" : "borradores"} en la muestra recibida.</p> : null}
+        : list.result && !items.length ? <p className="text-sm text-slate-600 dark:text-slate-300">No hay {showArchived ? "archivados" : "borradores"}{list.result.truncated ? " entre los 50 que trajo la consulta." : " todavía."}</p> : null}
     </div>
     {!list.loading && !list.error ? <ul className="space-y-3">
       {items.map((draft) => <li key={draft.id} className="min-w-0 space-y-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
@@ -254,6 +254,6 @@ export function CampaignDraftListPanel({ workspace, canWrite, onEdit, onNew }: {
         </div>
       </li>)}
     </ul> : null}
-    {list.result ? <p className="text-xs text-slate-600 dark:text-slate-300">{list.result.count} borradores recibidos, incluidos archivados. {list.result.truncated ? "La muestra está limitada a 50; no es el total histórico." : "La fuente no informa más resultados para esta consulta."}</p> : null}
+    {list.result ? <p className="text-xs text-slate-600 dark:text-slate-300">{list.result.count} en total, contando los archivados. {list.result.truncated ? "La muestra está limitada a 50; no es el total histórico." : "La fuente no informa más resultados para esta consulta."}</p> : null}
   </section>;
 }

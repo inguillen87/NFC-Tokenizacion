@@ -83,8 +83,9 @@ test("list failures and demo responses never become confirmed empty or persisted
   }
   const html = panel(workspace({ list: { tenant, loading: false, error: new CampaignDraftError("campaign_drafts_unavailable", 503), result: null } }));
   assert.match(html, /No se interpreta el error como una lista vacía/);
-  assert.doesNotMatch(html, /No hay borradores en la muestra/);
-  assert.match(panel(workspace({ list: { tenant, loading: false, error: null, result: { tenant, items: [], count: 0, truncated: false } } })), /No hay borradores en la muestra/);
+  assert.doesNotMatch(html, /No hay borradores/);
+  assert.match(panel(workspace({ list: { tenant, loading: false, error: null, result: { tenant, items: [], count: 0, truncated: false } } })), /No hay borradores todavía/);
+  assert.match(panel(workspace({ list: { tenant, loading: false, error: null, result: { tenant, items: [], count: 50, truncated: true } } })), /No hay borradores entre los 50 que trajo la consulta/);
 });
 
 test("content validates lengths and save operation contains only editable text/channel/purpose", () => {

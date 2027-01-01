@@ -71,12 +71,12 @@ export function parseCampaignConsentAudience(payload: unknown, expected: Campaig
 
 const AUDIENCE_ERROR_COPY: Record<string, string> = {
   tenant_scope_required: "Seleccioná una empresa autorizada para consultar su audiencia.",
-  tenant_scope_mismatch: "La respuesta no corresponde al tenant seleccionado. Los contactos se ocultaron.",
+  tenant_scope_mismatch: "La respuesta no corresponde a la empresa elegida. Los contactos se ocultaron.",
   campaign_audience_scope_mismatch: "La respuesta no corresponde al canal y finalidad seleccionados. Los contactos se ocultaron.",
   campaign_audience_contract_invalid: "La fuente devolvió un formato no válido. No se mostrarán contactos hasta verificarlo.",
   demo_audience_not_allowed: "La fuente devolvió datos demo. No se aceptan como audiencia real.",
   campaign_audience_unauthorized: "La sesión no permite consultar esta audiencia. Volvé a iniciar sesión.",
-  campaign_audience_forbidden: "Tu rol no tiene acceso a la audiencia de este tenant. Consultá a su administrador.",
+  campaign_audience_forbidden: "Tu rol no tiene acceso a los contactos de esta empresa. Pedíselo a su administrador.",
   campaign_audience_tenant_required: "Falta una empresa autorizada para la consulta.",
   campaign_audience_tenant_invalid: "La empresa de la consulta no es válido.",
   campaign_audience_channel_invalid: "El canal solicitado no es válido.",
@@ -123,7 +123,7 @@ export function CampaignConsentAudiencePanel({ audience, request, loading, error
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h3 className="text-base font-bold">Audiencia con consentimiento</h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Fuente: consentimientos persistidos de la empresa · finalidad Marketing. Contactos protegidos, sin datos personales completos.</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Fuente: permisos que te dieron tus clientes · finalidad Marketing. Contactos protegidos, sin datos personales completos.</p>
       </div>
       <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
         <label className="min-w-0 flex-1 text-xs font-semibold sm:flex-none">Canal de la audiencia

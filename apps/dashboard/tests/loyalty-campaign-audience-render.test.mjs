@@ -179,7 +179,7 @@ test("masked contract supports each exact scope and strips unsupported personal/
     const html = renderConsentPanel({ audience: result, request: expected });
     assert.ok(html.includes(contactMasked));
     assert.doesNotMatch(html, /do-not-display|5492610000000|private-id|Private City|actor-0123456789abcdef0123/);
-    assert.match(html, /Fuente: consentimientos persistidos/);
+    assert.match(html, /Fuente: permisos que te dieron tus clientes/);
   }
 });
 

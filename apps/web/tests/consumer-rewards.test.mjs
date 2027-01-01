@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as tapHandoff from "../src/app/api/_lib/consumer-tap-handoff.ts";
 import * as boundedFetch from "../src/app/me/_components/consumer-bounded-fetch.ts";
+import * as rewardProgressModule from "../src/app/me/_components/consumer-reward-progress.ts";
 import { rewardNextActions } from "../src/app/me/_components/consumer-reward-next-actions.ts";
 
 const require = createRequire(import.meta.url);
@@ -43,6 +44,7 @@ const shared = {
   "./rewards.module.css": css,
   "../_components/consumer-rewards-model": model,
   "../_components/consumer-reward-reservation": reservation,
+  "../_components/consumer-reward-progress": rewardProgressModule,
   "../_components/consumer-reward-next-actions": { rewardNextActions },
 };
 const { ConsumerRewardsClient } = compile(clientSource, shared);

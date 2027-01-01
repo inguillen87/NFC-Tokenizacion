@@ -64,7 +64,7 @@ test("loyalty UI derives top badges from provenance and labels BotIA as rule sim
   assert.match(loyaltyClient, /\{aiProvenance\.tabBadge\}/);
   assert.match(loyaltyClient, /\{aiProvenance\.headline\}/);
   assert.match(loyaltyClient, /Reglas locales · simulación conversacional/);
-  assert.match(loyaltyClient, />\s*Sin LLM\s*</);
+  assert.match(loyaltyClient, />\s*Reglas fijas, sin IA\s*</);
   assert.doesNotMatch(loyaltyClient, />\s*Live\s*</);
   assert.doesNotMatch(loyaltyClient, /Cognitive AI Suite Activo/);
   assert.doesNotMatch(loyaltyClient, /optimizadas en tiempo real/);

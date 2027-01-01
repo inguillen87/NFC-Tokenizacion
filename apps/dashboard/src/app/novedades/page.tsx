@@ -6,6 +6,7 @@ import { getDashboardI18n } from "../../lib/locale";
 import releaseMarker from "../../../public/release.json";
 import { DASHBOARD_RELEASE_DATE, releaseCopy } from "../../lib/dashboard-release";
 import { SectionTabs } from "../../components/section-tabs";
+import { recentImprovements } from "../../lib/recent-improvements";
 import styles from "../../components/release-notes.module.css";
 
 export const metadata: Metadata = { title: "Novedades y versión | nexID", robots: { index: false, follow: false } };
@@ -20,6 +21,7 @@ const notesDateByLocale = {
 export default async function ReleaseNotesPage() {
   const { locale } = await getDashboardI18n();
   const copy = releaseCopy(locale);
+  const recent = recentImprovements(locale);
   return <main className={styles.page} data-testid="dashboard-release-notes">
     <div className={styles.inner}>
       <nav className={styles.topbar} aria-label={copy.link}>
@@ -36,6 +38,14 @@ export default async function ReleaseNotesPage() {
         </aside>
       </div>
       <SectionTabs label={copy.link} tabs={[
+        { id: "mejoras", label: recent.tab, content: <section aria-labelledby="recent-improvements">
+          <h2 id="recent-improvements" className={styles.heading}>{recent.heading}</h2>
+          <p className={styles.intro}>{recent.intro}</p>
+          <div className={styles.grid}>{recent.items.map((item) => <article key={item.href} className={`${styles.card} ${styles.actionCard}`}>
+            <h3>{item.title}</h3><p>{item.text}</p>
+            <Link href={item.href} prefetch={false}>{item.action}<ArrowRight size={16} aria-hidden="true" /></Link>
+          </article>)}</div>
+        </section> },
         { id: "cambios", label: copy.changes, content: <section aria-labelledby="release-changes"><h2 id="release-changes" className={styles.heading}>{copy.changes}</h2>
         <div className={styles.grid}>{copy.cards.map((card, index) => <article key={index} className={styles.card}>
           <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>

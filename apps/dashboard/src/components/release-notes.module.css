@@ -37,3 +37,10 @@
 
 .headerActions { display:flex; align-items:center; gap:24px; }
 @media(max-width:680px) { .headerActions { gap:10px; } .siteLink { display:none; } }
+.intro { margin:-10px 0 18px; color:var(--muted); font-size:14px; line-height:1.6; }
+.actionCard { display:flex; flex-direction:column; }
+.actionCard h3 { margin-top:0; }
+.actionCard a { display:inline-flex; align-items:center; align-self:flex-start; gap:8px; min-height:44px; margin-top:auto; padding-top:8px; color:var(--accent); font-size:14px; font-weight:750; text-decoration:none; }
+.actionCard a svg { transition:transform .2s ease; }
+.actionCard:hover a svg { transform:translateX(5px); }
+@media(prefers-reduced-motion:reduce) { .actionCard:hover a svg { transform:none; } }

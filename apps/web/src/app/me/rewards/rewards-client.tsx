@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, ChevronDown, Copy, Gift, Search, Ticket } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, Gift, History, Search, Ticket } from "lucide-react";
 import { REWARD_STATE_LABELS, rewardAvailabilityNotice, rewardDateLabel, rewardTenant, type ConsumerReward } from "../_components/consumer-rewards-model";
 import { readConsumerReservation, reserveConsumerReward, rewardReservationQuote, sameReservationQuote, type RewardReservationLookup, type RewardReservationQuote } from "../_components/consumer-reward-reservation";
+import { isSpentReward, rewardProgress, usefulnessRank } from "../_components/consumer-reward-progress";
 import { rewardNextActions } from "../_components/consumer-reward-next-actions";
 import styles from "./rewards.module.css";
 
@@ -29,14 +30,6 @@ type ReservationFlow = {
   claimId: string | null; claimKey?: string; message: string;
 };
 const sameSource = (a: RewardSourceIdentity, b: RewardSourceIdentity) => a.items === b.items && a.initialTenant === b.initialTenant && a.selectedVoucher === b.selectedVoucher;
-
-/** Primero lo que se puede usar hoy; lo canjeado o vencido queda al final, sin ocultarse. */
-function usefulnessRank(item: ConsumerReward): number {
-  if (item.state === "claimed") return 0;
-  if (item.state === "redeemed" || item.state === "cancelled" || item.state === "expired") return 5;
-  if (rewardReservationQuote(item)) return 1;
-  return item.state === "out_of_stock" || item.state === "inactive" || item.state === "upcoming" ? 4 : item.state === "locked" ? 3 : 2;
-}
 
 export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }: RewardSourceIdentity) {
   const identity = { items, initialTenant, selectedVoucher };
@@ -131,24 +124,12 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
       if (sequence.current === token) { pending.current = false; controller.current = null; }
     }
   }
-  return <section aria-labelledby="benefits-list-title" className={styles.catalog}>
-    <div className={styles.sectionHeading}><div className={styles.headingIcon}><Gift aria-hidden="true" /><div><h2 id="benefits-list-title">Beneficios y vouchers</h2><p>El saldo de cada programa puede ser distinto al de la marca. Consultá los beneficios publicados y tus vouchers.</p></div></div>
-      <Link className={styles.textLink} href={catalogHref}>{catalogTenant ? "Catálogo de esta marca" : "Explorar catálogo"} <ArrowUpRight aria-hidden="true" /></Link></div>
-    {active ? <div className={styles.notice} aria-busy={busy}><p role="status" aria-atomic="true">{active.message}</p>
-      {active.phase === "uncertain" ? <button type="button" className={styles.primaryLink} onClick={checkReservation}>Comprobar mi reserva</button> : null}
-      {active.phase === "authentication-required" ? <Link className={styles.primaryLink} href="/login?consumer=1&next=%2Fme%2Frewards">Volver a ingresar</Link> : null}
-      {active.phase === "confirmed" && active.claimKey ? <a className={styles.primaryLink} href={"#voucher-" + active.claimKey}>Ver mi voucher</a> : null}
-    </div> : null}
-    <div className={styles.filters}>
-      <div className={styles.views} role="group" aria-label="Tipo de beneficio">{([['all','Todos'],['vouchers','Mis vouchers'],['catalog','Publicados']] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => changeFilters({ view: value })}>{label}</button>)}</div>
-      <label className={styles.search}><Search aria-hidden="true" /><span className={styles.srOnly}>Buscar beneficio</span><input type="search" value={query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Buscar un beneficio…" /></label>
-      <label className={styles.brandFilter}><span className={styles.srOnly}>Filtrar por marca</span><select value={tenant} onChange={event => changeFilters({ tenant: event.target.value })}><option value="">Todas las marcas</option>{initialTenant && !brands.some(([slug]) => slug === initialTenant) ? <option value={initialTenant}>Marca del enlace</option> : null}{brands.map(([slug,name]) => <option key={slug} value={slug}>{name}</option>)}</select></label>
-    </div>
-    <div className={styles.resultLine}><p role="status">{visible.length} {visible.length === 1 ? "registro" : "registros"}{filtered ? " con estos filtros" : " en esta consulta"}</p>{filtered ? <button type="button" onClick={reset}>Limpiar filtros</button> : null}</div>
-    {visible.length === 0 ? <div className={styles.empty}><Ticket aria-hidden="true" /><h3>{displayedItems.length === 0 ? "Tus próximos beneficios, acá" : "No hay coincidencias"}</h3><p>{displayedItems.length === 0 ? "Cuando una de tus marcas publique un beneficio o emita un voucher para vos, vas a poder consultarlo en esta sección." : "Probá otra búsqueda o volvé a mostrar todas las marcas."}</p>{filtered ? <button type="button" className={styles.primaryLink} onClick={reset}>Mostrar todos</button> : <Link className={styles.primaryLink} href="/me/brands">Ver mis marcas <ArrowUpRight aria-hidden="true" /></Link>}</div>
-      : <div className={styles.cards}>{visible.map(item => {
+  const current = visible.filter(item => !isSpentReward(item));
+  const spent = visible.filter(isSpentReward);
+  function renderReward(item: ConsumerReward) {
         const quote = rewardReservationQuote(item);
         const availability = !item.hasClaim && !quote ? rewardAvailabilityNotice(item) : null;
+        const progress = rewardProgress(item);
         const nextActions = availability ? rewardNextActions(item, { busy, hasQuote: Boolean(quote) }) : null;
         const confirming = active?.phase === "confirm" && active.quote.rewardId === item.id && active.quote.tenant === item.tenant;
         return <article key={item.key} id={item.hasClaim ? "voucher-" + item.key : undefined} className={styles.rewardCard} data-selected={selectedKey === item.key} data-reward-state={item.state}>
@@ -156,6 +137,10 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
         <p className={styles.brandLabel}>{item.brand}</p><h3>{item.title}</h3>{item.program ? <p className={styles.program}>{item.program}</p> : null}
         <div className={styles.cost}><span>{item.hasClaim ? "Puntos del reclamo" : "Costo publicado"}</span><strong>{item.cost === null ? "No informado" : <>{item.cost} <small>pts</small></>}</strong></div>
         <div className={styles.cost} data-benefit-points="program"><span>Saldo actual del programa</span><strong>{item.programBalance == null ? "No informado" : <>{item.programBalance} <small>pts</small></>}</strong></div>
+        {progress ? <div className={styles.progress} data-ready={progress.missing === 0}>
+          <div role="progressbar" aria-label={"Puntos reunidos para " + item.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}><span style={{ inlineSize: progress.percent + "%" }} /></div>
+          <p>{progress.missing === 0 ? "Ya reuniste los puntos" : <>Te faltan <b>{progress.missing}</b> puntos</>}</p>
+        </div> : null}
         {availability ? <div className={styles.availabilityNotice}>
           <p><strong>{availability.title}</strong></p><p>{availability.summary ?? availability.messages[0]}</p>
           {availability.messages.length > 1 ? <p className={styles.moreRequirements}>Consultá los {availability.messages.length} requisitos en el detalle.</p> : null}
@@ -179,6 +164,29 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
                   <Link className={styles.copyButton} href={nextActions.href} prefetch={false} aria-label={`${nextActions.label} para ${item.title}`}>{nextActions.label}<ArrowUpRight aria-hidden="true" /></Link>
                 </div> : null}</> : null}
         </div></details>
-      </article>; })}</div>}
+      </article>;
+  }
+  return <section aria-labelledby="benefits-list-title" className={styles.catalog}>
+    <div className={styles.sectionHeading}><div className={styles.headingIcon}><Gift aria-hidden="true" /><div><h2 id="benefits-list-title">Beneficios y vouchers</h2><p>El saldo de cada programa puede ser distinto al de la marca. Consultá los beneficios publicados y tus vouchers.</p></div></div>
+      <Link className={styles.textLink} href={catalogHref}>{catalogTenant ? "Catálogo de esta marca" : "Explorar catálogo"} <ArrowUpRight aria-hidden="true" /></Link></div>
+    {active ? <div className={styles.notice} aria-busy={busy}><p role="status" aria-atomic="true">{active.message}</p>
+      {active.phase === "uncertain" ? <button type="button" className={styles.primaryLink} onClick={checkReservation}>Comprobar mi reserva</button> : null}
+      {active.phase === "authentication-required" ? <Link className={styles.primaryLink} href="/login?consumer=1&next=%2Fme%2Frewards">Volver a ingresar</Link> : null}
+      {active.phase === "confirmed" && active.claimKey ? <a className={styles.primaryLink} href={"#voucher-" + active.claimKey}>Ver mi voucher</a> : null}
+    </div> : null}
+    <div className={styles.filters}>
+      <div className={styles.views} role="group" aria-label="Tipo de beneficio">{([['all','Todos'],['vouchers','Mis vouchers'],['catalog','Publicados']] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => changeFilters({ view: value })}>{label}</button>)}</div>
+      <label className={styles.search}><Search aria-hidden="true" /><span className={styles.srOnly}>Buscar beneficio</span><input type="search" value={query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Buscar un beneficio…" /></label>
+      {brands.length > 1 || tenant ? <label className={styles.brandFilter}><span className={styles.srOnly}>Filtrar por marca</span><select value={tenant} onChange={event => changeFilters({ tenant: event.target.value })}><option value="">Todas las marcas</option>{initialTenant && !brands.some(([slug]) => slug === initialTenant) ? <option value={initialTenant}>Marca del enlace</option> : null}{brands.map(([slug,name]) => <option key={slug} value={slug}>{name}</option>)}</select></label> : null}
+    </div>
+    <div className={styles.resultLine}><p role="status">{visible.length} {visible.length === 1 ? "registro" : "registros"}{filtered ? " con estos filtros" : " en esta consulta"}</p>{filtered ? <button type="button" onClick={reset}>Limpiar filtros</button> : null}</div>
+    {visible.length === 0 ? <div className={styles.empty}><Ticket aria-hidden="true" /><h3>{displayedItems.length === 0 ? "Tus próximos beneficios, acá" : "No hay coincidencias"}</h3><p>{displayedItems.length === 0 ? "Cuando una de tus marcas publique un beneficio o emita un voucher para vos, vas a poder consultarlo en esta sección." : "Probá otra búsqueda o volvé a mostrar todas las marcas."}</p>{filtered ? <button type="button" className={styles.primaryLink} onClick={reset}>Mostrar todos</button> : <Link className={styles.primaryLink} href="/me/brands">Ver mis marcas <ArrowUpRight aria-hidden="true" /></Link>}</div>
+      : <>
+        {current.length ? <div className={styles.cards}>{current.map(renderReward)}</div> : null}
+        {spent.length ? <details className={styles.history} data-testid="rewards-history" open={!current.length || spent.some(item => item.key === selectedKey) || undefined}>
+          <summary><History aria-hidden="true" /><span>Ya usados o vencidos <b>{spent.length}</b></span><ChevronDown aria-hidden="true" /></summary>
+          <div className={styles.cards}>{spent.map(renderReward)}</div>
+        </details> : null}
+      </>}
   </section>;
 }

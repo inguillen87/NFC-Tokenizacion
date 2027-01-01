@@ -483,7 +483,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
     : triviaError && !allowDemoData
       ? "Fuente no disponible: no se generan conclusiones ni recomendaciones desde datos sustitutos."
       : triviaInsight.summary.insight
-        || (triviaGuideEnabled ? TRIVIA_FALLBACK.summary.insight : "Sin insight confirmado para el scope actual.");
+        || (triviaGuideEnabled ? TRIVIA_FALLBACK.summary.insight : "Todavía no hay respuestas suficientes para sacar conclusiones.");
   const measuredTriviaCities = triviaInsight.cities.filter((city) => asNumber(city.attempts) > 0);
   const cityOptions = useMemo(() => {
     return Array.from(new Set(audience.map((item) => item.city).filter(Boolean) as string[])).sort();
@@ -1175,7 +1175,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
       <SectionHeading 
         eyebrow="Clientes y campañas" 
         title="Campañas por señal" 
-        description="Fidelizá a tus consumidores con campañas asistidas, reglas comerciales y un optimizador cuya procedencia se informa en cada resultado."
+        description="Fidelizá a tus consumidores con campañas asistidas, reglas comerciales y un asistente que aclara de dónde sale cada sugerencia."
       />
       <SectionTabs label="Secciones de campañas" value={zone} onValueChange={setZone} tabs={[
         { id: "campanas", label: "Preparar campaña", content: <>
@@ -1671,7 +1671,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               </div>
             </div>
             <span className="rounded border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-amber-300">
-              Sin LLM
+              Reglas fijas, sin IA
             </span>
           </div>
 
@@ -1823,7 +1823,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           {[
             { label: "Clientes registrados", value: audienceKpis.total, hint: "con perfil CRM", icon: Phone, color: "text-cyan-300" },
             { label: "Con teléfono demo", value: audienceKpis.withPhone, hint: "no habilita envíos", icon: MessageCircle, color: "text-sky-300" },
-            { label: "WhatsApp opt-in", value: audienceKpis.whatsappOptIn, hint: "consentidos", icon: ShieldCheck, color: "text-emerald-300" },
+            { label: "Permiso por WhatsApp", value: audienceKpis.whatsappOptIn, hint: "consentidos", icon: ShieldCheck, color: "text-emerald-300" },
             { label: "Mendoza", value: audienceKpis.mendoza, hint: "cercanía bodega", icon: MapPin, color: "text-amber-300" },
             { label: "Lecturas acumuladas", value: audienceKpis.taps, hint: "señal comercial", icon: Gauge, color: "text-purple-300" },
           ].map((item) => (
@@ -1928,7 +1928,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
                 ))}
                 {!visibleTriviaQuestions.length ? (
                   <div className="rounded-xl border border-dashed border-violet-300/20 bg-slate-900/30 p-3 text-[11px] leading-relaxed text-slate-400">
-                    {triviaError ? "Preguntas no disponibles mientras la fuente está caída." : "La fuente confirmó que todavía no hay preguntas con respuestas para este tenant."}
+                    {triviaError ? "Preguntas no disponibles mientras la fuente está caída." : "La fuente confirmó que todavía nadie respondió una pregunta."}
                   </div>
                 ) : null}
               </div>
@@ -2023,7 +2023,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-black text-white">Sandbox WhatsApp controlado</h3>
-                <p className="text-[11px] text-slate-400">Prueba manual con destinatario opt-in. Producción requiere sender aprobado y plantillas Meta.</p>
+                <p className="text-[11px] text-slate-400">Mandá un mensaje de prueba a alguien que te haya dado permiso. Para enviar a clientes hace falta un número y plantillas aprobados por Meta.</p>
               </div>
               <AlertTriangle className="h-5 w-5 text-amber-300" />
             </div>
@@ -2055,7 +2055,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Número receptor
                 <input
-                  title="Número WhatsApp de prueba con opt-in confirmado"
+                  title="Número WhatsApp de prueba con permiso confirmado"
                   value={twilioRecipient}
                   onChange={(event) => setTwilioRecipient(event.target.value)}
                   className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-xs normal-case tracking-normal text-white outline-none focus:border-cyan-400"
@@ -2245,7 +2245,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <div>
               <h3 className="text-sm font-black text-white">Perfiles ficticios de demostración</h3>
-              <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, opt-in y segmento.</p>
+              <p className="text-[11px] text-slate-400">Nombre, contacto enmascarado, ciudad, lecturas, puntos, permisos y segmento.</p>
             </div>
             <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-slate-300">
               {filteredAudience.length} perfiles
@@ -2374,7 +2374,7 @@ export default function LoyaltyCampaignsClient({ tenantScope, allowDemoData, can
             {[
               { label: "Audiencia", value: audienceDataIsDemo ? "Ejemplos demo" : audienceLoading ? "Consultando" : audienceError ? "No disponible" : "Consulta protegida", detail: "Consentimiento por canal y finalidad. No crea destinatarios desde UIDs.", Icon: ShieldCheck },
               { label: "Borrador", value: allowDemoData ? "Demo local" : "Guardado por versión", detail: allowDemoData ? "La simulación se pierde al recargar; nunca escribe borradores reales." : "Título, mensaje, canal y finalidad. Recuperá la versión guardada al volver a abrir la página.", Icon: FileText },
-              { label: "Aprobación y envío", value: "Pendiente de conexión", detail: "Todavía no hay revisión persistida ni envío de campañas desde esta lista.", Icon: MessageSquare },
+              { label: "Aprobación y envío", value: "Pendiente de conexión", detail: "Desde esta lista todavía no se aprueban ni se envían campañas.", Icon: MessageSquare },
             ].map((step) => (
               <div key={step.label} className="relative rounded-2xl border border-white/10 bg-slate-950/55 p-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/10 text-cyan-200">

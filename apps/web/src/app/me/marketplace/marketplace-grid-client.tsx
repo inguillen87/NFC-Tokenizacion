@@ -145,6 +145,7 @@ export function MarketplaceGridClient({ items, postTapEventId }: { items: Listin
   const [cartStatus, setCartStatus] = useState("");
   const [cartBusy, setCartBusy] = useState(false);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, string>>({});
+  const [showAll, setShowAll] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const listHeadingRef = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(new Set<string>());
@@ -416,7 +417,7 @@ export function MarketplaceGridClient({ items, postTapEventId }: { items: Listin
             <p className={styles.resultCount} aria-live="polite">{filteredItems.length} producto{filteredItems.length === 1 ? "" : "s"}</p>
             {query || kind !== "all" ? <button type="button" onClick={clearFilters} className={styles.button}><X className={styles.icon} aria-hidden="true" /> Limpiar filtros</button> : null}
           </div>
-          <div className={styles.products}>
+          <div id="marketplace-products" className={styles.products} data-collapsed={!showAll && !query && kind === "all" ? "true" : undefined}>
             {filteredItems.map((item, idx) => {
               const status = String(item.stock_status || item.status || "not_reported");
               const requestDisabled = contextUnavailable || !["available", "active", "in_stock"].includes(status.toLowerCase()) || item.request_to_buy_enabled !== true;
@@ -463,6 +464,7 @@ export function MarketplaceGridClient({ items, postTapEventId }: { items: Listin
             })}
             {!filteredItems.length ? <p className={styles.empty}>No encontramos productos con esos filtros. Podés limpiarlos para ver todo el catálogo.</p> : null}
           </div>
+          {!showAll && !query && kind === "all" && filteredItems.length > 6 ? <button type="button" className={`${styles.button} ${styles.more}`} aria-controls="marketplace-products" onClick={() => setShowAll(true)}>Ver {filteredItems.length - 6} productos más <ArrowDown className={styles.icon} aria-hidden="true" /></button> : null}
         </div>
         <aside id="marketplace-request-list" className={styles.requestList} aria-label="Lista de solicitudes">
           <div className={styles.panel}>
