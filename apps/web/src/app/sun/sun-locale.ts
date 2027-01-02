@@ -461,6 +461,7 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Nuevo tap requerido", pt: "Novo toque necessário", en: "New tap required" },
   { es: "Este enlace ya fue utilizado", pt: "Este link já foi utilizado", en: "This link has already been used" },
   { es: "La URL ya se usó. Repetí el tap físico para obtener una lectura fresca antes de activar servicios.", pt: "A URL já foi usada. Repita o toque físico para obter uma leitura nova antes de ativar serviços.", en: "This URL has already been used. Make another physical tap to obtain a fresh read before activating services." },
+  { es: "Alguien ya abrió este enlace. Para saber cómo está el producto ahora, tocá otra vez la etiqueta con el teléfono.", pt: "Alguém já abriu este link. Para saber como está o produto agora, toque a etiqueta de novo com o telefone.", en: "Someone already opened this link. To know how the product is now, tap the tag again with your phone." },
   { es: "No aplicable", pt: "Não aplicável", en: "Not applicable" },
   { es: "No pudimos validar esta lectura", pt: "Não foi possível validar esta leitura", en: "We could not validate this read" },
   { es: "El producto fue identificado, pero el perfil técnico del lote no coincide con esta lectura.", pt: "O produto foi identificado, mas o perfil técnico do lote não corresponde a esta leitura.", en: "The product was identified, but the batch technical profile does not match this read." },

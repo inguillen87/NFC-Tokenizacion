@@ -90,7 +90,7 @@ function resolveSunConsumerStatusEs(input: ResolveSunConsumerStatusInput): SunCo
       tone: "risk",
       label: "Nuevo tap requerido",
       headline: "Este enlace ya fue utilizado",
-      copy: "La URL ya se usó. Repetí el tap físico para obtener una lectura fresca antes de activar servicios.",
+      copy: "Alguien ya abrió este enlace. Para saber cómo está el producto ahora, tocá otra vez la etiqueta con el teléfono.",
       identityLabel: "Por revisar",
       sealLabel: "No aplicable",
     };

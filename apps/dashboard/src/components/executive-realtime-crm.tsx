@@ -1009,6 +1009,8 @@ export function ExecutiveRealtimeCrm({
       && event.commercialConsentGranted === true
       && event.commercialConsentChannels.length > 0).length;
     const risk = visibleEvents.filter((event) => isRealtimeRisk(event.verdict, event.reason)).length;
+    // Varias lecturas de una misma etiqueta son un solo asunto para resolver.
+    const riskTags = new Set(visibleEvents.filter((event) => isRealtimeRisk(event.verdict, event.reason)).map((event) => `${event.tenantSlug || ""}:${event.batchId || ""}:${event.uidMasked}`)).size;
     const unknown = visibleEvents.filter((event) => event.interactionClass === "unclassified_activity").length;
     const gps = visibleEvents.filter((event) => isClientReportedGps(event.locationSource) && strictCoordinatePair(event.lat, event.lng) != null).length;
     const commercialSignals = commercialActivityEvents.length;
@@ -1020,6 +1022,7 @@ export function ExecutiveRealtimeCrm({
       knownActors,
       channelConsented,
       risk,
+      riskTags,
       unknown,
       gps,
       commercialSignals,
@@ -1034,7 +1037,7 @@ export function ExecutiveRealtimeCrm({
     };
   }, [commercialActivityEvents, geoOpportunityEvents, visibleEvents]);
   const recentEventSample = recentEventSamplePresentation(metrics.total);
-  const verdict = crmVerdict({ unavailable: valuesUnavailable, total: metrics.total, risk: metrics.risk, limitReached: recentEventSample.limitReached, range: timeRange });
+  const verdict = crmVerdict({ unavailable: valuesUnavailable, total: metrics.total, risk: metrics.risk, tags: metrics.riskTags, limitReached: recentEventSample.limitReached, range: timeRange });
 
   const velocitySeries = useMemo(() => {
     const now = Date.now();
@@ -1344,7 +1347,7 @@ export function ExecutiveRealtimeCrm({
           <div className={verdictStyles.verdict} data-tone={verdict.tone} data-testid="crm-verdict" role="status">
             <span className={verdictStyles.seal} aria-hidden="true">{verdict.tone === "good" ? <ShieldCheck /> : verdict.tone === "warn" ? <AlertTriangle /> : <Activity />}</span>
             <div><strong>{verdict.title}</strong><p>{verdict.text}</p></div>
-            {verdict.review && canReadSensitiveEvents ? <button type="button" className={verdictStyles.review} onClick={() => router.push(`${DASHBOARD_DESTINATIONS.events.href}?filter=risk`)}>Ver cuáles son</button> : null}
+            {verdict.review && canReadSensitiveEvents ? <button type="button" className={verdictStyles.review} onClick={() => router.push(dashboardCanOpenDestination("riskAnalytics", account) ? DASHBOARD_DESTINATIONS.riskAnalytics.href : `${DASHBOARD_DESTINATIONS.events.href}?filter=risk`)}>Ver qué pasó</button> : null}
           </div>
 
           <div className="nexid-crm-metric-grid grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -60,6 +60,8 @@ Mejorar no es reemplazar: se pule y se reordena sin sacar contenido ni funciones
 - **Editar un dato tocándolo:** `InlineEdit`. Se ve en el acto, se guarda por detrás, vuelve atrás si el servidor no confirma y ofrece «Deshacer».
 - **Buscar, saltar o hacer:** Ctrl/⌘ + K (`command-center`). Toda pantalla, registro o acción nueva se suma ahí.
 - **Responder primero:** cada pantalla de gestión abre con una frase que dice si hay algo para revisar (`crm-verdict`, `certificate-status`).
+- **Alertas agrupadas:** `tag-cases` junta las lecturas de una etiqueta en un caso con explicación, lo que no sabemos y cierre de un toque. No sumar listas de alertas sueltas; dibujar los toques con `TouchLadder`.
+- **Enlace ya usado:** `FreshTapGuide` pregunta si la persona tiene el producto y ayuda según la respuesta.
 - **Superficies:** borde de 1 px y fondo apenas teñido; un solo color de acento para la acción principal; sombras sólo en ventanas flotantes.
 
 _Original: `AGENTS.md`. Las copias para otros agentes se generan con `node scripts/sync-agent-rules.mjs`; no editarlas a mano._

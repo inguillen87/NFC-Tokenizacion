@@ -7,6 +7,7 @@ import { EnterpriseOpsState } from "../../../components/enterprise-ops-state";
 import { dashboardContent } from "../../../lib/dashboard-content";
 import { getDashboardI18n } from "../../../lib/locale";
 import { dashboardHighImpactPermissionMatches } from "../../../lib/permission-policy";
+import { dashboardCanOpenDestination } from "../../../lib/dashboard-destination-policy";
 import { requireDashboardSession } from "../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../lib/admin-page-access";
 import { isRealtimeRisk } from "../../../lib/realtime-feed";
@@ -132,6 +133,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     );
   }
   const query = await searchParams;
+  const canGroupCases = dashboardCanOpenDestination("riskAnalytics", session);
   const adminContext = await createAdminPageContext(session, query.tenant);
   const tenantScope = adminContext.tenantSlug;
   const isTenantBound = !adminContext.canSelectTenant;
@@ -253,6 +255,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <h2>{activityFilter === "risk" ? "Riesgo explícito" : "Actividad recibida"}</h2>
           <p>{rows.length} de {liveRows.length} eventos de la muestra{activityFilter === "risk" ? " coinciden con riesgo explícito" : " visibles"}.</p>
           <p>Se consultan hasta 250 eventos del período. El filtro de actividad se aplica a esa muestra, no al historial completo.</p>
+          {canGroupCases && riskCount > 0 ? <Link href={`/risk-analytics${!isTenantAdmin && tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`} className={styles.secondaryAction}>Ver agrupado por etiqueta <ArrowRight aria-hidden="true" /></Link> : null}
         </div>
         <dl className={styles.sampleMetrics}>
           <div><dt>Producto reconocido</dt><dd>{productRecognizedCount}</dd></div>

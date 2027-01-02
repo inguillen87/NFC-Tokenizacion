@@ -9,15 +9,17 @@ export type SectionTab = { id: string; label: string; count?: number | string; c
  * Parte una pantalla larga en pestañas. Todo sigue montado: no se pierde lo escrito en un formulario al cambiar de
  * pestaña y al imprimir salen todas las secciones. Un enlace «#algo» abre la pestaña que contiene ese destino.
  */
-export function SectionTabs({ label, tabs, value, onValueChange }: {
+export function SectionTabs({ label, tabs, initial, value, onValueChange }: {
   label: string;
   tabs: readonly SectionTab[];
+  /** Pestaña con la que abre; sin esto, la primera. */
+  initial?: string;
   value?: string;
   onValueChange?: (id: string) => void;
 }) {
   const base = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(tabs[0]?.id ?? "");
+  const [own, setOwn] = useState(initial ?? tabs[0]?.id ?? "");
   const wanted = value ?? own;
   const active = tabs.some((tab) => tab.id === wanted) ? wanted : tabs[0]?.id;
   const select = (id: string) => { setOwn(id); onValueChange?.(id); };

@@ -37,12 +37,12 @@ test("one field travels alone and a rejection comes back in plain words", async 
 });
 
 test("the control center answers first and never calls unconfirmed data fine", () => {
-  const base = { unavailable: false, total: 14, risk: 0, limitReached: false, range: "24h" };
+  const base = { unavailable: false, total: 14, risk: 0, tags: 0, limitReached: false, range: "24h" };
   assert.deepEqual(crmVerdict(base), { tone: "good", title: "Nada para revisar", text: "14 lecturas en las últimas 24 horas, sin señales de riesgo.", review: false });
   assert.equal(crmVerdict({ ...base, unavailable: true }).tone, "calm");
   assert.match(crmVerdict({ ...base, total: 0, range: "1h" }).text, /en la última hora/);
-  const risky = crmVerdict({ ...base, total: 50, risk: 1, limitReached: true });
-  assert.equal(risky.title, "1 lectura para revisar"); assert.equal(risky.review, true); assert.match(risky.text, /puede haber más/);
+  const risky = crmVerdict({ ...base, total: 50, risk: 9, tags: 1, limitReached: true });
+  assert.equal(risky.title, "1 etiqueta para revisar"); assert.match(risky.text, /^9 de 50 lecturas .* encendieron una alerta/); assert.equal(risky.review, true); assert.match(risky.text, /puede haber más/);
 });
 
 test("Ctrl+K finds a batch by name, reference or SKU and runs an action", () => {

@@ -1,5 +1,8 @@
 import { RiskEventBoard } from "../../../components/risk-event-board";
 import { SectionTabs } from "../../../components/section-tabs";
+import { TagCasesBoard } from "../../../components/tag-cases-board";
+import { buildTagCases, type CaseEventRow } from "../../../lib/tag-cases";
+import type { DashboardIncident } from "../../../lib/incident-workflow";
 import { RISK_PERIODS, riskPeriodDays, riskPeriodHref } from "../../../lib/risk-period";
 import { SectionHeading } from "@product/ui";
 import Link from "next/link";
@@ -18,7 +21,7 @@ import {
   IOT_TRACKER_EVIDENCE_DESCRIPTION,
   isIotTrackerEvidenceCarrier,
 } from "../../../lib/iot-tracker-evidence-copy";
-import { dashboardCanReadSensitiveRiskAnalytics } from "../../../lib/permission-policy";
+import { dashboardCanReadSensitiveRiskAnalytics, dashboardPermissionMatches } from "../../../lib/permission-policy";
 import { requireDashboardSession } from "../../../lib/session";
 
 const KPI_CARDS: Array<{
@@ -86,6 +89,23 @@ async function loadRiskAnalytics(context: Awaited<ReturnType<typeof createAdminP
   };
 }
 
+const CASE_READINGS = 250;
+
+/** Lecturas de los últimos 30 días, agrupadas después por etiqueta. Si no responden, el tablero lo dice: no muestra cero. */
+async function loadTagCases(context: Awaited<ReturnType<typeof createAdminPageContext>>, options: { demo: boolean; incidents: boolean }) {
+  const params = new URLSearchParams({ range: "30d", limit: String(CASE_READINGS), ...(options.demo ? {} : { source: "real" }) });
+  if (context.tenantSlug) params.set("tenant", context.tenantSlug);
+  const scope = context.tenantSlug ? `&tenant=${encodeURIComponent(context.tenantSlug)}` : "";
+  const read = async (path: string) => {
+    const response = await fetchAdminPage(context, path, { signal: AbortSignal.timeout(12_000) }).catch(() => null);
+    return response?.ok ? await response.json().catch(() => null) as Record<string, unknown> | null : null;
+  };
+  const [events, incidents] = await Promise.all([read(`events?${params}`), options.incidents ? read(`incidents?limit=100${scope}`) : null]);
+  if (!Array.isArray(events?.rows)) return { available: false, cases: [], limitReached: false };
+  const linked = Array.isArray(incidents?.incidents) ? incidents.incidents as DashboardIncident[] : [];
+  return { available: true, cases: buildTagCases(events.rows as CaseEventRow[], linked), limitReached: events.rows.length >= CASE_READINGS };
+}
+
 const RULE_LABEL: Readonly<Record<string, string>> = {
   REPLAY_SUSPECT: "Posible copia (lectura repetida)",
   INVALID_SUN_OR_CMAC: "Firma NFC inválida",
@@ -126,7 +146,11 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
   )) notFound();
   const query = await searchParams;
   const context = await createAdminPageContext(session, query.tenant);
-  const { payload, status, reason } = await loadRiskAnalytics(context, query);
+  const canWriteIncidents = !session.isDemo && dashboardPermissionMatches(session.permissions, "incidents:write", session.deniedPermissions);
+  const [{ payload, status, reason }, tagCases] = await Promise.all([
+    loadRiskAnalytics(context, query),
+    loadTagCases(context, { demo: Boolean(session.isDemo), incidents: dashboardPermissionMatches(session.permissions, "incidents:read", session.deniedPermissions) }),
+  ]);
   const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, safeFilter(query[key])])) as Record<(typeof FILTER_KEYS)[number], string>;
   const confirmedPayload = payload || undefined;
   const now = new Date();
@@ -134,14 +158,30 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
   const activeFilters = FILTER_KEYS.filter((key) => key !== "limit" && key !== "to" && filters[key]).length + (filters.to && !filters.from ? 1 : 0);
   const iotTrackerEvidenceSelected = isIotTrackerEvidenceCarrier(filters.carrier);
 
+  const unavailable = (
+        <EnterpriseOpsState
+          variant="error"
+          title="Riesgo no está disponible"
+          description={`No pudimos calcular el riesgo en este momento, No se muestran ceros falsos. Código: ${reason || (status ? `HTTP ${status}` : "sin conexión")}.`}
+          checklist={["Reintentá en unos minutos.", "Si persiste, avisá a soporte de nexID con el código de arriba.", "Para soporte: confirmar permisos de lectura sensibles y Aplicar la migración enterprise 0096 en el entorno destino."]}
+          action={<Link href="/risk-analytics" className="rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-white">Reintentar</Link>}
+        />
+  );
+
   return (
-    <main className="space-y-6">
+    <main className="space-y-5">
       <SectionHeading
         eyebrow="Riesgo operativo"
         title="Riesgo explicable"
         description="Qué lecturas encendieron alertas, por qué regla y qué conviene hacer. Un tap válido prueba el mensaje NFC; no certifica por sí solo el producto físico."
       />
 
+      <SectionTabs label="Secciones de riesgo" initial={activeFilters || period !== null ? "alertas" : "casos"} tabs={[
+        { id: "casos", label: "Casos", count: tagCases.cases.filter((item) => item.state === "open").length || undefined, content: (
+          <TagCasesBoard cases={tagCases.cases} available={tagCases.available} limitReached={tagCases.limitReached} canWrite={canWriteIncidents} showTenant={context.canSelectTenant && !context.tenantSlug}
+            readOnlyNote={session.isDemo ? "Esta demostración es de sólo lectura: no cierra casos reales." : undefined} />
+        ) },
+        { id: "alertas", label: "Alertas y lecturas", content: <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2" data-testid="risk-periods">
         <span className="text-sm font-bold text-slate-300">Ver últimos</span>
         {RISK_PERIODS.map(({ days, label }) => (
@@ -216,16 +256,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
         </section>
       ) : null}
 
-      {!confirmedPayload ? (
-        <EnterpriseOpsState
-          variant="error"
-          title="Riesgo no está disponible"
-          description={`No pudimos calcular el riesgo en este momento, No se muestran ceros falsos. Código: ${reason || (status ? `HTTP ${status}` : "sin conexión")}.`}
-          checklist={["Reintentá en unos minutos.", "Si persiste, avisá a soporte de nexID con el código de arriba.", "Para soporte: confirmar permisos de lectura sensibles y Aplicar la migración enterprise 0096 en el entorno destino."]}
-          action={<Link href="/risk-analytics" className="rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-white">Reintentar</Link>}
-        />
-      ) : (
-        <>
+          {!confirmedPayload ? unavailable : <>
           <section aria-label="Indicadores principales de riesgo" className="grid grid-cols-2 gap-3 xl:grid-cols-4" data-glow="compact">
             {KPI_CARDS.filter((card) => MAIN_KPIS.has(card.key)).map((card) => (
               <article key={card.key} title={card.detail} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
@@ -244,8 +275,6 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
             />
           ) : null}
 
-          <SectionTabs label="Secciones de riesgo" tabs={[
-            { id: "alertas", label: "Alertas y lecturas", content: <>
           <RiskEventBoard
             note="Referencia local por evento, ubicación aproximada y reglas persistidas; no se entrega UID ni un hash global correlacionable."
             rules={(confirmedPayload.triggered_rules ?? []).map((item) => ({ rule: item.rule, label: RULE_LABEL[item.rule] ?? item.rule, events: item.events }))}
@@ -275,8 +304,9 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
                 />
             }
           />
-            </> },
-            { id: "indicadores", label: "Todos los indicadores", content: <>
+          </>}
+        </div> },
+        { id: "indicadores", label: "Todos los indicadores", content: !confirmedPayload ? unavailable : <>
           <section aria-label="Todos los indicadores de riesgo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {KPI_CARDS.filter((card) => !OPTIONAL_VERTICAL_KPIS.has(card.key) || Number(confirmedPayload.kpis[card.key] || 0) > 0).map((card) => (
               <article key={card.key} className={`rounded-2xl border p-4 ${card.tone === "risk" && Number(confirmedPayload.kpis[card.key] || 0) > 0 ? "border-rose-300/25 bg-rose-400/[0.05]" : card.tone === "good" ? "border-emerald-300/25 bg-emerald-400/[0.05]" : "border-white/10 bg-slate-900/60"}`}>
@@ -286,15 +316,13 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
               </article>
             ))}
           </section>
-            </> },
-            { id: "calculo", label: "Cómo se calcula", content: <>
+        </> },
+        { id: "calculo", label: "Cómo se calcula", content: <>
           <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 text-xs leading-5 text-slate-400">
             <strong className="text-white">Cómo se calcula:</strong> los eventos respetan los filtros y el período elegidos (hora UTC); "nunca escaneadas" cuenta todo el inventario que coincide con los filtros de producto, lote y región; las entregas de webhooks usan el período elegido; el riesgo sólo considera eventos clasificados con nexID Risk v1. Los clicks de CTA no se presentan como conversiones.
           </section>
-            </> },
-          ]} />
-        </>
-      )}
+        </> },
+      ]} />
     </main>
   );
 }

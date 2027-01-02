@@ -29,10 +29,10 @@ export const COMMAND_TASKS: readonly TaskDefinition[] = [
     "es-AR": ["Encontrar una etiqueta", "Buscala por UID o pegá el UID acá arriba"],
     "pt-BR": ["Encontrar uma etiqueta", "Busque pelo UID ou cole o UID aqui em cima"],
     en: ["Find a tag", "Look it up by UID, or paste the UID above"] } },
-  { destination: "riskAnalytics", keywords: "fraude copia falso sospechoso alerta replay repetido abierto risco risk fraud", text: {
-    "es-AR": ["Revisar lecturas sospechosas", "Repeticiones y señales de riesgo con su explicación"],
-    "pt-BR": ["Revisar leituras suspeitas", "Repetições e sinais de risco com explicação"],
-    en: ["Review suspicious reads", "Repeats and risk signals, explained"] } },
+  { destination: "riskAnalytics", keywords: "fraude copia falso sospechoso alerta replay repetido abierto risco risk fraud caso casos investigar revisar case investigate", text: {
+    "es-AR": ["Revisar lecturas sospechosas", "Un caso por etiqueta: qué pasó y cómo cerrarlo"],
+    "pt-BR": ["Revisar leituras suspeitas", "Um caso por etiqueta: o que houve e como encerrar"],
+    en: ["Review suspicious reads", "One case per tag: what happened and how to close it"] } },
   { destination: "leadsTickets", keywords: "ticket reclamo consulta soporte responder contacto lead cliente suporte support", text: {
     "es-AR": ["Responder consultas y reclamos", "Oportunidades y tickets abiertos"],
     "pt-BR": ["Responder consultas e reclamações", "Oportunidades e chamados abertos"],

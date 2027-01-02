@@ -24,6 +24,7 @@ import { AlertTriangle, ArrowDown, ArrowLeft, ChevronDown, ChevronRight, Info, M
 import { DeferredCtaActions, DeferredQREngagementSuite } from "./sun-deferred-consumer-tools";
 import { getReportNavigation } from "./report-problem-model";
 import { ReportProblemForm } from "./report-problem-form";
+import { FreshTapGuide } from "./fresh-tap-guide";
 import { FreshHandoffUrlCleaner } from "./fresh-handoff-url-cleaner";
 import type { SunVisualKind } from "./sun-product-hero-stage";
 import { SunPassportHeader } from "./sun-passport-header";
@@ -2550,6 +2551,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                       ? "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace que aparezca. Esta vista histórica conserva la evidencia, pero las acciones protegidas necesitan una lectura nueva."
                       : "Desbloqueá el teléfono, acercá la zona NFC a la etiqueta y abrí el enlace nuevo. No recargues este enlace: una lectura nueva debe venir de la etiqueta. Si el aviso continúa, contactá a la marca."}
                 </p>
+                {(isReplay || isSnapshotView) && !isQrScan ? <FreshTapGuide reportHref={reportNavigation.canReport ? reportNavigation.href : undefined} /> : null}
               </section>
             ) : null}
 
