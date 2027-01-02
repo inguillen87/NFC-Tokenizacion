@@ -70,7 +70,7 @@ const expectedPrimary = [
   { label: "Historial", href: "/me/taps" },
   { label: "Beneficios", href: "/me/rewards" },
 ];
-const expectedMore = ["passport", "brands", "wallet", "marketplace", "experiences", "sommelier", "cork-analyzer", "privacy", "security"]
+const expectedMore = ["passport", "brands", "wallet", "orders", "marketplace", "experiences", "sommelier", "cork-analyzer", "privacy", "security"]
   .map((segment) => `/me/${segment}`);
 const anchors = (html) => [...html.matchAll(/<a\b([^>]*?)>([\s\S]*?)<\/a>/g)]
   .map((match) => ({ attributes: match[1], href: match[1].match(/\bhref="([^"]+)"/)?.[1], content: match[2] }));

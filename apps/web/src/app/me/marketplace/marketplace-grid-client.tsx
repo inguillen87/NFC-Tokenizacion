@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, Minus, PackageCheck, Plus, Search, ShoppingCart, X } from "lucide-react";
 import styles from "./marketplace.module.css";
@@ -458,6 +459,7 @@ export function MarketplaceGridClient({ items, postTapEventId }: { items: Listin
                     </div>
                     {disabledReason ? <p className={styles.note}>{disabledReason}</p> : null}
                     {feedbackById[item.id] ? <p className={styles.feedback} role="status">{feedbackById[item.id]}</p> : null}
+                    {requestAlreadySent ? <Link href="/me/orders" prefetch={false} className={styles.button}><PackageCheck className={styles.icon} aria-hidden="true" /> Ver en qué está</Link> : null}
                   </div>
                 </article>
               );
@@ -497,6 +499,7 @@ export function MarketplaceGridClient({ items, postTapEventId }: { items: Listin
             ) : null}
             <button type="button" disabled={contextUnavailable || !cartLines.length || cartBusy} onClick={event => void checkoutCart(event.currentTarget)} aria-busy={cartBusy} className={`${styles.button} ${styles.primary} ${styles.sendList}`}><PackageCheck className={styles.icon} aria-hidden="true" />{cartBusy ? "Enviando..." : "Enviar solicitudes"}</button>
             {cartStatus ? <p className={styles.feedback} role="status">{cartStatus}</p> : null}
+            {Object.values(requestedById).some(Boolean) ? <Link href="/me/orders" prefetch={false} className={`${styles.button} ${styles.sendList}`}>Ver mis pedidos</Link> : null}
           </div>
         </aside>
       </div>

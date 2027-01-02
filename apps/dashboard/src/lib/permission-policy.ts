@@ -298,6 +298,10 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   ) {
     return "consumers.read_pii";
   }
+  // Responder un pedido cambia lo que ve el cliente; la API pide además poder leer sus datos.
+  if (normalizedMethod === "PATCH" && normalizedPath === "consumer-portal/order-requests") {
+    return "marketplace:write";
+  }
   if (
     normalizedMethod === "GET"
     && /^consumer-network\/member\/[^/]+\/timeline$/.test(normalizedPath)

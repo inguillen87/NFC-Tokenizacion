@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { BookOpen, Gift, Home, Leaf, MoreHorizontal, PackageCheck, Radio, ShieldCheck, Sparkles, Store, Users, WalletCards, Wine, X } from "lucide-react";
+import { BookOpen, Gift, Home, Leaf, MoreHorizontal, PackageCheck, Radio, ShieldCheck, ShoppingBag, Sparkles, Store, Users, WalletCards, Wine, X } from "lucide-react";
 import styles from "./portal-shell.module.css";
 
 export const PORTAL_PRIMARY_DESTINATIONS = [
@@ -16,6 +16,7 @@ export const PORTAL_PRIMARY_DESTINATIONS = [
 export const PORTAL_MORE_DESTINATIONS = [
   { href: "/me/passport", label: "Mi pasaporte", detail: "Cuenta y registros digitales", icon: BookOpen },
   { href: "/me/brands", label: "Marcas", detail: "Marcas asociadas y sus novedades", icon: Users },
+  { href: "/me/orders", label: "Mis pedidos", detail: "Qué pediste y qué te respondieron", icon: ShoppingBag },
   { href: "/me/marketplace", label: "Catálogo", detail: "Productos y opciones disponibles", icon: Store },
   { href: "/me/wallet", label: "Billetera digital", detail: "Activos y registros de tu cuenta", icon: WalletCards },
   { href: "/me/experiences", label: "Experiencias", detail: "Experiencias disponibles para tu cuenta", icon: Sparkles },
@@ -26,7 +27,7 @@ export const PORTAL_MORE_DESTINATIONS = [
 ] as const;
 
 export const PORTAL_MORE_GROUPS = [
-  { label: "Productos y marcas", destinations: ["/me/brands", "/me/marketplace", "/me/experiences"] },
+  { label: "Productos y marcas", destinations: ["/me/orders", "/me/brands", "/me/marketplace", "/me/experiences"] },
   { label: "Herramientas", destinations: ["/me/sommelier", "/me/cork-analyzer"] },
   { label: "Mi cuenta", destinations: ["/me/passport", "/me/wallet", "/me/privacy", "/me/security"] },
 ] as const;

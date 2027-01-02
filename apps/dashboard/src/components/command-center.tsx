@@ -8,6 +8,7 @@ import { ArrowDownToLine, ArrowRight, Compass, Cpu, Layers, Search, Sparkles, X,
 import type { DashboardDestinationKey } from "../lib/dashboard-destination-policy";
 import { parseBatchWorkRows, type BatchWorkRow } from "../lib/batch-workbench";
 import { COMMAND_COPY, buildActionCommands, buildBatchCommands, buildTaskCommands, commandLocale, rankCommands, readTagUid, type CommandAction, type CommandItem, type CommandKind } from "../lib/command-center";
+import { PENDING_WORK_EVENT } from "../lib/pending-work";
 import styles from "./command-center.module.css";
 
 type Destination = { destination: DashboardDestinationKey; href: string; label: string; icon?: React.ComponentType<{ className?: string }> };
@@ -44,11 +45,13 @@ export function goToSection(element: HTMLElement) {
   if (!calm) element.animate([{ color: "#22d3ee" }, {}], { duration: 1200, easing: "ease-out" });
 }
 
-export function CommandCenter({ destinations, locale, getRoot, frequent }: {
+export function CommandCenter({ destinations, locale, getRoot, frequent, pending = false }: {
   destinations: readonly Destination[];
   locale: string;
   getRoot: () => HTMLElement | null;
   frequent: readonly string[];
+  /** La cuenta tiene la ventana de pendientes. */
+  pending?: boolean;
 }) {
   const lang = commandLocale(locale);
   const copy = COMMAND_COPY[lang];
@@ -112,13 +115,13 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
     const tagsHref = unique.find((item) => item.destination === "tags")?.href;
     const tag: CommandItem[] = uid && tagsHref ? [{ id: "tag", kind: "tag", title: copy.openTag, detail: uid, href: `${tagsHref}/${uid}`, keywords: "" }] : [];
     let found: CommandItem[];
-    if (query.trim()) found = [...tag, ...rankCommands(buildBatchCommands(batches, lang), query).slice(0, 5), ...rankCommands([...tasks, ...buildActionCommands(lang), ...pageItems, ...sectionItems], query).slice(0, 12)];
+    if (query.trim()) found = [...tag, ...rankCommands(buildBatchCommands(batches, lang), query).slice(0, 5), ...rankCommands([...tasks, ...buildActionCommands(lang, { pending }), ...pageItems, ...sectionItems], query).slice(0, 12)];
     else {
       const usual = frequent.flatMap((href) => sectionItems.filter((item) => item.href === href));
       found = [...tasks.slice(0, 5), ...pageItems, ...usual];
     }
     return ORDER.flatMap((kind) => found.filter((item) => item.kind === kind));
-  }, [batches, copy.openTag, destinations, frequent, lang, query, sections]);
+  }, [batches, copy.openTag, destinations, frequent, lang, pending, query, sections]);
 
   const current = Math.min(active, Math.max(results.length - 1, 0));
   useEffect(() => {
@@ -139,7 +142,8 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
   };
 
   const act = async (action: CommandAction) => {
-    if (action === "theme") applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    if (action === "pending") requestAnimationFrame(() => window.dispatchEvent(new Event(PENDING_WORK_EVENT)));
+    else if (action === "theme") applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     else if (action === "refresh") router.refresh();
     else if (action === "print") requestAnimationFrame(() => window.print());
     else setNotice(await navigator.clipboard.writeText(window.location.href).then(() => copy.copied, () => copy.notCopied));
@@ -162,7 +166,7 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
 
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={open} aria-label={copy.open} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-testid="command-center-trigger">
+      <button type="button" className={styles.trigger} onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-testid="command-center-trigger">
         <Search aria-hidden="true" />
         <span className={styles.triggerText}>{copy.open}</span>
         <kbd aria-hidden="true">{shortcut}</kbd>

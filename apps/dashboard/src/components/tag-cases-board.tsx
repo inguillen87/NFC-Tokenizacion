@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, CircleHelp, Clipboard
 import { CaseLeftOpen, followTagCase, reopenTagCase, reviewTagCase } from "../lib/tag-case-actions";
 import { REVIEW_REASONS, caseDateTime, sortTagCases, tagCaseReport, tagCasesSummary, type CaseKind, type TagCase } from "../lib/tag-cases";
 import { countryName, saveBatchMarket } from "../lib/markets";
+import { PENDING_CHANGED_EVENT } from "../lib/pending-work";
 import { MarketSpread } from "./market-spread";
 import { TouchLadder } from "./touch-ladder";
 import styles from "./tag-cases-board.module.css";
@@ -58,6 +59,7 @@ export function TagCasesBoard({ cases: initial, limitReached = false, canWrite, 
     setPatches((all) => ({ ...all, [item.key]: { ...all[item.key], state: next, again: 0, lastRiskId: item.lastRiskId } }));
     try {
       const incident = await action();
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
       setPatches((all) => ({ ...all, [item.key]: { state: next, again: 0, incident, lastRiskId: item.lastRiskId } }));
       setNotice({ key: item.key, tone: "good", text: done, undo });
     } catch (error) {
@@ -76,6 +78,7 @@ export function TagCasesBoard({ cases: initial, limitReached = false, canWrite, 
     setPatches((all) => ({ ...all, [item.key]: { state: "reviewed", again: 0, lastRiskId: item.lastRiskId } }));
     try {
       await saveBatchMarket(item.bid, [...targets, ...added]);
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
       const linked = canWrite && item.state === "following" ? await reviewTagCase(item, "Es un destino nuevo: se sumó al mercado del lote.").catch(() => null) : null;
       if (linked) setPatches((all) => ({ ...all, [item.key]: { state: "reviewed", again: 0, incident: linked, lastRiskId: item.lastRiskId } }));
       setNotice({ key: item.key, tone: "good", text: `${added.map(countryName).join(", ")}: ahora es parte del mercado de este lote.`, undo: linked ? undefined : () => {

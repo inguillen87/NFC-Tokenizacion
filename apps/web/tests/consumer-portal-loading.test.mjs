@@ -1,3 +1,4 @@
+import * as ordersModel from "../src/app/me/orders/orders-model.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -264,6 +265,7 @@ test("an unknown session stops the page before any private account, collection o
     const page = compile(pageSource, {
       "./_components/consumer-api": loaded.api,
       "./_components/portal-shell": { PortalShell: () => null },
+      "./orders/orders-model": ordersModel,
       "./_components/consumer-home-model": { buildConsumerHomeModel: () => { throw new Error("private model must not render"); } },
       "./_components/me-portal-interactive-client": { MePortalInteractiveClient: () => null },
       "./_components/consumer-portal-recovery": { ConsumerPortalUnavailable },
@@ -274,19 +276,20 @@ test("an unknown session stops the page before any private account, collection o
   }
 });
 
-test("home page reads all four private sources only after its session is confirmed", async () => {
+test("home page reads all five private sources only after its session is confirmed", async () => {
   const loaded = loadApi({ status: "ready", data: { ok: true, authenticated: true, consumer: { id: "qa-only" }, stats: {}, items: [] } });
   const models = [];
   const MePortalInteractiveClient = () => null;
   const page = compile(readFileSync(new URL("page.tsx", root), "utf8"), {
     "./_components/consumer-api": loaded.api,
     "./_components/portal-shell": { PortalShell: () => null },
+    "./orders/orders-model": ordersModel,
     "./_components/consumer-home-model": { buildConsumerHomeModel: (sources) => { models.push(sources); return "model-qa"; } },
     "./_components/me-portal-interactive-client": { MePortalInteractiveClient },
     "./_components/consumer-portal-recovery": { ConsumerPortalUnavailable: () => { throw new Error("unavailable must not render"); } },
   }).default;
   const element = await page({});
-  assert.deepEqual(loaded.calls.map((call) => new URL(call.url).pathname), ["/consumer/session", "/consumer/me", "/consumer/products", "/consumer/taps", "/consumer/brands"]);
+  assert.deepEqual(loaded.calls.map((call) => new URL(call.url).pathname), ["/consumer/session", "/consumer/me", "/consumer/products", "/consumer/taps", "/consumer/brands", "/consumer/purchases"]);
   assert.equal(models.length, 1);
   assert.equal(models[0].account.consumer.id, "qa-only");
   assert.equal(element.props.children.type, MePortalInteractiveClient);

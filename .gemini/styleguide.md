@@ -73,6 +73,8 @@ Mejorar no es reemplazar: se pule y se reordena sin sacar contenido ni funciones
 - **Buscar, saltar o hacer:** Ctrl/⌘ + K (`command-center`). Toda pantalla, registro o acción nueva se suma ahí.
 - **Responder primero:** cada pantalla de gestión abre con una frase que dice si hay algo para revisar (`crm-verdict`, `certificate-status`).
 - **Alertas agrupadas:** `tag-cases` junta las lecturas de una etiqueta en un caso con explicación, lo que no sabemos y cierre de un toque. No sumar listas de alertas sueltas; dibujar los toques con `TouchLadder`.
+- **Pedidos del catálogo:** la regla vive en `packages/core/src/order-request.ts`. La empresa responde en `OrderDesk` y la persona lo ve en `/me/orders`. Pedir no es comprar: ningún texto promete stock, cobro ni entrega, y nadie reabre lo que canceló la persona.
+- **Pendientes:** `PendingWorkDrawer` junta lo que espera una respuesta. Una función nueva que le deje trabajo a alguien suma su fuente en `admin/pending-work`, con el permiso de quien puede resolverla; al resolver, avisa con `PENDING_CHANGED_EVENT`.
 - **Mercado de destino:** `MarketPicker` para elegir países y `MarketSpread` para compararlos con los toques. La regla vive en `packages/core/src/target-market.ts`: sólo cuentan toques físicos válidos, nunca un enlace reenviado.
 - **Etiqueta electrónica:** los idiomas se suman a la vez en la API, la web y `wine-elabel-languages.ts`. El glosario propone; lo que no conoce se deja vacío y se avisa.
 - **Enlace ya usado:** `FreshTapGuide` pregunta si la persona tiene el producto y ayuda según la respuesta.

@@ -14,6 +14,9 @@ import {
 import { AudienceModeProvider, useAudienceMode } from "./audience-mode";
 import { canReadGlobalNotifications } from "../lib/admin-notification-access";
 import { AdminNotificationBell } from "./admin-notification-bell";
+import { PendingWorkDrawer, PendingWorkTrigger } from "./pending-work";
+import type { PendingAccess, PendingKey } from "../lib/pending-work";
+import { dashboardPermissionMatches } from "../lib/permission-policy";
 import { DashboardRealtimeProvider } from "./dashboard-realtime-provider";
 import { TenantAccountMenu } from "./tenant-account-menu";
 import { SecureDashboardLogoutButton } from "./secure-dashboard-logout-button";
@@ -286,6 +289,15 @@ export function DashboardShellInner({
 
   const role = currentRole;
   const forbidden = (pathname === "/tenants" && currentRole !== "super-admin") || (pathname.startsWith("/superadmin") && currentRole !== "super-admin");
+  // Sólo lo que esta cuenta puede atender. En la demostración no hay nada que responder.
+  const pendingOthers = ([["orders", "orderRequests"], ["tickets", "leadsTickets"], ["leads", "leadsTickets"], ["reviews", "experiences"], ["certificates", "tokenization"]] as const)
+    .filter(([, destination]) => canOpenDestination(destination)).map(([key]): PendingKey => key);
+  const pendingAccess: PendingAccess | null = currentIsDemo || forbidden || (!pendingOthers.length && !canOpenDestination("riskAnalytics")) ? null : {
+    key: JSON.stringify([currentEmail, currentRole, currentTenantSlug, currentPermissions, currentDeniedPermissions]),
+    cases: canOpenDestination("riskAnalytics"),
+    incidents: dashboardPermissionMatches(currentPermissions, "incidents:read", currentDeniedPermissions),
+    others: pendingOthers,
+  };
   const canShowSandboxTools = currentIsDemo && !isTenantAdministrator && canOpenDestination("demoEncoder");
 
   const TENANT_ROLE_LABEL_ES: Record<string, string> = { "tenant-owner": "Dueño de la empresa", "tenant-admin": "Administrador de la empresa" };
@@ -700,9 +712,10 @@ export function DashboardShellInner({
                 </div>
                 <h1 className={`${headerStyles.title} font-extrabold tracking-[-0.025em] text-white`} title={contextualHeader.title} aria-describedby="dashboard-header-context dashboard-header-audience dashboard-header-data-status">{contextualHeader.title}</h1>
               </div>
-              {forbidden ? null : <CommandCenter destinations={authorizedTaskItems} locale={locale} getRoot={getMainRegion} frequent={frequentItems.map((item) => item.href)} />}
+              {forbidden ? null : <CommandCenter destinations={authorizedTaskItems} locale={locale} getRoot={getMainRegion} frequent={frequentItems.map((item) => item.href)} pending={Boolean(pendingAccess)} />}
             </div>
             <div className={headerStyles.controls} role="group" aria-label="Controles del workspace">
+              {pendingAccess ? <><PendingWorkTrigger /><PendingWorkDrawer access={pendingAccess} /></> : null}
               {canOpenDestination("leadsTickets") ? (
                 <AdminNotificationBell canReadSensitiveEvents={canReadSensitiveEvents}
                   canReadNotifications={canReadGlobalNotifications({role:currentRole,tenantSlug:currentTenantSlug,isDemo:currentIsDemo})}

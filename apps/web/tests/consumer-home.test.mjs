@@ -1,4 +1,5 @@
 import * as localMoment from "../src/app/me/_components/local-moment.tsx";
+import * as ordersModel from "../src/app/me/orders/orders-model.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,6 +29,7 @@ const styles = new Proxy({}, { get: (_, name) => String(name) });
 const client = compile(clientSource, {
   "./consumer-home-model": model,
   "./local-moment": localMoment,
+  "../orders/orders-model": ordersModel,
     "./consumer-home.module.css": { __esModule: true, default: styles },
   "next/link": { __esModule: true, default: ({ children, ...props }) => React.createElement("a", props, children) },
   "next/image": { __esModule: true, default: ({ unoptimized, sizes, onError, ...props }) => React.createElement("img", props) },
@@ -206,6 +208,7 @@ test("home cards preserve their reported destinations and load only when selecte
   const { MePortalInteractiveClient: Home } = compile(clientSource, {
     "./consumer-home-model": model,
     "./local-moment": localMoment,
+  "../orders/orders-model": ordersModel,
     "./consumer-home.module.css": { __esModule: true, default: styles },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => {
       observed.push({ href: props.href, prefetch });
@@ -227,7 +230,7 @@ test("home cards preserve their reported destinations and load only when selecte
   }
 });
 
-test("server authenticates before starting its four parallel reads and preserves the continuation query", async () => {
+test("server authenticates before starting its five parallel reads and preserves the continuation query", async () => {
   let authorize;
   const session = new Promise((resolve) => { authorize = resolve; });
   const calls = [];
@@ -241,6 +244,7 @@ test("server authenticates before starting its four parallel reads and preserves
       fetchConsumerMe: () => fetch("account"), fetchConsumerPath: fetch,
     },
     "./_components/consumer-home-model": model,
+    "./orders/orders-model": ordersModel,
     "./_components/portal-shell": { PortalShell: () => null },
     "./_components/me-portal-interactive-client": { MePortalInteractiveClient: () => null },
     "./_components/consumer-portal-recovery": { ConsumerPortalUnavailable: () => null },
@@ -250,7 +254,7 @@ test("server authenticates before starting its four parallel reads and preserves
   assert.deepEqual(calls, []);
   authorize();
   await new Promise(setImmediate);
-  assert.deepEqual(calls, ["account", "products", "taps", "brands"]);
+  assert.deepEqual(calls, ["account", "products", "taps", "brands", "purchases"]);
   release.forEach((resolve) => resolve());
   const element = await pending;
   assert.deepEqual(nextParams, { path: "/me", params: { fromTap: "1", tenant: "actual-tenant", eventId: "702" } });
@@ -262,6 +266,7 @@ test("a denied session prevents all consumer home source reads", async () => {
   const page = compile(pageSource, {
     "./_components/consumer-api": { buildConsumerNextPath: () => "/me", readConsumerHomeSession: async () => { throw new Error("redirect-login"); }, fetchConsumerMe: () => { fetches++; }, fetchConsumerPath: () => { fetches++; } },
     "./_components/consumer-home-model": model,
+    "./orders/orders-model": ordersModel,
     "./_components/portal-shell": { PortalShell: () => null },
     "./_components/me-portal-interactive-client": { MePortalInteractiveClient: () => null },
     "./_components/consumer-portal-recovery": { ConsumerPortalUnavailable: () => null },

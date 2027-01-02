@@ -1,13 +1,16 @@
 import { SectionHeading } from "@product/ui";
 import { DataTable } from "../../../../components/data-table";
 import { EnterpriseOpsState } from "../../../../components/enterprise-ops-state";
+import { OrderDesk } from "../../../../components/order-desk";
+import { SectionTabs } from "../../../../components/section-tabs";
 import {
   createAdminPageContext,
   fetchAdminPage,
   type AdminPageContext,
 } from "../../../../lib/admin-page-access";
 import { readDemoDataMetaFromResponse } from "../../../../lib/demo-data-mode";
-import { dashboardHighImpactPermissionMatches } from "../../../../lib/permission-policy";
+import { groupOrders } from "../../../../lib/order-desk";
+import { dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "../../../../lib/permission-policy";
 import { requireDashboardSession } from "../../../../lib/session";
 
 type OrderRequest = Record<string, unknown>;
@@ -149,6 +152,9 @@ export default async function OrderRequestsPage({
     tenant: normalizedTenant(item.tenant_slug) || "No informado",
     createdAt: formatDate(item.created_at),
   }));
+  const orders = groupOrders(result.items);
+  const canAnswer = !session.isDemo && result.source === "production"
+    && dashboardPermissionMatches(session.permissions || [], "marketplace:write", session.deniedPermissions || []);
   const retryParams = new URLSearchParams();
   if (adminContext.tenantSlug) retryParams.set("tenant", adminContext.tenantSlug);
   const retryHref = `/consumer-network/order-requests${retryParams.size ? `?${retryParams.toString()}` : ""}`;
@@ -164,7 +170,7 @@ export default async function OrderRequestsPage({
         <SectionHeading
           eyebrow="Marketplace"
           title="Solicitudes de pedido"
-          description="Solicitudes confirmadas por la API operativa del marketplace, dentro del scope autorizado de la sesión."
+          description="Lo que tus clientes pidieron desde su cuenta. Respondé acá: cada persona ve en qué quedó su pedido."
         />
         {sourceReady ? (
           <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
@@ -204,32 +210,40 @@ export default async function OrderRequestsPage({
           {!rows.length ? (
             <EnterpriseOpsState
               variant="empty"
-              title="Sin solicitudes en el scope actual"
-              description="La API respondió correctamente y confirmó una colección vacía para este tenant."
+              title="Todavía no llegaron pedidos"
+              description="Cuando alguien pida un producto desde su cuenta, lo vas a ver y responder acá."
               testId="order-requests-confirmed-empty"
             />
           ) : null}
-          <div id="order-requests-table">
-            <DataTable
-              title="Solicitudes de pedido"
-              columns={[
-                { key: "status", label: "Pipeline" },
-                { key: "product", label: "Producto" },
-                { key: "consumer", label: "Contacto" },
-                { key: "message", label: "Mensaje" },
-                { key: "tenant", label: "Empresa" },
-                { key: "createdAt", label: "Fecha" },
-              ]}
-              rows={rows}
-              filterKey="status"
-              statusMap={STATUS_LABELS}
-              loadingLabel="Actualizando solicitudes"
-              emptyLabel="La fuente confirmó que no hay solicitudes para el scope actual."
-              searchPlaceholder="Buscar solicitud"
-              allFilterLabel="Todos los estados"
-              refreshLabel="Actualizar"
-            />
-          </div>
+          <SectionTabs label="Pedidos" tabs={[
+            ...(rows.length ? [{ id: "responder", label: "Responder", count: orders.filter((order) => order.status === "requested").length || undefined, content: (
+              <OrderDesk orders={orders} now={Date.now()} canWrite={canAnswer} showTenant={!adminContext.tenantSlug}
+                readOnlyNote={session.isDemo || result.source === "demo" ? "Es una demostración: podés recorrerla, pero no cambia nada." : undefined} />
+            ) }] : []),
+            { id: "tabla", label: "Tabla y exportación", content: (
+                <div id="order-requests-table">
+                  <DataTable
+                    title="Solicitudes de pedido"
+                    columns={[
+                      { key: "status", label: "Pipeline" },
+                      { key: "product", label: "Producto" },
+                      { key: "consumer", label: "Contacto" },
+                      { key: "message", label: "Mensaje" },
+                      { key: "tenant", label: "Empresa" },
+                      { key: "createdAt", label: "Fecha" },
+                    ]}
+                    rows={rows}
+                    filterKey="status"
+                    statusMap={STATUS_LABELS}
+                    loadingLabel="Actualizando solicitudes"
+                    emptyLabel="La fuente confirmó que no hay solicitudes para el scope actual."
+                    searchPlaceholder="Buscar solicitud"
+                    allFilterLabel="Todos los estados"
+                    refreshLabel="Actualizar"
+                  />
+                </div>
+            ) },
+          ]} />
         </>
       )}
     </main>

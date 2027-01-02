@@ -10,6 +10,7 @@ import { MapSourceControls } from "./map-source-controls";
 import { filterMapLocations, summarizeMapLocations, mapLocationDescription, type MapSourceFilter } from "../lib/map-location-evidence";
 import { ThemeToggle } from "@product/ui";
 import { COMMAND_CENTER_EVENT } from "./command-center";
+import { PendingWorkTrigger } from "./pending-work";
 import { crmVerdict } from "../lib/crm-verdict";
 import verdictStyles from "./crm-verdict.module.css";
 import {
@@ -1256,6 +1257,7 @@ export function ExecutiveRealtimeCrm({
           <span data-testid="crm-source-badge" className={`rounded-full border px-2.5 py-1 font-semibold ${sourcePresentation.badge}`} title={sourcePresentation.detail}>Fuente: {sourcePresentation.label}</span>
           <span className="hidden items-center gap-2 2xl:flex" title={operationalTimeZone.isFallback ? "Zona no confirmada: horario mostrado en UTC" : `Zona informada para la operación: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[11px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
           <span className="hidden items-center gap-2 2xl:flex"><CalendarDays className="h-4 w-4 text-slate-500" /> {todayLabel}</span>
+          <PendingWorkTrigger surface="crm" />
           <button type="button" className={verdictStyles.search} data-testid="crm-command-center" aria-label="Buscar o pedir algo" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => window.dispatchEvent(new Event(COMMAND_CENTER_EVENT))}><Search aria-hidden="true" /><span>Buscar o pedir algo</span><kbd aria-hidden="true">Ctrl K</kbd></button>
           <button ref={controlRoom.buttonRef} type="button" data-testid="control-room-toggle" aria-pressed={controlRoom.enabled} onClick={()=>void controlRoom.toggle()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 text-xs font-bold"><Expand className="h-4 w-4"/>{controlRoom.enabled ? "Salir de modo sala" : "Modo sala"}</button>
           <div className="nexid-crm-theme-control shrink-0" data-testid="crm-theme-control">

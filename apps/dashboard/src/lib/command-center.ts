@@ -7,7 +7,7 @@ import type { DashboardDestinationKey } from "./dashboard-destination-policy";
  */
 export type CommandLocale = "es-AR" | "pt-BR" | "en";
 export type CommandKind = "section" | "task" | "page" | "tag" | "record" | "action";
-export type CommandAction = "theme" | "refresh" | "copy" | "print";
+export type CommandAction = "pending" | "theme" | "refresh" | "copy" | "print";
 export type CommandItem = { id: string; kind: CommandKind; title: string; detail: string; href: string; keywords: string };
 type Text = Record<CommandLocale, readonly [title: string, detail: string]>;
 type TaskDefinition = { key?: string; destination: DashboardDestinationKey; keywords: string; text: Text };
@@ -160,6 +160,10 @@ export function buildTaskCommands(
 }
 
 const ACTION_TEXT: Record<CommandAction, { keywords: string; text: Text }> = {
+  pending: { keywords: "pendientes pendentes por hacer tareas responder que falta todo inbox avisos hoy", text: {
+    "es-AR": ["Ver qué espera una respuesta tuya", "Pedidos, consultas, etiquetas y certificados"],
+    "pt-BR": ["Ver o que espera sua resposta", "Pedidos, consultas, etiquetas e certificados"],
+    en: ["See what is waiting for you", "Orders, questions, tags and certificates"] } },
   theme: { keywords: "modo claro oscuro tema color noche dia dark light theme escuro", text: {
     "es-AR": ["Cambiar entre claro y oscuro", "Se recuerda en este navegador"],
     "pt-BR": ["Alternar entre claro e escuro", "Fica salvo neste navegador"],
@@ -178,8 +182,8 @@ const ACTION_TEXT: Record<CommandAction, { keywords: string; text: Text }> = {
     en: ["Print or save as PDF", "The screen as it is now"] } },
 };
 
-export function buildActionCommands(locale: CommandLocale): CommandItem[] {
-  return (Object.keys(ACTION_TEXT) as CommandAction[]).map((id) => {
+export function buildActionCommands(locale: CommandLocale, options: { pending?: boolean } = {}): CommandItem[] {
+  return (Object.keys(ACTION_TEXT) as CommandAction[]).filter((id) => id !== "pending" || options.pending).map((id) => {
     const { keywords, text } = ACTION_TEXT[id];
     return { id: `do-${id}`, kind: "action", title: text[locale][0], detail: text[locale][1], href: "", keywords };
   });
