@@ -9,6 +9,9 @@ import { useControlRoom } from "./use-control-room";
 import { MapSourceControls } from "./map-source-controls";
 import { filterMapLocations, summarizeMapLocations, mapLocationDescription, type MapSourceFilter } from "../lib/map-location-evidence";
 import { ThemeToggle } from "@product/ui";
+import { COMMAND_CENTER_EVENT } from "./command-center";
+import { crmVerdict } from "../lib/crm-verdict";
+import verdictStyles from "./crm-verdict.module.css";
 import {
   Activity,
   Award,
@@ -29,6 +32,8 @@ import {
   RotateCcw,
   ScanLine,
   Settings,
+  AlertTriangle,
+  Search,
   ShieldCheck,
   Target,
   Truck,
@@ -1029,6 +1034,7 @@ export function ExecutiveRealtimeCrm({
     };
   }, [commercialActivityEvents, geoOpportunityEvents, visibleEvents]);
   const recentEventSample = recentEventSamplePresentation(metrics.total);
+  const verdict = crmVerdict({ unavailable: valuesUnavailable, total: metrics.total, risk: metrics.risk, limitReached: recentEventSample.limitReached, range: timeRange });
 
   const velocitySeries = useMemo(() => {
     const now = Date.now();
@@ -1247,6 +1253,7 @@ export function ExecutiveRealtimeCrm({
           <span data-testid="crm-source-badge" className={`rounded-full border px-2.5 py-1 font-semibold ${sourcePresentation.badge}`} title={sourcePresentation.detail}>Fuente: {sourcePresentation.label}</span>
           <span className="hidden items-center gap-2 2xl:flex" title={operationalTimeZone.isFallback ? "Zona no confirmada: horario mostrado en UTC" : `Zona informada para la operación: ${consoleTimezone}`}><Clock className="h-4 w-4 text-slate-500" /> {clock}<span className="text-[11px] uppercase tracking-[0.08em] text-slate-500">{consoleTimezoneLabel}</span></span>
           <span className="hidden items-center gap-2 2xl:flex"><CalendarDays className="h-4 w-4 text-slate-500" /> {todayLabel}</span>
+          <button type="button" className={verdictStyles.search} data-testid="crm-command-center" aria-label="Buscar o pedir algo" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => window.dispatchEvent(new Event(COMMAND_CENTER_EVENT))}><Search aria-hidden="true" /><span>Buscar o pedir algo</span><kbd aria-hidden="true">Ctrl K</kbd></button>
           <button ref={controlRoom.buttonRef} type="button" data-testid="control-room-toggle" aria-pressed={controlRoom.enabled} onClick={()=>void controlRoom.toggle()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 text-xs font-bold"><Expand className="h-4 w-4"/>{controlRoom.enabled ? "Salir de modo sala" : "Modo sala"}</button>
           <div className="nexid-crm-theme-control shrink-0" data-testid="crm-theme-control">
             <ThemeToggle locale="es-AR" />
@@ -1332,6 +1339,12 @@ export function ExecutiveRealtimeCrm({
               <span>Qué pasó, qué es confiable y qué se puede activar.</span>
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-400" title={streamHealth.detail}><i className={`h-2 w-2 rounded-full ${streamHealth.dot}`} /> {streamHealth.label}</span>
             </p>
+          </div>
+
+          <div className={verdictStyles.verdict} data-tone={verdict.tone} data-testid="crm-verdict" role="status">
+            <span className={verdictStyles.seal} aria-hidden="true">{verdict.tone === "good" ? <ShieldCheck /> : verdict.tone === "warn" ? <AlertTriangle /> : <Activity />}</span>
+            <div><strong>{verdict.title}</strong><p>{verdict.text}</p></div>
+            {verdict.review && canReadSensitiveEvents ? <button type="button" className={verdictStyles.review} onClick={() => router.push(`${DASHBOARD_DESTINATIONS.events.href}?filter=risk`)}>Ver cuáles son</button> : null}
           </div>
 
           <div className="nexid-crm-metric-grid grid grid-cols-1 gap-2 sm:grid-cols-2">

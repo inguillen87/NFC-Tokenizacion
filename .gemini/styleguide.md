@@ -55,4 +55,11 @@ Mejorar no es reemplazar: se pule y se reordena sin sacar contenido ni funciones
 3. Si se cambió `apps/dashboard/src`, actualizar el registro: `node --import tsx scripts/register-owner-approved-dashboard-sources.mjs`.
 4. Comprobado en producción después de publicar, no sólo en local.
 
+## Piezas ya hechas: reutilizarlas antes de crear otras
+- **Movimiento:** `var(--nexid-spring)` y `var(--nexid-spring-soft)` (`polish.css`, igual en panel y web). Nunca curvas propias para abrir o soltar.
+- **Editar un dato tocándolo:** `InlineEdit`. Se ve en el acto, se guarda por detrás, vuelve atrás si el servidor no confirma y ofrece «Deshacer».
+- **Buscar, saltar o hacer:** Ctrl/⌘ + K (`command-center`). Toda pantalla, registro o acción nueva se suma ahí.
+- **Responder primero:** cada pantalla de gestión abre con una frase que dice si hay algo para revisar (`crm-verdict`, `certificate-status`).
+- **Superficies:** borde de 1 px y fondo apenas teñido; un solo color de acento para la acción principal; sombras sólo en ventanas flotantes.
+
 _Original: `AGENTS.md`. Las copias para otros agentes se generan con `node scripts/sync-agent-rules.mjs`; no editarlas a mano._

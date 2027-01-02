@@ -121,3 +121,29 @@
     min-height: 44px;
   }
 }
+
+/* 13. Física de resortes: lo que se abre llega con inercia y se asienta, sin curvas lineales ni saltos.
+       Son variables para reutilizar y valores de fábrica en :where(): quien ya define su movimiento no cambia. */
+:where(:root) {
+  --nexid-spring: cubic-bezier(.2, .9, .3, 1.12);
+  --nexid-spring-soft: cubic-bezier(.22, 1, .36, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :where(:root) {
+    --nexid-spring: linear(0, 0.073, 0.239, 0.434, 0.62, 0.775, 0.893, 0.973, 1.022, 1.047, 1.054, 1.051, 1.043, 1.032, 1.022, 1.013, 1.007, 1.002, 0.999, 0.998, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1);
+    --nexid-spring-soft: linear(0, 0.071, 0.222, 0.393, 0.552, 0.685, 0.789, 0.866, 0.919, 0.956, 0.979, 0.992, 1, 1.004, 1.005, 1.005, 1.004, 1.003, 1.003, 1.002, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(dialog[open], [popover]:popover-open) { animation: nexid-open .52s var(--nexid-spring); }
+  :where(dialog[open])::backdrop { animation: nexid-dim .22s ease-out; }
+  :where(details[open]) > :where(:not(summary)) { animation: nexid-unfold .42s var(--nexid-spring-soft); }
+  /* Al soltar, el botón vuelve con resorte; al apretar, responde enseguida. */
+  :where(button, [role="button"]):where(:not(:disabled, :active)) { transition-timing-function: var(--nexid-spring); transition-duration: .42s; }
+}
+@keyframes nexid-open { from { opacity: 0; translate: 0 14px; scale: .97; } }
+@keyframes nexid-dim { from { opacity: 0; } }
+@keyframes nexid-unfold { from { opacity: 0; translate: 0 -6px; } }
+
+/* 14. Números que no bailan: en el panel y en la cuenta, cada cifra ocupa el mismo ancho aunque cambie en vivo. */
+:where(.dashboard-main, .nexid-crm-shell, #consumer-portal-content) { font-variant-numeric: tabular-nums; }

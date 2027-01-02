@@ -1,11 +1,13 @@
+import { batchWorkHref, type BatchWorkRow } from "./batch-workbench";
 import type { DashboardDestinationKey } from "./dashboard-destination-policy";
 
 /**
- * Buscador central del panel (Ctrl/⌘ + K). Une tres cosas: secciones, tareas («quiero…») y las partes de la pantalla
- * abierta. Solo ofrece destinos que la persona ya puede abrir: nunca agrega accesos.
+ * Buscador central del panel (Ctrl/⌘ + K). Une secciones, tareas («quiero…»), las partes de la pantalla abierta, los
+ * lotes de la empresa y acciones inmediatas. Solo ofrece lo que la persona ya puede abrir: nunca agrega accesos.
  */
 export type CommandLocale = "es-AR" | "pt-BR" | "en";
-export type CommandKind = "section" | "task" | "page" | "tag";
+export type CommandKind = "section" | "task" | "page" | "tag" | "record" | "action";
+export type CommandAction = "theme" | "refresh" | "copy" | "print";
 export type CommandItem = { id: string; kind: CommandKind; title: string; detail: string; href: string; keywords: string };
 type Text = Record<CommandLocale, readonly [title: string, detail: string]>;
 type TaskDefinition = { destination: DashboardDestinationKey; keywords: string; text: Text };
@@ -86,9 +88,9 @@ export const COMMAND_TASKS: readonly TaskDefinition[] = [
 ];
 
 export const COMMAND_COPY = {
-  "es-AR": { open: "Buscar o pedir algo", short: "Buscar", placeholder: "¿Qué querés hacer? Ej.: cambiar una foto", dialog: "Buscador del panel", close: "Cerrar buscador", page: "En esta pantalla", task: "Quiero…", section: "Secciones", tag: "Etiqueta", openTag: "Abrir esta etiqueta", empty: "No encontramos eso. Probá con una palabra, como «foto», «premio» o «reclamo».", results: "{n} resultados", one: "1 resultado", move: "moverse", enter: "abrir", esc: "cerrar", index: "Índice de la pantalla" },
-  "pt-BR": { open: "Buscar ou pedir algo", short: "Buscar", placeholder: "O que você quer fazer? Ex.: trocar uma foto", dialog: "Busca do painel", close: "Fechar busca", page: "Nesta tela", task: "Quero…", section: "Seções", tag: "Etiqueta", openTag: "Abrir esta etiqueta", empty: "Não encontramos isso. Tente uma palavra, como «foto», «prêmio» ou «reclamação».", results: "{n} resultados", one: "1 resultado", move: "mover", enter: "abrir", esc: "fechar", index: "Índice da tela" },
-  en: { open: "Search or ask for something", short: "Search", placeholder: "What do you want to do? e.g. change a photo", dialog: "Panel search", close: "Close search", page: "On this screen", task: "I want to…", section: "Sections", tag: "Tag", openTag: "Open this tag", empty: "We could not find that. Try one word, such as “photo”, “reward” or “complaint”.", results: "{n} results", one: "1 result", move: "move", enter: "open", esc: "close", index: "Screen index" },
+  "es-AR": { open: "Buscar o pedir algo", short: "Buscar", placeholder: "¿Qué querés hacer? Ej.: cambiar una foto", record: "Tus lotes", copied: "Enlace copiado", notCopied: "No se pudo copiar el enlace", action: "Hacer ahora", dialog: "Buscador del panel", close: "Cerrar buscador", page: "En esta pantalla", task: "Quiero…", section: "Secciones", tag: "Etiqueta", openTag: "Abrir esta etiqueta", empty: "No encontramos eso. Probá con una palabra, como «foto», «premio» o «reclamo».", results: "{n} resultados", one: "1 resultado", move: "moverse", enter: "abrir", esc: "cerrar", index: "Índice de la pantalla" },
+  "pt-BR": { open: "Buscar ou pedir algo", short: "Buscar", placeholder: "O que você quer fazer? Ex.: trocar uma foto", record: "Seus lotes", copied: "Link copiado", notCopied: "Não foi possível copiar o link", action: "Fazer agora", dialog: "Busca do painel", close: "Fechar busca", page: "Nesta tela", task: "Quero…", section: "Seções", tag: "Etiqueta", openTag: "Abrir esta etiqueta", empty: "Não encontramos isso. Tente uma palavra, como «foto», «prêmio» ou «reclamação».", results: "{n} resultados", one: "1 resultado", move: "mover", enter: "abrir", esc: "fechar", index: "Índice da tela" },
+  en: { open: "Search or ask for something", short: "Search", placeholder: "What do you want to do? e.g. change a photo", record: "Your batches", copied: "Link copied", notCopied: "The link could not be copied", action: "Do it now", dialog: "Panel search", close: "Close search", page: "On this screen", task: "I want to…", section: "Sections", tag: "Tag", openTag: "Open this tag", empty: "We could not find that. Try one word, such as “photo”, “reward” or “complaint”.", results: "{n} results", one: "1 result", move: "move", enter: "open", esc: "close", index: "Screen index" },
 } as const;
 
 export function commandLocale(locale: string): CommandLocale {
@@ -151,4 +153,40 @@ export function buildTaskCommands(
     const [title, detail] = task.text[locale];
     return [{ id: `task-${task.destination}`, kind: "task" as const, title, detail, href, keywords: task.keywords }];
   });
+}
+
+const ACTION_TEXT: Record<CommandAction, { keywords: string; text: Text }> = {
+  theme: { keywords: "modo claro oscuro tema color noche dia dark light theme escuro", text: {
+    "es-AR": ["Cambiar entre claro y oscuro", "Se recuerda en este navegador"],
+    "pt-BR": ["Alternar entre claro e escuro", "Fica salvo neste navegador"],
+    en: ["Switch between light and dark", "Remembered in this browser"] } },
+  refresh: { keywords: "actualizar recargar refrescar datos ahora atualizar refresh reload", text: {
+    "es-AR": ["Actualizar los datos", "Vuelve a pedirlos sin perder el lugar"],
+    "pt-BR": ["Atualizar os dados", "Busca de novo sem perder o lugar"],
+    en: ["Refresh the data", "Loads it again and keeps your place"] } },
+  copy: { keywords: "copiar enlace link compartir direccion copy share", text: {
+    "es-AR": ["Copiar el enlace de esta pantalla", "Para pasárselo a alguien del equipo"],
+    "pt-BR": ["Copiar o link desta tela", "Para enviar a alguém da equipe"],
+    en: ["Copy the link to this screen", "To send it to a teammate"] } },
+  print: { keywords: "imprimir pdf guardar papel descargar print salvar", text: {
+    "es-AR": ["Imprimir o guardar en PDF", "La pantalla como está ahora"],
+    "pt-BR": ["Imprimir ou salvar em PDF", "A tela como está agora"],
+    en: ["Print or save as PDF", "The screen as it is now"] } },
+};
+
+export function buildActionCommands(locale: CommandLocale): CommandItem[] {
+  return (Object.keys(ACTION_TEXT) as CommandAction[]).map((id) => {
+    const { keywords, text } = ACTION_TEXT[id];
+    return { id: `do-${id}`, kind: "action", title: text[locale][0], detail: text[locale][1], href: "", keywords };
+  });
+}
+
+/** Los lotes ya autorizados por el servidor, buscables por producto, referencia, SKU o marca. */
+export function buildBatchCommands(rows: readonly BatchWorkRow[], locale: CommandLocale): CommandItem[] {
+  const active = { "es-AR": "activas", "pt-BR": "ativas", en: "active" }[locale];
+  return rows.map((row) => ({
+    id: `batch-${row.id}`, kind: "record", title: row.name || row.bid,
+    detail: [row.name ? row.bid : "", row.sku ? `SKU ${row.sku}` : "", row.quantity ? `${row.active}/${row.quantity} ${active}` : ""].filter(Boolean).join(" · "),
+    href: batchWorkHref(row, "detail"), keywords: [row.bid, row.sku, row.brand, row.tenant, "lote"].join(" "),
+  }));
 }

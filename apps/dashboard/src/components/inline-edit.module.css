@@ -1,0 +1,62 @@
+/* Dato que se edita tocándolo. Hereda letra, tamaño y color del lugar donde está. */
+.value, .editor { --ie-accent: #0e7490; --ie-line: #b9c9d8; --ie-good: #047857; --ie-bad: #b42318; --ie-soft: rgb(14 116 144 / 8%); }
+:global(html[data-theme="dark"]) :is(.value, .editor) { --ie-accent: #6ee7ed; --ie-line: #35506a; --ie-good: #6ee7b7; --ie-bad: #fda4af; --ie-soft: rgb(110 231 237 / 10%); }
+
+.value { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; max-width: calc(100% + .4rem); margin-left: -.4rem; vertical-align: middle; }
+.trigger {
+  display: inline-flex; align-items: center; gap: .45rem; min-width: 0; max-width: 100%; min-height: 0; padding: .1rem .4rem;
+  border: 1px solid transparent; border-radius: .55rem; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: text;
+  transition: background-color .16s ease-out, border-color .16s ease-out, scale .5s var(--nexid-spring, ease-out);
+}
+.trigger > span { min-width: 0; overflow-wrap: anywhere; }
+.trigger[data-empty] > span { font-style: italic; }
+.trigger svg { width: .9rem; height: .9rem; flex: none; color: var(--ie-accent); opacity: .55; transition: opacity .16s ease-out, rotate .5s var(--nexid-spring, ease-out); }
+.trigger:hover, .trigger:focus-visible { border-color: var(--ie-line); background: var(--ie-soft); }
+.trigger:is(:hover, :focus-visible) svg { opacity: 1; rotate: -12deg; }
+.trigger:active { scale: .985; }
+.value[data-status="saved"] .trigger { animation: kept 1.1s ease-out; }
+
+.status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .8125rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; color: var(--ie-accent); }
+.status:empty { display: none; }
+.status svg { width: .9rem; height: .9rem; flex: none; }
+.value[data-status="saved"] .status { color: var(--ie-good); }
+.value[data-status="failed"] .status { color: var(--ie-bad); }
+.status button {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 1.75rem; padding: 0 .55rem;
+  border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.status button:hover { background: var(--ie-soft); }
+
+.editor { display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .4rem; width: min(30rem, 100%); font-size: 1rem; letter-spacing: 0; }
+.editor input {
+  width: 100%; min-width: 0; height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--ie-accent); border-radius: .65rem;
+  background: var(--ws-base, #fff); color: inherit; font: inherit; font-weight: 650; outline: 0; box-shadow: 0 0 0 4px var(--ie-soft);
+}
+.editor input[aria-invalid="true"] { border-color: var(--ie-bad); }
+.editor small { grid-column: 1 / -1; font-size: .75rem; font-weight: 500; line-height: 1.4; opacity: .85; }
+.editor small[data-invalid] { color: var(--ie-bad); opacity: 1; font-weight: 700; }
+.buttons { display: inline-flex; gap: .3rem; }
+.buttons button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--ie-line); border-radius: .65rem; background: transparent; color: inherit; cursor: pointer; }
+.buttons button:first-child { border-color: var(--ie-accent); color: var(--ie-accent); }
+.buttons button:hover { background: var(--ie-soft); }
+.buttons svg { width: 1.05rem; height: 1.05rem; }
+
+.spin { animation: turn .8s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+@keyframes kept { from { background: color-mix(in srgb, var(--ie-good) 26%, transparent); } }
+@media (pointer: coarse) {
+  .keys { display: none; }
+  .trigger { min-height: 2.75rem; }
+  .status button { min-height: 2.75rem; }
+}
+@media (max-width: 480px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .editor input { grid-row: 1; }
+  .buttons button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation-duration: 2.4s; }
+  .value[data-status="saved"] .trigger { animation: none; }
+  .trigger, .trigger svg { transition: none; }
+  .trigger:is(:hover, :focus-visible) svg { rotate: none; }
+}

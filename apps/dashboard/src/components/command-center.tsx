@@ -1,17 +1,23 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { applyTheme } from "@product/ui";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowRight, Compass, Cpu, Search, Sparkles, X } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Compass, Cpu, Layers, Search, Sparkles, X, Zap } from "lucide-react";
 import type { DashboardDestinationKey } from "../lib/dashboard-destination-policy";
-import { COMMAND_COPY, buildTaskCommands, commandLocale, rankCommands, readTagUid, type CommandItem, type CommandKind } from "../lib/command-center";
+import { parseBatchWorkRows, type BatchWorkRow } from "../lib/batch-workbench";
+import { COMMAND_COPY, buildActionCommands, buildBatchCommands, buildTaskCommands, commandLocale, rankCommands, readTagUid, type CommandAction, type CommandItem, type CommandKind } from "../lib/command-center";
 import styles from "./command-center.module.css";
 
 type Destination = { destination: DashboardDestinationKey; href: string; label: string; icon?: React.ComponentType<{ className?: string }> };
 export type PageSection = { title: string; element: HTMLElement };
 
-const ICONS: Record<CommandKind, React.ComponentType<{ className?: string }>> = { page: ArrowDownToLine, task: Sparkles, section: Compass, tag: Cpu };
-const ORDER: readonly CommandKind[] = ["tag", "task", "page", "section"];
+const ICONS: Record<CommandKind, React.ComponentType<{ className?: string }>> = { page: ArrowDownToLine, task: Sparkles, section: Compass, tag: Cpu, record: Layers, action: Zap };
+const ORDER: readonly CommandKind[] = ["tag", "record", "task", "action", "page", "section"];
+/** Cualquier pantalla puede abrir el buscador con este aviso; la principal tapa el encabezado donde vive el botón. */
+export const COMMAND_CENTER_EVENT = "nexid:command-center";
+const RECORDS_FRESH_MS = 60_000;
 
 /** Títulos visibles de la pantalla abierta, en orden. */
 export function readPageSections(root: HTMLElement | null, limit = 14): PageSection[] {
@@ -54,6 +60,22 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
   const [active, setActive] = useState(0);
   const [sections, setSections] = useState<PageSection[]>([]);
   const [shortcut, setShortcut] = useState("Ctrl K");
+  const [mounted, setMounted] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [batches, setBatches] = useState<BatchWorkRow[]>([]);
+  const batchesAt = useRef(0);
+  const canReadBatches = destinations.some((item) => item.destination === "batches");
+
+  // Se piden al abrir, una vez por minuto como máximo. Si fallan, el resto del buscador sigue igual.
+  const loadBatches = useCallback(async () => {
+    if (!canReadBatches || Date.now() - batchesAt.current < RECORDS_FRESH_MS) return;
+    batchesAt.current = Date.now();
+    try {
+      const response = await fetch("/api/admin/batches", { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+      if (!response.ok || response.headers.get("x-nexid-data-mode") === "demo") throw new Error("batches_unavailable");
+      setBatches(parseBatchWorkRows(await response.json(), ""));
+    } catch { batchesAt.current = 0; }
+  }, [canReadBatches]);
 
   const open = useCallback(() => {
     const dialog = dialogRef.current;
@@ -64,7 +86,8 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
     setActive(0);
     dialog.showModal();
     inputRef.current?.focus();
-  }, [getRoot]);
+    void loadBatches();
+  }, [getRoot, loadBatches]);
 
   useEffect(() => {
     if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
@@ -75,8 +98,10 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
       else open();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(COMMAND_CENTER_EVENT, open);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener(COMMAND_CENTER_EVENT, open); };
   }, [open]);
+  useEffect(() => setMounted(true), []);
 
   const results = useMemo(() => {
     const unique = [...new Map(destinations.map((item) => [item.href, item])).values()];
@@ -87,13 +112,13 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
     const tagsHref = unique.find((item) => item.destination === "tags")?.href;
     const tag: CommandItem[] = uid && tagsHref ? [{ id: "tag", kind: "tag", title: copy.openTag, detail: uid, href: `${tagsHref}/${uid}`, keywords: "" }] : [];
     let found: CommandItem[];
-    if (query.trim()) found = [...tag, ...rankCommands([...tasks, ...pageItems, ...sectionItems], query).slice(0, 12)];
+    if (query.trim()) found = [...tag, ...rankCommands(buildBatchCommands(batches, lang), query).slice(0, 5), ...rankCommands([...tasks, ...buildActionCommands(lang), ...pageItems, ...sectionItems], query).slice(0, 12)];
     else {
       const usual = frequent.flatMap((href) => sectionItems.filter((item) => item.href === href));
       found = [...tasks.slice(0, 5), ...pageItems, ...usual];
     }
     return ORDER.flatMap((kind) => found.filter((item) => item.kind === kind));
-  }, [copy.openTag, destinations, frequent, lang, query, sections]);
+  }, [batches, copy.openTag, destinations, frequent, lang, query, sections]);
 
   const current = Math.min(active, Math.max(results.length - 1, 0));
   useEffect(() => {
@@ -109,8 +134,21 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
       if (target?.isConnected) requestAnimationFrame(() => goToSection(target));
       return;
     }
+    if (item.kind === "action") { void act(item.id.slice(3) as CommandAction); return; }
     router.push(item.href);
   };
+
+  const act = async (action: CommandAction) => {
+    if (action === "theme") applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    else if (action === "refresh") router.refresh();
+    else if (action === "print") requestAnimationFrame(() => window.print());
+    else setNotice(await navigator.clipboard.writeText(window.location.href).then(() => copy.copied, () => copy.notCopied));
+  };
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3_000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const onInputKey = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
@@ -130,7 +168,8 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
         <kbd aria-hidden="true">{shortcut}</kbd>
       </button>
 
-      <dialog ref={dialogRef} className={styles.dialog} aria-label={copy.dialog} data-testid="command-center" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      {/* Va al final del documento: dentro de un encabezado oculto se abría invisible y dejaba la página trabada. */}
+      {mounted ? createPortal(<dialog ref={dialogRef} className={styles.dialog} aria-label={copy.dialog} data-testid="command-center" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className={styles.panel}>
           <div className={styles.field}>
             <Search aria-hidden="true" />
@@ -190,7 +229,8 @@ export function CommandCenter({ destinations, locale, getRoot, frequent }: {
             <span className={styles.keys} aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> {copy.move} <kbd>↵</kbd> {copy.enter} <kbd>Esc</kbd> {copy.esc}</span>
           </footer>
         </div>
-      </dialog>
+      </dialog>, document.body) : null}
+      {mounted ? createPortal(<p className={styles.notice} role="status">{notice}</p>, document.body) : null}
     </>
   );
 }

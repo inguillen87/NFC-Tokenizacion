@@ -11,6 +11,8 @@ import {
 
 export type { Theme } from "./theme-preference";
 
+const THEME_EVENT = "nexid:theme";
+
 const themeCopy = {
   "es-AR": { dark: "Oscuro", light: "Claro", toDark: "Cambiar a modo oscuro", toLight: "Cambiar a modo claro" },
   "pt-BR": { dark: "Escuro", light: "Claro", toDark: "Mudar para o modo escuro", toLight: "Mudar para o modo claro" },
@@ -39,6 +41,12 @@ export function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("theme-light", theme === "light");
   document.documentElement.style.colorScheme = theme;
   syncBrowserThemeColor(theme);
+  try {
+    // Hay más de un botón de tema a la vez (encabezado, menú, buscador): todos tienen que mostrar el mismo.
+    window.dispatchEvent(new Event(THEME_EVENT));
+  } catch {
+    // El tema ya quedó aplicado; avisarles a los demás botones es accesorio.
+  }
 
   try {
     localStorage.setItem(THEME_PREFERENCE_VERSION_STORAGE, THEME_PREFERENCE_VERSION);
@@ -101,8 +109,11 @@ export function ThemeToggle({ initialTheme = "light", locale = "en", waitForClie
       applyTheme(event.newValue);
     };
 
+    const onTheme = () => setTheme(readTheme());
+
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener(THEME_EVENT, onTheme);
+    return () => { window.removeEventListener("storage", onStorage); window.removeEventListener(THEME_EVENT, onTheme); };
   }, []);
 
   const nextTheme = theme === "dark" ? "light" : "dark";
