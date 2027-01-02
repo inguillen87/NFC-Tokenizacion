@@ -118,8 +118,8 @@ function CaseDetail({ item, busy, canWrite, readOnlyNote, showTenant, notice, on
       </div>
       <p className={styles.explain}>{item.explain}</p>
 
-      <div className={styles.body}>
-        <TouchLadder readings={item.readings} />
+      <div className={styles.body} data-plain={item.readings.length < 2 || undefined}>
+        {item.readings.length > 1 ? <TouchLadder readings={item.readings} /> : null}
         <div className={styles.reasons}>
           <div><h4>Por qué lo pensamos</h4><ul>{item.why.map((line) => <li key={line}>{line}</li>)}</ul></div>
           <div><h4>Qué no sabemos</h4><p>{item.unknown}</p></div>

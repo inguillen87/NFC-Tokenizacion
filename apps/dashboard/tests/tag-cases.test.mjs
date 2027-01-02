@@ -22,6 +22,15 @@ test("ocho repeticiones con el mismo número de toque son un solo caso, y no una
   assert.equal(summary.title, "1 etiqueta para revisar"); assert.match(summary.text, /Ninguna parece una copia/);
 });
 
+test("las fechas que llegan como texto largo se comparan por instante, no por letra", () => {
+  const text = (day, hour) => String(new Date(Date.UTC(2026, 11, day, hour)));
+  const [item] = buildTagCases([row(1, { readCounter: 159, createdAt: text(30, 23) }), repeat(2, 159, { createdAt: text(31, 7) }), repeat(3, 159, { createdAt: text(32, 1) })]);
+  assert.doesNotMatch(item.why.join(" "), /se tocó con normalidad/);
+  const [later] = buildTagCases([row(1, { readCounter: 159, createdAt: text(30, 1) }), repeat(2, 159, { createdAt: text(30, 7) }), row(3, { readCounter: 160, createdAt: text(32, 1) })]);
+  assert.match(later.why.join(" "), /se tocó con normalidad \(toque n\.º 160\)/);
+  assert.equal(buildTagCases([repeat(2, 0)])[0].readings[0].counter, null);
+});
+
 test("el mismo enlace en varios equipos o zonas sube de tono, sin contar equipos que no se identifican", () => {
   const spread = buildTagCases([row(1), repeat(2, 1, { device: phone("Android") }), repeat(3, 1, { device: phone("iOS") }), repeat(4, 1, { device: phone("Windows") })])[0];
   assert.equal(spread.kind, "spreading-link"); assert.equal(spread.tone, "warn");

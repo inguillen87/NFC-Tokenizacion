@@ -129,3 +129,11 @@ test("overview, tenant stats and SSE apply the same adverse-first taxonomy", asy
   assert.ok(stream.indexOf("TAMPER_RISK") < stream.indexOf("= 'valid'"));
   assert.ok(stream.indexOf("REVOKED") < stream.indexOf("= 'valid'"));
 });
+
+test("the instant of an event always leaves as ISO so clients can sort and compare it", async () => {
+  const { resolveEventLocalTime } = await import("../../../packages/core/src/index.ts");
+  const at = new Date("2027-01-01T00:57:27.123Z");
+  assert.equal(resolveEventLocalTime({ created_at: at }).occurredAtUtc, "2027-01-01T00:57:27.123Z");
+  assert.equal(resolveEventLocalTime({ created_at: String(at) }).occurredAtUtc, "2027-01-01T00:57:27.000Z");
+  assert.match(resolveEventLocalTime({}).occurredAtUtc, /^\d{4}-\d{2}-\d{2}T.*Z$/);
+});

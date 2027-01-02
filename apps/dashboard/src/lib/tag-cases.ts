@@ -147,7 +147,7 @@ function explainCase(readings: CaseReading[], rows: CaseEventRow[]): Pick<TagCas
     const where = places(repeats);
     // Con equipos identificados alcanza con tres; si no se identifican, pesan la cantidad de zonas o un volumen alto.
     const spreading = equipment.length >= 3 || where.length >= 3 || repeats.length >= 20;
-    const later = lastTouch && lastTouch.at > repeats.at(-1)!.at;
+    const later = lastTouch && Date.parse(lastTouch.at) > Date.parse(repeats.at(-1)!.at);
     return {
       kind: spreading ? "spreading-link" : "same-link", tone: spreading ? "warn" : "calm",
       why: [
@@ -181,8 +181,9 @@ export function buildTagCases(rows: readonly CaseEventRow[], incidents: readonly
   for (const [key, group] of groups) {
     const ordered = [...group].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || Number(a.id) - Number(b.id));
     const readings = ordered.map((row): CaseReading => ({
-      id: String(row.id), at: row.createdAt, kind: readingKind(row),
-      counter: Number.isSafeInteger(row.readCounter) && Number(row.readCounter) >= 0 ? Number(row.readCounter) : null,
+      id: String(row.id), at: new Date(row.createdAt).toISOString(), kind: readingKind(row),
+      // El chip cuenta desde 1: un cero es «la lectura no trajo número».
+      counter: Number.isSafeInteger(row.readCounter) && Number(row.readCounter) > 0 ? Number(row.readCounter) : null,
       risk: isEventSecurityRisk({ verdict: row.verdict, result: row.result, reason: row.reason }),
       device: caseDevice(row.device), place: [known(row.location?.city), known(row.location?.country)].filter(Boolean).join(", "),
     }));

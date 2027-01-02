@@ -426,10 +426,16 @@ function timezoneOffsetLabel(date: Date, timezone: string) {
   }
 }
 
+/** La base entrega `Date`; como texto («Fri Jan 01…») no se puede ordenar ni comparar. Siempre sale en ISO. */
+function eventInstant(value: unknown) {
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : null;
+  return String(value || "") || null;
+}
+
 export function resolveEventLocalTime(row: Record<string, unknown>) {
   const normalized = normalizeEvent(row);
-  const occurredAtUtc = normalized.createdAt || new Date().toISOString();
-  const date = new Date(occurredAtUtc);
+  const recordedAt = normalized.createdAt || new Date().toISOString();
+  const date = new Date(recordedAt);
   const safeDate = Number.isFinite(date.getTime()) ? date : new Date();
   const { timezone, label } = resolveTimezone(row, normalized.countryCode || null, normalized.tenantSlug || null);
   const offset = timezoneOffsetLabel(safeDate, timezone);
@@ -444,7 +450,7 @@ export function resolveEventLocalTime(row: Record<string, unknown>) {
     hour12: false,
   }).format(safeDate);
   return {
-    occurredAtUtc,
+    occurredAtUtc: Number.isFinite(date.getTime()) ? date.toISOString() : recordedAt,
     occurredAtLocal,
     timezone,
     timezoneLabel: offset ? `${label} (${offset})` : label,
@@ -586,7 +592,7 @@ export function normalizeEvent(row: Record<string, unknown>): NexidTapEvent {
     lat: coordinate?.lat ?? null,
     lng: coordinate?.lng ?? null,
     source: source || null,
-    createdAt: String(row.created_at || row.createdAt || "") || null,
+    createdAt: eventInstant(row.created_at || row.createdAt),
     isDemo: source === "demo" || source === "demo_simulation",
   };
 }

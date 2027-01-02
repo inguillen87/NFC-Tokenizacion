@@ -48,6 +48,8 @@
 .explain { max-width: 62rem; color: var(--tc-ink); font-size: .9375rem; line-height: 1.55; }
 .body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; }
 .reasons { display: grid; align-content: start; gap: .8rem; }
+.body[data-plain] { grid-template-columns: minmax(0, 1fr); }
+.body[data-plain] .reasons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem 1.4rem; }
 .reasons h4 { margin-bottom: .3rem; color: var(--tc-ink); font-size: .8438rem; font-weight: 750; }
 .reasons ul { display: grid; gap: .35rem; padding: 0; list-style: none; }
 .reasons li { position: relative; padding-left: 1rem; }
