@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { batchTargetCountries, isOutsideTargetMarket } from "@product/core";
 import { json } from "../../../../lib/http";
 import { requireShareToken } from "../../../../lib/public-cta-auth";
 import { getConsumerFromRequest } from "../../../../lib/consumer-auth";
@@ -507,14 +508,9 @@ export async function POST(req: Request) {
         WHERE id = ${event.batch_id}
         LIMIT 1
       `;
-      const sdmConfig = batchRows[0]?.sdm_config as Record<string, any> | undefined;
-      const rawTarget = sdmConfig?.target_country || sdmConfig?.target_market || sdmConfig?.export_market;
-      if (typeof rawTarget === "string" && rawTarget.trim()) {
-        targetCountry = rawTarget.trim().toUpperCase();
-        if (scanCountry && scanCountry !== targetCountry) {
-          isGrayMarket = true;
-        }
-      }
+      const targets = batchTargetCountries(batchRows[0]?.sdm_config);
+      targetCountry = targets.join(", ") || null;
+      isGrayMarket = isOutsideTargetMarket(scanCountry, targets);
     }
 
     if (isGrayMarket && event.tenant_id) {

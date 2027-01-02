@@ -39,7 +39,7 @@ export function batchStateLabel(state:string):string {
 export function dossierTabFromHash(hash:string):DossierTab|null {
   const value=hash.replace(/^#/,"");
   if(value.startsWith("dossier-")){const key=value.slice(8);return DOSSIER_TABS.includes(key as DossierTab)?key as DossierTab:null;}
-  if(["roll-product","roll-product-summary"].includes(value))return "product";
+  if(["roll-product","roll-product-summary","batch-market"].includes(value))return "product";
   if(value==="roll-manifest")return "units";
   if(value==="roll-physical-check")return "operations";
   return null;

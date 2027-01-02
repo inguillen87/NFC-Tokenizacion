@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+import { normalizeTargetCountries } from "@product/core";
 import { snapshotBatchConfigForUpdate } from "../../../../../lib/batch-config-snapshot";
 import { checkAdminWithPermission, getAdminTenantAccess } from "../../../../../lib/auth";
 import { json } from "../../../../../lib/http";
@@ -105,8 +106,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ bid: stri
   
   const targetCountry = body.target_country || body.target_market;
   if (targetCountry !== undefined) {
-    nextConfig.target_country = targetCountry ? String(targetCountry).trim().toUpperCase() : null;
-    nextConfig.target_market = targetCountry ? String(targetCountry).trim().toUpperCase() : null;
+    const declared = targetCountry ? String(targetCountry).trim().toUpperCase() : null;
+    // El formulario completo reenvía este campo aunque no se haya tocado: no debe pisar la lista de países elegida.
+    if (declared !== (nextConfig.target_market || nextConfig.target_country || null)) {
+      const targets = normalizeTargetCountries(declared);
+      nextConfig.target_countries = targets;
+      nextConfig.target_country = targets.length > 1 ? null : targets[0] ?? declared;
+      nextConfig.target_market = targets.length ? targets.join(", ") : declared;
+    }
   }
 
   // Nested structures mapping

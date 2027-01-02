@@ -10,7 +10,7 @@ export type CommandKind = "section" | "task" | "page" | "tag" | "record" | "acti
 export type CommandAction = "theme" | "refresh" | "copy" | "print";
 export type CommandItem = { id: string; kind: CommandKind; title: string; detail: string; href: string; keywords: string };
 type Text = Record<CommandLocale, readonly [title: string, detail: string]>;
-type TaskDefinition = { destination: DashboardDestinationKey; keywords: string; text: Text };
+type TaskDefinition = { key?: string; destination: DashboardDestinationKey; keywords: string; text: Text };
 
 export const COMMAND_TASKS: readonly TaskDefinition[] = [
   { destination: "events", keywords: "tap taps escaneo scan lectura leitura hoy hoje actividad", text: {
@@ -57,6 +57,10 @@ export const COMMAND_TASKS: readonly TaskDefinition[] = [
     "es-AR": ["Ver clientes y consentimientos", "Quiénes se sumaron y qué autorizaron"],
     "pt-BR": ["Ver clientes e consentimentos", "Quem entrou e o que autorizou"],
     en: ["See customers and consents", "Who joined and what they allowed"] } },
+  { destination: "batches", key: "market", keywords: "mercado pais exportar destino distribuidor desvio gris venta market country export", text: {
+    "es-AR": ["Elegir dónde se vende un lote", "Te avisamos si aparece en otro país"],
+    "pt-BR": ["Escolher onde um lote é vendido", "Avisamos se aparecer em outro país"],
+    en: ["Choose where a batch is sold", "We warn you if it shows up elsewhere"] } },
   { destination: "logistics", keywords: "envio precinto despacho transporte pallet lacre shipment seal", text: {
     "es-AR": ["Seguir un envío", "Envíos, precintos y evidencia declarada"],
     "pt-BR": ["Acompanhar um envio", "Envios, lacres e evidência declarada"],
@@ -151,7 +155,7 @@ export function buildTaskCommands(
     const href = hrefs.get(task.destination);
     if (!href) return [];
     const [title, detail] = task.text[locale];
-    return [{ id: `task-${task.destination}`, kind: "task" as const, title, detail, href, keywords: task.keywords }];
+    return [{ id: `task-${task.key ?? task.destination}`, kind: "task" as const, title, detail, href, keywords: task.keywords }];
   });
 }
 

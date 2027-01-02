@@ -1,5 +1,6 @@
 import { classifyEventRiskBucket, isEventSecurityRisk } from "@product/core";
 import type { DashboardIncident } from "./incident-workflow";
+import type { MarketCoverage } from "./market-coverage";
 
 /**
  * Casos: junta las lecturas de una misma etiqueta y dice qué pudo pasar, con la evidencia a la vista.
@@ -18,7 +19,7 @@ export type CaseReading = {
   device: string;
   place: string;
 };
-export type CaseKind = "same-link" | "spreading-link" | "bad-signature" | "inactive" | "seal" | "other";
+export type CaseKind = "same-link" | "spreading-link" | "bad-signature" | "inactive" | "seal" | "market" | "other";
 export type CaseState = "open" | "following" | "reviewed";
 export type TagCase = {
   key: string;
@@ -41,7 +42,11 @@ export type TagCase = {
   incident: Pick<DashboardIncident, "id" | "status" | "version" | "eventId"> | null;
   /** Lecturas de alerta posteriores a la última revisión. */
   again: number;
+  /** Sólo en los casos de mercado: son de un lote entero, no de una etiqueta. */
+  market?: MarketCoverage;
 };
+/** Va en el título del registro: distingue un caso de mercado de uno de etiqueta que comparten la misma lectura. */
+export const MARKET_CASE_MARK = "fuera de su mercado";
 export type CaseEventRow = {
   id: number | string;
   tenantSlug?: string | null;
@@ -81,7 +86,7 @@ export function caseDateTime(at: string) {
 }
 
 const PLACE_LIMIT = "La ciudad se estima por la red y puede fallar. Tampoco sabemos quién abrió el enlace.";
-const TEXT: Record<CaseKind, Pick<TagCase, "headline" | "explain" | "next" | "unknown">> = {
+const TEXT: Record<Exclude<CaseKind, "market">, Pick<TagCase, "headline" | "explain" | "next" | "unknown">> = {
   "same-link": {
     headline: "Se volvió a abrir un enlace ya usado",
     explain: "Lo más probable: alguien recargó la página o guardó el enlace. Nadie volvió a tocar la etiqueta.",
@@ -120,7 +125,7 @@ const TEXT: Record<CaseKind, Pick<TagCase, "headline" | "explain" | "next" | "un
   },
 };
 
-function explainCase(readings: CaseReading[], rows: CaseEventRow[]): Pick<TagCase, "kind" | "tone" | "why"> {
+function explainCase(readings: CaseReading[], rows: CaseEventRow[]): Pick<TagCase, "tone" | "why"> & { kind: Exclude<CaseKind, "market"> } {
   const risks = readings.filter((reading) => reading.risk);
   const rejected = risks.filter((reading) => reading.kind === "rejected");
   const repeats = risks.filter((reading) => reading.kind === "repeat");
@@ -165,7 +170,7 @@ function explainCase(readings: CaseReading[], rows: CaseEventRow[]): Pick<TagCas
   return { kind: inactive ? "inactive" : "other", tone: "warn", why: [`${plural(risks.length, "lectura", "lecturas")} con esta señal.`] };
 }
 
-const CLOSED = new Set(["resolved", "dismissed"]);
+export const CLOSED_INCIDENTS: ReadonlySet<string> = new Set(["resolved", "dismissed"]);
 const TONE_ORDER = { bad: 0, warn: 1, calm: 2 } as const;
 const STATE_ORDER = { open: 0, following: 1, reviewed: 2 } as const;
 
@@ -191,8 +196,8 @@ export function buildTagCases(rows: readonly CaseEventRow[], incidents: readonly
     if (!risks.length) continue;
     const last = risks.at(-1)!;
     const ids = new Set(readings.map((reading) => reading.id));
-    const incident = incidents.filter((item) => ids.has(String(item.eventId))).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0] ?? null;
-    const reviewedAt = incident && CLOSED.has(incident.status) ? Date.parse(incident.resolvedAt || incident.updatedAt) : Number.NaN;
+    const incident = incidents.filter((item) => ids.has(String(item.eventId)) && !String(item.title ?? "").includes(MARKET_CASE_MARK)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0] ?? null;
+    const reviewedAt = incident && CLOSED_INCIDENTS.has(incident.status) ? Date.parse(incident.resolvedAt || incident.updatedAt) : Number.NaN;
     const again = Number.isNaN(reviewedAt) ? 0 : risks.filter((reading) => Date.parse(reading.at) > reviewedAt).length;
     const result = explainCase(readings, ordered);
     const newest = ordered.at(-1)!;
@@ -201,7 +206,7 @@ export function buildTagCases(rows: readonly CaseEventRow[], incidents: readonly
       product: ordered.map((row) => known(row.productName)).filter(Boolean).at(-1) || "Producto sin nombre",
       ...TEXT[result.kind], ...result,
       readings, riskCount: risks.length, lastRiskId: last.id, lastRiskAt: last.at,
-      state: !incident ? "open" : !CLOSED.has(incident.status) ? "following" : again ? "open" : "reviewed",
+      state: !incident ? "open" : !CLOSED_INCIDENTS.has(incident.status) ? "following" : again ? "open" : "reviewed",
       incident: incident ? { id: incident.id, status: incident.status, version: incident.version, eventId: incident.eventId } : null,
       again,
     });
@@ -216,21 +221,24 @@ export function sortTagCases(cases: readonly TagCase[]) {
 /** La respuesta en una frase. */
 export function tagCasesSummary(cases: readonly TagCase[], limitReached = false) {
   const open = cases.filter((item) => item.state === "open");
-  const readings = open.reduce((total, item) => total + item.riskCount, 0);
+  const markets = open.filter((item) => item.market).length;
+  const readings = open.reduce((total, item) => total + (item.market ? 0 : item.riskCount), 0);
   const sample = limitReached ? " Miramos las lecturas más recientes; puede haber más." : "";
-  if (!open.length) return { tone: "good" as const, title: "Nada para revisar", text: `${cases.length ? "Los casos de este período ya están revisados o en seguimiento." : "Ninguna etiqueta tuvo señales de alerta en los últimos 30 días."}${sample}` };
+  if (!open.length) return { tone: "good" as const, title: "Nada para revisar", text: `${cases.length ? "Los casos de este período ya están revisados o en seguimiento." : "Ninguna etiqueta tuvo señales de alerta y ningún lote apareció donde no se vende."}${sample}` };
   const calm = open.every((item) => item.tone === "calm");
-  const grouped = readings === 1 ? "Es una sola lectura." : `Son ${readings} lecturas, ${open.length === 1 ? "todas de la misma unidad" : `agrupadas en ${open.length} casos`}.`;
+  const grouped = markets === open.length ? (markets === 1 ? `Un lote se tocó en un país donde no se vende.` : `${markets} lotes se tocaron en países donde no se venden.`)
+    : markets ? `${plural(open.length - markets, "etiqueta con señales raras", "etiquetas con señales raras")} y ${plural(markets, "lote fuera", "lotes fuera")} de su mercado.`
+    : readings === 1 ? "Es una sola lectura." : `Son ${readings} lecturas, ${open.length === 1 ? "todas de la misma unidad" : `agrupadas en ${open.length} casos`}.`;
   return {
     tone: calm ? "calm" as const : "warn" as const,
-    title: `${plural(open.length, "etiqueta", "etiquetas")} para revisar`,
-    text: `${grouped}${calm ? " Ninguna parece una copia." : ""}${sample}`,
+    title: `${markets ? plural(open.length, "caso", "casos") : plural(open.length, "etiqueta", "etiquetas")} para revisar`,
+    text: `${grouped}${calm && markets < open.length ? " Ninguna etiqueta parece una copia." : ""}${sample}`,
   };
 }
 
 /** Resumen listo para pegar en un mensaje. No incluye la dirección de la lectura. */
 export function tagCaseReport(item: TagCase) {
-  return [`${item.headline} · ${item.product}`, `Etiqueta ${item.uid} · lote ${item.bid}`, item.explain, ...item.why.map((line) => `- ${line}`), `Qué hacer: ${item.next}`, `Qué no sabemos: ${item.unknown}`].join("\n");
+  return [`${item.headline} · ${item.product}`, item.market ? `Lote ${item.bid}` : `Etiqueta ${item.uid} · lote ${item.bid}`, item.explain, ...item.why.map((line) => `- ${line}`), `Qué hacer: ${item.next}`, `Qué no sabemos: ${item.unknown}`].join("\n");
 }
 
 /** Motivos de un toque para cerrar un caso, según lo que pasó. */
@@ -240,5 +248,6 @@ export const REVIEW_REASONS: Readonly<Record<CaseKind, readonly string[]>> = {
   "bad-signature": ["Era un enlace cortado", "Revisamos el envase", "Ya lo resolvimos"],
   inactive: ["Ya la activamos", "La separamos", "Ya lo resolvimos"],
   seal: ["Ya estaba vendida", "La separamos", "Revisamos el envase"],
+  market: ["Fue un viaje o regalo", "Lo hablamos con el distribuidor", "Ya lo resolvimos"],
   other: ["La revisamos", "Ya lo resolvimos"],
 };

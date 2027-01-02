@@ -1,7 +1,8 @@
 import { RiskEventBoard } from "../../../components/risk-event-board";
 import { SectionTabs } from "../../../components/section-tabs";
 import { TagCasesBoard } from "../../../components/tag-cases-board";
-import { buildTagCases, type CaseEventRow } from "../../../lib/tag-cases";
+import { buildMarketCases, parseMarketCoverage } from "../../../lib/market-coverage";
+import { buildTagCases, sortTagCases, type CaseEventRow } from "../../../lib/tag-cases";
 import type { DashboardIncident } from "../../../lib/incident-workflow";
 import { RISK_PERIODS, riskPeriodDays, riskPeriodHref } from "../../../lib/risk-period";
 import { SectionHeading } from "@product/ui";
@@ -21,7 +22,7 @@ import {
   IOT_TRACKER_EVIDENCE_DESCRIPTION,
   isIotTrackerEvidenceCarrier,
 } from "../../../lib/iot-tracker-evidence-copy";
-import { dashboardCanReadSensitiveRiskAnalytics, dashboardPermissionMatches } from "../../../lib/permission-policy";
+import { dashboardCanReadSensitiveRiskAnalytics, dashboardHighImpactPermissionMatches, dashboardPermissionMatches } from "../../../lib/permission-policy";
 import { requireDashboardSession } from "../../../lib/session";
 
 const KPI_CARDS: Array<{
@@ -91,7 +92,7 @@ async function loadRiskAnalytics(context: Awaited<ReturnType<typeof createAdminP
 
 const CASE_READINGS = 250;
 
-/** Lecturas de los últimos 30 días, agrupadas después por etiqueta. Si no responden, el tablero lo dice: no muestra cero. */
+/** Lecturas de los últimos 30 días, agrupadas por etiqueta, y lotes que aparecieron donde no se venden. Si no responden, el tablero lo dice: no muestra cero. */
 async function loadTagCases(context: Awaited<ReturnType<typeof createAdminPageContext>>, options: { demo: boolean; incidents: boolean }) {
   const params = new URLSearchParams({ range: "30d", limit: String(CASE_READINGS), ...(options.demo ? {} : { source: "real" }) });
   if (context.tenantSlug) params.set("tenant", context.tenantSlug);
@@ -100,10 +101,20 @@ async function loadTagCases(context: Awaited<ReturnType<typeof createAdminPageCo
     const response = await fetchAdminPage(context, path, { signal: AbortSignal.timeout(12_000) }).catch(() => null);
     return response?.ok ? await response.json().catch(() => null) as Record<string, unknown> | null : null;
   };
-  const [events, incidents] = await Promise.all([read(`events?${params}`), options.incidents ? read(`incidents?limit=100${scope}`) : null]);
-  if (!Array.isArray(events?.rows)) return { available: false, cases: [], limitReached: false };
+  const [events, incidents, coverage] = await Promise.all([
+    read(`events?${params}`),
+    options.incidents ? read(`incidents?limit=100${scope}`) : null,
+    options.demo ? null : read(`market-coverage?days=90${scope}`),
+  ]);
+  if (!Array.isArray(events?.rows)) return { available: false, cases: [], limitReached: false, askForMarkets: false };
+  const markets = parseMarketCoverage(coverage);
   const linked = Array.isArray(incidents?.incidents) ? incidents.incidents as DashboardIncident[] : [];
-  return { available: true, cases: buildTagCases(events.rows as CaseEventRow[], linked), limitReached: events.rows.length >= CASE_READINGS };
+  return {
+    available: true,
+    cases: sortTagCases([...buildTagCases(events.rows as CaseEventRow[], linked), ...buildMarketCases(markets.batches, linked)]),
+    askForMarkets: markets.batches.length > 0 && markets.batches.every((batch) => !batch.targets.length),
+    limitReached: events.rows.length >= CASE_READINGS,
+  };
 }
 
 const RULE_LABEL: Readonly<Record<string, string>> = {
@@ -147,6 +158,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
   const query = await searchParams;
   const context = await createAdminPageContext(session, query.tenant);
   const canWriteIncidents = !session.isDemo && dashboardPermissionMatches(session.permissions, "incidents:write", session.deniedPermissions);
+  const canConfigure = !session.isDemo && dashboardHighImpactPermissionMatches(session.role, session.permissions, "batch.product.configure", session.deniedPermissions);
   const [{ payload, status, reason }, tagCases] = await Promise.all([
     loadRiskAnalytics(context, query),
     loadTagCases(context, { demo: Boolean(session.isDemo), incidents: dashboardPermissionMatches(session.permissions, "incidents:read", session.deniedPermissions) }),
@@ -178,7 +190,7 @@ export default async function RiskAnalyticsPage({ searchParams }: { searchParams
 
       <SectionTabs label="Secciones de riesgo" initial={activeFilters || period !== null ? "alertas" : "casos"} tabs={[
         { id: "casos", label: "Casos", count: tagCases.cases.filter((item) => item.state === "open").length || undefined, content: (
-          <TagCasesBoard cases={tagCases.cases} available={tagCases.available} limitReached={tagCases.limitReached} canWrite={canWriteIncidents} showTenant={context.canSelectTenant && !context.tenantSlug}
+          <TagCasesBoard cases={tagCases.cases} available={tagCases.available} limitReached={tagCases.limitReached} canWrite={canWriteIncidents} canConfigure={canConfigure} askForMarkets={canConfigure && tagCases.askForMarkets} showTenant={context.canSelectTenant && !context.tenantSlug}
             readOnlyNote={session.isDemo ? "Esta demostración es de sólo lectura: no cierra casos reales." : undefined} />
         ) },
         { id: "alertas", label: "Alertas y lecturas", content: <div className="space-y-4">

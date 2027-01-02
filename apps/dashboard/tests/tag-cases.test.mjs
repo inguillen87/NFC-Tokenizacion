@@ -19,7 +19,7 @@ test("ocho repeticiones con el mismo número de toque son un solo caso, y no una
   assert.match(item.why.join(" "), /El toque original fue el 30\/12/);
   assert.match(item.unknown, /puede fallar/);
   const summary = tagCasesSummary(cases);
-  assert.equal(summary.title, "1 etiqueta para revisar"); assert.match(summary.text, /Ninguna parece una copia/);
+  assert.equal(summary.title, "1 etiqueta para revisar"); assert.match(summary.text, /Ninguna etiqueta parece una copia/);
 });
 
 test("las fechas que llegan como texto largo se comparan por instante, no por letra", () => {

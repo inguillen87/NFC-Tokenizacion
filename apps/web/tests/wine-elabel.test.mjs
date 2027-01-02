@@ -65,3 +65,22 @@ test("la tarjeta de premio aparece solo tras tap fresco y solo enlaza a Google W
   const page = await readFile(new URL("../src/app/sun/page.tsx", import.meta.url), "utf8");
   assert.match(page, /<PrizeCard [^>]*enabled=\{!isDemoPreview && !isQrScan && result\.ok===true && isFreshCommercialTap/);
 });
+
+test("la etiqueta habla once idiomas, completos y con las mismas filas que el castellano", async () => {
+  const { elabelShareText } = await import("../src/lib/wine-elabel.ts");
+  assert.equal(ELABEL_LOCALES.length, 11);
+  const keys = Object.keys(ELABEL_COPY.es).sort();
+  for (const code of ELABEL_LOCALES) {
+    assert.deepEqual(Object.keys(ELABEL_COPY[code]).sort(), keys, code);
+    assert.equal(SAMPLE_ELABEL.texts[code].ingredients.length, 3, code);
+    if (code !== "es") assert.notEqual(elabelShareText({ ...SAMPLE_ELABEL, defaultLocale: code }).title, elabelShareText(SAMPLE_ELABEL).title, code);
+  }
+  const api = await readFile(new URL("../../api/src/lib/wine-elabel.ts", import.meta.url), "utf8");
+  assert.ok(api.includes(JSON.stringify([...ELABEL_LOCALES]).replaceAll(",", ", ")), "la API acepta los mismos idiomas");
+});
+
+test("desde el pasaporte, la etiqueta se abre en el idioma del teléfono si el pasaporte no lo tiene", async () => {
+  const { elabelLinkLocale } = await import("../src/lib/wine-elabel.ts");
+  assert.equal(elabelLinkLocale("en", ["nl-NL", "en"]), "nl"); assert.equal(elabelLinkLocale("pt-BR", ["pt-BR"]), "pt");
+  assert.equal(elabelLinkLocale("en", ["es-AR"]), "en", "si la persona eligió inglés, se respeta"); assert.equal(elabelLinkLocale("es-AR", ["ja-JP"]), "es"); assert.equal(elabelLinkLocale("es-AR"), "es");
+});

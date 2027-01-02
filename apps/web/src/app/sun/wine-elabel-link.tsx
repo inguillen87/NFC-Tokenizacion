@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Wine, ArrowUpRight } from "lucide-react";
+import { elabelLinkLocale } from "../../lib/wine-elabel";
 import { useSunLocale } from "./sun-locale-provider";
 import styles from "./wine-elabel-link.module.css";
 
@@ -26,7 +27,7 @@ export function WineElabelLink({ tenant, bid, enabled }: { tenant: string; bid: 
   }, [tenant, bid, enabled]);
   if (!path) return null;
   const c = copy[locale] ?? copy["es-AR"];
-  const lang = locale === "en" ? "en" : locale === "pt-BR" ? "pt" : "es";
+  const lang = elabelLinkLocale(locale, navigator.languages);
   return (
     <a className={styles.link} href={`${path}?lang=${lang}`} data-testid="wine-elabel-link">
       <span className={styles.icon}><Wine size={18} aria-hidden="true" /></span>

@@ -1,7 +1,7 @@
 // Etiqueta electrónica de vino: textos de la página, elección de idioma y lectura segura de la API.
 // La página no registra visitas: no hay asistente, analítica ni escritura de cookies.
 
-export const ELABEL_LOCALES = ["es", "en", "pt", "it", "fr", "de"] as const;
+export const ELABEL_LOCALES = ["es", "en", "pt", "it", "fr", "de", "nl", "sv", "da", "fi", "pl"] as const;
 export type ElabelLocale = (typeof ELABEL_LOCALES)[number];
 export const NUTRIENTS = ["energy", "fat", "saturates", "carbohydrate", "sugars", "protein", "salt"] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
@@ -89,6 +89,46 @@ export const ELABEL_COPY: Record<ElabelLocale, Copy> = {
     translationMissing: "Die Zutaten sind in einer anderen Sprache verfügbar.", sample: "Illustratives Beispiel: Die Werte gehören zu keinem echten Wein.",
     notFoundTitle: "Etikett nicht verfügbar", notFoundBody: "Der Erzeuger hat die Angaben zu diesem Wein noch nicht veröffentlicht.",
   },
+  nl: {
+    language: "Nederlands", eyebrow: "Elektronisch etiket", ingredients: "Ingrediënten", allergens: "Allergenen", nutrition: "Voedingswaardevermelding", per100: "per 100 ml",
+    rows: { energy: "Energie", fat: "Vetten", saturates: "waarvan verzadigde vetzuren", carbohydrate: "Koolhydraten", sugars: "waarvan suikers", protein: "Eiwitten", salt: "Zout" },
+    negligible: "Bevat te verwaarlozen hoeveelheden vetten, verzadigde vetzuren, eiwitten en zout.", alcohol: "Alcohol", volume: "Inhoud", vintage: "Oogstjaar",
+    declared: "Informatie opgegeven door de producent.", privacy: "Deze pagina registreert geen bezoeken en identificeert niemand.",
+    translationMissing: "De ingrediënten zijn beschikbaar in een andere taal.", sample: "Illustratief voorbeeld: de waarden horen niet bij een echte wijn.",
+    notFoundTitle: "Etiket niet beschikbaar", notFoundBody: "De producent heeft de informatie over deze wijn nog niet gepubliceerd.",
+  },
+  sv: {
+    language: "Svenska", eyebrow: "Elektronisk etikett", ingredients: "Ingredienser", allergens: "Allergener", nutrition: "Näringsdeklaration", per100: "per 100 ml",
+    rows: { energy: "Energi", fat: "Fett", saturates: "varav mättat fett", carbohydrate: "Kolhydrat", sugars: "varav sockerarter", protein: "Protein", salt: "Salt" },
+    negligible: "Innehåller försumbara mängder fett, mättat fett, protein och salt.", alcohol: "Alkohol", volume: "Nettovolym", vintage: "Årgång",
+    declared: "Uppgifterna lämnas av producenten.", privacy: "Den här sidan registrerar inte besök och identifierar ingen.",
+    translationMissing: "Ingredienserna finns på ett annat språk.", sample: "Illustrativt exempel: värdena hör inte till ett verkligt vin.",
+    notFoundTitle: "Etiketten är inte tillgänglig", notFoundBody: "Producenten har ännu inte publicerat informationen om detta vin.",
+  },
+  da: {
+    language: "Dansk", eyebrow: "Elektronisk etiket", ingredients: "Ingredienser", allergens: "Allergener", nutrition: "Næringsdeklaration", per100: "pr. 100 ml",
+    rows: { energy: "Energi", fat: "Fedt", saturates: "heraf mættede fedtsyrer", carbohydrate: "Kulhydrat", sugars: "heraf sukkerarter", protein: "Protein", salt: "Salt" },
+    negligible: "Indeholder ubetydelige mængder fedt, mættede fedtsyrer, protein og salt.", alcohol: "Alkohol", volume: "Indhold", vintage: "Årgang",
+    declared: "Oplysninger angivet af producenten.", privacy: "Denne side registrerer ikke besøg og identificerer ingen.",
+    translationMissing: "Ingredienserne findes på et andet sprog.", sample: "Illustrativt eksempel: værdierne hører ikke til en rigtig vin.",
+    notFoundTitle: "Etiketten er ikke tilgængelig", notFoundBody: "Producenten har endnu ikke offentliggjort oplysningerne om denne vin.",
+  },
+  fi: {
+    language: "Suomi", eyebrow: "Sähköinen etiketti", ingredients: "Ainesosat", allergens: "Allergeenit", nutrition: "Ravintosisältö", per100: "100 ml:ssa",
+    rows: { energy: "Energia", fat: "Rasva", saturates: "josta tyydyttynyttä", carbohydrate: "Hiilihydraatti", sugars: "josta sokereita", protein: "Proteiini", salt: "Suola" },
+    negligible: "Sisältää merkityksettömiä määriä rasvaa, tyydyttynyttä rasvaa, proteiinia ja suolaa.", alcohol: "Alkoholi", volume: "Sisältö", vintage: "Vuosikerta",
+    declared: "Tiedot ovat tuottajan ilmoittamia.", privacy: "Tämä sivu ei tallenna käyntejä eikä tunnista kävijöitä.",
+    translationMissing: "Ainesosat ovat saatavilla toisella kielellä.", sample: "Havainnollistava esimerkki: arvot eivät kuulu todelliselle viinille.",
+    notFoundTitle: "Etiketti ei ole saatavilla", notFoundBody: "Tuottaja ei ole vielä julkaissut tämän viinin tietoja.",
+  },
+  pl: {
+    language: "Polski", eyebrow: "Etykieta elektroniczna", ingredients: "Składniki", allergens: "Alergeny", nutrition: "Informacja o wartości odżywczej", per100: "na 100 ml",
+    rows: { energy: "Wartość energetyczna", fat: "Tłuszcz", saturates: "w tym kwasy tłuszczowe nasycone", carbohydrate: "Węglowodany", sugars: "w tym cukry", protein: "Białko", salt: "Sól" },
+    negligible: "Zawiera znikome ilości tłuszczu, kwasów tłuszczowych nasyconych, białka i soli.", alcohol: "Alkohol", volume: "Objętość", vintage: "Rocznik",
+    declared: "Informacje podane przez producenta.", privacy: "Ta strona nie rejestruje odwiedzin ani nie identyfikuje osób, które ją przeglądają.",
+    translationMissing: "Składniki są dostępne w innym języku.", sample: "Przykład poglądowy: wartości nie dotyczą prawdziwego wina.",
+    notFoundTitle: "Etykieta niedostępna", notFoundBody: "Producent nie opublikował jeszcze informacji o tym winie.",
+  },
 };
 
 export function isElabelLocale(value: unknown): value is ElabelLocale {
@@ -103,6 +143,16 @@ export function chooseElabelLocale(query: string | null | undefined, acceptLangu
     if (isElabelLocale(code)) return code;
   }
   return fallback;
+}
+
+/**
+ * El pasaporte habla tres idiomas y la etiqueta, once. Si el teléfono está en uno que sólo tiene la etiqueta (neerlandés,
+ * alemán…), se abre en ese; si no, en el que la persona viene usando.
+ */
+export function elabelLinkLocale(passportLocale: string, phoneLanguages: readonly string[] = []): ElabelLocale {
+  const phone = String(phoneLanguages[0] ?? "").slice(0, 2).toLowerCase();
+  if (isElabelLocale(phone) && !["es", "en", "pt"].includes(phone)) return phone;
+  return passportLocale === "en" ? "en" : passportLocale === "pt-BR" ? "pt" : "es";
 }
 
 export function textsFor(label: WineElabel, locale: ElabelLocale): { texts: ElabelTexts; translated: boolean } {
@@ -150,6 +200,11 @@ export const SAMPLE_ELABEL: WineElabel = {
     it: { ingredients: ["Uve", "conservante: solfiti", "correttore di acidità: acido tartarico"], allergens: ["solfiti"] },
     fr: { ingredients: ["Raisins", "conservateur : sulfites", "correcteur d'acidité : acide tartrique"], allergens: ["sulfites"] },
     de: { ingredients: ["Trauben", "Konservierungsstoff: Sulfite", "Säureregulator: Weinsäure"], allergens: ["Sulfite"] },
+    nl: { ingredients: ["Druiven", "conserveermiddel: sulfieten", "zuurteregelaar: wijnsteenzuur"], allergens: ["sulfieten"] },
+    sv: { ingredients: ["Druvor", "konserveringsmedel: sulfiter", "surhetsreglerande medel: vinsyra"], allergens: ["sulfiter"] },
+    da: { ingredients: ["Druer", "konserveringsmiddel: sulfitter", "surhedsregulerende middel: vinsyre"], allergens: ["sulfitter"] },
+    fi: { ingredients: ["Viinirypäleet", "säilöntäaine: sulfiitit", "happamuudensäätöaine: viinihappo"], allergens: ["sulfiitit"] },
+    pl: { ingredients: ["Winogrona", "substancja konserwująca: siarczyny", "regulator kwasowości: kwas winowy"], allergens: ["siarczyny"] },
   },
   nutrition: { energyKj: 345, energyKcal: 82, fat: 0, saturates: 0, carbohydrate: 2.4, sugars: 0.5, protein: 0, salt: 0 },
   negligibleFatProteinSalt: true,
@@ -163,6 +218,9 @@ export function elabelShareText(label: WineElabel) {
     en: ["Ingredients and nutrition", "Ingredient list, allergens and nutrition declaration"], pt: ["Ingredientes e informação nutricional", "Lista de ingredientes, alergénios e declaração nutricional"],
     fr: ["Ingrédients et valeurs nutritionnelles", "Liste des ingrédients, allergènes et déclaration nutritionnelle"], de: ["Zutaten und Nährwerte", "Zutatenverzeichnis, Allergene und Nährwertdeklaration"],
     it: ["Ingredienti e valori nutrizionali", "Elenco degli ingredienti, allergeni e dichiarazione nutrizionale"],
+    nl: ["Ingrediënten en voedingswaarde", "Lijst van ingrediënten, allergenen en voedingswaardevermelding"], sv: ["Ingredienser och näringsvärde", "Ingrediensförteckning, allergener och näringsdeklaration"],
+    da: ["Ingredienser og næringsindhold", "Ingrediensliste, allergener og næringsdeklaration"], fi: ["Ainesosat ja ravintosisältö", "Ainesosaluettelo, allergeenit ja ravintosisältö"],
+    pl: ["Składniki i wartość odżywcza", "Wykaz składników, alergeny i informacja o wartości odżywczej"],
   };
   const [short, long] = what[label.defaultLocale] ?? ["Ingredientes e información nutricional", "Lista de ingredientes, alérgenos y declaración nutricional"];
   return { title: `${product} · ${short}`.slice(0, 110), description: `${long}${label.producer ? ` · ${label.producer}` : ""}`.slice(0, 200) };

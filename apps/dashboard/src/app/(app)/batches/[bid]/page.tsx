@@ -1,3 +1,7 @@
+import { batchTargetCountries } from "@product/core";
+import { BatchMarketPanel } from "../../../../components/batch-market-panel";
+import { marketSummary } from "../../../../lib/markets";
+import { parseMarketCoverage } from "../../../../lib/market-coverage";
 import { createHash } from "node:crypto";
 import {BatchWorkspaceNavigationServer} from "../../../../components/batch-workspace-navigation-server";
 import {canReadRecallWorkspace} from '../../../../lib/recall-workspace';
@@ -189,12 +193,18 @@ export default async function BatchDetailPage({ params, searchParams }: { params
     events:dashboardSessionCanOpenDestination(session,"events"), map:dashboardSessionCanOpenDestination(session,"map"),
     supplier:dashboardSessionCanOpenDestination(session,"supplierBatches"), tags:dashboardSessionCanOpenDestination(session,"tags"),
   };
+  // Sin permiso para ver lecturas, o si no responden, se muestra sólo el mercado elegido: nunca un cero inventado.
+  const coverage = access.events && !access.demo
+    ? await fetchAdminPage(adminContext, `market-coverage?${new URLSearchParams({ bid, tenant: dossier.tenant, days: "90" })}`, { signal: AbortSignal.timeout(8000) })
+      .then(async (response) => response.ok ? parseMarketCoverage(await response.json()).batches.find((item) => item.bid === bid && item.tenant === dossier.tenant) ?? null : null).catch(() => null)
+    : null;
   const productPanel = <div className={styles.stack}>
 {canReadRecallWorkspace(session)&&<section className={styles.card}><h2>Seguimiento de seguridad del producto</h2><Link prefetch={false} className={styles.button} href={`/batches/${encodeURIComponent(bid)}/recalls?${new URLSearchParams({tenant:dossier.tenant})}`}>Retiros y cuarentenas del lote</Link></section>}
 <section className={styles.card}><h2>Etiqueta, estado y enlace público</h2><Link prefetch={false} className={`${styles.button} ${styles.primary}`} href={`/batches/${encodeURIComponent(bid)}/channels?${new URLSearchParams({tenant:dossier.tenant})}`}>Enlaces QR / estado NFC</Link></section>
     <section className={styles.card}><h2>Passport Studio</h2><p>{batchData.editorial_managed?"Este lote utiliza borradores, revisión y publicación con historial. Continuá desde el editor para conservar el control de versiones.":"Prepará la ficha con vista previa móvil y comparación de cambios. Iniciar el flujo es explícito; no cambia el contenido publicado."}</p><Link prefetch={false} className={`${styles.button} ${styles.primary}`} href={`/batches/${encodeURIComponent(bid)}/passport?${new URLSearchParams({tenant:dossier.tenant})}`}>Abrir Passport Studio</Link></section>
+    <BatchMarketPanel key={`${dossier.tenant}:${bid}:market`} bid={bid} targets={batchTargetCountries(sdmConfig)} coverage={coverage} canEdit={canConfigureProduct && !session.isDemo} className={styles.card}/>
     <section id="roll-product-summary" className={styles.card}><h2>Ficha compartida por todas las unidades</h2><p>Identidad comercial declarada para el lote. No modifica la autenticidad del chip ni la evidencia de apertura.</p>
-      <dl className={styles.facts}><Fact label="Producto" value={dossier.name}/><Fact label="Lote comercial visible" value={publicLotLabel || "No configurado"}/><Fact label="SKU" value={dossier.sku}/><Fact label="Marca / fabricante" value={dossier.brand}/><Fact label="Región declarada" value={dossier.region}/><Fact label="Mercado" value={product.target_market}/></dl>
+      <dl className={styles.facts}><Fact label="Producto" value={dossier.name}/><Fact label="Lote comercial visible" value={publicLotLabel || "No configurado"}/><Fact label="SKU" value={dossier.sku}/><Fact label="Marca / fabricante" value={dossier.brand}/><Fact label="Región declarada" value={dossier.region}/><Fact label="Mercado" value={marketSummary(batchTargetCountries(sdmConfig)) || product.target_market}/></dl>
     </section>
     {canConfigureProduct && !batchData.editorial_managed ? <>
       <p className={styles.note}>Los cambios sin guardar se conservan al alternar secciones. Recargar o salir no los guarda: confirmá antes de hacerlo.</p>

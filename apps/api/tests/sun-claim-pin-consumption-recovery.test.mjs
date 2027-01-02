@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import * as productCore from "../../../packages/core/src/target-market.ts";
 
 const ts = createRequire(import.meta.url)("typescript");
 const sourceRoot = new URL("../src/", import.meta.url);
@@ -268,6 +269,8 @@ function publicFixture(configuration = {}) {
   const title = { status: "claimed", record_scope: "nexid_off_chain_digital_title" };
   const dependencies = {
     "node:crypto": crypto,
+    // La regla real de mercado de destino: no toca la base, ni el PIN, ni el consumo del toque.
+    "@product/core": productCore,
     [namespace + "http"]: { json },
     [namespace + "critical-rate-limit"]: { enforceCriticalRateLimit: async () => null },
     [namespace + "bounded-request-body"]: { RequestBodyTooLargeError, readBoundedJsonBody: req => req.json() },

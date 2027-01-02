@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { ExternalLink, Copy, Check, Languages, FlaskConical, Wine, Download } from "lucide-react";
+import { ExternalLink, Copy, Check, Languages, FlaskConical, Wine, Download, Sparkles, Globe2 } from "lucide-react";
+import { completeTranslations, ELABEL_LANGUAGES as LANGS, marketLanguages, type ElabelLanguage as Lang } from "../lib/wine-elabel-languages";
+import { marketSummary } from "../lib/markets";
 
 const NUTRIENTS = [
   ["energyKcal", "Energía (kcal)", "kcal"],
@@ -13,8 +15,6 @@ const NUTRIENTS = [
   ["salt", "Sal", "g"],
 ] as const;
 type NutrientKey = (typeof NUTRIENTS)[number][0];
-const LANGS = [["en", "Inglés"], ["pt", "Portugués"], ["it", "Italiano"], ["fr", "Francés"], ["de", "Alemán"]] as const;
-type Lang = (typeof LANGS)[number][0];
 const ALLERGEN_HINTS = ["sulfitos", "huevo", "leche"];
 
 export type WineElabelEditorInitial = {
@@ -22,6 +22,8 @@ export type WineElabelEditorInitial = {
   product: { name: string | null; alcohol: string | null; bottle: string | null };
   publicPath: string;
   qrSvg?: string | null;
+  /** Países donde se vende el lote: dicen qué idiomas hacen falta. */
+  markets?: string[];
 };
 
 const lines = (value: string) => value.split(/\n|;/).map((item) => item.trim()).filter(Boolean);
@@ -56,6 +58,17 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
   const ingredientList = useMemo(() => lines(ingredients), [ingredients]);
   const allergenList = useMemo(() => csv(allergens).map((a) => a.toLowerCase()), [allergens]);
   const ready = ingredientList.length > 0 && (nutrition.energyKcal.trim() !== "" || nutrition.energyKj.trim() !== "") && Boolean(productName.trim() || initial.product.name);
+  const [suggestion, setSuggestion] = useState<string>("");
+  const markets = initial.markets ?? [];
+  const languages = useMemo(() => marketLanguages(markets, LANGS.filter(([code]) => lines(translations[code].ingredients).length).map(([code]) => code)), [markets, translations]);
+  const [openLanguages, setOpenLanguages] = useState(languages.missing.length > 0);
+  function suggestTranslations() {
+    const result = completeTranslations(ingredientList, csv(allergens), translations);
+    setTranslations(result.translations); setOpenLanguages(true);
+    const names = result.completed.map((code) => LANGS.find(([item]) => item === code)![1].toLowerCase());
+    setSuggestion(!ingredientList.length ? "Cargá primero los ingredientes en castellano."
+      : [names.length ? `Completamos ${names.length === 1 ? names[0] : `${names.length} idiomas`}. Revisalos antes de publicar.` : "No quedaba ningún idioma para completar.", result.unknown.length ? `No tenemos traducción segura para: ${result.unknown.join(", ")}. Escribilo a mano en los idiomas vacíos.` : ""].filter(Boolean).join(" "));
+  }
   const translatedCount = LANGS.filter(([code]) => lines(translations[code].ingredients).length).length;
 
   async function submit(publish: boolean) {
@@ -108,6 +121,20 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
         <span className={`rounded-full px-3 py-1.5 text-xs font-black ${published ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-300/30" : "bg-slate-400/10 text-slate-300 ring-1 ring-white/10"}`} data-testid="wine-elabel-status">{published ? "Publicada" : "Sin publicar"}</span>
       </header>
 
+      <div className={`${card} flex flex-wrap items-center gap-x-4 gap-y-2 !py-4`} data-testid="wine-elabel-markets">
+        <Globe2 className="h-5 w-5 shrink-0 text-rose-200" aria-hidden="true" />
+        <p className="min-w-0 flex-1 basis-72 text-sm leading-relaxed text-slate-300">
+          {!markets.length ? <><strong className="text-white">¿En qué países se vende este lote?</strong> Con ese dato te decimos qué idiomas le faltan a la etiqueta.</>
+            : languages.missing.length ? <><strong className="text-white">{languages.missing.length === 1 ? `Falta el ${languages.missing[0].name}` : `Faltan ${languages.missing.length} idiomas: ${languages.missing.map((item) => item.name).join(", ")}`}.</strong> El lote se vende en {marketSummary(markets)}.</>
+              : languages.inUnion && !languages.unsupported.length ? <><strong className="text-white">Están los idiomas de tus mercados.</strong> El lote se vende en {marketSummary(markets)}.</>
+                : languages.inUnion ? <><strong className="text-white">El lote se vende en {marketSummary(markets)}.</strong></>
+                  : <><strong className="text-white">Este lote no se vende en la Unión Europea.</strong> Podés dejar la etiqueta lista igual.</>}
+          {languages.unsupported.length ? <> La etiqueta todavía no está disponible en {languages.unsupported.map((item) => item.name).join(", ")}: para esos países imprimí los datos en el envase.</> : null}
+        </p>
+        {!markets.length ? <a href={`/batches/${encodeURIComponent(bid)}?${new URLSearchParams({ tenant: initial.publicPath.split("/")[2] ?? "" })}#batch-market`} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-bold text-rose-100 ring-1 ring-rose-300/40 transition hover:bg-rose-400/15">Elegir países</a>
+          : languages.missing.length ? <button type="button" onClick={suggestTranslations} disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-rose-100 ring-1 ring-rose-300/40 transition hover:bg-rose-400/15 disabled:opacity-50 motion-safe:active:scale-[.97]"><Sparkles className="h-4 w-4" aria-hidden="true" />Completar</button> : null}
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-5">
           <div className={card}>
@@ -147,14 +174,18 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
             <label className="mt-4 flex items-start gap-2 text-sm text-slate-300"><input type="checkbox" className="mt-1" checked={negligible} onChange={(ev) => setNegligible(ev.target.checked)} disabled={pending} />Grasas, grasas saturadas, proteínas y sal en cantidades insignificantes (se muestra la leyenda en lugar de esas filas).</label>
           </div>
 
-          <details className={card}>
+          <details className={card} open={openLanguages} onToggle={(ev) => setOpenLanguages(ev.currentTarget.open)}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-black text-white"><span className="inline-flex items-center gap-2"><Languages className="h-4 w-4 text-rose-200" aria-hidden="true" /> Traducciones de ingredientes</span><span className="rounded-full bg-white/5 px-2.5 py-1 text-xs text-slate-300">{translatedCount} de {LANGS.length}</span></summary>
             <p className="mt-2 text-xs text-slate-400">La página elige el idioma del navegador del comprador. Sin traducción, muestra el castellano y lo avisa.</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={suggestTranslations} disabled={pending} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-rose-400/15 px-4 text-sm font-bold text-rose-100 ring-1 ring-rose-300/40 transition hover:bg-rose-400/25 disabled:opacity-50 motion-safe:active:scale-[.97]"><Sparkles className="h-4 w-4" aria-hidden="true" />Completar idiomas vacíos</button>
+              <p role="status" className="min-w-0 flex-1 basis-56 text-xs leading-relaxed text-slate-300">{suggestion || "Usa los términos habituales de las etiquetas de vino. No cambia lo que ya escribiste."}</p>
+            </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {LANGS.map(([code, name]) => (
                 <fieldset key={code} className="space-y-2 rounded-2xl border border-white/10 p-3">
                   <legend className="px-1 text-xs font-black uppercase tracking-wider text-slate-300">{name}</legend>
-                  <textarea className={`${field} min-h-[5rem]`} value={translations[code].ingredients} onChange={(ev) => setTranslations({ ...translations, [code]: { ...translations[code], ingredients: ev.target.value } })} placeholder="Un ingrediente por línea" disabled={pending} />
+                  <textarea className={`${field} min-h-[6.5rem]`} value={translations[code].ingredients} onChange={(ev) => setTranslations({ ...translations, [code]: { ...translations[code], ingredients: ev.target.value } })} placeholder="Un ingrediente por línea" disabled={pending} />
                   <input className={field} value={translations[code].allergens} onChange={(ev) => setTranslations({ ...translations, [code]: { ...translations[code], allergens: ev.target.value } })} placeholder="Alérgenos" disabled={pending} />
                 </fieldset>
               ))}
@@ -162,9 +193,10 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
           </details>
         </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+        {/* div y no aside: el tema claro les pone fondo blanco a los aside y tapaba las esquinas. */}
+        <div className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           <div className="overflow-hidden rounded-3xl bg-[#f6f3ee] text-[#1d1a17] shadow-xl ring-1 ring-black/10" aria-label="Vista previa">
-            <div className="bg-gradient-to-br from-[#5b1a2b] to-[#3a0f1b] px-5 py-5 text-white">
+            <div className="bg-gradient-to-br from-[#5b1a2b] to-[#3a0f1b] px-5 py-5 text-[#ffffff]">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">Vista previa</p>
               <p className="mt-1 text-xl font-black">{productName.trim() || initial.product.name || "Nombre del vino"}</p>
               <p className="mt-1 text-xs text-white/70">{[alcohol && `${alcohol}% vol`, volume].filter(Boolean).join(" · ")}</p>
@@ -197,7 +229,7 @@ export function WineElabelEditor({ bid, initial, publicOrigin }: { bid: string; 
             {published ? <button type="button" onClick={() => void submit(false)} disabled={pending} className="mt-2 w-full text-xs font-semibold text-slate-400 underline-offset-4 hover:text-slate-200 hover:underline">Despublicar (vuelve a borrador)</button> : null}
             <p role="status" aria-live="polite" className={`mt-3 text-sm ${message?.tone === "error" ? "text-rose-200" : "text-emerald-200"}`}>{message?.text || ""}</p>
           </div>
-        </aside>
+        </div>
       </div>
     </section>
   );

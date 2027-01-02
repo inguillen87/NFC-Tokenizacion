@@ -262,6 +262,12 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   if (/^batches\/[^/]+\/journey(\/(readings|alerts))?$/.test(normalizedPath)) {
     return "batch.product.configure";
   }
+  if (/^batches\/[^/]+\/market$/.test(normalizedPath)) {
+    return "batch.product.configure";
+  }
+  if (normalizedMethod === "GET" && normalizedPath === "market-coverage") {
+    return "events.read_sensitive";
+  }
   if (/^batches\/[^/]+\/e-label$/.test(normalizedPath)) {
     return "batch.product.configure";
   }

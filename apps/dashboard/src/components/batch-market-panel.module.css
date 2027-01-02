@@ -1,0 +1,2 @@
+.head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 1rem; }
+.head > div { flex: 1 1 16rem; }

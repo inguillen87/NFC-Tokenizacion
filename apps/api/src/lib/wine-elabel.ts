@@ -3,7 +3,7 @@
 // cuando published === true. Esta ruta no registra lecturas ni identifica a quien la consulta.
 
 export const WINE_ELABEL_PROTOCOL = "nexid.wine-elabel.v1" as const;
-export const WINE_ELABEL_LOCALES = ["es", "en", "pt", "it", "fr", "de"] as const;
+export const WINE_ELABEL_LOCALES = ["es", "en", "pt", "it", "fr", "de", "nl", "sv", "da", "fi", "pl"] as const;
 export type WineElabelLocale = (typeof WINE_ELABEL_LOCALES)[number];
 
 export const WINE_NUTRIENT_KEYS = ["energyKj", "energyKcal", "fat", "saturates", "carbohydrate", "sugars", "protein", "salt"] as const;

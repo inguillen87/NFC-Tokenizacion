@@ -24,6 +24,18 @@ Construí interfaces nivel SaaS / CRM moderno de primer nivel mundial. Nada de p
 - **Benchmarking de élite:** Tomá como referencia las mejores prácticas de las plataformas líderes del mercado en usabilidad y velocidad, descartando lo burocrático o anticuado.
 - **Calidad de entrega:** Verificá que no queden errores de consola, rutas rotas ni componentes sin conectar antes de dar una tarea por terminada.
 
+## 5. Vara Global, no Local
+Trabajá como Staff Product Designer y Senior Frontend Engineer. La referencia son las mejores aplicaciones SaaS / CRM del mundo (Linear, Stripe, Vercel, Raycast) y los líderes de este rubro en EE. UU. y Europa.
+- **Referencia internacional:** No tomes como techo los sistemas tradicionales o locales. Antes de una función nueva, mirá cómo resuelven ese mismo problema las plataformas líderes a nivel mundial.
+- **Adopción de vanguardia:** Adaptá sus mejores patrones, automatizaciones y flujos a la lógica de nuestro negocio, y descartá lo burocrático.
+- **Centro de comando:** El dueño ve el estado del negocio al instante y resuelve en 1 o 2 clics, sin navegar menús profundos. La persona que compra nunca adivina el siguiente paso.
+- **Estructura:** Bento grids, paneles divididos, tabs contextuales, drawers y modales rápidos. Un único color de acento para la acción principal de cada vista.
+- **Respuesta:** Estados `hover`, `active` y `loading` con feedback táctil; transiciones de 150 a 250 ms o con resorte; skeletons en lugar de pantallas en blanco; avisos no invasivos; cifras con `tabular-nums`; gráficos con tooltips ricos.
+- **Velocidad:** Actualizaciones optimistas, edición inline donde tenga sentido y Ctrl/⌘ + K para navegar o ejecutar.
+
+## 6. Criterio de Aceptación
+Ninguna iteración se cierra sin comprobar que la interfaz es 100% funcional y responsiva, que no hay errores de consola ni de tipos, y que cada componente nuevo está conectado de punta a punta.
+
 ---
 
 # ESTE REPOSITORIO: nexID
@@ -61,6 +73,8 @@ Mejorar no es reemplazar: se pule y se reordena sin sacar contenido ni funciones
 - **Buscar, saltar o hacer:** Ctrl/⌘ + K (`command-center`). Toda pantalla, registro o acción nueva se suma ahí.
 - **Responder primero:** cada pantalla de gestión abre con una frase que dice si hay algo para revisar (`crm-verdict`, `certificate-status`).
 - **Alertas agrupadas:** `tag-cases` junta las lecturas de una etiqueta en un caso con explicación, lo que no sabemos y cierre de un toque. No sumar listas de alertas sueltas; dibujar los toques con `TouchLadder`.
+- **Mercado de destino:** `MarketPicker` para elegir países y `MarketSpread` para compararlos con los toques. La regla vive en `packages/core/src/target-market.ts`: sólo cuentan toques físicos válidos, nunca un enlace reenviado.
+- **Etiqueta electrónica:** los idiomas se suman a la vez en la API, la web y `wine-elabel-languages.ts`. El glosario propone; lo que no conoce se deja vacío y se avisa.
 - **Enlace ya usado:** `FreshTapGuide` pregunta si la persona tiene el producto y ayuda según la respuesta.
 - **Superficies:** borde de 1 px y fondo apenas teñido; un solo color de acento para la acción principal; sombras sólo en ventanas flotantes.
 

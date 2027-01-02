@@ -1,0 +1,31 @@
+/* Barras por país. Toma los colores del tablero de casos (--tc-*) y trae los suyos cuando se usa en otra pantalla. */
+.figure { --ms-ink: var(--tc-ink, #12263d); --ms-muted: var(--tc-muted, #475a70); --ms-line: var(--tc-line, #d3dfe9); --ms-bg: var(--tc-bg, #ffffff); --ms-soft: var(--tc-soft, #eef4f8); --ms-in: var(--tc-accent, #0e7490); --ms-out: var(--tc-warn, #92400e); display: grid; align-content: start; gap: .6rem; min-width: 0; margin: 0; font-variant-numeric: tabular-nums; }
+:global(html[data-theme="dark"]) .figure { --ms-ink: var(--tc-ink, #f1f6fc); --ms-muted: var(--tc-muted, #b0c0d4); --ms-line: var(--tc-line, #263b53); --ms-bg: var(--tc-bg, #0a1626); --ms-soft: var(--tc-soft, #13263c); --ms-in: var(--tc-accent, #67e8f9); --ms-out: var(--tc-warn, #fbbf24); }
+.figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; color: var(--ms-ink); font-size: .8438rem; font-weight: 750; }
+.figure figcaption small { color: var(--ms-muted); font-size: .75rem; font-weight: 600; }
+.rows { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.figure .rows li { position: relative; padding: 0; }
+.figure .rows li::before { content: none; }
+.rows button { display: grid; grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr) 2.6rem; align-items: center; gap: .8rem; width: 100%; min-height: 2.5rem; padding: 0 .5rem; border: 0; border-radius: .6rem; background: transparent; color: var(--ms-ink); text-align: left; cursor: pointer; }
+.rows button:is(:hover, :focus-visible) { background: var(--ms-soft); }
+.figure button:focus-visible { outline: 2px solid var(--ms-in); outline-offset: 1px; }
+.name { display: flex; align-items: center; gap: .45rem; min-width: 0; overflow-wrap: anywhere; font-size: .8438rem; font-weight: 600; line-height: 1.25; }
+.name em { flex: none; padding: .1rem .4rem; border: 1px solid color-mix(in srgb, var(--ms-out) 55%, transparent); border-radius: 99px; color: var(--ms-out); font-size: .6875rem; font-style: normal; font-weight: 750; }
+.track { display: block; height: .7rem; border-radius: 99px; background: var(--ms-soft); overflow: hidden; }
+.rows button:is(:hover, :focus-visible) .track { background: color-mix(in srgb, var(--ms-line) 60%, transparent); }
+.track i { display: block; height: 100%; border-radius: 99px; background: var(--ms-in); transform-origin: left; }
+.rows li:not([data-known]) .track i { background: color-mix(in srgb, var(--ms-in) 60%, var(--ms-muted)); }
+.rows li[data-outside] .track i { background: repeating-linear-gradient(-45deg, var(--ms-out) 0 5px, color-mix(in srgb, var(--ms-out) 62%, var(--ms-bg)) 5px 9px); }
+.rows b { font-size: .875rem; font-weight: 800; text-align: right; }
+.tip { position: absolute; z-index: 3; top: calc(100% - .2rem); left: min(8rem, 20%); display: grid; gap: .1rem; width: max-content; max-width: min(20rem, 86%); padding: .6rem .75rem; border: 1px solid var(--ms-line); border-radius: .75rem; background: color-mix(in srgb, var(--ms-bg) 92%, transparent); backdrop-filter: blur(10px); box-shadow: 0 14px 34px rgb(4 12 24 / 20%); color: var(--ms-muted); font-size: .7813rem; line-height: 1.45; pointer-events: none; }
+.tip strong { color: var(--ms-ink); font-size: .8125rem; }
+.figure .quiet { margin: 0; color: var(--ms-muted); font-size: .8125rem; line-height: 1.5; }
+.more { justify-self: start; min-height: 2.5rem; padding: 0 .8rem; border: 1px solid var(--ms-line); border-radius: .7rem; background: transparent; color: var(--ms-ink); font-size: .8125rem; font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .track i { animation: grow .7s var(--nexid-spring-soft, ease-out) backwards; animation-delay: inherit; }
+  .tip { animation: show .16s ease-out; }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes show { from { opacity: 0; translate: 0 -4px; } }
+@media (pointer: coarse) { .rows button, .more { min-height: 2.75rem; } }
+@media (max-width: 480px) { .rows button { grid-template-columns: minmax(6.5rem, 8.5rem) minmax(0, 1fr) 2rem; gap: .5rem; } .name { flex-wrap: wrap; gap: .15rem .4rem; } }
