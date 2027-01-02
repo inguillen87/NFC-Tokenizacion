@@ -34,6 +34,8 @@ const TOGETHER_MS = 10 * 60_000;
 
 const text = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
 const cartOf = (message: string) => message.match(/\bcart-[a-z0-9]+\b/i)?.[0].toLowerCase() ?? null;
+/** Una foto guardada como «/ruta» vive en el sitio público, no en el panel. */
+const productImage = (value: unknown) => { const path = text(value); return /^https:\/\//.test(path) ? path : /^\/(?![/\\])/.test(path) ? `https://nexid.lat${path}` : null; };
 const toIso = (value: unknown) => { const date = new Date(text(value)); return Number.isNaN(date.getTime()) ? "" : date.toISOString(); };
 
 /** El sitio arma textos propios («Carrito cart-…», «Lista de solicitudes cart-…»): se separan de lo que escribió la persona. */
@@ -60,7 +62,7 @@ export function groupOrders(items: ReadonlyArray<Record<string, unknown>>): Orde
     const who = text(item.consumer_id) || contact;
     const cart = cartOf(text(item.consumer_message));
     const createdAt = toIso(item.created_at);
-    const line: OrderLine = { id, product: text(item.product_title) || "Producto sin nombre", image: /^https:\/\//.test(text(item.product_image_url)) ? text(item.product_image_url) : null, quantity: Math.max(1, Math.trunc(Number(item.quantity)) || 1) };
+    const line: OrderLine = { id, product: text(item.product_title) || "Producto sin nombre", image: productImage(item.product_image_url), quantity: Math.max(1, Math.trunc(Number(item.quantity)) || 1) };
     const trail = orderTrail(item.source_context_json);
     const bucket = `${tenant}|${who}|${status}|${trail.cancelledBy ?? ""}|${trail.reply ?? ""}|${cart ?? ""}`;
     const near = open.get(bucket);

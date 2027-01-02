@@ -26,6 +26,8 @@ test("el texto que arma el sitio se muestra como dato y lo que escribió la pers
 test("una fila con un estado desconocido no se cuenta como pedido nuevo y una foto que no es https no se muestra", () => {
   assert.equal(groupOrders([row("a", { status: "shipped" })]).length, 0);
   assert.equal(groupOrders([row("a", { product_image_url: "javascript:alert(1)" })])[0].lines[0].image, null);
+  assert.equal(groupOrders([row("a", { product_image_url: "//otro.example/foto.jpg" })])[0].lines[0].image, null);
+  assert.equal(groupOrders([row("a", { product_image_url: "/media/malbec.jpg" })])[0].lines[0].image, "https://nexid.lat/media/malbec.jpg");
 });
 
 test("primero el que más espera; el resumen y los viejos salen de la misma lista", () => {

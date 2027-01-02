@@ -52,7 +52,7 @@ export function ordersSummary(orders: readonly ConsumerOrder[]): { tone: "good" 
   const brands = (list: ConsumerOrder[]) => new Set(list.map((order) => order.brand)).size;
   if (replied.length) return { tone: "good", title: `${names(replied.map((order) => order.brand))} ${brands(replied) === 1 ? "te respondió" : "te respondieron"}`, text: waiting.length ? waitingText : "Mirá qué te dijo y coordiná directo con la marca." };
   if (talking.length) return { tone: "good", title: `${names(talking.map((order) => order.brand))} ya ${brands(talking) === 1 ? "está" : "están"} con tu pedido`, text: waiting.length ? waitingText : "Te va a contactar para coordinar." };
-  if (waiting.length) return { tone: "calm", title: waiting.length === 1 ? "Tu pedido ya le llegó a la marca" : "Tus pedidos ya les llegaron a las marcas", text: waitingText };
+  if (waiting.length) return { tone: "calm", title: waiting.length === 1 ? "Tu pedido ya le llegó a la marca" : brands(waiting) === 1 ? "Tus pedidos ya le llegaron a la marca" : "Tus pedidos ya les llegaron a las marcas", text: waitingText };
   return { tone: "calm", title: "No tenés pedidos en curso", text: "Los que ya terminaron quedan guardados acá." };
 }
 

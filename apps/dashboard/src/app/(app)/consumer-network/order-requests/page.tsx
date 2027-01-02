@@ -159,31 +159,34 @@ export default async function OrderRequestsPage({
   if (adminContext.tenantSlug) retryParams.set("tenant", adminContext.tenantSlug);
   const retryHref = `/consumer-network/order-requests${retryParams.size ? `?${retryParams.toString()}` : ""}`;
 
+  const sourceLine = (
+    <section className="rounded-xl border border-white/10 bg-slate-900/50 px-4 py-3 text-xs text-slate-300" data-testid="order-requests-source">
+      Fuente: <b className={result.source === "production" ? "text-emerald-200" : result.source === "demo" ? "text-amber-200" : "text-slate-200"}>{result.source}</b>
+      {` · scope ${adminContext.tenantSlug ? `tenant:${adminContext.tenantSlug}` : "global autorizado"}`}
+      {result.source === "demo" ? " · DEMO DATA; no representa pedidos productivos." : null}
+    </section>
+  );
+
   return (
     <main
-      className="space-y-6"
+      className="space-y-5"
       data-order-requests-availability={result.availability}
       data-order-requests-source={result.source}
       data-tenant-scope={adminContext.tenantSlug || "global-authorized"}
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <SectionHeading
-          eyebrow="Marketplace"
-          title="Solicitudes de pedido"
-          description="Lo que tus clientes pidieron desde su cuenta. Respondé acá: cada persona ve en qué quedó su pedido."
-        />
-        {sourceReady ? (
-          <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">
-            CSV disponible en la tabla
-          </span>
-        ) : exportUnavailable("order-requests-source-reason", "La fuente de pedidos no está disponible")}
-      </div>
+      {/* El encabezado ya dice dónde estás: acá van directo los pedidos. Lo técnico y la exportación están en la pestaña de la tabla. */}
+      {rows.length ? <h2 className="sr-only">Solicitudes de pedido</h2> : (
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <SectionHeading
+            eyebrow="Marketplace"
+            title="Solicitudes de pedido"
+            description="Lo que tus clientes pidieron desde su cuenta. Respondé acá: cada persona ve en qué quedó su pedido."
+          />
+          {sourceReady ? null : exportUnavailable("order-requests-source-reason", "La fuente de pedidos no está disponible")}
+        </div>
+      )}
 
-      <section className="rounded-xl border border-white/10 bg-slate-900/50 px-4 py-3 text-xs text-slate-300" data-testid="order-requests-source">
-        Fuente: <b className={result.source === "production" ? "text-emerald-200" : result.source === "demo" ? "text-amber-200" : "text-slate-200"}>{result.source}</b>
-        {` · scope ${adminContext.tenantSlug ? `tenant:${adminContext.tenantSlug}` : "global autorizado"}`}
-        {result.source === "demo" ? " · DEMO DATA; no representa pedidos productivos." : null}
-      </section>
+      {result.source === "production" && rows.length ? null : sourceLine}
 
       {!sourceReady ? (
         <>
@@ -221,7 +224,11 @@ export default async function OrderRequestsPage({
                 readOnlyNote={session.isDemo || result.source === "demo" ? "Es una demostración: podés recorrerla, pero no cambia nada." : undefined} />
             ) }] : []),
             { id: "tabla", label: "Tabla y exportación", content: (
-                <div id="order-requests-table">
+                <div id="order-requests-table" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    {sourceLine}
+                    <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-200">CSV disponible en la tabla</span>
+                  </div>
                   <DataTable
                     title="Solicitudes de pedido"
                     columns={[

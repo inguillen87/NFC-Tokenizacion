@@ -18,6 +18,7 @@ test("la frase de arriba dice quién respondió y no promete stock ni entrega", 
   assert.match(ordersSummary(build(row("a", { status: "contacted", reply: "Te escribimos." }), row("b", { tenant_slug: "dos", brand_name: "Olivar Dos" }))).title, /^Bodega Uno te respondió$/);
   assert.match(ordersSummary(build(row("a", { status: "contacted" }))).title, /ya está con tu pedido/);
   assert.match(ordersSummary(build(row("a"))).text, /todavía no respondió/);
+  assert.match(ordersSummary(build(row("a"), row("b", { created_at: at(900) }))).title, /le llegaron a la marca$/);
   assert.equal(ordersSummary(build(row("a", { status: "cancelled" }))).title, "No tenés pedidos en curso");
   assert.ok(isOpenOrder({ status: "contacted" })); assert.ok(!isOpenOrder({ status: "completed" }));
 });

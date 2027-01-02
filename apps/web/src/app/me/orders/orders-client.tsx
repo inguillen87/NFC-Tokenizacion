@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, Clock, MessageCircleReply, MessagesSquare, Package, PackageCheck, Store, TriangleAlert, X } from "lucide-react";
-import { LocalMoment } from "../_components/local-moment";
+import { LocalMoment, useDeviceClock } from "../_components/local-moment";
 import { PortalTabs } from "../_components/portal-tabs";
 import { cancelConsumerOrder, isOpenOrder, ordersSummary, type ConsumerOrder } from "./orders-model";
 import styles from "./orders.module.css";
 
 const LABEL = { requested: "Esperando respuesta", contacted: "En conversación", completed: "Completado", cancelled: "Cancelado" } as const;
-const day = (iso: string) => new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
+/** El día del teléfono: a la noche, en UTC ya es mañana. Hasta conocer su zona horaria se usa la de Argentina. */
+const day = (iso: string, device = false) => new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: device ? undefined : "America/Argentina/Buenos_Aires" });
 
 /** Pedidos de la persona: en qué está cada uno, qué le respondió la marca y cómo retirarlo si ya no lo necesita. */
 export function OrdersClient({ orders: initial }: { orders: readonly ConsumerOrder[] }) {
@@ -59,6 +60,7 @@ export function OrdersClient({ orders: initial }: { orders: readonly ConsumerOrd
 
 function OrderCard({ order, error, onCancel }: { order: ConsumerOrder; error?: string; onCancel: () => void }) {
   const [asking, setAsking] = useState(false);
+  const device = useDeviceClock();
   const open = isOpenOrder(order);
   const off = order.status === "cancelled";
   const steps = [
@@ -71,10 +73,10 @@ function OrderCard({ order, error, onCancel }: { order: ConsumerOrder; error?: s
       <div className={styles.top}><h3>{order.brand}</h3><span className={styles.pill}>{order.status === "completed" ? <PackageCheck aria-hidden="true" /> : order.status === "contacted" ? <MessagesSquare aria-hidden="true" /> : off ? <X aria-hidden="true" /> : <Clock aria-hidden="true" />}{off && order.cancelledBy === "customer" ? "Lo cancelaste" : LABEL[order.status]}</span></div>
       <ul className={styles.items}>{order.lines.map((line) => <li key={line.id}><Photo source={line.image} /><span>{line.product}</span><b>{line.quantity > 1 ? `× ${line.quantity}` : ""}</b></li>)}</ul>
       {order.reply ? <figure className={styles.reply}><figcaption>{order.brand} te respondió{order.repliedAt ? <> · <LocalMoment dateTime={order.repliedAt} fallback={day(order.repliedAt)} /></> : null}</figcaption><blockquote>{order.reply}</blockquote></figure> : null}
-      <ol className={styles.steps} aria-label="En qué está">{steps.map((step, index) => <li key={step.label} data-done={step.done || undefined} data-off={(off && index === 2) || undefined} aria-current={step.done && !steps[index + 1]?.done ? "step" : undefined}><i aria-hidden="true">{step.done ? off && index === 2 ? <X /> : <Check /> : null}</i><span>{step.label}</span><small>{step.at ? day(step.at) : ""}</small></li>)}</ol>
+      <ol className={styles.steps} aria-label="En qué está">{steps.map((step, index) => <li key={step.label} data-done={step.done || undefined} data-off={(off && index === 2) || undefined} aria-current={step.done && !steps[index + 1]?.done ? "step" : undefined}><i aria-hidden="true">{step.done ? off && index === 2 ? <X /> : <Check /> : null}</i><span>{step.label}</span><small>{step.at ? day(step.at, device) : ""}</small></li>)}</ol>
       {open ? (
         <div className={styles.foot}>
-          <p>{order.status === "requested" ? "La marca te confirma stock, precio y entrega. Todavía no pagaste nada." : "Coordiná el pago y la entrega directo con la marca."}</p>
+          <p>{order.status === "requested" ? "La marca te confirma stock, precio y entrega. Pedir no te cobra nada." : "Coordiná el pago y la entrega directo con la marca."}</p>
           {asking ? <span role="group" aria-label={`¿Cancelar el pedido a ${order.brand}?`}><button type="button" autoFocus onClick={() => { setAsking(false); onCancel(); }}>Sí, cancelar</button><button type="button" onClick={() => setAsking(false)}>No, lo quiero</button></span>
             : <button type="button" onClick={() => setAsking(true)}>Ya no lo necesito</button>}
         </div>
