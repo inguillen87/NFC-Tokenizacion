@@ -11,6 +11,8 @@
 .guide button[aria-pressed="true"] { border-color: var(--fg-accent); background: var(--fg-accent); color: var(--fg-on); }
 .guide :is(button, a, summary):focus-visible { outline: 3px solid var(--fg-accent); outline-offset: 3px; }
 .guide svg:not([role]) { width: 1.1rem; height: 1.1rem; flex: none; }
+/* La región que se anuncia existe desde el principio; vacía no suma espacio. */
+.guide > [aria-live]:empty { margin-top: -.8rem; }
 .answer { display: grid; gap: .85rem; }
 .phones { display: inline-grid; grid-template-columns: 1fr 1fr; gap: .25rem; justify-self: start; padding: .25rem; border: 1px solid var(--fg-line); border-radius: .9rem; }
 .guide .phones button { min-height: 2.75rem; padding: 0 1rem; border-color: transparent; background: transparent; font-size: .8438rem; }

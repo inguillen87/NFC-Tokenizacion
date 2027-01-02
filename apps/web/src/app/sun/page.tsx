@@ -964,7 +964,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     || (usesDemoTastingProfile ? "Entrada dulce y carnosa, taninos maduros y final persistente." : null);
   const dynamicMaridaje = result.product?.maridaje
     || (usesDemoTastingProfile ? "Carnes asadas, pastas intensas o quesos curados." : null);
-  const livePillLabel = isDemoPreview ? "Muestra demo" : !hasSourceResult ? "Consulta pendiente" : isQrScan ? "QR / SDK" : isFreshHandoff ? "Tap físico activo" : isSnapshotView ? "Consulta segura" : "Tap SUN";
+  const livePillLabel = isDemoPreview ? "Muestra demo" : !hasSourceResult ? "Consulta pendiente" : isQrScan ? "QR / SDK" : isReplay ? "Enlace ya usado" : isFreshHandoff ? "Tap físico activo" : isSnapshotView ? "Consulta segura" : "Tap SUN";
   const consumerStatus = resolveSunConsumerStatus({
     availability,
     isDemoPreview,
@@ -1204,21 +1204,21 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : isSunProfileMismatch
       ? "Producto, lote y bodega detectados. Las acciones premium quedan protegidas hasta que la marca cargue el perfil SUN correcto del batch o registre el payload físico del proveedor."
     : isReplay
-      ? "Replay detectado: por seguridad necesitás un nuevo tap físico para garantía, club o tokenización."
+      ? "Este enlace ya se usó. Para garantía, beneficios o registro digital, tocá otra vez la etiqueta."
     : "Este tap no habilita acciones sensibles. Necesitás un tap válido y fresco para continuar.";
   const protectedBannerTitle = isSnapshotView
     ? "Consulta segura"
     : isSunProfileMismatch
       ? "Producto detectado, activación pendiente"
     : isReplay
-      ? "Replay bloqueado"
-      : "Accion protegida";
+      ? "Este enlace ya se usó"
+      : "Acción protegida";
   const protectedBannerCopy = isSnapshotView
-    ? "Evidencia NFC y trazabilidad declarada visibles. Puntos, club, garantía y tokenización quedan protegidos hasta un nuevo tap físico."
+    ? "Podés ver la ficha y el recorrido que declaró la marca. Puntos, garantía y registro digital se habilitan al tocar otra vez la etiqueta."
     : isSunProfileMismatch
     ? "El lote fue detectado, pero la lectura SUN no corresponde a una etiqueta autorizada. La marca debe revisar el perfil SUN o el registro del proveedor antes de habilitar acciones protegidas."
     : isReplay
-      ? "La URL/SUN ya fue usada. Conservamos la evidencia y pedimos un nuevo tap físico para acciones comerciales."
+      ? "Podés ver la ficha, pero no sumar puntos ni pedir garantía desde este enlace. Para eso, tocá otra vez la etiqueta."
       : "Por seguridad, este producto no puede guardarse en la colección ni sumar puntos con esta lectura.";
   const journeySteps = [
     { id: "scan", label: "Tap NFC", done: true },
@@ -1345,17 +1345,17 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
     : isSunProfileMismatch
     ? "Producto y lote declarados en plataforma. La activación comercial queda pendiente porque el perfil SUN del batch no coincide con la lectura física registrada."
     : isReplay
-      ? "Replay detectado: esta URL SUN ya fue usada. Garantía, rewards y tokenización quedan bloqueados hasta un nuevo tap físico."
+      ? "Este enlace ya se usó antes. Garantía, beneficios y registro digital se habilitan con un nuevo toque de la etiqueta."
       : isSnapshotView
-        ? "Consulta segura: la prueba queda disponible para revisar y compartir. Para sumar puntos, activar garantía o mintear, tocá otra vez la etiqueta."
+        ? "Esta es una consulta guardada: podés revisarla y compartirla. Para sumar puntos o activar la garantía, tocá otra vez la etiqueta."
         : isValid
           ? rightsSummary || (isCryptoCarrier
-            ? "Lectura fresca: UID, contador SUN y CMAC pasan la política anti-replay."
+            ? "Lectura nueva: la firma del chip coincide y este toque no se había usado antes."
             : "Lectura fresca: identidad registrada y trazabilidad declarada por plataforma.")
           : isManualOpenedState
             ? "Un operador registró una apertura. Esa declaración no reemplaza una lectura criptográfica del sello ni una inspección del envase."
             : isVerifiedOpenedState && isTechnicallyAuthentic
-              ? rightsSummary || "Mensaje SUN válido y estado TT abierto reportado. Podés iniciar una validación de compra separada para cuenta, puntos o club."
+              ? rightsSummary || "La firma del chip coincide y avisa que el sello se abrió. Si compraste el producto, podés validar la compra para sumar puntos o activar beneficios."
                : rightsSummary || "No pudimos confirmar la identidad digital en esta lectura. Las acciones protegidas siguen sin habilitarse; podés consultar el resultado o avisar a la marca.";
   const replayDecisionText = selectSunTruthCopy(isDemoPreview, demoTruthCopy.decision, realReplayDecisionText);
   const tokenEvidenceLabel = hasOnChainProof
@@ -1372,10 +1372,10 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
   const sealLabel = isManualOpenedState
     ? "Apertura declarada por operador"
     : sealClosed
-      ? "TT cerrado reportado"
+      ? "Sello cerrado, según el chip"
       : sealOpened
-        ? "TT abierto reportado"
-        : "TT no informado";
+        ? "Sello abierto, según el chip"
+        : "Sello no informado";
   const chainLabel = tokenEvidenceLabel;
   const productName = result.product?.name || "Producto conectado";
   const productImageUrl = result.product?.imageUrl || result.product?.image_url || result.product?.photoUrl || result.product?.photo_url || null;
@@ -2612,7 +2612,7 @@ export default async function SunPage({ searchParams }: { searchParams: Promise<
                   <span data-sun-server-evidence="true" className="font-mono text-slate-200">{result.identity?.uid || "Oculto / No disponible"}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                  <span className="text-slate-600 dark:text-slate-300">Lote (Batch ID)</span>
+                  <span className="text-slate-600 dark:text-slate-300">Lote</span>
                   <span data-sun-server-evidence="true" className="font-mono text-slate-200">{technicalBid}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-white/5 pb-2">

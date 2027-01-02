@@ -4,6 +4,7 @@ import { Activity, MapPin, Package, Sparkles, type LucideIcon } from "lucide-rea
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSunLocale } from "./sun-locale-provider";
 import { passportTabForAnchor, PASSPORT_TABS, type PassportTab } from "./sun-passport-deck-model";
+import { settleOnSection } from "./settle-on-section";
 import styles from "./sun-passport-deck.module.css";
 
 const ICONS: Record<PassportTab, LucideIcon> = { producto: Package, origen: MapPin, estado: Activity, servicios: Sparkles };
@@ -30,6 +31,8 @@ export function SunPassportDeck() {
     if (!root) return;
     root.dataset.passportTab = "producto";
 
+    let release = () => {};
+    const settle = (target: HTMLElement) => { release(); release = settleOnSection(target); };
     const reveal = (hash: string) => {
       const id = decodeURIComponent(hash.replace(/^#/, ""));
       const target = id ? document.getElementById(id) : null;
@@ -42,16 +45,19 @@ export function SunPassportDeck() {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLElement>('a[href^="#"], button[data-sun-report-link^="#"]');
       const hash = link?.getAttribute("href") || link?.dataset.sunReportLink;
-      if (hash) reveal(hash);
+      const target = hash ? reveal(hash) : null;
+      // Un enlace dentro de la página se acomoda acá; los botones de aviso tienen su propio destino.
+      if (target && link?.hasAttribute("href")) settle(target);
     };
     const onHash = () => {
       const target = reveal(window.location.hash);
-      if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+      if (target) settle(target);
     };
     if (window.location.hash) onHash();
     document.addEventListener("click", onClick, true);
     window.addEventListener("hashchange", onHash, true);
     return () => {
+      release();
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("hashchange", onHash, true);
       delete root.dataset.passportTab;

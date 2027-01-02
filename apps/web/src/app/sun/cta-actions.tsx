@@ -1139,7 +1139,7 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
           <>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] opacity-80">{isOpenedConsumerFlow ? "Si vos abriste el sello" : "Tu producto, tu cuenta"}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em]">{isOpenedConsumerFlow ? "Si vos abriste el sello" : "Tu producto, tu cuenta"}</p>
                 <h3 className="mt-1 text-sm font-black text-white">{isOpenedConsumerFlow ? "Continuar con postventa" : "Activar garantía o beneficios"}</h3>
                 <p className="mt-1 text-[11px] leading-5 opacity-85">
                   {selectSunTruthCopy(isDemoPreview, SUN_DEMO_COPY.claimIntro, isOpenedConsumerFlow
@@ -1148,11 +1148,11 @@ export function CtaActions({ reportNavigation, bid, uid = "", eventId = "", fres
                 </p>
               </div>
               <div className="shrink-0 rounded-xl border border-white/15 bg-slate-950/50 px-3 py-2 text-right">
-                <span className="block text-[11px] uppercase tracking-[0.12em] opacity-70">Estado</span>
+                <span className="block text-[11px] uppercase tracking-[0.12em]">Estado</span>
                 <strong className="text-xs text-white">{ownerClaimState}</strong>
               </div>
             </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-4">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {ownerClaimSteps.map((step) => (
                 <div key={step.label} className="rounded-xl border border-white/10 bg-slate-950/35 p-2">
                   <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-300">{step.label}</p>

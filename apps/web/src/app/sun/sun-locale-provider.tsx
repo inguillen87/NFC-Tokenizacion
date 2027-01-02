@@ -14,6 +14,7 @@ import {
 import {
   SUN_LOCALES,
   formatSunDateTime,
+  isMissingDataLabel,
   isSunLocale,
   toDocumentLanguage,
   translateSunUiText,
@@ -45,7 +46,7 @@ function shouldSkipTextNode(node: Node) {
   const parent = node.parentElement;
   if (!parent) return true;
   if (["SCRIPT", "STYLE", "CODE", "PRE"].includes(parent.tagName)) return true;
-  return Boolean(parent.closest("[data-sun-server-evidence='true']"));
+  return Boolean(parent.closest("[data-sun-server-evidence='true']")) && !isMissingDataLabel(node.nodeValue || "");
 }
 
 function localizeTree(root: HTMLElement, locale: SunLocale) {
