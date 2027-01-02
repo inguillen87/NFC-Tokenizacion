@@ -34,7 +34,7 @@ Cloudflare Secrets Store is intentionally not described as KMS/HSM. A production
 
 ## External provisioning evidence
 
-The currently authenticated GCP project is `obrasaas-production`, and its
+The currently authenticated GCP project belongs to an unrelated product, and its
 billing status is disabled. No KMS key or signing service was provisioned in
 that project. Creating the Nexid signer requires a dedicated project and an
 approved billing account; until then the KMS gate must remain red.

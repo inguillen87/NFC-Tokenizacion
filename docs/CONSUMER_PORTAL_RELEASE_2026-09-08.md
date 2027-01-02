@@ -43,7 +43,7 @@ No se leyeron códigos ni se fabricó una sesión productiva. En ese primer inte
 - Causa del fallo previo: el envío del mediodía utilizaba el Sandbox. Twilio terminó en **Failed / 63015**, aunque inicialmente había aceptado la solicitud. No se considera `queued` como entrega.
 - Por decisión explícita del usuario se reutilizó el número existente `+18564858589`; se canceló la compra de otro. `TWILIO_CONSUMER_OTP_WHATSAPP_FROM` aísla el remitente de autenticación de las configuraciones compartidas de campañas/SMS.
 - Plantilla propia `nexid_login_code_es`, categoría Authentication, idioma español, botón de copiar código y expiración de 10 minutos. Content SID `HX904a9c24e9b213e70b07b8d284743360`: **Approved** en Twilio.
-- Perfil guardado con logo oficial del repositorio, sitios `nexid.lat` y `nexid.com.ar`, contacto público `info@nexid.lat` y descripción NexID. Se desvincularon de este número el servicio de mensajes compartido y la aplicación de voz Chatboc; el otro número no fue modificado.
+- Perfil guardado con logo oficial del repositorio, sitios `nexid.lat` y `nexid.com.ar`, contacto público `info@nexid.lat` y descripción NexID. Se desvincularon de este número un servicio de mensajes y una aplicación de voz ajenos a nexID.
 - Entrada privada en `/twilio/consumer-otp/inbound`: valida firma/cuenta/destinatario y responde TwiML vacío. No interpreta respuestas como consentimiento, no registra cuerpos ni crea contactos, campañas o recompensas.
 - Callback `/twilio/consumer-otp/status`: firma obligatoria y auditoría acotada a recibo, estado y código de error, sin OTP ni destinatario.
 - QA: 66/66 pruebas de OTP/callback/inbound, TypeScript y diff aprobados; suites focales adicionales de autenticación, límites y consumidor aprobadas. Build de producción completado.
@@ -53,7 +53,7 @@ No se leyeron códigos ni se fabricó una sesión productiva. En ese primer inte
 
 ## Pendiente externo: nombre visible del remitente
 
-Solicitud oficial de cambio de `chatboc.ar` a `nexID` presentada a Twilio: [ticket #29439677](https://help.twilio.com/tickets/29439677), acuse recibido el 2026-09-08 a las 13:24 ART. El acuse no es aprobación de Meta. Mientras se revisa, el nombre anterior puede seguir apareciendo aunque el logo, perfil y plantilla ya estén configurados.
+Solicitud oficial de cambio del nombre visible a `nexID` presentada a Twilio: [ticket #29439677](https://help.twilio.com/tickets/29439677), acuse recibido el 2026-09-08 a las 13:24 ART. El acuse no es aprobación de Meta. Mientras se revisa, el nombre anterior puede seguir apareciendo aunque el logo, perfil y plantilla ya estén configurados.
 
 No se activaron envíos promocionales, consentimientos automáticos, membresías premium ni beneficios por el solo hecho de iniciar sesión. Este cierre corresponde al acceso del consumidor, no a una certificación completa de todos los módulos de la plataforma.
 
@@ -76,9 +76,7 @@ No se activaron envíos promocionales, consentimientos automáticos, membresías
 
 Se solicitó `nexID` para `+18564858589` directamente desde Meta. La tabla pasó a En revisión; al recargar apareció también un banner de rechazo para nexID. No hay aprobación confirmada. Se envió la discrepancia y la solicitud de revisión al ticket #29439677; comentario visible publicado a las 16:59 ART.
 
-Por autorización posterior y explícita del usuario también se solicitó `Juni` para `+17432643718`. Esa escritura coincide con el logo existente y evita la advertencia de Meta contra todo en mayúsculas. La solicitud quedó En revisión. Logo, descripción y About guardados en Twilio, con datos municipales existentes conservados; no se modificaron desde esta tarea los endpoints Chatboc que atienden ese número. El guardado de perfil desde Meta había sido rechazado mientras revisa el nombre; no se confundió la previsualización con persistencia.
-
-El mismo comentario de soporte separa ambos números, pide el estado y los requisitos de marca de cada uno y solicita explicar previamente cualquier re-registro o interrupción. No se compraron números, no se transfirió titularidad ni se desactivó verificación en dos pasos. El cambio de branding no certifica el flujo completo del bot Juni.
+No se compraron números, no se transfirió titularidad ni se desactivó verificación en dos pasos.
 
 ## Fase 5: puntos por marca y cuenta de red separados
 

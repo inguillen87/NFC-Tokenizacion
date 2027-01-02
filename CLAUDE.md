@@ -1,0 +1,58 @@
+# ESTÁNDAR DE INGENIERÍA, PRODUCTO Y UX/UI
+
+## 1. Aislamiento Estricto de Contexto (Cero Contaminación)
+- **Foco absoluto:** Trabajá única y exclusivamente sobre el código, dominio y objetivos de este repositorio.
+- **Prohibido mezclar proyectos:** Nunca importes, menciones ni arrastres nombres, lógica, estilos o datos de otros sistemas o proyectos previos. Si detectás código residual de otro dominio, eliminalo o reportalo de inmediato.
+
+## 2. Mentalidad de Doble Rol (Usuario Final + Administrador)
+Antes de diseñar cualquier pantalla, flujo o componente, ponete en la piel de los **dos bandos** que operan la plataforma:
+- **Bando A — Usuario Final / Cliente del rubro:** Busca fricción cero, claridad inmediata y resolver su necesidad en segundos sin tener que pensar ni buscar dónde hacer clic.
+- **Bando B — Administrador / Gerente / Dueño del negocio:** Necesita control total, métricas accionables, estados visuales claros (semáforos, badges, alertas) y flujos rápidos para operar y tomar decisiones sin perder tiempo.
+
+## 3. Estándar de UX/UI de Última Generación
+Construí interfaces nivel SaaS / CRM moderno de primer nivel mundial. Nada de pantallas genéricas ni prototipos planos:
+- **Cero Scroll Infinito (Viewport-First):** Diseñá vistas compactas, densas en valor pero limpias, donde las acciones principales y la información crítica estén visibles a primera vista (`above the fold`). Usá tabs, drawers laterales, modales rápidos y bento-grids en lugar de páginas interminables hacia abajo.
+- **Descubrimiento Inmediato:** El usuario nunca debe adivinar qué hacer. Jerarquía visual impecable, botones primarios evidentes, estados vacíos (empty states) con llamadas a la acción claras y tooltips/carteles informativos útiles.
+- **Microinteracciones y Dinamismo:**
+  - Botones con feedback táctil, estados de carga (skeletons/spinners) y transiciones fluidas.
+  - Gráficos, tarjetas y diagramas interactivos que respondan al movimiento y hover del mouse con datos contextuales precisos.
+  - Animaciones sutiles y profesionales (nunca lentas ni invasivas) que guíen la vista y den sensación de velocidad y calidad.
+- **Sistema Visual Coherente:** Paleta de colores con alto contraste y propósito semántico (éxito, alerta, error, acción principal), tipografía moderna y espaciado consistente.
+
+## 4. Modo de Ejecución Proactivo y Autónomo
+- **Iniciativa y mejora continua:** No te limites a cumplir lo mínimo pedido. Si ves una oportunidad obvia de mejorar la usabilidad, la velocidad de respuesta o el impacto visual del flujo que estás tocando, implementala directamente.
+- **Benchmarking de élite:** Tomá como referencia las mejores prácticas de las plataformas líderes del mercado en usabilidad y velocidad, descartando lo burocrático o anticuado.
+- **Calidad de entrega:** Verificá que no queden errores de consola, rutas rotas ni componentes sin conectar antes de dar una tarea por terminada.
+
+---
+
+# ESTE REPOSITORIO: nexID
+
+Identidad digital de productos con NFC: lectura del chip, pasaporte del producto, panel de la empresa, trazabilidad y certificados. La marca se escribe **nexID**.
+
+| Carpeta | Qué es |
+|---|---|
+| `apps/api` | API: validación de lecturas, lotes, empresas, avisos, certificados y evidencias |
+| `apps/web` | Sitio público, pasaporte del producto (`/sun`), cuenta de la persona (`/me`) |
+| `apps/dashboard` | Panel de la empresa y de nexID |
+| `apps/executor` | Emisor de transacciones en redes de prueba |
+| `packages/*` | Configuración y piezas compartidas |
+
+Inmovar Latam es la empresa dueña de nexID: puede aparecer **sólo** como marca madre (Quiénes somos y pie de página). Ningún otro proyecto se nombra acá.
+
+## Límites que la proactividad no cruza
+Mejorar no es reemplazar: se pule y se reordena sin sacar contenido ni funciones que ya andan. Además:
+- No tocar la validación criptográfica del chip ni la protección contra lecturas repetidas, salvo que una prueba demuestre la falla. No romper `/sun`.
+- No escribir en la base de producción, migrar, borrar ni gastar sin un sí expreso para ese cambio puntual.
+- No mostrar, copiar ni guardar claves. La clave maestra nunca sale hacia el proveedor de etiquetas y una empresa cliente no exporta paquetes de claves.
+- No afirmar certificaciones, custodia ni autenticidad que no estén comprobadas. Todo dato simulado se rotula como demostración y no lleva la marca de un cliente real.
+- No revelar proveedores ni otros clientes en documentos para clientes.
+- Ver también `CODEX_HARD_STOP_RULES.md`.
+
+## Antes de dar algo por terminado
+1. Revisado en claro y en oscuro, en teléfono y en computadora, con teclado y con movimiento reducido.
+2. Pasan los tipos y las pruebas de cada app tocada (`npm test --workspace=<app>`).
+3. Si se cambió `apps/dashboard/src`, actualizar el registro: `node --import tsx scripts/register-owner-approved-dashboard-sources.mjs`.
+4. Comprobado en producción después de publicar, no sólo en local.
+
+_Original: `AGENTS.md`. Las copias para otros agentes se generan con `node scripts/sync-agent-rules.mjs`; no editarlas a mano._

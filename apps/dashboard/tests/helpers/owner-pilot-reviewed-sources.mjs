@@ -247,7 +247,7 @@ export const OWNER_PILOT_ADDED=Object.freeze({
  "apps/dashboard/src/app/polish.css":'dc3ec108bd5b18983f60738e5a552003c08752cdfbc0b796594628ab559981a6',
  "apps/dashboard/src/components/account-setup-checklist.tsx":'fef53b5d75f015e56f26da75dc030769904ee6a5dc65bb4f831eb8b6c6e5d7c5',
  "apps/dashboard/src/components/certificates-board.module.css":'3cd2fbfd28f667b2725e6c79d473ed8b20c9be663105828ff747d719a8e9abc4',
- "apps/dashboard/src/components/certificates-board.tsx":'727a5d13fc65992dcfc9254361b4602266ca634edc6bfc4c528164ae7a350196',
+ "apps/dashboard/src/components/certificates-board.tsx":'af6e0247346c59494211080a004089eb4a470024a57c1d31d09fb93745291c2b',
  "apps/dashboard/src/components/charts/read-flow-diagram.module.css":'1ba49bc389154de72b8e849e12e86eb94121d8f2a09810934053f9883932e1bc',
  "apps/dashboard/src/components/charts/read-flow-diagram.tsx":'0dd8955f5bca2498b855091fa2aa01110e4c113c189e1879a9fe665601606499',
  "apps/dashboard/src/components/command-center.module.css":'10483b9fe16551eff648cb64cb332a14d86c2b03cb4211d1c570f6b53b730e61',

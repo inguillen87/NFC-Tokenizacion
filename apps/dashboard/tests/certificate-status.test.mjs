@@ -45,13 +45,16 @@ test("while issuing is paused the board says so and shows no dead button", async
   const loaded = { exports: {} };
   const require = createRequire(import.meta.url);
   new Function("require", "module", "exports", code)((id) => id.endsWith(".module.css") ? {} : id === "../lib/certificate-status" ? status : require(id), loaded, loaded.exports);
-  const html = (issuance) => renderToStaticMarkup(React.createElement(loaded.exports.CertificatesBoard, {
-    rows: [{ id: "b", bid: "DEMO-2026-02", uid_hex: "04AAAAAAAAE2B6", status: "pending" }], checks: [], checking: false, issuance, loading: false, error: "", busyId: null, canWrite: true,
+  const html = (issuance, canWrite = true) => renderToStaticMarkup(React.createElement(loaded.exports.CertificatesBoard, {
+    rows: [{ id: "b", bid: "DEMO-2026-02", uid_hex: "04AAAAAAAAE2B6", status: "pending" }], checks: [], checking: false, issuance, loading: false, error: "", busyId: null, canWrite,
     formatDate: () => "hoy", networkLabel: () => "Polygon Amoy (red de prueba)", explorerUrl: () => null, errorLabel: (value) => value, onRefresh() {}, onIssue() {},
   }));
   assert.match(html("paused"), /está en pausa/);
   assert.doesNotMatch(html("paused"), /Emitir en Polygon/);
   assert.match(html("live"), /Emitir en Polygon/);
+  assert.match(html("live"), /ya podés emitirlo/);
+  assert.match(html("live", false), /Lo emite nexID o alguien de tu equipo con permiso/);
+  assert.doesNotMatch(html("live", false), /<button[^>]*>[^<]*(?:<svg[\s\S]*?<\/svg>)?Emitir en Polygon|cuando la emisión esté disponible/);
   assert.doesNotMatch(html("checking"), /está en pausa|Emitir en Polygon/);
   assert.match(html("starting"), /Estamos encendiendo la emisión/);
   assert.doesNotMatch(html("starting"), /está en pausa|Emitir en Polygon/);

@@ -6,8 +6,8 @@ At the start of the audit, outbound delivery was **not automatic**. The
 production API already had the durable outbox and private worker route, but the
 three runtime prerequisites were absent:
 
-- Cloudflare Workers listed `obrasaas-webhook-recovery`, not the versioned
-  `nexid-webhook-recovery` Worker in this repository.
+- Cloudflare Workers did not list the versioned `nexid-webhook-recovery` Worker
+  of this repository.
 - `cloudscheduler.googleapis.com` was disabled in
   `nexid-security-staging`, so that project cannot contain an active Scheduler
   job.

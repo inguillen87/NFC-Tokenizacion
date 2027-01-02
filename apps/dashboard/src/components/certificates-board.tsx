@@ -139,6 +139,10 @@ function CertificateDetail({ item, checking, issuance, canWrite, busy, formatDat
   const { row, check, view } = item;
   const onChain = Boolean(row.token_id && row.tx_hash);
   const canIssueNow = view.canIssue && canWrite && (issuance === "live" || issuance === "simulation");
+  // Con la emisión activa, lo que falta ya no es la red: es que alguien con permiso la confirme.
+  const explain = view.group === "waiting" && view.canIssue && issuance === "live"
+    ? canWrite ? "El pedido está guardado y la emisión está activa: ya podés emitirlo." : "El pedido está guardado y la emisión está activa. Lo emite nexID o alguien de tu equipo con permiso para emitir."
+    : view.explain;
   const steps: Array<[string, string, "ok" | "wait" | "bad"]> = [
     ["Etiqueta del producto", `${shortTag(row.uid_hex)} · lote ${row.bid || "sin informar"}`, "ok"],
     ["Huella digital de la etiqueta", check?.state === "linked" ? "La calculamos y es la misma que está escrita en la red" : check?.state === "unlinked" ? "La que está escrita en la red es otra" : checking && onChain ? "Comparando con la red…" : "Todavía sin comparar con la red", check?.state === "linked" ? "ok" : check?.state === "unlinked" ? "bad" : "wait"],
@@ -147,7 +151,7 @@ function CertificateDetail({ item, checking, issuance, canWrite, busy, formatDat
   return (
     <article className={styles.detail} data-group={view.group} aria-live="polite">
       <div className={styles.top}><div><p>{networkLabel(row.network)}</p><h3>{row.token_id ? `Certificado N.º ${row.token_id}` : "Certificado sin emitir"}</h3></div><span className={styles.pill}>{checking && onChain ? "Comprobando…" : view.label}</span></div>
-      <p className={styles.explain}>{checking && onChain ? "Lo estamos leyendo en la red." : view.explain}</p>
+      <p className={styles.explain}>{checking && onChain ? "Lo estamos leyendo en la red." : explain}</p>
       <ol className={styles.steps}>{steps.map(([name, text, state]) => <li key={name} data-state={state}><i aria-hidden="true">{state === "ok" ? <Check /> : state === "bad" ? <AlertTriangle /> : <Hourglass />}</i><div><strong>{name}</strong><span>{text}</span></div></li>)}</ol>
       {check?.owner && view.group === "issued" ? <p className={styles.owner}>{check.custody === "nexid" ? "Lo guarda nexID en custodia" : "Está en la billetera"} <code>{wallet(check.owner)}</code></p> : null}
       <div className={styles.actions}>

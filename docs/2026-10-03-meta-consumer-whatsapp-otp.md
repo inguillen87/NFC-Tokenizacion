@@ -18,7 +18,7 @@ El incidente observado de Twilio devolvió HTTP 401 y código 20003. Ese código
 
 ## Separación de cuentas y remitentes
 
-La app de Meta debe ser nueva y exclusiva de NexID. No se reutilizan apps, tokens, números ni activos de ObraSaaS, MuniControl u otros proyectos. El remitente configurado por este adaptador es el de **acceso global de consumidores NexID**. No se obtiene de un tenant ni de su configuración de campañas.
+La app de Meta debe ser nueva y exclusiva de NexID. No se reutilizan apps, tokens, números ni activos de ningún otro proyecto. El remitente configurado por este adaptador es el de **acceso global de consumidores NexID**. No se obtiene de un tenant ni de su configuración de campañas.
 
 Una app, una WABA y una plantilla son recursos distintos. La app no pasa a ser dueña de las plantillas por estar conectada: deben comprobarse la WABA propietaria y los permisos del token. La futura incorporación de marcas al marketplace necesita WABAs de sus respectivos dueños, onboarding autorizado, permisos y selección aislada por tenant. Este incremento no implementa ese marketplace ni una migración de números existentes. La condición Tech Provider tampoco acredita un remitente registrado, un token utilizable o una plantilla aprobada.
 

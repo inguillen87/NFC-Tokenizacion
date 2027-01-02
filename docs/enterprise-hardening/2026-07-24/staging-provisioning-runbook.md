@@ -13,8 +13,8 @@ preflight and a rollback-only dry-run before any migration workflow is allowed.
 ## 2. Blockchain custody
 
 Use a dedicated, billed cloud project owned by Nexid. The current authenticated
-inventory has no billing-enabled Nexid project: `nexid-auth-prod-20260703` and
-`obrasaas-production` both report billing disabled. Do not reuse the unrelated
+inventory has no billing-enabled Nexid project: `nexid-auth-prod-20260703`
+reports billing disabled. Do not reuse the unrelated
 `fine-shell-3ht6f` project merely because it has billing enabled. Provision two
 independent non-exportable secp256k1 keys:
 
