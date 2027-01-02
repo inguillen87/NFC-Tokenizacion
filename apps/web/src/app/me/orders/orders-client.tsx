@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, Clock, MessageCircleReply, MessagesSquare, Package, PackageCheck, Store, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Check, Clock, Gift, MessageCircleReply, MessagesSquare, Package, PackageCheck, Store, TriangleAlert, X } from "lucide-react";
 import { LocalMoment, useDeviceClock } from "../_components/local-moment";
 import { PortalTabs } from "../_components/portal-tabs";
 import { cancelConsumerOrder, isOpenOrder, ordersSummary, type ConsumerOrder } from "./orders-model";
@@ -66,28 +66,29 @@ function OrderCard({ order, error, onCancel }: { order: ConsumerOrder; error?: s
   const steps = [
     { label: "Lo pediste", at: order.createdAt, done: true },
     { label: "Te responden", at: order.at.contacted ?? (order.status === "contacted" ? order.repliedAt ?? "" : ""), done: order.status === "contacted" || order.status === "completed" || Boolean(order.at.contacted) },
-    { label: off ? order.cancelledBy === "customer" ? "Lo cancelaste" : "Cancelado" : "Completado", at: order.at[off ? "cancelled" : "completed"] ?? "", done: !open },
+    { label: off ? order.cancelledBy === "customer" ? "Lo cancelaste" : "Cancelado" : order.benefit ? "Lo recibiste" : "Completado", at: order.at[off ? "cancelled" : "completed"] ?? "", done: !open },
   ];
   return (
     <article className={styles.card} data-status={order.status} aria-label={`Pedido a ${order.brand}`}>
       <div className={styles.top}><h3>{order.brand}</h3><span className={styles.pill}>{order.status === "completed" ? <PackageCheck aria-hidden="true" /> : order.status === "contacted" ? <MessagesSquare aria-hidden="true" /> : off ? <X aria-hidden="true" /> : <Clock aria-hidden="true" />}{off && order.cancelledBy === "customer" ? "Lo cancelaste" : LABEL[order.status]}</span></div>
-      <ul className={styles.items}>{order.lines.map((line) => <li key={line.id}><Photo source={line.image} /><span>{line.product}</span><b>{line.quantity > 1 ? `× ${line.quantity}` : ""}</b></li>)}</ul>
+      <ul className={styles.items}>{order.lines.map((line) => <li key={line.id}><Photo source={line.image} gift={Boolean(order.benefit)} /><span>{line.product}</span><b>{order.benefit ? `${order.benefit.points} pts` : line.quantity > 1 ? `× ${line.quantity}` : ""}</b></li>)}</ul>
       {order.reply ? <figure className={styles.reply}><figcaption>{order.brand} te respondió{order.repliedAt ? <> · <LocalMoment dateTime={order.repliedAt} fallback={day(order.repliedAt)} /></> : null}</figcaption><blockquote>{order.reply}</blockquote></figure> : null}
       <ol className={styles.steps} aria-label="En qué está">{steps.map((step, index) => <li key={step.label} data-done={step.done || undefined} data-off={(off && index === 2) || undefined} aria-current={step.done && !steps[index + 1]?.done ? "step" : undefined}><i aria-hidden="true">{step.done ? off && index === 2 ? <X /> : <Check /> : null}</i><span>{step.label}</span><small>{step.at ? day(step.at, device) : ""}</small></li>)}</ol>
       {open ? (
         <div className={styles.foot}>
-          <p>{order.status === "requested" ? "La marca te confirma stock, precio y entrega. Pedir no te cobra nada." : "Coordiná el pago y la entrega directo con la marca."}</p>
+          <p>{order.benefit ? order.status === "requested" ? "La marca confirma los requisitos y cómo usarlo. Todavía no se descontó ningún punto." : "Los puntos se descuentan recién cuando la marca te lo entrega." : order.status === "requested" ? "La marca te confirma stock, precio y entrega. Pedir no te cobra nada." : "Coordiná el pago y la entrega directo con la marca."}</p>
           {asking ? <span role="group" aria-label={`¿Cancelar el pedido a ${order.brand}?`}><button type="button" autoFocus onClick={() => { setAsking(false); onCancel(); }}>Sí, cancelar</button><button type="button" onClick={() => setAsking(false)}>No, lo quiero</button></span>
             : <button type="button" onClick={() => setAsking(true)}>Ya no lo necesito</button>}
         </div>
       ) : null}
+      {order.benefit && order.status === "completed" ? <p className={styles.spent}>{order.benefit.spentAt ? `Se descontaron ${order.benefit.points} puntos de tu club.` : "No se descontaron puntos."}</p> : null}
       <p className={styles.error} role="alert">{error ? <><TriangleAlert aria-hidden="true" />{error}</> : null}</p>
     </article>
   );
 }
 
-function Photo({ source }: { source: string | null }) {
+function Photo({ source, gift = false }: { source: string | null; gift?: boolean }) {
   const [broken, setBroken] = useState(false);
   // eslint-disable-next-line @next/next/no-img-element -- la publica cada marca desde su propio dominio
-  return <span className={styles.photo} aria-hidden="true">{source && !broken ? <img src={source} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} /> : <Package />}</span>;
+  return <span className={styles.photo} aria-hidden="true">{source && !broken ? <img src={source} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} /> : gift ? <Gift /> : <Package />}</span>;
 }

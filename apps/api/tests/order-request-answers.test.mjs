@@ -33,7 +33,7 @@ test("responder pide los dos permisos antes de leer el cuerpo, respeta la empres
   assert.match(patch, /LOWER\(o\.status\) = ANY\(\$\{storedOrderStatuses\(expected\)\}/);
   assert.match(patch, /cancelled_by' IS DISTINCT FROM 'customer'/);
   assert.match(patch, /order_open_duplicate/); assert.match(patch, /order_request_status_updated/);
-  assert.doesNotMatch(patch, /INSERT INTO|sendEmail|points/);
+  assert.doesNotMatch(patch, /INSERT INTO|sendEmail|awardPoints|points_ledger/);
 });
 
 test("la persona ve y cancela sólo lo suyo, y nunca recibe datos internos del pedido", () => {

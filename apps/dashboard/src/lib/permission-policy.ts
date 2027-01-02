@@ -358,6 +358,7 @@ export function requiredPermissionForAdminResource(method: string, normalizedPat
   if (normalizedPath === "logistics" || normalizedPath.startsWith("logistics/")) {
     return normalizedMethod === "GET" ? "logistics:read" : "logistics:write";
   }
+  if (normalizedPath === "analytics/changes") return normalizedMethod === "GET" ? "analytics:read" : null;
   if (normalizedPath === "observability/service-levels") {
     return "analytics:read";
   }

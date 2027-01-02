@@ -226,6 +226,9 @@ export function TenantEngagementPanel({
   const [data, setData] = useState<TenantEngagementView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  // Abrir en un período vacío no dice nada: hasta que la persona elija uno, se busca el más corto que tenga actividad.
+  const choseRangeRef = useRef(false);
+  const [widened, setWidened] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [streamPhase, setStreamPhase] = useState<StreamPhase>(streamEnabled ? "connecting" : "disabled");
   const eventRefreshTimerRef = useRef<number | null>(null);
@@ -274,6 +277,13 @@ export function TenantEngagementPanel({
       })
       .then((parsed) => {
         if (controller.signal.aborted) return;
+        const wider = RANGE_OPTIONS[RANGE_OPTIONS.findIndex((option) => option.value === range) + 1]?.value;
+        if (parsed.matched === 0 && !choseRangeRef.current && wider && domain === "all" && source === "all") {
+          setWidened(true);
+          setRange(wider);
+          return;
+        }
+        choseRangeRef.current = true;
         setData(parsed);
         setUpdatedAt(new Date().toISOString());
         setPhase("ready");
@@ -360,10 +370,13 @@ export function TenantEngagementPanel({
   const stageMaximum = Math.max(1, ...stageBreakdown.map((stage) => stage.count));
 
   const selectRange = (value: TenantEngagementRange) => {
+    choseRangeRef.current = true;
+    setWidened(false);
     setData(null);
     setRange(value);
   };
   const selectDomain = (value: FilterDomain) => {
+    choseRangeRef.current = true;
     setData(null);
     setDomain(value);
   };
@@ -439,6 +452,7 @@ export function TenantEngagementPanel({
       </div>
       </MobileCollapsible>
 
+      {widened && data ? <p className={styles.widened} role="status">{data.matched ? `En las últimas 24 horas no hubo actividad: te mostramos los últimos ${range === "7d" ? "7" : "30"} días.` : "No hubo actividad en los últimos 30 días."}</p> : null}
       {phase === "loading" && !data ? <LoadingState /> : null}
 
       {phase === "error" ? (

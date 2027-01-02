@@ -17,6 +17,8 @@ import { DEMO_TENANT_SLUG } from "../../../lib/demo-access-policy";
 import { requireDashboardSession } from "../../../lib/session";
 import { createAdminPageContext, fetchAdminPage, type AdminPageContext } from "../../../lib/admin-page-access";
 import { MobileCollapsible } from "../../../components/mobile-collapsible";
+import { PeriodChangesPanel } from "../../../components/period-changes";
+import { readPeriodChanges, type PeriodChange } from "../../../lib/period-changes";
 
 type CoordinateProvenance = {
   coordinateSource?: string;
@@ -209,7 +211,19 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const translation = messages[locale] ?? messages[fallbackLocale];
   const kpis = translation?.dashboard?.kpis || FALLBACK_KPIS;
   const allowDemoData = Boolean(session.isDemo || ((adminContext.canSelectTenant || isShowcaseTenant) && source === "demo"));
-  const analyticsData = await getAnalytics({ context: adminContext, source, range, country, allowDemoData });
+  // Se compara sólo con toques reales y sin filtro de país: así «primera vez» y «creció» dicen lo que parece que dicen.
+  const comparable = source === "real" && !country && !session.isDemo;
+  const [analyticsData, changes] = await Promise.all([
+    getAnalytics({ context: adminContext, source, range, country, allowDemoData }),
+    comparable ? fetchAdminPage(adminContext, `analytics/changes?days=${{ "24h": 1, "7d": 7, "30d": 30 }[range]}`).then(async (response) => response.ok ? readPeriodChanges(await response.json()) : null).catch(() => null) : null,
+  ]);
+  const changeLink = ({ key, bid }: PeriodChange["action"]) => {
+    const scope = adminContext.canSelectTenant && tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : "";
+    if (key === "map") return dashboardSessionCanOpenDestination(session, "map") ? `/analytics/map${scope}` : null;
+    if (key === "offers") return dashboardSessionCanOpenDestination(session, "offers") ? `/consumer-network/offers${scope}` : null;
+    if (key === "people") return dashboardSessionCanOpenDestination(session, "consumerOverview") ? `/consumer-network/overview${scope}` : null;
+    return bid && dashboardSessionCanOpenDestination(session, "batches") ? `/batches/${encodeURIComponent(bid)}${scope}` : null;
+  };
   const mapMode = analyticsData.source === "demo" ? "demo" : isTenantAdmin ? "tenant" : "global";
   const confirmedSourceLabel = analyticsData.source === "production"
     ? "production"
@@ -221,6 +235,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <main className={`${ws.workspace} ${room.historical}`} data-testid="historical-analytics">
       <header className={room.header}><div><h1>Analítica histórica</h1><p>Tendencias y resultados del período · sin seguimiento continuo</p></div><nav aria-label="Espacios de trabajo">{!session.isDemo&&tenantScope&&<Link prefetch={false} href={`/analytics/monthly?tenant=${encodeURIComponent(tenantScope)}`}>Informe mensual</Link>}{canReadPilotReport(session)&&<Link prefetch={false} href={`/analytics/pilot${tenantScope?`?tenant=${encodeURIComponent(tenantScope)}`:""}`}>Informe del piloto</Link>}{dashboardSessionCanOpenDestination(session,"map") && <Link prefetch={false} href={`/analytics/map${tenantScope ? `?tenant=${encodeURIComponent(tenantScope)}` : ""}`}>Abrir mapa</Link>}<Link prefetch={false} href="/">Centro en vivo</Link></nav></header>
+      {changes ? <PeriodChangesPanel data={changes} links={changeLink} /> : null}
       <div id="analytics-active-scope" className="rounded-xl border border-white/10 bg-slate-900/40 px-3 py-2 text-xs text-slate-300">
         Empresa: <b className="text-white">{tenantDisplayName(tenantScope, "todas")}</b>
         <span className="ml-2">· Fuente confirmada: <b className="text-white">{SOURCE_LABEL_ES[confirmedSourceLabel] ?? confirmedSourceLabel}</b>{adminContext.canSelectTenant ? <> · Filtro solicitado: <b className="text-white">{SOURCE_LABEL_ES[source] ?? source}</b></> : null} · Período: <b className="text-white">{RANGE_LABEL_ES[range] ?? range}</b> · País: <b className="text-white">{country || "todos"}</b></span>

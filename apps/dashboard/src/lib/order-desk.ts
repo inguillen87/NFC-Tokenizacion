@@ -1,4 +1,4 @@
-import { orderStatus, orderTrail, type OrderStatus, type OrderTrail } from "@product/core";
+import { orderStatus, orderTrail, readBenefitAsk, type BenefitAsk, type BenefitNeed, type OrderStatus, type OrderTrail } from "@product/core";
 import { readContactActions } from "./contact-actions";
 
 export type OrderLine = { id: string; product: string; image: string | null; quantity: number };
@@ -18,6 +18,8 @@ export type OrderGroup = {
   createdAt: string;
   trail: OrderTrail;
   otherOrders: number;
+  /** Un beneficio del club que la persona pidió con sus puntos. Va siempre solo, nunca junto a productos. */
+  benefit: BenefitAsk | null;
 };
 
 /** Motivos que se mandan de un toque y que la persona lee en su cuenta. */
@@ -25,6 +27,16 @@ export const DECLINE_REPLIES = ["Por ahora no tenemos stock.", "No hacemos enví
 export const REPLY_IDEAS: Record<"requested" | "contacted", readonly string[]> = {
   requested: ["Te escribimos para coordinar la entrega.", "Estamos confirmando si hay stock."],
   contacted: ["¡Listo! Gracias por tu pedido.", "Ya está en camino."],
+};
+export const BENEFIT_DECLINES = ["Por ahora no está disponible.", "Ya no quedan cupos.", "No pudimos confirmar los requisitos."] as const;
+export const BENEFIT_IDEAS: typeof REPLY_IDEAS = {
+  requested: ["Traé tu documento y te lo damos.", "Te escribimos para elegir la fecha."],
+  contacted: ["¡Que lo disfrutes!", "Te esperamos, mostrá este mensaje al llegar."],
+};
+/** Qué tiene que comprobar la marca antes de entregarlo. */
+export const NEED_TEXT: Record<BenefitNeed, string> = {
+  age_verification_required: "Comprobar que es mayor de edad, con su documento.",
+  brand_conditions_review: "Confirmar que cumple las condiciones del beneficio.",
 };
 export const STALE_DAYS = 30;
 export const STALE_REPLY = "No llegamos a responderte a tiempo. Si todavía lo querés, pedilo de nuevo y te contestamos.";
@@ -64,8 +76,9 @@ export function groupOrders(items: ReadonlyArray<Record<string, unknown>>): Orde
     const createdAt = toIso(item.created_at);
     const line: OrderLine = { id, product: text(item.product_title) || "Producto sin nombre", image: productImage(item.product_image_url), quantity: Math.max(1, Math.trunc(Number(item.quantity)) || 1) };
     const trail = orderTrail(item.source_context_json);
+    const benefit = readBenefitAsk(item.source_context_json);
     const bucket = `${tenant}|${who}|${status}|${trail.cancelledBy ?? ""}|${trail.reply ?? ""}|${cart ?? ""}`;
-    const near = open.get(bucket);
+    const near = benefit ? undefined : open.get(bucket);
     if (near && (cart || (createdAt && Date.parse(near.createdAt) - Date.parse(createdAt) <= TOGETHER_MS))) {
       near.lines.push(line);
       near.createdAt = createdAt || near.createdAt;
@@ -76,10 +89,10 @@ export function groupOrders(items: ReadonlyArray<Record<string, unknown>>): Orde
     const group: OrderGroup = {
       key: id, tenant, brand: text(item.tenant_name) || tenant, contact: contact || "Sin datos de contacto",
       person: text(item.display_name) || email.split("@")[0] || text(item.phone) || "Cliente sin nombre",
-      email: reach.email, phone: reach.phone, status, lines: [line], ...readOrderMessage(item.consumer_message), createdAt, trail, otherOrders: 0,
+      email: reach.email, phone: reach.phone, status, lines: [line], ...readOrderMessage(item.consumer_message), createdAt, trail, otherOrders: 0, benefit,
     };
     groups.push(group);
-    open.set(bucket, group);
+    if (!benefit) open.set(bucket, group);
   }
   const perPerson = new Map<string, number>();
   const personKey = (group: OrderGroup) => `${group.tenant}|${group.contact}`;
@@ -126,29 +139,31 @@ export function orderDeskSummary(groups: readonly OrderGroup[], now: number): { 
 
 export const orderItemsText = (group: Pick<OrderGroup, "lines">) => group.lines.map((line) => line.quantity > 1 ? `${line.quantity} × ${line.product}` : line.product).join(", ");
 export function contactLinks(group: OrderGroup) {
-  const greeting = `Hola, ¿cómo estás? Te escribimos de ${group.brand} por tu pedido: ${orderItemsText(group)}. ¿Te sigue interesando?`;
+  const greeting = `Hola, ¿cómo estás? Te escribimos de ${group.brand} por ${group.benefit ? "el beneficio que pediste" : "tu pedido"}: ${orderItemsText(group)}. ¿Te sigue interesando?`;
   return {
     whatsapp: group.phone ? `https://wa.me/${group.phone}?text=${encodeURIComponent(greeting)}` : null,
-    email: group.email ? `mailto:${group.email}?subject=${encodeURIComponent(`Tu pedido en ${group.brand}`)}&body=${encodeURIComponent(greeting)}` : null,
+    email: group.email ? `mailto:${group.email}?subject=${encodeURIComponent(`${group.benefit ? "Tu beneficio" : "Tu pedido"} en ${group.brand}`)}&body=${encodeURIComponent(greeting)}` : null,
   };
 }
 
 const FAILURES: Readonly<Record<string, string>> = {
   order_changed: "Este pedido cambió mientras lo mirabas: lo movió alguien del equipo o lo canceló la persona. Actualizá la pantalla.",
+  benefit_points_short: "La persona ya no tiene puntos suficientes para este beneficio. No se descontó nada. Podés entregarlo sin descontar.",
+  benefit_out_of_stock: "Este beneficio ya no tiene cupos. No se descontó nada. Podés sumar cupos en Beneficios o entregarlo sin descontar.",
   order_open_duplicate: "La persona ya hizo otro pedido de este producto, que sigue abierto. Respondé ese.",
 };
-export type OrderChange = { ids: string[]; status: OrderStatus; expected: OrderStatus; reply?: string | null };
-export type OrderChangeResult = { trail: OrderTrail; skipped: string[] };
+export type OrderChange = { ids: string[]; status: OrderStatus; expected: OrderStatus; reply?: string | null; spend?: boolean };
+export type OrderChangeResult = { trail: OrderTrail; benefit: BenefitAsk | null; skipped: string[] };
 
-export async function sendOrderChange({ ids, status, expected, reply }: OrderChange): Promise<OrderChangeResult> {
+export async function sendOrderChange({ ids, status, expected, reply, spend }: OrderChange): Promise<OrderChangeResult> {
   let response: Response;
   try {
-    response = await fetch("/api/admin/consumer-portal/order-requests", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, status, expected, ...(reply === undefined ? {} : { reply }) }) });
+    response = await fetch("/api/admin/consumer-portal/order-requests", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, status, expected, ...(reply === undefined ? {} : { reply }), ...(spend ? { spend: true } : {}) }) });
   } catch {
     throw new Error("Sin conexión: el pedido quedó como estaba.");
   }
   const body = await response.json().catch(() => null) as { ok?: boolean; reason?: string; updated?: Array<{ source_context_json?: unknown }>; skipped?: string[] } | null;
-  if (response.ok && body?.ok === true && Array.isArray(body.updated) && body.updated.length) return { trail: orderTrail(body.updated[0].source_context_json), skipped: body.skipped ?? [] };
+  if (response.ok && body?.ok === true && Array.isArray(body.updated) && body.updated.length) return { trail: orderTrail(body.updated[0].source_context_json), benefit: readBenefitAsk(body.updated[0].source_context_json), skipped: body.skipped ?? [] };
   if (response.status === 401 || response.status === 403) throw new Error("Tu cuenta puede ver los pedidos, pero no responderlos. Pedile ese permiso a quien administra la empresa.");
   if (response.status === 429) throw new Error("Hubo demasiados cambios seguidos. Esperá un momento y repetilo.");
   throw new Error(FAILURES[String(body?.reason ?? "")] ?? "No se pudo guardar. El pedido quedó como estaba.");

@@ -37,6 +37,7 @@
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--o-line); } .foot p { flex: 1 1 13rem; color: var(--o-muted); font-size: .875rem; line-height: 1.5; } .foot span { display: flex; flex-wrap: wrap; gap: .5rem; }
 .orders .foot span button:first-child { border-color: var(--o-bad); color: var(--o-bad); }
+.spent { color: var(--o-muted); font-size: .875rem; }
 .error { display: flex; align-items: center; gap: .5rem; color: var(--o-bad); font-size: .9063rem; font-weight: 650; } .error:empty { display: none; } .error svg { width: 1.1rem; height: 1.1rem; flex: none; }
 .orders .none { padding: 1.6rem 1rem; border: 1px dashed var(--o-line); border-radius: 18px; color: var(--o-muted); text-align: center; }
 .empty { display: grid; justify-items: center; gap: .7rem; padding: 3rem 1.25rem; border: 1px dashed var(--o-line); border-radius: 24px; background: var(--o-card); text-align: center; }

@@ -1,0 +1,22 @@
+/* Qué cambió. Mismo lenguaje que el veredicto: borde fino, fondo apenas teñido, el color dice el estado. */
+.panel { --pc-bg: #ffffff; --pc-ink: #12263d; --pc-muted: #475a70; --pc-line: #d3dfe9; --pc-good: #047857; --pc-calm: #0e7490; --pc-warn: #92400e; display: grid; gap: .6rem; margin-bottom: .75rem; color: var(--pc-ink); font-variant-numeric: tabular-nums; }
+:global(html[data-theme="dark"]) .panel { --pc-bg: #0a1626; --pc-ink: #f1f6fc; --pc-muted: #b0c0d4; --pc-line: #263b53; --pc-good: #34d399; --pc-calm: #67e8f9; --pc-warn: #fbbf24; }
+.panel :is(h2, p, ul) { margin: 0; padding: 0; } .panel ul { list-style: none; }
+.panel [data-tone="good"] { --tone: var(--pc-good); } .panel [data-tone="calm"] { --tone: var(--pc-calm); } .panel [data-tone="warn"] { --tone: var(--pc-warn); }
+.lead { display: flex; align-items: center; gap: .9rem; padding: .8rem 1rem; border: 1px solid color-mix(in srgb, var(--tone) 36%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--tone) 7%, var(--pc-bg)); }
+.lead > div { flex: 1; min-width: 0; } .lead h2 { color: var(--pc-ink); font-size: 1.1875rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.25; } .lead p { color: var(--pc-muted); font-size: .875rem; line-height: 1.45; }
+.seal, .icon { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: .8rem; background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); } .seal svg { width: 1.4rem; height: 1.4rem; } .icon { width: 2.25rem; height: 2.25rem; } .icon svg { width: 1.15rem; height: 1.15rem; }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .6rem; }
+.list :is(a, li > div) { display: flex; align-items: flex-start; gap: .75rem; height: 100%; padding: .75rem .85rem; border: 1px solid var(--pc-line); border-radius: 1rem; background: var(--pc-bg); color: var(--pc-ink); text-decoration: none; transition: border-color .16s ease-out, background-color .16s ease-out, scale .45s var(--nexid-spring, ease-out); }
+.list a:hover { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 6%, var(--pc-bg)); } .list a:active { scale: .985; } .list a:focus-visible { outline: 2px solid var(--pc-calm); outline-offset: 2px; }
+.text { display: grid; flex: 1; min-width: 0; gap: .15rem; } .text b { font-size: .9375rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; } .text small { color: var(--pc-muted); font-size: .8125rem; line-height: 1.45; }
+.text i { display: inline-flex; align-items: center; gap: .3rem; margin-top: .2rem; color: var(--tone); font-size: .8125rem; font-style: normal; font-weight: 750; } .text i svg { width: .95rem; height: .95rem; transition: translate .45s var(--nexid-spring, ease-out); } .list a:hover .text i svg { translate: 3px; }
+.bars { display: flex; align-items: flex-end; gap: .35rem; flex: none; }
+.bars > span { display: grid; grid-template-rows: auto 2.25rem auto; justify-items: center; align-items: end; width: 2.35rem; }
+.bars em { color: var(--pc-muted); font-size: .75rem; font-style: normal; font-weight: 700; line-height: 1.2; } .bars small { color: var(--pc-muted); font-size: .6875rem; line-height: 1.3; }
+.bars i { width: 1.1rem; border-radius: .3rem .3rem 0 0; background: color-mix(in srgb, var(--pc-muted) 40%, transparent); transform-origin: bottom; transition: width .45s var(--nexid-spring, ease-out); }
+.bars [data-now] i { background: var(--tone); } .bars [data-now] em { color: var(--pc-ink); } .list a:hover .bars i, .lead:hover .bars i { width: 1.45rem; }
+@media (max-width: 560px) { .list { position: relative; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(19rem, 84%); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: .3rem; } .list li { scroll-snap-align: start; } .lead { align-items: flex-start; flex-wrap: wrap; } .lead .bars { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .list li { animation: arrive .5s var(--nexid-spring-soft, ease-out) backwards; } .bars i { animation: grow .7s var(--nexid-spring, ease-out) backwards; } }
+@media (prefers-reduced-motion: reduce) { .list a, .bars i, .text i svg { transition: none; } }
+@keyframes arrive { from { opacity: 0; translate: 0 8px; } } @keyframes grow { from { scale: 1 0; } }

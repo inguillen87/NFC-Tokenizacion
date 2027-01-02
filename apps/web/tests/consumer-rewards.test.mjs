@@ -9,6 +9,8 @@ import * as tapHandoff from "../src/app/api/_lib/consumer-tap-handoff.ts";
 import * as boundedFetch from "../src/app/me/_components/consumer-bounded-fetch.ts";
 import * as rewardProgressModule from "../src/app/me/_components/consumer-reward-progress.ts";
 import { rewardNextActions } from "../src/app/me/_components/consumer-reward-next-actions.ts";
+import * as rewardReachModule from "../src/app/me/_components/consumer-reward-reach.ts";
+import * as ordersModel from "../src/app/me/orders/orders-model.ts";
 
 const require = createRequire(import.meta.url);
 const dir = new URL("../src/app/me/", import.meta.url);
@@ -46,7 +48,10 @@ const shared = {
   "../_components/consumer-reward-reservation": reservation,
   "../_components/consumer-reward-progress": rewardProgressModule,
   "../_components/consumer-reward-next-actions": { rewardNextActions },
+  "../_components/consumer-reward-reach": rewardReachModule,
+  "../orders/orders-model": ordersModel,
 };
+shared["./benefit-ask"] = compile(read("rewards/benefit-ask.tsx"), { ...shared, "./benefit-ask.module.css": {} });
 const { ConsumerRewardsClient } = compile(clientSource, shared);
 const NOW = "2026-09-08T12:00:00Z";
 const FUTURE = "2099-09-09T12:00:00Z";
@@ -221,7 +226,7 @@ test("reward projection excludes consumer identity, internal data and arbitrary 
   assert.doesNotMatch(JSON.stringify(item), /consumer_id|private-|private@|metadata|token/);
 });
 
-test("SSR authorizes before starting precisely the rewards and wallet reads in parallel", async () => {
+test("SSR authorizes before starting precisely the rewards, wallet and requests reads in parallel", async () => {
   let authorize;
   const session = new Promise((resolve) => { authorize = resolve; });
   const resolvers = [];
@@ -231,8 +236,8 @@ test("SSR authorizes before starting precisely the rewards and wallet reads in p
   assert.deepEqual(setup.calls, [["session", "/me/rewards?tenant=demobodega&voucher=BALMEC-1234"]]);
   authorize();
   await new Promise(setImmediate);
-  assert.deepEqual(setup.calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"]]);
-  assert.equal(resolvers.length, 2, "both source reads start before either resolves");
+  assert.deepEqual(setup.calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"], ["fetch", "purchases"]]);
+  assert.equal(resolvers.length, 3, "all source reads start before either resolves");
   resolvers.forEach((resolve) => resolve());
   await pending;
   const denied = loadPage(list(), { authorize: async () => { throw new Error("redirect-login"); } });
@@ -387,7 +392,7 @@ test("missing, empty and invalid tenant scopes keep the existing unscoped catalo
     assert.equal(clientProps[0].initialTenant, "");
     assert.equal(marketplaceLinkHref(html), "/me/marketplace");
     assert.match(html, /Explorar catálogo/);
-    assert.deepEqual(calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"]]);
+    assert.deepEqual(calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"], ["fetch", "purchases"]]);
   }
 });
 
@@ -430,7 +435,7 @@ test("SSR keeps each selected brand program balance separate from its wallet and
     assert.doesNotMatch(own, /<strong>(?:540|270|999) /);
     assert.match(own, /Todavía no se puede reservar/);
     assert.equal(marketplaceLinkHref(html), "/me/marketplace?tenant=" + tenant);
-    assert.deepEqual(calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"]]);
+    assert.deepEqual(calls.slice(1), [["fetch", "rewards"], ["fetch", "wallet"], ["fetch", "purchases"]]);
     if (tenant === "brand-a") {
       const unknown = cards.find(card => card.includes("Beneficio sin saldo"));
       assert.match(unknown, /data-benefit-points="program"><span>Saldo actual del programa<\/span><strong>No informado<\/strong>/);

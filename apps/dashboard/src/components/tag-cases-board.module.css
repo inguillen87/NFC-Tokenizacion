@@ -27,7 +27,7 @@
 .ask p { flex: 1 1 18rem; color: var(--tc-muted); font-size: .875rem; line-height: 1.45; } .ask b { color: var(--tc-ink); }
 .stage { display: grid; grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr); gap: .9rem; align-items: start; }
 .stage[data-single] { grid-template-columns: minmax(0, 1fr); }
-.list { display: grid; gap: .45rem; max-height: min(44rem, 74dvh); margin: 0; padding: 2px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.list { position: relative; display: grid; gap: .45rem; max-height: min(44rem, 74dvh); margin: 0; padding: 2px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
 .list button { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .65rem .7rem; border: 1px solid var(--tc-line); border-radius: .9rem; background: var(--tc-bg); color: var(--tc-ink); text-align: left; cursor: pointer; transition: border-color .16s ease-out, background-color .16s ease-out, scale .45s var(--nexid-spring, ease-out); }
 .list button:hover { border-color: color-mix(in srgb, var(--tone) 60%, var(--tc-line)); }
 .list button:active { scale: .985; }

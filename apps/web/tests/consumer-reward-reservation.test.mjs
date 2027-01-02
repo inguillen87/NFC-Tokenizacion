@@ -8,6 +8,7 @@ import ts from "typescript";
 import * as boundedFetch from "../src/app/me/_components/consumer-bounded-fetch.ts";
 import * as rewardProgressModule from "../src/app/me/_components/consumer-reward-progress.ts";
 import { rewardNextActions } from "../src/app/me/_components/consumer-reward-next-actions.ts";
+import * as rewardReachModule from "../src/app/me/_components/consumer-reward-reach.ts";
 
 const require = createRequire(import.meta.url);
 const read = path => readFileSync(new URL("../src/app/me/" + path, import.meta.url), "utf8");
@@ -150,6 +151,7 @@ test("SSR advertises an eligible button without requesting or reserving anything
     "./rewards.module.css": css, "../_components/consumer-rewards-model": model,
     "../_components/consumer-reward-progress": rewardProgressModule,
     "../_components/consumer-reward-next-actions": { rewardNextActions },
+    "../_components/consumer-reward-reach": rewardReachModule, "./benefit-ask": { BenefitAsk: () => null },
     "../_components/consumer-reward-reservation": { ...reservation, reserveConsumerReward: () => { calls++; throw Error("unexpected"); }, readConsumerReservation: () => { calls++; throw Error("unexpected"); } },
   });
   const html = renderToStaticMarkup(React.createElement(client.ConsumerRewardsClient, { items: [parsed(row())], initialTenant: "bodega-a", selectedVoucher: null }));

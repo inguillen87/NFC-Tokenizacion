@@ -39,3 +39,28 @@ export function orderTrail(context: unknown): OrderTrail {
   for (const status of ORDER_STATUSES) { const moment = instant(stamps[status]); if (moment) at[status] = moment; }
   return { reply: cleanBrandReply(reply.text), repliedAt: instant(reply.at), at, cancelledBy: source.cancelled_by === "brand" || source.cancelled_by === "customer" ? source.cancelled_by : null };
 }
+
+/**
+ * Beneficios que el sistema no puede habilitar solo: hace falta que alguien de la marca compruebe algo (la edad, una condición).
+ * En vez de un cartel sin salida, la persona se lo pide a la marca y el pedido entra al mismo escritorio.
+ */
+export const BENEFIT_NEEDS = ["age_verification_required", "brand_conditions_review"] as const;
+export type BenefitNeed = (typeof BENEFIT_NEEDS)[number];
+export type BenefitAsk = { id: string; points: number; needs: BenefitNeed[]; spentAt: string | null };
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Sólo si lo único que falta lo resuelve una persona de la marca. Faltar puntos o cupos no se arregla pidiéndolo. */
+export function askableNeeds(reasons: unknown): BenefitNeed[] | null {
+  if (!Array.isArray(reasons) || !reasons.length) return null;
+  const needs = BENEFIT_NEEDS.filter((need) => reasons.includes(need));
+  return reasons.every((reason) => (BENEFIT_NEEDS as readonly unknown[]).includes(reason)) ? needs : null;
+}
+
+/** Datos del beneficio guardados junto al pedido. Si no están completos no es un pedido de beneficio. */
+export function readBenefitAsk(context: unknown): BenefitAsk | null {
+  const reward = context && typeof context === "object" && !Array.isArray(context) ? (context as Record<string, unknown>).reward : null;
+  if (!reward || typeof reward !== "object" || Array.isArray(reward)) return null;
+  const { id, points_cost: points, needs, spent_at: spentAt } = reward as Record<string, unknown>;
+  if (typeof id !== "string" || !UUID.test(id) || typeof points !== "number" || !Number.isSafeInteger(points) || points < 0) return null;
+  return { id: id.toLowerCase(), points, needs: BENEFIT_NEEDS.filter((need) => Array.isArray(needs) && needs.includes(need)), spentAt: instant(spentAt) };
+}

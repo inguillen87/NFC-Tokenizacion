@@ -7,6 +7,8 @@ import { REWARD_STATE_LABELS, rewardAvailabilityNotice, rewardDateLabel, rewardT
 import { readConsumerReservation, reserveConsumerReward, rewardReservationQuote, sameReservationQuote, type RewardReservationLookup, type RewardReservationQuote } from "../_components/consumer-reward-reservation";
 import { isSpentReward, rewardProgress, usefulnessRank } from "../_components/consumer-reward-progress";
 import { rewardNextActions } from "../_components/consumer-reward-next-actions";
+import { benefitNeeds } from "../_components/consumer-reward-reach";
+import { BenefitAsk } from "./benefit-ask";
 import styles from "./rewards.module.css";
 
 function VoucherCode({ code }: { code: string }) {
@@ -31,7 +33,7 @@ type ReservationFlow = {
 };
 const sameSource = (a: RewardSourceIdentity, b: RewardSourceIdentity) => a.items === b.items && a.initialTenant === b.initialTenant && a.selectedVoucher === b.selectedVoucher;
 
-export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }: RewardSourceIdentity) {
+export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher, asks = {} }: RewardSourceIdentity & { asks?: Record<string, "requested" | "contacted"> }) {
   const identity = { items, initialTenant, selectedVoucher };
   const [filters, setFilters] = useState({ source: identity, tenant: initialTenant, query: "", view: "all" as "all" | "vouchers" | "catalog" });
   const [flow, setFlow] = useState<ReservationFlow | null>(null);
@@ -130,6 +132,7 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
         const quote = rewardReservationQuote(item);
         const availability = !item.hasClaim && !quote ? rewardAvailabilityNotice(item) : null;
         const progress = rewardProgress(item);
+        const needs = benefitNeeds(item);
         const nextActions = availability ? rewardNextActions(item, { busy, hasQuote: Boolean(quote) }) : null;
         const confirming = active?.phase === "confirm" && active.quote.rewardId === item.id && active.quote.tenant === item.tenant;
         return <article key={item.key} id={item.hasClaim ? "voucher-" + item.key : undefined} className={styles.rewardCard} data-selected={selectedKey === item.key} data-reward-state={item.state}>
@@ -141,7 +144,7 @@ export function ConsumerRewardsClient({ items, initialTenant, selectedVoucher }:
           <div role="progressbar" aria-label={"Puntos reunidos para " + item.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}><span style={{ inlineSize: progress.percent + "%" }} /></div>
           <p>{progress.missing === 0 ? "Ya reuniste los puntos" : <>Te faltan <b>{progress.missing}</b> puntos</>}</p>
         </div> : null}
-        {availability ? <div className={styles.availabilityNotice}>
+        {needs ? <BenefitAsk item={item} needs={needs} asked={asks[item.id.toLowerCase()]} /> : availability ? <div className={styles.availabilityNotice}>
           <p><strong>{availability.title}</strong></p><p>{availability.summary ?? availability.messages[0]}</p>
           {availability.messages.length > 1 ? <p className={styles.moreRequirements}>Consultá los {availability.messages.length} requisitos en el detalle.</p> : null}
           {item.reservationNeedsRefresh && !busy ? <a className={styles.copyButton} href={rewardTenant(item.tenant) ? "/me/rewards?tenant=" + encodeURIComponent(item.tenant) : "/me/rewards"}>Volver a cargar la información</a> : null}

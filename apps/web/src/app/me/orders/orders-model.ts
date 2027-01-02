@@ -4,6 +4,8 @@ export type ConsumerOrderLine = { id: string; product: string; image: string | n
 export type ConsumerOrder = {
   key: string; brand: string; status: OrderStatus; lines: ConsumerOrderLine[]; createdAt: string;
   reply: string | null; repliedAt: string | null; at: Partial<Record<OrderStatus, string>>; cancelledBy: "brand" | "customer" | null;
+  /** Un beneficio pedido con puntos. `spentAt` dice cuándo se descontaron, si se descontaron. */
+  benefit: { id: string; points: number; spentAt: string | null } | null;
 };
 export type ConsumerOrdersSource = { status: "ready"; orders: ConsumerOrder[] } | { status: "unavailable"; orders: null };
 
@@ -31,14 +33,19 @@ export function buildConsumerOrders(payload: unknown): ConsumerOrdersSource {
     const reply = text(row.reply) || null;
     const line = { id: text(row.id), product: text(row.product_title) || "Producto sin nombre", image: /^(https:\/\/|\/(?!\/))/.test(text(row.product_image_url)) ? text(row.product_image_url) : null, quantity: Math.max(1, Math.trunc(Number(row.quantity)) || 1) };
     const bucket = [text(row.tenant_slug), status, cancelledBy ?? "", reply ?? ""].join("|");
-    const near = latest.get(bucket);
+    const ask = record(row.reward);
+    const benefit = ask && text(ask.id) && typeof ask.points === "number" && Number.isSafeInteger(ask.points) ? { id: text(ask.id).toLowerCase(), points: ask.points, spentAt: moment(ask.spent_at) || null } : null;
+    const near = benefit ? undefined : latest.get(bucket);
     if (near && near.createdAt && createdAt && Date.parse(near.createdAt) - Date.parse(createdAt) <= TOGETHER_MS) { near.lines.push(line); near.createdAt = createdAt; continue; }
-    const order: ConsumerOrder = { key: line.id, brand: text(row.brand_name) || text(row.tenant_slug) || "Marca", status, lines: [line], createdAt, reply, repliedAt: moment(row.replied_at) || null, at, cancelledBy };
+    const order: ConsumerOrder = { key: line.id, brand: text(row.brand_name) || text(row.tenant_slug) || "Marca", status, lines: [line], createdAt, reply, repliedAt: moment(row.replied_at) || null, at, cancelledBy, benefit };
     orders.push(order);
-    latest.set(bucket, order);
+    if (!benefit) latest.set(bucket, order);
   }
   return { status: "ready", orders };
 }
+
+/** Beneficios que ya están pedidos y siguen abiertos, por beneficio: así la tarjeta no ofrece pedirlos dos veces. */
+export const openBenefitAsks = (orders: readonly ConsumerOrder[]): Record<string, "requested" | "contacted"> => Object.fromEntries(orders.flatMap((order) => order.benefit && (order.status === "requested" || order.status === "contacted") ? [[order.benefit.id, order.status] as const] : []));
 
 export const isOpenOrder = (order: Pick<ConsumerOrder, "status">) => order.status === "requested" || order.status === "contacted";
 
