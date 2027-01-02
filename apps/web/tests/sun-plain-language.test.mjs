@@ -23,6 +23,9 @@ test("los avisos del pasaporte tienen versión en portugués y en inglés", () =
 test("dentro de los datos de la marca sólo se traduce el rótulo de un dato que falta", () => {
   assert.equal(isMissingDataLabel(" No informado "), true);
   assert.equal(translateSunUiText("No informado", "en"), "Not provided");
+  assert.equal(isMissingDataLabel("Origen pendiente · N/A"), true);
+  assert.equal(translateSunUiText("Origen pendiente · N/A", "pt-BR"), "Origem pendente · N/D");
+  assert.equal(isMissingDataLabel("Mendoza · N/A"), false, "un dato real de la marca no se toca");
   for (const value of ["Gran Reserva Malbec", "Regalo", "Fiesta", "Vino y bebidas premium"]) assert.equal(isMissingDataLabel(value), false);
   assert.match(read("../src/app/sun/sun-locale-provider.tsx"), /&& !isMissingDataLabel\(/);
 });

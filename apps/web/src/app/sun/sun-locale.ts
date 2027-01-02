@@ -258,6 +258,9 @@ export const SUN_UI_TRANSLATIONS: readonly SunTranslation[] = [
   { es: "Marca no informada", pt: "Marca não informada", en: "Brand not provided" },
   { es: "Producto conectado", pt: "Produto conectado", en: "Connected product" },
   { es: "Imagen no informada", pt: "Imagem não informada", en: "Image not provided" },
+  { es: "Origen no declarado", pt: "Origem não declarada", en: "Origin not declared" },
+  { es: "Fuente no informada", pt: "Fonte não informada", en: "Source not provided" },
+  { es: "Oculto / No disponible", pt: "Oculto / Não disponível", en: "Hidden / Not available" },
   { es: "Tap físico activo", pt: "Toque físico ativo", en: "Active physical tap" },
   { es: "Enlace ya usado", pt: "Link já usado", en: "Link already used" },
   { es: "Consulta segura", pt: "Consulta segura", en: "Secure view" },
@@ -798,10 +801,10 @@ function translatePattern(value: string, locale: SunLocale): string | null {
 }
 
 /** Rótulos propios que ocupan el lugar de un dato que falta. Son los únicos que se traducen dentro de los datos de la marca. */
-const MISSING_DATA_LABELS = new Set(["No informado", "No disponible", "No reportado", "N/D", "Tap actual no geolocalizado", "Sin ubicación registrada", "Sin fuente ni precisión registradas", "Tecnología no informada", "Marca no informada", "Producto conectado", "Imagen no informada"]);
+const MISSING_DATA_LABELS = new Set(["N/A", "No informada", "Origen pendiente", "Origen no informado", "Origen no declarado", "Hora no registrada", "Fuente no informada", "Oculto / No disponible", "No informado", "No disponible", "No reportado", "N/D", "Tap actual no geolocalizado", "Sin ubicación registrada", "Sin fuente ni precisión registradas", "Tecnología no informada", "Marca no informada", "Producto conectado", "Imagen no informada"]);
 
 export function isMissingDataLabel(value: string) {
-  return MISSING_DATA_LABELS.has(normalizeText(value));
+  return normalizeText(value).split(" · ").every((part) => MISSING_DATA_LABELS.has(part));
 }
 
 export function translateSunUiText(value: string, locale: SunLocale): string {
