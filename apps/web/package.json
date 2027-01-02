@@ -13,6 +13,7 @@
     "@clerk/nextjs": "^7.5.8",
     "@product/api-client": "file:../../packages/api-client",
     "@product/config": "file:../../packages/config",
+    "@product/core": "file:../../packages/core",
     "@product/ui": "file:../../packages/ui",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",
